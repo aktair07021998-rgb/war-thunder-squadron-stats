@@ -46,7 +46,7 @@ def parse_day(raw):
 def load_history(path):
     players = {}
     by_day = {}
-    trials = set()
+    trials = {}
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
         if not set(FIELDS).issubset(reader.fieldnames or ()):
@@ -80,7 +80,7 @@ def load_history(path):
                     start = parse_day(trial_from)
                     if start >= taken:
                         raise ValueError("дата начала проверки должна предшествовать дате замера")
-                    trials.add((taken, start))
+                    trials.setdefault(taken, {})[key] = start
                     continue
                 # Для каждого режима берём последний основной замер отчётного месяца.
                 period = players.setdefault(key, {}).setdefault(month, {})
@@ -147,22 +147,47 @@ def period_table(players, start, end, duration="за месяц"):
         headers.extend(column_title(players, period, mode, label) for mode in MODES)
     headers.extend(f"{mode} {duration}" for mode in MODES)
 
-    records = []
+    samples = []
     for history in players.values():
         known = [key for key in history if key <= end]
         if not known:
             continue
         nick = history[max(known)]["ник"][1]
         before, after = history.get(start, {}), history.get(end, {})
+        samples.append((nick, before, after, snapshot_cells(before) + snapshot_cells(after)))
+    return result_table(headers, samples, duration)
+
+
+def trial_table(by_day, end, previous_dates):
+    headers = ["Игрок", "Предыдущий замер (РБ / СБ)", f"{end:%d.%m.%Y} (РБ / СБ)",
+               "РБ за период", "СБ за период"]
+    samples = []
+    for key, history in by_day.items():
+        start = previous_dates.get(key)
+        if start is None:
+            start = max((day for day in history if day < end), default=None)
+        before, after = history.get(start, {}), history.get(end, {})
+        if not (before or after):
+            continue
+        nick = (after or before)["ник"][1]
+        previous = f"{start:%d.%m.%Y} · {' / '.join(snapshot_cells(before))}" if before else DASH
+        current = " / ".join(snapshot_cells(after)) if after else DASH
+        samples.append((nick, before, after, [previous, current]))
+    return result_table(headers, samples, "за период")
+
+
+def result_table(headers, samples, duration):
+    records = []
+    for nick, before, after, snapshots in samples:
         rb, sb = (played(before.get(mode), after.get(mode)) for mode in MODES)
-        records.append((nick, snapshot_cells(before) + snapshot_cells(after), rb, sb))
+        records.append((nick, snapshots, rb, sb))
 
     known_sb = [sb for _, _, _, sb in records if sb is not None]
     count, total = len(known_sb), sum(known_sb)
     mean = DASH
     if count:
         mean = f"{Decimal(total) / count:.2f}".rstrip("0").rstrip(".").replace(".", ",")
-    average_row = [f"Среднее СБ на игрока {duration}", "", "", "", "", "", mean]
+    average_row = [f"Среднее СБ на игрока {duration}", *([""] * (len(headers) - 2)), mean]
     plain = [average_row]
     rich = [[f"**{value}**" if value and value != DASH else value for value in average_row]]
     for nick, snapshots, rb, sb in records:
@@ -231,12 +256,13 @@ def build(root=ROOT, publish=False):
                      "На вкладках РБ и СБ возьмите счётчик «Миссий завершено» из раздела «Случайные бои».",
                      f"[Таблица в CSV](<{TABLE}>) · {source_link}"]
             if trials:
-                last, first = max(trials)
-                trial_headers, trial_plain, trial_rows, trial_count = period_table(by_day, first, last, "за период")
+                last = max(trials)
+                trial_headers, trial_plain, trial_rows, trial_count = trial_table(by_day, last, trials[last])
                 outputs[root / TRIAL_TABLE] = csv_text(trial_headers, trial_plain)
                 parts.extend(["## Проверка алгоритма", markdown_table(trial_headers, trial_rows),
-                              f"Игроков с двумя замерами СБ за этот период — {trial_count} из {len(trial_rows) - 1}. "
-                              "Для пробы укажите в истории дату первого замера в столбце «проверка_от». "
+                              f"Игроков с двумя замерами СБ — {trial_count} из {len(trial_rows) - 1}. "
+                              "В среднее входит прирост СБ каждого игрока с даты в колонке «Предыдущий замер». "
+                              "Для пробы укажите дату предыдущего замера игрока в столбце «проверка_от» в истории. "
                               "Для основного замера оставьте этот столбец пустым.",
                               f"[Пробная таблица в CSV](<{TRIAL_TABLE}>)"])
             if completed:
