@@ -141,27 +141,32 @@ def column_title(players, period, mode, fallback):
     return f"{label} {mode}"
 
 
-def period_table(players, start, end, duration="за месяц"):
+def player_result(nick, before, after, snapshots):
+    rb, sb = (played(before.get(mode), after.get(mode)) for mode in MODES)
+    return nick, snapshots, rb, sb
+
+
+def monthly_results(players, start, end):
     headers = ["Игрок"]
     for period, label in ((start, "Первый замер"), (end, "Второй замер")):
         headers.extend(column_title(players, period, mode, label) for mode in MODES)
-    headers.extend(f"{mode} {duration}" for mode in MODES)
+    headers.extend(f"{mode} за месяц" for mode in MODES)
 
-    samples = []
+    records = []
     for history in players.values():
         known = [key for key in history if key <= end]
         if not known:
             continue
         nick = history[max(known)]["ник"][1]
         before, after = history.get(start, {}), history.get(end, {})
-        samples.append((nick, before, after, snapshot_cells(before) + snapshot_cells(after)))
-    return result_table(headers, samples, duration)
+        records.append(player_result(nick, before, after, snapshot_cells(before) + snapshot_cells(after)))
+    return headers, records
 
 
-def trial_table(by_day, end, previous_dates):
+def trial_results(by_day, end, previous_dates):
     headers = ["Игрок", "Предыдущий замер (РБ / СБ)", f"{end:%d.%m.%Y} (РБ / СБ)",
                "РБ за период", "СБ за период"]
-    samples = []
+    records = []
     for key, history in by_day.items():
         start = previous_dates.get(key)
         if start is None:
@@ -172,33 +177,40 @@ def trial_table(by_day, end, previous_dates):
         nick = (after or before)["ник"][1]
         previous = f"{start:%d.%m.%Y} · {' / '.join(snapshot_cells(before))}" if before else DASH
         current = " / ".join(snapshot_cells(after)) if after else DASH
-        samples.append((nick, before, after, [previous, current]))
-    return result_table(headers, samples, "за период")
+        records.append(player_result(nick, before, after, [previous, current]))
+    return headers, records
 
 
-def result_table(headers, samples, duration):
-    records = []
-    for nick, before, after, snapshots in samples:
-        rb, sb = (played(before.get(mode), after.get(mode)) for mode in MODES)
-        records.append((nick, snapshots, rb, sb))
-
+def sb_totals(records):
     known_sb = [sb for _, _, _, sb in records if sb is not None]
-    count, total = len(known_sb), sum(known_sb)
-    mean = DASH
-    if count:
-        mean = f"{Decimal(total) / count:.2f}".rstrip("0").rstrip(".").replace(".", ",")
-    average_row = [f"Среднее СБ на игрока {duration}", *([""] * (len(headers) - 2)), mean]
-    plain = [average_row]
-    rich = [[f"**{value}**" if value and value != DASH else value for value in average_row]]
+    return sum(known_sb), len(known_sb)
+
+
+def format_mean(total, count):
+    if not count:
+        return DASH
+    return f"{Decimal(total) / count:.2f}".rstrip("0").rstrip(".").replace(".", ",")
+
+
+def result_table(headers, records, threshold):
+    previous_total, previous_count = threshold
+    current = sb_totals(records)
+    space = [""] * (len(headers) - 2)
+    target_row = ["Планка СБ с прошлого замера", *space, format_mean(*threshold)]
+    plain = [target_row]
+    rich = [[f"**{value}**" if value and value != DASH else value for value in target_row]]
     for nick, snapshots, rb, sb in records:
         badge = ""
-        if sb is not None:
-            # Сравниваем с точным средним до округления для вывода.
-            badge = "🟢 " if sb * count >= total else "🔴 "
+        if sb is not None and previous_count:
+            # Сравнение с точным средним прошлого периода до округления для вывода.
+            badge = "🟢 " if sb * previous_count >= previous_total else "🔴 "
         base = [*snapshots, cell(rb)]
         plain.append([badge + nick, *base, mode_result(rb, sb, False)])
         rich.append([badge + escape_nick(nick), *base, mode_result(rb, sb, True)])
-    return headers, plain, rich, count
+    next_row = ["Среднее СБ для следующего замера", *space, format_mean(*current)]
+    plain.append(next_row)
+    rich.append(next_row)
+    return plain, rich, current
 
 
 def csv_text(headers, rows):
@@ -215,15 +227,13 @@ def markdown_table(headers, rows):
                       *(line(row) for row in rows)])
 
 
-LEGEND = (
-    "Для каждого режима вычитаем первый накопительный счётчик из второго. "
-    "Пропущенный замер или уменьшение счётчика даёт прочерк в итоге этого режима. "
-    "Число СБ зелёное при перевесе СБ и красное при перевесе РБ. "
-    "При равенстве оба итога нейтральны. В скобках указан перевес в боях.\n\n"
-    "В первой строке складываем СБ, сыгранные за месяц, и делим на число игроков "
-    "с двумя сопоставимыми замерами СБ за этот период. Подтверждённый ноль входит в расчёт. "
-    "У ника 🟢 означает, что игрок достиг среднего или превысил его, а 🔴 — сыграл меньше."
-)
+RULES = """## Правила подсчёта
+
+1. **Сыгранные бои** считаем отдельно для РБ и СБ. Из нового счётчика «Миссий завершено» вычитаем предыдущий. Если один из замеров пропущен или счётчик уменьшился, ставим прочерк.
+2. **Планка в первой строке** — среднее число боёв СБ на игрока за предыдущий календарный месяц. В тестовой таблице берём среднее из предыдущей проверки. Одна планка действует для всех игроков текущего периода.
+3. **У ника** ставим 🟢, если игрок достиг планки в СБ или превысил её, и 🔴, если сыграл меньше. Пока прошлое среднее или личный результат неизвестны, показываем ник без отметки.
+4. **Среднее в последней строке** считаем по игрокам с двумя сопоставимыми замерами СБ. Делим сумму сыгранных ими боёв СБ за текущий период на число таких игроков, включая тех, у кого прирост равен нулю. Это планка следующего периода. При сравнении используем точное значение до округления.
+5. **Цифра СБ** зелёная, если игрок сыграл больше в СБ, и красная, если больше в РБ. При равенстве цвет нейтральный. В скобках указан перевес в боях."""
 
 
 def build(root=ROOT, publish=False):
@@ -238,30 +248,43 @@ def build(root=ROOT, publish=False):
         displayed = adjacent(months[0], 1) if months else None
     outputs = {}
     reports = root / "reports"
+    monthly_totals = {}
     for period in completed or [displayed]:
         start = adjacent(period, -1) if period else None
-        headers, plain, rich, count = period_table(players, start, period)
+        headers, records = monthly_results(players, start, period)
+        plain, rich, current = result_table(headers, records, monthly_totals.get(start, (0, 0)))
+        monthly_totals[period] = current
+        _, count = current
         table = markdown_table(headers, rich)
-        coverage = f"Среднее по СБ рассчитано для {count} из {len(plain) - 1} игроков."
+        coverage = f"Игроков с двумя замерами СБ за текущий месяц — {count} из {len(records)}."
         if not count:
             coverage = "Пока ни у одного игрока нет двух сопоставимых замеров СБ за этот период."
         source_link = f"[История замеров](<{SOURCE}>)"
         if period in completed:
-            parts = [MARKER, f"# {month_name(period)}", "[На главную](../README.md)", table, coverage, LEGEND]
+            parts = [MARKER, f"# {month_name(period)}", "[На главную](../README.md)", table, coverage, RULES]
             outputs[reports / f"{period}.md"] = "\n\n".join(parts) + "\n"
         if period == displayed:
             outputs[root / TABLE] = csv_text(headers, plain)
-            parts = [MARKER, f"# {TITLE}", table, coverage, LEGEND,
+            parts = [MARKER, f"# {TITLE}", table, coverage, RULES,
                      "Для следующего замера добавьте в историю одну строку на игрока и дату. "
                      "На вкладках РБ и СБ возьмите счётчик «Миссий завершено» из раздела «Случайные бои».",
                      f"[Таблица в CSV](<{TABLE}>) · {source_link}"]
             if trials:
-                last = max(trials)
-                trial_headers, trial_plain, trial_rows, trial_count = trial_table(by_day, last, trials[last])
+                dates = sorted(trials)
+                last = dates[-1]
+                trial_threshold = (0, 0)
+                previous_note = "Это первая проверка."
+                if len(dates) > 1:
+                    previous = dates[-2]
+                    _, previous_records = trial_results(by_day, previous, trials[previous])
+                    trial_threshold = sb_totals(previous_records)
+                    previous_note = f"Предыдущая проверка — {previous:%d.%m.%Y}."
+                trial_headers, trial_records = trial_results(by_day, last, trials[last])
+                trial_plain, trial_rows, (_, trial_count) = result_table(trial_headers, trial_records, trial_threshold)
                 outputs[root / TRIAL_TABLE] = csv_text(trial_headers, trial_plain)
                 parts.extend(["## Проверка алгоритма", markdown_table(trial_headers, trial_rows),
-                              f"Игроков с двумя замерами СБ — {trial_count} из {len(trial_rows) - 1}. "
-                              "В среднее входит прирост СБ каждого игрока с даты в колонке «Предыдущий замер». "
+                              f"{previous_note} Игроков с двумя замерами СБ в текущей проверке — "
+                              f"{trial_count} из {len(trial_records)}. "
                               "Для пробы укажите дату предыдущего замера игрока в столбце «проверка_от» в истории. "
                               "Для основного замера оставьте этот столбец пустым.",
                               f"[Пробная таблица в CSV](<{TRIAL_TABLE}>)"])
