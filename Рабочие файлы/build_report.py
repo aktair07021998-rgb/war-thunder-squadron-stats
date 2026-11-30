@@ -11,11 +11,11 @@ from pathlib import Path
 from urllib.parse import quote
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 TITLE = "Таблица игроков"
 TABLE = f"{TITLE}.csv"
 SQUAD_TABLE = "Состав полка.md"
-SORT_DIR = "Сортировка"
+SORT_DIR = "Рабочие файлы/Сортировка"
 # Поля в том же порядке, что и месячные столбцы после ника.
 SORT_FIELDS = ("звание", "рб-первый-замер", "сб-первый-замер", "рб-второй-замер",
                "сб-второй-замер", "рб-за-месяц", "сб-за-месяц")
@@ -24,7 +24,7 @@ RANK_ORDER = {"рядовой": 1, "сержант": 2, "офицер": 3, "за
 SQUAD_URL = "https://warthunder.com/ru/community/claninfo/The%20organized%20gang%20of%20beasts"
 COMPETING_RANKS = {"Рядовой", "Сержант"}
 TRIAL_TABLE = "Проверка таблицы.csv"
-SOURCE = "История замеров.csv"
+SOURCE = "Рабочие файлы/История замеров.csv"
 MARKER = f"<!-- Сформировано по файлу «{SOURCE}». -->"
 MODES = ("РБ", "СБ")
 FIELDS = ("месяц", "дата", "игрок", "РБ_бои", "СБ_бои")
@@ -317,30 +317,7 @@ PRIZES = ("Призовые места определяем по числу СБ
 
 
 def squad_report(table, records, coverage, root_prefix=""):
-    eligible = [(nick, sb) for nick, snapshots, _, sb in records if snapshots[0] in COMPETING_RANKS]
-    guide = SORT_HELP
-    if root_prefix:
-        guide += f"\n\n[Сбросить сортировку](<{root_prefix}{SQUAD_TABLE}#игроки>)"
-    parts = [MARKER, "# Состав полка .3BEPb.",
-             f"Игроков в таблице — {len(records)}. В призовом зачёте — {len(eligible)}. "
-             f"[Состав на сайте War Thunder]({SQUAD_URL})",
-             "РБ — реалистичные бои, СБ — симуляторные. В столбцах с датами указаны "
-             "накопительные счётчики, в последних двух — число боёв между замерами.",
-             coverage, "## Игроки", guide, table, "## Призовой зачёт по СБ", PRIZES]
-    scores = sorted(((nick, sb) for nick, sb in eligible if sb is not None and sb > 0),
-                    key=lambda item: (-item[1], item[0].casefold()))
-    if scores:
-        # На границе призовых мест показываем всех с равным результатом.
-        cutoff = scores[:3][-1][1]
-        leaders = [[profile_link(nick), str(sb)] for nick, sb in scores if sb >= cutoff]
-        parts.append(markdown_table(["Игрок", "СБ за месяц"], leaders))
-    elif any(sb is not None for _, sb in eligible):
-        parts.append("У участников конкурса с двумя замерами за месяц пока 0 СБ.")
-    else:
-        parts.append("Зачёт появится, когда у участников будут два месячных замера СБ.")
-    parts.append(f"[Правила подсчёта]({root_prefix}README.md#правила-подсчёта) · "
-                 f"[Таблица в CSV](<{root_prefix}{TABLE}>) · [История замеров](<{root_prefix}{SOURCE}>)")
-    return "\n\n".join(parts) + "\n"
+    return "# Игроки\n\n" + table + "\n"
 
 
 RULES = """## Правила подсчёта
@@ -355,74 +332,28 @@ RULES = """## Правила подсчёта
 
 def build(root=ROOT, publish=False):
     players, by_day, trials = load_history(root / SOURCE)
-    if not publish and not (root / TABLE).is_file():
+    if not publish and not (root / SQUAD_TABLE).is_file():
         return False
     months = sorted({month for history in players.values() for month in history})
+    if not months:
+        raise ValueError("История замеров пуста.")
     completed = months[1:]
-    if completed:
-        displayed = completed[-1]
-    else:
-        displayed = adjacent(months[0], 1) if months else None
-    outputs = {}
-    reports = root / "reports"
+    displayed = completed[-1] if completed else adjacent(months[0], 1)
     monthly_totals = {}
+    outputs = {}
     for period in completed or [displayed]:
-        start = adjacent(period, -1) if period else None
+        start = adjacent(period, -1)
         headers, records = monthly_results(players, start, period)
         plain, rich, current = result_table(headers, records, monthly_totals.get(start, (0, 0)), link_profiles=True)
         monthly_totals[period] = current
-        _, count = current
-        table = markdown_table(headers, rich)
-        coverage = f"Игроков с двумя замерами СБ за текущий месяц — {count} из {len(records)}."
-        if not count:
-            coverage = "Пока ни у одного игрока нет двух сопоставимых замеров СБ за этот период."
-        source_link = f"[История замеров](<{SOURCE}>)"
-        if period in completed:
-            parts = [MARKER, f"# {month_name(period)}", "[На главную](../README.md)", table, coverage, RULES]
-            outputs[reports / f"{period}.md"] = "\n\n".join(parts) + "\n"
         if period == displayed:
-            outputs[root / TABLE] = csv_text(headers, plain)
             links = sort_headers(headers, prefix=f"{SORT_DIR}/")
             table = markdown_table(headers, rich, linked_headers=links)
-            outputs[root / SQUAD_TABLE] = squad_report(table, records, coverage)
-            outputs.update(sorted_reports(root, headers, records, rich, coverage))
-            parts = [MARKER, f"# {TITLE}", f"[Состав полка и призовой зачёт](<{SQUAD_TABLE}>)", SORT_HELP, table, coverage, RULES,
-                     "Для следующего замера добавьте в историю одну строку на игрока и дату. "
-                     "В профиле на сайте возьмите число «Законченные миссии» отдельно для РБ и СБ. "
-                     "В игре это «Миссий завершено» в разделе «Случайные бои». "
-                     "Звание можно указать при первом замере и при его изменении.",
-                     f"[Таблица в CSV](<{TABLE}>) · {source_link}"]
-            if trials:
-                dates = sorted(trials)
-                last = dates[-1]
-                trial_threshold = (0, 0)
-                previous_note = "Это первая проверка."
-                if len(dates) > 1:
-                    previous = dates[-2]
-                    _, previous_records = trial_results(by_day, previous, trials[previous])
-                    trial_threshold = sb_totals(previous_records)
-                    previous_note = f"Предыдущая проверка — {previous:%d.%m.%Y}."
-                trial_headers, trial_records = trial_results(by_day, last, trials[last])
-                trial_plain, trial_rows, (_, trial_count) = result_table(trial_headers, trial_records, trial_threshold)
-                outputs[root / TRIAL_TABLE] = csv_text(trial_headers, trial_plain)
-                parts.extend(["## Проверка алгоритма", markdown_table(trial_headers, trial_rows),
-                              f"{previous_note} Игроков с двумя замерами СБ в текущей проверке — "
-                              f"{trial_count} из {len(trial_records)}. "
-                              "Для пробы укажите дату предыдущего замера игрока в столбце «проверка_от» в истории. "
-                              "Для основного замера оставьте этот столбец пустым.",
-                              f"[Пробная таблица в CSV](<{TRIAL_TABLE}>)"])
-            if completed:
-                parts.extend(["## Отчёты по месяцам", "\n".join(
-                    f"- [{month_name(m)}](reports/{m}.md)" for m in reversed(completed))])
-            outputs[root / "README.md"] = "\n\n".join(parts) + "\n"
+            outputs[root / SQUAD_TABLE] = squad_report(table, records, "")
+            outputs.update(sorted_reports(root, headers, records, rich, ""))
     for path, body in outputs.items():
-        path.parent.mkdir(exist_ok=True)
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(body, encoding="utf-8")
-    if not trials:
-        (root / TRIAL_TABLE).unlink(missing_ok=True)
-    for path in reports.glob("????-??.md"):
-        if path not in outputs and path.read_text(encoding="utf-8").startswith(MARKER + "\n"):
-            path.unlink()
     return True
 
 

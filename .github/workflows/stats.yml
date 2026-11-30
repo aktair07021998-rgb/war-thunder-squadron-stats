@@ -3,8 +3,8 @@ name: Обновить таблицу игроков
 on:
   push:
     paths:
-      - "История замеров.csv"
-      - build_report.py
+      - "Рабочие файлы/История замеров.csv"
+      - "Рабочие файлы/build_report.py"
       - .github/workflows/stats.yml
   workflow_dispatch:
 
@@ -37,9 +37,9 @@ jobs:
             git fetch --no-tags origin "refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
             git reset --hard "origin/$BRANCH"
             if [ "$EVENT_NAME" = workflow_dispatch ]; then
-              python3 build_report.py --publish
+              python3 "Рабочие файлы/build_report.py" --publish
             else
-              python3 build_report.py
+              python3 "Рабочие файлы/build_report.py"
             fi
             git add -A
             if git diff --cached --quiet; then exit 0; fi
