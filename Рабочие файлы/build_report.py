@@ -17,7 +17,7 @@ TABLE = f"{TITLE}.csv"
 SQUAD_TABLE = "Состав полка.md"
 SORT_DIR = "Рабочие файлы/Сортировка"
 # Поля в том же порядке, что и месячные столбцы после ника.
-SORT_FIELDS = ("звание", "кпд-аб", "кпд-рб", "кпд-сб", "рб-первый-замер", "сб-первый-замер", "рб-второй-замер",
+SORT_FIELDS = ("звание", "рб-первый-замер", "сб-первый-замер", "рб-второй-замер",
                "сб-второй-замер", "рб-за-месяц", "сб-за-месяц")
 RANK_ORDER = {"рядовой": 1, "сержант": 2, "офицер": 3, "заместитель": 4,
               "заместитель командира": 4, "командир": 5}
@@ -212,10 +212,8 @@ def format_mean(total, count):
 
 
 def profile_link(nick):
-    encoded = quote(nick, safe="")
-    url = "https://thunderskill.com/en/stat/" + encoded
-    official = "https://warthunder.com/ru/community/userinfo/?nick=" + encoded
-    return f"[{escape_nick(nick)}]({url}) [WT]({official})"
+    url = "https://warthunder.com/ru/community/userinfo/?nick=" + quote(nick, safe="")
+    return f"[{escape_nick(nick)}]({url})"
 
 
 def result_table(headers, records, threshold, link_profiles=False):
@@ -291,63 +289,12 @@ def sort_headers(headers, prefix="", active=None, descending=True):
     return links
 
 
-
-EFF_SOURCE = "Рабочие файлы/КПД.csv"
-EFF_HEADERS = ["КПД АБ", "КПД РБ", "КПД СБ"]
-
-
-def load_efficiency(root):
-    data = {}
-    path = root / EFF_SOURCE
-    if not path.is_file():
-        return data
-    with path.open(encoding="utf-8-sig", newline="") as stream:
-        reader = csv.DictReader(stream)
-        for row in reader:
-            nick = row["игрок"].strip().casefold()
-            if not nick:
-                continue
-            values = []
-            for mode in ("АБ", "РБ", "СБ"):
-                raw = (row.get(mode) or "").strip().replace(",", ".").removesuffix("%")
-                if not raw:
-                    values.append(None)
-                    continue
-                try:
-                    value = Decimal(raw)
-                except ArithmeticError as exc:
-                    raise ValueError(f"Некорректный КПД: {nick}, {mode}") from exc
-                if not value.is_finite() or not 0 <= value <= 100:
-                    raise ValueError(f"КПД вне диапазона 0–100: {nick}, {mode}")
-                values.append(value)
-            data[nick] = values
-    return data
-
-
-def efficiency_cell(value):
-    if value is None:
-        return DASH
-    color = ("purple" if value >= 90 else "blue" if value >= 80 else
-             "green" if value >= 60 else "#C49B19" if value >= 40 else "red")
-    return r"$\color{" + color + "}{" + f"{value:.2f}" + r"\%}$"
-
-
-def add_efficiency(headers, records, rich, data):
-    headers = [*headers[:2], *EFF_HEADERS, *headers[2:]]
-    rows = [[*rich[0][:2], "", "", "", *rich[0][2:]]]
-    for record, row in zip(records, rich[1:-1]):
-        values = data.get(record[0].casefold(), [None] * 3)
-        rows.append([*row[:2], *(efficiency_cell(v) for v in values), *row[2:]])
-    rows.append([*rich[-1][:2], "", "", "", *rich[-1][2:]])
-    return headers, rows
-
-
-def sorted_reports(root, headers, records, rows, coverage, efficiency):
+def sorted_reports(root, headers, records, rows, coverage):
     players = []
-    for (nick, snapshots, rb, sb), row in zip(records, rows[1:-1]):
+    for (_, snapshots, rb, sb), row in zip(records, rows[1:-1]):
         rank, *counters = snapshots
         totals = [None if value == DASH else int(value) for value in counters]
-        values = [RANK_ORDER.get(rank.casefold()), *efficiency.get(nick.casefold(), [None] * 3), *totals, rb, sb]
+        values = [RANK_ORDER.get(rank.casefold()), *totals, rb, sb]
         players.append((values, row))
 
     reports = {}
@@ -393,7 +340,6 @@ def build(root=ROOT, publish=False):
     completed = months[1:]
     displayed = completed[-1] if completed else adjacent(months[0], 1)
     monthly_totals = {}
-    efficiency = load_efficiency(root)
     outputs = {}
     for period in completed or [displayed]:
         start = adjacent(period, -1)
@@ -401,11 +347,10 @@ def build(root=ROOT, publish=False):
         plain, rich, current = result_table(headers, records, monthly_totals.get(start, (0, 0)), link_profiles=True)
         monthly_totals[period] = current
         if period == displayed:
-            headers, rich = add_efficiency(headers, records, rich, efficiency)
             links = sort_headers(headers, prefix=f"{SORT_DIR}/")
             table = markdown_table(headers, rich, linked_headers=links)
             outputs[root / SQUAD_TABLE] = squad_report(table, records, "")
-            outputs.update(sorted_reports(root, headers, records, rich, "", efficiency))
+            outputs.update(sorted_reports(root, headers, records, rich, ""))
     for path, body in outputs.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(body, encoding="utf-8")

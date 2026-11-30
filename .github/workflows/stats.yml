@@ -5,7 +5,6 @@ on:
     paths:
       - "Рабочие файлы/История замеров.csv"
       - "Рабочие файлы/build_report.py"
-      - "Рабочие файлы/КПД.csv"
       - .github/workflows/stats.yml
   workflow_dispatch:
 
