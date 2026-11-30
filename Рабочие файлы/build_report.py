@@ -18,7 +18,7 @@ SQUAD_TABLE = "Состав полка.md"
 SORT_DIR = "Рабочие файлы/Сортировка"
 # Поля в том же порядке, что и месячные столбцы после ника.
 SORT_FIELDS = ("звание", "рб-первый-замер", "сб-первый-замер", "рб-второй-замер",
-               "сб-второй-замер", "рб-за-месяц", "сб-за-месяц")
+               "сб-второй-замер", "рб-за-месяц", "сб-за-месяц", "место-сб", "динамика-места", "доля-сб", "динамика-сб", "серия")
 RANK_ORDER = {"рядовой": 1, "сержант": 2, "офицер": 3, "заместитель": 4,
               "заместитель командира": 4, "командир": 5}
 SQUAD_URL = "https://warthunder.com/ru/community/claninfo/The%20organized%20gang%20of%20beasts"
@@ -276,9 +276,9 @@ def sort_filename(field, descending):
 def sort_headers(headers, prefix="", active=None, descending=True):
     links = []
     # Заголовок ника управляет той же сортировкой, что и итог СБ.
-    for title, field in zip(["Ник", *headers[1:]], (SORT_FIELDS[-1], *SORT_FIELDS)):
+    for title, field in zip(["Ник", *headers[1:]], ("сб-за-месяц", *SORT_FIELDS)):
         arrow = ""
-        next_descending = True
+        next_descending = field != "место-сб"
         if field == active:
             arrow = " ↓" if descending else " ↑"
             next_descending = not descending
@@ -289,12 +289,145 @@ def sort_headers(headers, prefix="", active=None, descending=True):
     return links
 
 
-def sorted_reports(root, headers, records, rows, coverage):
+
+def period_stats(players, months, displayed):
+    periods = sorted(set(months[1:] + [displayed]))
+    result = {}
+    for period in periods:
+        _, records = monthly_results(players, adjacent(period, -1), period)
+        sb = {nick.casefold(): s for nick, _, _, s in records if s is not None}
+        ranks = {nick: 1 + sum(other > val for other in sb.values()) for nick, val in sb.items()}
+        result[period] = (records, sb, ranks, sb_totals(records))
+    return result
+
+
+def analytics_values(nick, rb, sb, period, stats):
+    key = nick.casefold()
+    prev = adjacent(period, -1)
+    old = stats.get(prev)
+    current = stats[period]
+    prior_sb = old[1].get(key) if old else None
+    place = current[2].get(key)
+    prior_place = old[2].get(key) if old else None
+    movement = prior_place - place if place is not None and prior_place is not None else None
+    delta = sb - prior_sb if sb is not None and prior_sb is not None else None
+    share = Decimal(100) * sb / (rb + sb) if rb is not None and sb is not None and rb + sb else None
+    # Серия считается только по последовательным периодам с известной планкой.
+    streak = None
+    p = period
+    while p in stats:
+        before = stats.get(adjacent(p, -1))
+        count = before[3][1] if before else 0
+        score = stats[p][1].get(key)
+        if not count or score is None:
+            break
+        if streak is None:
+            streak = 0
+        if score * count < before[3][0]:
+            break
+        streak += 1
+        p = adjacent(p, -1)
+    return [place, movement, share, delta, streak], prior_sb
+
+
+def signed(value):
+    if value is None:
+        return DASH
+    if value == 0:
+        return "0"
+    color = "green" if value > 0 else "red"
+    return r"$\color{" + color + "}{" + f"{value:+d}" + "}$"
+
+
+def enrich(headers, records, rows, period, stats):
+    headers = [*headers, "Место СБ", "Δ места", "Доля СБ", "Δ СБ", "Серия"]
+    values = {}
+    rich = [[*rows[0], "", "", "", "", ""]]
+    eligible = [(n, s) for n, snap, _, s in records if snap[0] in COMPETING_RANKS and s is not None and s > 0]
+    medals = {}
+    for n, s in eligible:
+        rank = 1 + sum(other > s for _, other in eligible)
+        if rank <= 3:
+            medals[n.casefold()] = ("🥇", "🥈", "🥉")[rank - 1]
+    for (nick, _, rb, sb), row in zip(records, rows[1:-1]):
+        v, prior = analytics_values(nick, rb, sb, period, stats)
+        values[nick.casefold()] = v
+        place, movement, share, delta, streak = v
+        if delta is None:
+            change = DASH
+        elif prior == 0:
+            change = signed(delta)
+        else:
+            percent = Decimal(100) * delta / prior
+            change = signed(delta) + f" ({percent:+.1f}%)"
+        name = medals.get(nick.casefold(), "")
+        rich.append([((name + " ") if name else "") + row[0], *row[1:], cell(place),
+                     signed(movement), DASH if share is None else f"{share:.1f}%", change, cell(streak)])
+    rich.append([*rows[-1], "", "", "", "", ""])
+    return headers, rich, values
+
+
+def overview(stats, displayed):
+    records, sb, ranks, totals = stats[displayed]
+    prev = stats.get(adjacent(displayed, -1))
+    threshold = prev[3] if prev else (0, 0)
+    qualified = sum(v * threshold[1] >= threshold[0] for v in sb.values()) if threshold[1] else None
+    rb = [r for _, _, r, _ in records if r is not None]
+    lines = ["# Аналитика полка", "", f"Период: {month_name(displayed)}", "",
+             "| Показатель | Значение |", "| --- | ---: |",
+             f"| Игроков в учёте | {len(records)} |",
+             f"| Сопоставимые замеры СБ | {len(sb)} / {len(records)} |",
+             f"| Всего СБ (по известным замерам) | {sum(sb.values()) if sb else DASH} |",
+             f"| Всего РБ (по известным замерам) | {sum(rb) if rb else DASH} |",
+             f"| Среднее СБ | {format_mean(*totals)} |",
+             f"| Выполнили планку | {DASH if qualified is None or not sb else f'{qualified}/{len(sb)} ({100*qualified/len(sb):.1f}%)'} |",
+             "", "## Динамика по месяцам", "", "| Месяц | РБ | СБ | Покрытие СБ |", "| --- | ---: | ---: | ---: |"]
+    for p, (rr, ss, _, _) in stats.items():
+        rbp = [r for _, _, r, _ in rr if r is not None]
+        lines.append(f"| {month_name(p)} | {sum(rbp) if rbp else DASH} | {sum(ss.values()) if ss else DASH} | {len(ss)}/{len(rr)} |")
+    # Рост только для одинакового набора игроков с известным результатом в обоих периодах.
+    common = set(sb) & set(prev[1]) if prev else set()
+    base = sum(prev[1][k] for k in common) if common else 0
+    growth = f"{100*(sum(sb[k] for k in common)-base)/base:+.1f}%" if base else DASH
+    lines.extend(["", f"Рост СБ по сопоставимой группе: {growth} (игроков: {len(common)}).",
+                  "", "## График активности СБ", ""])
+    known = [(p, sum(s.values())) for p, (_, s, _, _) in stats.items() if s]
+    maximum = max((n for _, n in known), default=0)
+    if not known:
+        lines.append("Нет двух сопоставимых месячных замеров.")
+    else:
+        for p, n in known:
+            bar = "█" * (max(1, round(24*n/maximum)) if n and maximum else 0)
+            lines.append(f"- {month_name(p)}: {bar} {n}")
+    return "\n".join(lines) + "\n"
+
+
+def roster_history(players):
+    lines = ["# История состава", "", "Фиксируются только подтверждённые наблюдения из основных замеров. Первое появление не означает вступление; отсутствие замера не означает выход. Смена ника автоматически не устанавливается.", "",
+             "| Дата | Игрок | Событие |", "| --- | --- | --- |"]
+    events = []
+    for history in players.values():
+        readings = sorted(history.values(), key=lambda x: x["ник"][0])
+        first = readings[0]["ник"]
+        events.append((first[0], first[1], "Первое наблюдение"))
+        last_rank = None
+        for reading in readings:
+            if "звание" in reading:
+                day, rank = reading["звание"]
+                if last_rank is not None and rank != last_rank:
+                    events.append((day, reading["ник"][1], f"{last_rank} → {rank}"))
+                last_rank = rank
+    for day, nick, event in sorted(events, key=lambda e: (e[0], e[1].casefold()), reverse=True):
+        lines.append(f"| {day:%d.%m.%Y} | {profile_link(nick)} | {escape_nick(event)} |")
+    return "\n".join(lines) + "\n"
+
+
+def sorted_reports(root, headers, records, rows, coverage, extra):
     players = []
-    for (_, snapshots, rb, sb), row in zip(records, rows[1:-1]):
+    for (nick, snapshots, rb, sb), row in zip(records, rows[1:-1]):
         rank, *counters = snapshots
         totals = [None if value == DASH else int(value) for value in counters]
-        values = [RANK_ORDER.get(rank.casefold()), *totals, rb, sb]
+        values = [RANK_ORDER.get(rank.casefold()), *totals, rb, sb, *extra[nick.casefold()]]
         players.append((values, row))
 
     reports = {}
@@ -340,17 +473,19 @@ def build(root=ROOT, publish=False):
     completed = months[1:]
     displayed = completed[-1] if completed else adjacent(months[0], 1)
     monthly_totals = {}
-    outputs = {}
+    stats = period_stats(players, months, displayed)
+    outputs = {root / "Аналитика полка.md": overview(stats, displayed), root / "История состава.md": roster_history(players)}
     for period in completed or [displayed]:
         start = adjacent(period, -1)
         headers, records = monthly_results(players, start, period)
         plain, rich, current = result_table(headers, records, monthly_totals.get(start, (0, 0)), link_profiles=True)
         monthly_totals[period] = current
         if period == displayed:
+            headers, rich, extra = enrich(headers, records, rich, period, stats)
             links = sort_headers(headers, prefix=f"{SORT_DIR}/")
             table = markdown_table(headers, rich, linked_headers=links)
             outputs[root / SQUAD_TABLE] = squad_report(table, records, "")
-            outputs.update(sorted_reports(root, headers, records, rich, ""))
+            outputs.update(sorted_reports(root, headers, records, rich, "", extra))
     for path, body in outputs.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(body, encoding="utf-8")
