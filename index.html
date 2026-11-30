@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Состав полка .3BEPb.</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f6f8fa; --surface:#fff; --ink:#202831; --muted:#526171; --line:#d1d9e0; --link:#0962a6; --band:#eaf1f5; --good:#176d41; --bad:#ae3334; }
+  @media (prefers-color-scheme:dark) { :root { --bg:#11171d; --surface:#182028; --ink:#e4eaf0; --muted:#b2bfca; --line:#364450; --link:#8ac5ff; --band:#223240; --good:#83dc9c; --bad:#ff9e9b; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 "Inter",system-ui,sans-serif; }
+  main { width:min(100%,85rem); margin:auto; padding:clamp(12px,3vw,40px); }
+  h1,h2 { line-height:1.2; } h1 { margin:12px 0 6px; font-size:clamp(1.55rem,4.8vw,2.3rem); } h2 { margin:1.6rem 0 .5rem; font-size:1.25rem; }
+  p { margin:.6rem 0; } a { color:var(--link); } a:focus-visible,button:focus-visible,summary:focus-visible,.scroll:focus-visible { outline:3px solid var(--link); outline-offset:2px; }
+  .source { display:inline-block; margin-bottom:8px; font-size:.9rem; } details { color:var(--muted); margin:.8rem 0; } summary { cursor:pointer; font-weight:600; color:var(--ink); }
+  .scroll { overflow-x:auto; border-radius:8px; border:1px solid var(--line); margin:1rem 0; background:var(--surface); }
+  table { width:100%; border-collapse:collapse; font-size:.91rem; font-variant-numeric:tabular-nums; }
+  th,td { padding:.52rem .68rem; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th:first-child,td:first-child,th:nth-child(2),td:nth-child(2) { text-align:left; }
+  thead,tfoot,.benchmark { background:var(--band); } th button { border:0; background:none; color:var(--link); font:inherit; font-weight:650; padding:.35rem .1rem; cursor:pointer; text-decoration:underline; text-underline-offset:.18em; }
+  th button[aria-pressed="true"] { color:var(--ink); } .sb-more { color:var(--good); font-weight:650; } .rb-more { color:var(--bad); font-weight:650; }
+  .benchmark th,tfoot th { text-align:left; } .reset { font:inherit; background:none; color:var(--link); border:0; padding:.3rem 0; text-decoration:underline; cursor:pointer; }
+  .sr { position:absolute; width:1px; height:1px; margin:-1px; padding:0; clip-path:inset(50%); overflow:hidden; white-space:nowrap; }
+</style>
+</head>
+<body>
+<main>
+<a class="source" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md">Состав на GitHub</a>
+<noscript>Откройте состав по ссылке выше или включите JavaScript для сортировки.</noscript>
+<p id="loading" role="status">Загружаем состав полка…</p>
+<div id="report"></div>
+<p id="announcement" class="sr" aria-live="polite"></p>
+</main>
+<script>
+"use strict";
+const repo = "aktair07021998-rgb/war-thunder-squadron-stats";
+const rosterPath = encodeURIComponent("Состав полка.md");
+const allowedTags = new Set("div h1 h2 p a ul ol li details summary strong span table thead tbody tfoot tr th td".split(" "));
+const allowedHosts = new Set(["github.com", "warthunder.com", location.hostname]);
+
+// Копируем только разметку отчёта и нужные ей атрибуты. Имена игроков остаются текстом.
+function copyReport(node) {
+  if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.textContent);
+  if (node.nodeType !== Node.ELEMENT_NODE || !allowedTags.has(node.localName) || node.hasAttribute("data-web-link")) return null;
+  const copy = document.createElement(node.localName);
+  for (const key of ["class","scope","colspan","data-sort","data-value","aria-label"]) {
+    if (node.hasAttribute(key)) copy.setAttribute(key,node.getAttribute(key));
+  }
+  if (node.localName === "a" && node.hasAttribute("href")) {
+    const url = new URL(node.getAttribute("href"), location.href);
+    if (url.protocol === "https:" && allowedHosts.has(url.hostname)) copy.href = url.href;
+  }
+  for (const child of node.childNodes) {
+    const next = copyReport(child);
+    if (next) copy.append(next);
+  }
+  return copy;
+}
+
+function enableSort(table) {
+  const head = Array.from(table.tHead.rows[0].cells);
+  const body = table.tBodies[0];
+  const original = Array.from(body.rows);
+  const buttons = [];
+  const notice = document.getElementById("announcement");
+  const reset = document.createElement("button");
+  reset.type = "button";
+  reset.className = "reset";
+  reset.textContent = "Сбросить сортировку";
+  const scroll = document.createElement("div");
+  scroll.className = "scroll";
+  scroll.tabIndex = 0;
+  scroll.setAttribute("role","region");
+  scroll.setAttribute("aria-label","Состав полка");
+  table.replaceWith(scroll);
+  scroll.append(table);
+  scroll.before(reset);
+  let active = "", direction = "";
+  function show(key, dir, updateUrl) {
+    const index = head.findIndex(th => th.dataset.sort === key);
+    active = index < 0 ? "" : key;
+    direction = dir === "asc" ? "asc" : "desc";
+    const rows = original.slice();
+    if (active) {
+      rows.sort((a,b) => {
+        const x = a.cells[index].getAttribute("data-value");
+        const y = b.cells[index].getAttribute("data-value");
+        if (x === null || y === null) return Number(x === null) - Number(y === null);
+        return direction === "desc" ? Number(y) - Number(x) : Number(x) - Number(y);
+      });
+    }
+    body.replaceChildren(...rows);
+    for (const [i,button] of buttons.entries()) {
+      const selected = head[i].dataset.sort === active;
+      button.textContent = button.dataset.label + (selected ? (direction === "desc" ? " ↓" : " ↑") : "");
+      button.setAttribute("aria-pressed",String(selected));
+      if (i === index) head[i].setAttribute("aria-sort",direction === "desc" ? "descending" : "ascending");
+      else head[i].removeAttribute("aria-sort");
+    }
+    reset.hidden = !active;
+    notice.textContent = active ? buttons[index].dataset.label + (direction === "desc" ? " по убыванию" : " по возрастанию") : "Игроки по алфавиту";
+    if (updateUrl) {
+      const url = new URL(location.href);
+      if (active) { url.searchParams.set("sort",active); url.searchParams.set("dir",direction); }
+      else { url.searchParams.delete("sort"); url.searchParams.delete("dir"); }
+      history.pushState(null,"",url);
+    }
+  }
+  for (const th of head) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.label = th.textContent.trim();
+    button.addEventListener("click", () => show(th.dataset.sort, active === th.dataset.sort && direction === "desc" ? "asc" : "desc", true));
+    th.replaceChildren(button);
+    buttons.push(button);
+  }
+  const fromUrl = () => {
+    const query = new URLSearchParams(location.search);
+    show(query.get("sort"),query.get("dir"),false);
+  };
+  reset.addEventListener("click", () => show(null,null,true));
+  window.addEventListener("popstate",fromUrl);
+  fromUrl();
+}
+
+async function fetchRoster() {
+  const raw = "https://raw.githubusercontent.com/" + repo + "/refs/heads/main/" + rosterPath;
+  try {
+    const response = await fetch(raw,{cache:"no-cache"});
+    if (response.ok) return await response.text();
+  } catch { /* При ошибке сети пробуем публичный API GitHub. */ }
+  const fallback = await fetch("https://api.github.com/repos/" + repo + "/contents/" + rosterPath + "?ref=main",
+                               {headers:{Accept:"application/vnd.github.raw+json"},cache:"no-cache"});
+  if (!fallback.ok) throw Error("Не удалось получить состав");
+  return await fallback.text();
+}
+
+async function start() {
+  const loading = document.getElementById("loading");
+  try {
+    const doc = new DOMParser().parseFromString(await fetchRoster(),"text/html");
+    const report = doc.querySelector("[data-squad-report]");
+    if (!report || !report.querySelector("table")) throw Error("Нет таблицы состава");
+    const view = copyReport(report);
+    document.getElementById("report").append(view);
+    enableSort(view.querySelector("table"));
+    loading.remove();
+  } catch {
+    loading.textContent = "Сейчас не удалось загрузить состав. Он доступен на GitHub по ссылке выше.";
+  }
+}
+start();
+</script>
+</body>
+</html>
