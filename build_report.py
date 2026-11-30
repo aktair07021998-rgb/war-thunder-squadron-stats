@@ -8,11 +8,15 @@ import re
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
+from urllib.parse import quote
 
 
 ROOT = Path(__file__).resolve().parent
 TITLE = "Таблица игроков"
 TABLE = f"{TITLE}.csv"
+SQUAD_TABLE = "Состав полка.md"
+SQUAD_URL = "https://warthunder.com/ru/community/claninfo/The%20organized%20gang%20of%20beasts"
+COMPETING_RANKS = {"Рядовой", "Сержант"}
 TRIAL_TABLE = "Проверка таблицы.csv"
 SOURCE = "История замеров.csv"
 MARKER = f"<!-- Сформировано по файлу «{SOURCE}». -->"
@@ -57,7 +61,8 @@ def load_history(path):
                     raise ValueError("лишний столбец")
                 month, day, nick, rb, sb = ((row[name] or "").strip() for name in FIELDS)
                 trial_from = (row.get("проверка_от") or "").strip()
-                if not any((month, day, nick, rb, sb, trial_from)):
+                rank = (row.get("звание") or "").strip()
+                if not any((month, day, nick, rb, sb, trial_from, rank)):
                     continue
                 if not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", month):
                     raise ValueError("укажите отчётный месяц в формате ГГГГ-ММ")
@@ -69,6 +74,10 @@ def load_history(path):
                 if taken in daily:
                     raise ValueError(f"повтор снимка игрока {nick} за {day}")
                 reading = {"ник": (taken, nick)}
+                if rank:
+                    if any(ord(c) < 32 for c in rank):
+                        raise ValueError("укажите звание в одну строку")
+                    reading["звание"] = (taken, rank)
                 for mode, raw in zip(MODES, (rb, sb)):
                     if not raw:
                         continue
@@ -147,7 +156,7 @@ def player_result(nick, before, after, snapshots):
 
 
 def monthly_results(players, start, end):
-    headers = ["Игрок"]
+    headers = ["Игрок", "Звание"]
     for period, label in ((start, "Первый замер"), (end, "Второй замер")):
         headers.extend(column_title(players, period, mode, label) for mode in MODES)
     headers.extend(f"{mode} за месяц" for mode in MODES)
@@ -158,8 +167,12 @@ def monthly_results(players, start, end):
         if not known:
             continue
         nick = history[max(known)]["ник"][1]
+        ranks = (history[month]["звание"] for month in known if "звание" in history[month])
+        rank = max(ranks, default=(None, DASH))[1]
         before, after = history.get(start, {}), history.get(end, {})
-        records.append(player_result(nick, before, after, snapshot_cells(before) + snapshot_cells(after)))
+        snapshots = [rank, *snapshot_cells(before), *snapshot_cells(after)]
+        records.append(player_result(nick, before, after, snapshots))
+    records.sort(key=lambda record: record[0].casefold())
     return headers, records
 
 
@@ -192,7 +205,12 @@ def format_mean(total, count):
     return f"{Decimal(total) / count:.2f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
-def result_table(headers, records, threshold):
+def profile_link(nick):
+    url = "https://warthunder.com/ru/community/userinfo/?nick=" + quote(nick, safe="")
+    return f"[{escape_nick(nick)}]({url})"
+
+
+def result_table(headers, records, threshold, link_profiles=False):
     previous_total, previous_count = threshold
     current = sb_totals(records)
     space = [""] * (len(headers) - 2)
@@ -206,7 +224,8 @@ def result_table(headers, records, threshold):
             badge = "🟢 " if sb * previous_count >= previous_total else "🔴 "
         base = [*snapshots, cell(rb)]
         plain.append([badge + nick, *base, mode_result(rb, sb, False)])
-        rich.append([badge + escape_nick(nick), *base, mode_result(rb, sb, True)])
+        name = profile_link(nick) if link_profiles else escape_nick(nick)
+        rich.append([badge + name, *(escape_nick(s) for s in base), mode_result(rb, sb, True)])
     next_row = ["Среднее СБ для следующего замера", *space, format_mean(*current)]
     plain.append(next_row)
     rich.append(next_row)
@@ -223,8 +242,38 @@ def csv_text(headers, rows):
 def markdown_table(headers, rows):
     def line(items):
         return "| " + " | ".join(items) + " |"
-    return "\n".join([line(headers), line(["---", *["---:"] * (len(headers) - 1)]),
+    alignment = ["---" if h in ("Игрок", "Звание") else "---:" for h in headers]
+    return "\n".join([line(headers), line(alignment),
                       *(line(row) for row in rows)])
+
+
+PRIZES = ("Призовые места определяем по числу СБ за месяц среди рядовых и сержантов. "
+          "Первое место — 7 дней премиум-аккаунта, второе — 3 дня, третье — 1 день. "
+          "Командир, заместитель и офицеры вне конкурса.")
+
+
+def squad_report(table, records, coverage):
+    eligible = [(nick, sb) for nick, snapshots, _, sb in records if snapshots[0] in COMPETING_RANKS]
+    parts = [MARKER, "# Состав полка .3BEPb.",
+             f"Игроков в таблице — {len(records)}. В призовом зачёте — {len(eligible)}. "
+             f"[Состав на сайте War Thunder]({SQUAD_URL})",
+             "РБ — реалистичные бои, СБ — симуляторные. В столбцах с датами указаны "
+             "накопительные счётчики, в последних двух — число боёв между замерами.",
+             table, coverage, "## Призовой зачёт по СБ", PRIZES]
+    scores = sorted(((nick, sb) for nick, sb in eligible if sb is not None and sb > 0),
+                    key=lambda item: (-item[1], item[0].casefold()))
+    if scores:
+        # На границе призовых мест показываем всех с равным результатом.
+        cutoff = scores[:3][-1][1]
+        leaders = [[profile_link(nick), str(sb)] for nick, sb in scores if sb >= cutoff]
+        parts.append(markdown_table(["Игрок", "СБ за месяц"], leaders))
+    elif any(sb is not None for _, sb in eligible):
+        parts.append("У участников конкурса с двумя замерами за месяц пока 0 СБ.")
+    else:
+        parts.append("Зачёт появится, когда у участников будут два месячных замера СБ.")
+    parts.append(f"[Правила подсчёта](README.md#правила-подсчёта) · [Таблица в CSV](<{TABLE}>) "
+                 f"· [История замеров](<{SOURCE}>)")
+    return "\n\n".join(parts) + "\n"
 
 
 RULES = """## Правила подсчёта
@@ -233,7 +282,8 @@ RULES = """## Правила подсчёта
 2. **Планка в первой строке** — среднее число боёв СБ на игрока за предыдущий календарный месяц. В тестовой таблице берём среднее из предыдущей проверки. Одна планка действует для всех игроков текущего периода.
 3. **У ника** ставим 🟢, если игрок достиг планки в СБ или превысил её, и 🔴, если сыграл меньше. Пока прошлое среднее или личный результат неизвестны, показываем ник без отметки.
 4. **Среднее в последней строке** считаем по игрокам с двумя сопоставимыми замерами СБ. Делим сумму сыгранных ими боёв СБ за текущий период на число таких игроков, включая тех, у кого прирост равен нулю. Это планка следующего периода. При сравнении используем точное значение до округления.
-5. **Цифра СБ** зелёная, если игрок сыграл больше в СБ, и красная, если больше в РБ. При равенстве цвет нейтральный. В скобках указан перевес в боях."""
+5. **Цифра СБ** зелёная, если игрок сыграл больше в СБ, и красная, если больше в РБ. При равенстве цвет нейтральный. В скобках указан перевес в боях.
+6. """ + PRIZES
 
 
 def build(root=ROOT, publish=False):
@@ -252,7 +302,7 @@ def build(root=ROOT, publish=False):
     for period in completed or [displayed]:
         start = adjacent(period, -1) if period else None
         headers, records = monthly_results(players, start, period)
-        plain, rich, current = result_table(headers, records, monthly_totals.get(start, (0, 0)))
+        plain, rich, current = result_table(headers, records, monthly_totals.get(start, (0, 0)), link_profiles=True)
         monthly_totals[period] = current
         _, count = current
         table = markdown_table(headers, rich)
@@ -265,9 +315,12 @@ def build(root=ROOT, publish=False):
             outputs[reports / f"{period}.md"] = "\n\n".join(parts) + "\n"
         if period == displayed:
             outputs[root / TABLE] = csv_text(headers, plain)
-            parts = [MARKER, f"# {TITLE}", table, coverage, RULES,
+            outputs[root / SQUAD_TABLE] = squad_report(table, records, coverage)
+            parts = [MARKER, f"# {TITLE}", f"[Состав полка и призовой зачёт](<{SQUAD_TABLE}>)", table, coverage, RULES,
                      "Для следующего замера добавьте в историю одну строку на игрока и дату. "
-                     "На вкладках РБ и СБ возьмите счётчик «Миссий завершено» из раздела «Случайные бои».",
+                     "В профиле на сайте возьмите число «Законченные миссии» отдельно для РБ и СБ. "
+                     "В игре это «Миссий завершено» в разделе «Случайные бои». "
+                     "Звание можно указать при первом замере и при его изменении.",
                      f"[Таблица в CSV](<{TABLE}>) · {source_link}"]
             if trials:
                 dates = sorted(trials)
