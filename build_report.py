@@ -15,6 +15,12 @@ ROOT = Path(__file__).resolve().parent
 TITLE = "Таблица игроков"
 TABLE = f"{TITLE}.csv"
 SQUAD_TABLE = "Состав полка.md"
+SORT_DIR = "Сортировка"
+# Поля в том же порядке, что и месячные столбцы после ника.
+SORT_FIELDS = ("звание", "рб-первый-замер", "сб-первый-замер", "рб-второй-замер",
+               "сб-второй-замер", "рб-за-месяц", "сб-за-месяц")
+RANK_ORDER = {"рядовой": 1, "сержант": 2, "офицер": 3, "заместитель": 4,
+              "заместитель командира": 4, "командир": 5}
 SQUAD_URL = "https://warthunder.com/ru/community/claninfo/The%20organized%20gang%20of%20beasts"
 COMPETING_RANKS = {"Рядовой", "Сержант"}
 TRIAL_TABLE = "Проверка таблицы.csv"
@@ -239,12 +245,66 @@ def csv_text(headers, rows):
     return out.getvalue()
 
 
-def markdown_table(headers, rows):
+def markdown_table(headers, rows, *, linked_headers=None):
     def line(items):
         return "| " + " | ".join(items) + " |"
     alignment = ["---" if h in ("Игрок", "Звание") else "---:" for h in headers]
-    return "\n".join([line(headers), line(alignment),
+    return "\n".join([line(linked_headers or headers), line(alignment),
                       *(line(row) for row in rows)])
+
+
+SORT_HELP = """Нажмите на заголовок столбца. Нажмите ещё раз, чтобы развернуть порядок.
+
+<details>
+<summary>Как работает сортировка</summary>
+
+- **Звание** ставит командира первым. За ним идут заместитель командира, офицеры, сержанты и рядовые. При повторном нажатии рядовые будут сверху.
+- **Ник** и **СБ за месяц** включают одну сортировку — по числу симуляторных боёв за месяц. При порядке ↓ сверху игрок с наибольшим числом СБ. 🟢 у ника означает, что игрок достиг планки прошлого месяца или превысил её, 🔴 — сыграл меньше. Сам ник открывает профиль игрока.
+- **РБ и СБ с датой или названием месяца** сортируют накопительные счётчики на момент замера. **РБ за месяц** и **СБ за месяц** сортируют прирост между двумя замерами. Стрелка ↓ означает «сначала больше», ↑ — «сначала меньше».
+- При равенстве ники идут по алфавиту. Ноль участвует в сортировке, а прочерк всегда остаётся внизу списка игроков. Планка закреплена в первой строке, среднее за текущий месяц — в последней.
+
+</details>"""
+
+
+def sort_filename(field, descending):
+    order = "убывание" if descending else "возрастание"
+    return f"{field}-{order}.md"
+
+
+def sort_headers(headers, prefix="", active=None, descending=True):
+    links = []
+    # Заголовок ника управляет той же сортировкой, что и итог СБ.
+    for title, field in zip(["Ник", *headers[1:]], (SORT_FIELDS[-1], *SORT_FIELDS)):
+        arrow = ""
+        next_descending = True
+        if field == active:
+            arrow = " ↓" if descending else " ↑"
+            next_descending = not descending
+        target = sort_filename(field, next_descending)
+        links.append(f"[{title}{arrow}](<{prefix}{target}#игроки>)")
+    return links
+
+
+def sorted_reports(root, headers, records, rows, coverage):
+    players = []
+    for (_, snapshots, rb, sb), row in zip(records, rows[1:-1]):
+        rank, *counters = snapshots
+        totals = [None if value == DASH else int(value) for value in counters]
+        values = [RANK_ORDER.get(rank.casefold()), *totals, rb, sb]
+        players.append((values, row))
+
+    reports = {}
+    for index, field in enumerate(SORT_FIELDS):
+        # Исходный список уже отсортирован по никам. При равенстве сохраняем этот порядок.
+        known = [(values[index], row) for values, row in players if values[index] is not None]
+        missing = [row for values, row in players if values[index] is None]
+        for descending in (True, False):
+            ordered = [row for _, row in sorted(known, key=lambda entry: entry[0], reverse=descending)]
+            links = sort_headers(headers, active=field, descending=descending)
+            table = markdown_table(headers, [rows[0], *ordered, *missing, rows[-1]], linked_headers=links)
+            path = root / SORT_DIR / sort_filename(field, descending)
+            reports[path] = squad_report(table, records, coverage, root_prefix="../")
+    return reports
 
 
 PRIZES = ("Призовые места определяем по числу СБ за месяц среди рядовых и сержантов. "
@@ -252,14 +312,17 @@ PRIZES = ("Призовые места определяем по числу СБ
           "Командир, заместитель и офицеры вне конкурса.")
 
 
-def squad_report(table, records, coverage):
+def squad_report(table, records, coverage, root_prefix=""):
     eligible = [(nick, sb) for nick, snapshots, _, sb in records if snapshots[0] in COMPETING_RANKS]
+    guide = SORT_HELP
+    if root_prefix:
+        guide += f"\n\n[Сбросить сортировку](<{root_prefix}{SQUAD_TABLE}#игроки>)"
     parts = [MARKER, "# Состав полка .3BEPb.",
              f"Игроков в таблице — {len(records)}. В призовом зачёте — {len(eligible)}. "
              f"[Состав на сайте War Thunder]({SQUAD_URL})",
              "РБ — реалистичные бои, СБ — симуляторные. В столбцах с датами указаны "
              "накопительные счётчики, в последних двух — число боёв между замерами.",
-             table, coverage, "## Призовой зачёт по СБ", PRIZES]
+             coverage, "## Игроки", guide, table, "## Призовой зачёт по СБ", PRIZES]
     scores = sorted(((nick, sb) for nick, sb in eligible if sb is not None and sb > 0),
                     key=lambda item: (-item[1], item[0].casefold()))
     if scores:
@@ -271,8 +334,8 @@ def squad_report(table, records, coverage):
         parts.append("У участников конкурса с двумя замерами за месяц пока 0 СБ.")
     else:
         parts.append("Зачёт появится, когда у участников будут два месячных замера СБ.")
-    parts.append(f"[Правила подсчёта](README.md#правила-подсчёта) · [Таблица в CSV](<{TABLE}>) "
-                 f"· [История замеров](<{SOURCE}>)")
+    parts.append(f"[Правила подсчёта]({root_prefix}README.md#правила-подсчёта) · "
+                 f"[Таблица в CSV](<{root_prefix}{TABLE}>) · [История замеров](<{root_prefix}{SOURCE}>)")
     return "\n\n".join(parts) + "\n"
 
 
@@ -315,8 +378,11 @@ def build(root=ROOT, publish=False):
             outputs[reports / f"{period}.md"] = "\n\n".join(parts) + "\n"
         if period == displayed:
             outputs[root / TABLE] = csv_text(headers, plain)
+            links = sort_headers(headers, prefix=f"{SORT_DIR}/")
+            table = markdown_table(headers, rich, linked_headers=links)
             outputs[root / SQUAD_TABLE] = squad_report(table, records, coverage)
-            parts = [MARKER, f"# {TITLE}", f"[Состав полка и призовой зачёт](<{SQUAD_TABLE}>)", table, coverage, RULES,
+            outputs.update(sorted_reports(root, headers, records, rich, coverage))
+            parts = [MARKER, f"# {TITLE}", f"[Состав полка и призовой зачёт](<{SQUAD_TABLE}>)", SORT_HELP, table, coverage, RULES,
                      "Для следующего замера добавьте в историю одну строку на игрока и дату. "
                      "В профиле на сайте возьмите число «Законченные миссии» отдельно для РБ и СБ. "
                      "В игре это «Миссий завершено» в разделе «Случайные бои». "
@@ -345,9 +411,8 @@ def build(root=ROOT, publish=False):
                 parts.extend(["## Отчёты по месяцам", "\n".join(
                     f"- [{month_name(m)}](reports/{m}.md)" for m in reversed(completed))])
             outputs[root / "README.md"] = "\n\n".join(parts) + "\n"
-    if completed:
-        reports.mkdir(exist_ok=True)
     for path, body in outputs.items():
+        path.parent.mkdir(exist_ok=True)
         path.write_text(body, encoding="utf-8")
     if not trials:
         (root / TRIAL_TABLE).unlink(missing_ok=True)
