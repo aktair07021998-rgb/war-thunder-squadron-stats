@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TITLE = "Таблица игроков"
 TABLE = f"{TITLE}.csv"
 SQUAD_TABLE = "Состав полка.md"
+MOBILE_VIEW = "https://aktair07021998-rgb.github.io/war-thunder-squadron-stats/?layout=compact"
 SORT_DIR = "Рабочие файлы/Сортировка"
 # Поля в том же порядке, что и месячные столбцы после ника.
 SORT_FIELDS = ("звание", "рб-первый-замер", "сб-первый-замер", "рб-второй-замер",
@@ -258,7 +259,7 @@ SORT_HELP = """Нажмите на название столбца. Нажмит
 <details>
 <summary>Как работает сортировка</summary>
 
-На телефоне проведите по таблице влево, чтобы увидеть столбцы справа.
+На телефоне откройте «Вид для телефона» над таблицей. РБ и СБ каждого игрока показаны друг под другом. Порядок игроков можно выбрать в списке «Сортировка».
 
 - **Звание** ставит командира первым. За ним идут заместитель командира, офицеры, сержанты и рядовые. При повторном нажатии рядовые будут сверху.
 - **Ник** и **СБ за месяц** включают одну сортировку — по числу симуляторных боёв за месяц. При порядке ↓ сверху игрок с наибольшим числом СБ. 🟢 у ника означает, что игрок достиг планки прошлого месяца или превысил её, 🔴 — сыграл меньше. Сам ник открывает профиль игрока.
@@ -273,6 +274,17 @@ def sort_filename(field, descending):
     return f"{field}-{order}.md"
 
 
+def compact_heading(title):
+    # Полная подпись также доступна в подсказке ссылки.
+    if title.endswith((" РБ", " СБ")) and title.count(".") == 2:
+        day, month, year = title[:-3].split(".")
+        return f"{day}.{month}.{year[-2:]}<br>{title[-2:]}"
+    if title in ("РБ за месяц", "СБ за месяц"):
+        return title.replace(" за ", "<br>за ")
+    first, space, last = title.rpartition(" ")
+    return f"{first}<br>{last}" if space else title
+
+
 def sort_headers(headers, prefix="", active=None, descending=True):
     links = []
     # Заголовок ника управляет той же сортировкой, что и итог СБ.
@@ -283,9 +295,8 @@ def sort_headers(headers, prefix="", active=None, descending=True):
             arrow = " ↓" if descending else " ↑"
             next_descending = not descending
         target = sort_filename(field, next_descending)
-        # Цельная надпись сохраняет область нажатия при узкой ширине столбца.
-        label = (title + arrow).replace(" ", "\u00a0")
-        links.append(f"[{label}](<{prefix}{target}#игроки>)")
+        label = compact_heading(title) + arrow.replace(" ", "&nbsp;")
+        links.append(f'[{label}](<{prefix}{target}#игроки> "{title}")')
     return links
 
 
@@ -307,7 +318,7 @@ def sorted_reports(root, headers, records, rows, coverage):
             links = sort_headers(headers, active=field, descending=descending)
             table = markdown_table(headers, [rows[0], *ordered, *missing, rows[-1]], linked_headers=links)
             path = root / SORT_DIR / sort_filename(field, descending)
-            reports[path] = squad_report(table, records, coverage, root_prefix="../")
+            reports[path] = squad_report(table, order=path.stem)
     return reports
 
 
@@ -316,8 +327,11 @@ PRIZES = ("Призовые места определяем по числу СБ
           "Командир, заместитель и офицеры вне конкурса.")
 
 
-def squad_report(table, records, coverage, root_prefix=""):
-    return "# Игроки\n\n" + table + "\n"
+def squad_report(table, order=None):
+    url = MOBILE_VIEW
+    if order:
+        url += "&order=" + quote(order, safe="")
+    return f"# Игроки\n\n[Вид для телефона]({url})\n\n{table}\n"
 
 
 RULES = """## Правила подсчёта
@@ -349,7 +363,7 @@ def build(root=ROOT, publish=False):
         if period == displayed:
             links = sort_headers(headers, prefix=f"{SORT_DIR}/")
             table = markdown_table(headers, rich, linked_headers=links)
-            outputs[root / SQUAD_TABLE] = squad_report(table, records, "")
+            outputs[root / SQUAD_TABLE] = squad_report(table)
             outputs.update(sorted_reports(root, headers, records, rich, ""))
     for path, body in outputs.items():
         path.parent.mkdir(parents=True, exist_ok=True)
