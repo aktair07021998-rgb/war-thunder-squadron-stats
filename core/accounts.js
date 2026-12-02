@@ -1,0 +1,60 @@
+// Account System 0.1. No passwords are saved in the browser or repository.
+// Only the public project URL and publishable key belong here.
+const AccountsCore=(()=>{
+  const config=Object.freeze({url:"",key:""}); // Set after provisioning a dedicated test Supabase project.
+  const sessionKey="3bepb-account-session-v1", prefix="3bepb-preferences-v1:";
+  const keys=["layout","order","sort","dir","q","rank-filter","new-only","density","activity","focus","show"];
+  const nickPattern=/^[a-z0-9_-]{3,24}$/i;
+  function normalizeNick(raw){const n=String(raw).trim().toLowerCase();if(!nickPattern.test(n))throw Error("Ник: 3–24 символа (латиница, цифры, _ и -).");return n;}
+  function alias(raw){return normalizeNick(raw)+"@accounts.example.com";}
+  function read(k){try{return JSON.parse(localStorage.getItem(k)||"null");}catch{return null;}}
+  function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{return false;}}
+  function remove(k){try{localStorage.removeItem(k);}catch{}}
+  function validSession(s){return !!(s&&typeof s.id==="string"&&/^[0-9a-f-]{36}$/i.test(s.id)&&nickPattern.test(s.nick)&&typeof s.access==="string"&&typeof s.refresh==="string"&&Number.isFinite(s.expires));}
+  let session=read(sessionKey);if(!validSession(session))session=null;
+  function scope(){return prefix+(session?session.id:"guest");}
+  function preferences(){const x=read(scope());return x&&typeof x==="object"&&!Array.isArray(x)?x:{};}
+  function mergePrefs(p){return write(scope(),{...preferences(),...p});}
+  function pick(url){const out={};for(const k of keys){const v=url.searchParams.get(k);if(v!==null&&v.length<=200)out[k]=v;}return out;}
+  function restoreUrl(){const u=new URL(location.href),saved=preferences().url;
+    if(!keys.some(k=>u.searchParams.has(k))&&saved&&typeof saved==="object"){
+      for(const k of keys)if(typeof saved[k]==="string"&&saved[k].length<=200)u.searchParams.set(k,saved[k]);
+      if(u.href!==location.href)history.replaceState(null,"",u);
+    }
+    return new URLSearchParams(location.search);
+  }
+  function saveUrl(url=new URL(location.href)){return mergePrefs({url:pick(url)});}
+  function getModules(){const p=preferences();if(p.modules&&typeof p.modules==="object")return JSON.stringify(p.modules);if(!session){try{return localStorage.getItem("3bepb-modules-v1");}catch{}}return null;}
+  function setModules(modules){return mergePrefs({modules});}
+  function ready(){return /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(config.url)&&/^sb_publishable_[A-Za-z0-9_-]+$/.test(config.key);}
+  async function request(path,body,access){
+    if(!ready())throw Error("Сервер аккаунтов пока не подключён.");
+    const r=await fetch(config.url+"/auth/v1/"+path,{method:"POST",headers:{"Content-Type":"application/json","apikey":config.key,...(access?{Authorization:"Bearer "+access}:{})},body:JSON.stringify(body),cache:"no-store"});
+    const data=await r.json().catch(()=>({}));if(!r.ok){const e=Error("Не удалось выполнить операцию. Проверьте ник, пароль или попробуйте позже.");e.status=r.status;throw e;}return data;
+  }
+  function fromResponse(d,nick){const next={id:d.user?.id,nick,access:d.access_token,refresh:d.refresh_token,expires:Date.now()+Number(d.expires_in)*1000};if(!validSession(next)||d.user?.email?.toLowerCase()!==alias(nick))throw Error("Сервер не выдал сессию. Проверьте конфигурацию регистрации.");return next;}
+  function store(s){if(!write(sessionKey,s))throw Error("Хранилище недоступно: вход не сохранён.");session=s;}
+  function reloadClean(){const u=new URL(location.href);for(const k of keys)u.searchParams.delete(k);u.hash="";location.replace(u.href);}
+  async function authenticate(raw,password,signup){const nick=normalizeNick(raw);if(typeof password!=="string"||password.length<10||password.length>72)throw Error("Пароль должен содержать 10–72 символа.");const d=await request(signup?"signup":"token?grant_type=password",{email:alias(nick),password});store(fromResponse(d,nick));reloadClean();}
+  let refreshJob=null;
+  async function refresh(){if(!session||!ready()||session.expires>Date.now()+120000)return;if(refreshJob)return refreshJob;
+    const previous=session;
+    refreshJob=(async()=>{try{const d=await request("token?grant_type=refresh_token",{refresh_token:previous.refresh});if(session!==previous)return;const next=fromResponse(d,previous.nick);if(next.id!==previous.id)throw Error("Некорректная сессия.");store(next);}catch(e){if(session===previous&&(e.status===400||e.status===401||e.status===403)){remove(sessionKey);session=null;reloadClean();}}finally{refreshJob=null;}})();return refreshJob;
+  }
+  async function logout(){const s=session;if(s&&ready()){try{await request("logout?scope=local",{},s.access);}catch{}}remove(sessionKey);session=null;reloadClean();}
+  function init(){
+    const form=document.getElementById("account-form"), status=document.getElementById("account-status"), out=document.getElementById("account-logout"), nick=document.getElementById("account-nick"), password=document.getElementById("account-password"), register=document.getElementById("account-register"), login=document.getElementById("account-login");
+    form.hidden=!!session;out.hidden=!session;
+    status.textContent=session?"Локальный профиль: "+session.nick:"Гостевой режим · настройки сохраняются на этом устройстве.";
+    if(!ready()){login.disabled=true;register.disabled=true;status.textContent+=" Сервер аккаунтов ещё не подключён.";}
+    let busy=false;
+    form.addEventListener("submit",async e=>{e.preventDefault();if(busy)return;busy=true;login.disabled=register.disabled=true;try{await authenticate(nick.value,password.value,e.submitter===register);}catch(err){status.textContent=err.message;}finally{password.value="";busy=false;login.disabled=register.disabled=!ready();}});
+    out.addEventListener("click",async()=>{out.disabled=true;await logout();});
+    window.addEventListener("online",refresh);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
+    window.addEventListener("storage",e=>{if(e.key===sessionKey){const next=read(sessionKey);if((validSession(next)?next.id:null)!==(session?.id||null))reloadClean();else if(validSession(next))session=next;}});
+    document.addEventListener("click",e=>{if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const a=e.target.closest?.("a[href]");if(!a||a.target&&a.target!=="_self")return;const u=new URL(a.href);if(u.origin===location.origin&&u.pathname===location.pathname&&u.search!==location.search)saveUrl(u);});
+    saveUrl();refresh();
+  }
+  return Object.freeze({normalizeNick,alias,pick,restoreUrl,saveUrl,getModules,setModules,init});
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=AccountsCore;

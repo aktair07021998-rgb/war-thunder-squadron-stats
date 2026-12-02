@@ -1,16 +1,16 @@
 name: Build Engine 2.0 - candidate
 on:
   push:
-    branches: [system-core-development]
+    branches: [system-core-development, accounts-development]
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: system-core-development
+  group: candidate-${{ github.ref_name }}
   cancel-in-progress: false
 jobs:
   build:
-    if: github.ref_name == 'system-core-development'
+    if: github.ref_name == 'system-core-development' || github.ref_name == 'accounts-development'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -24,6 +24,7 @@ jobs:
           git fetch origin main
           git show 'FETCH_HEAD:Состав полка.md' > /tmp/real-report.md
           node core/test_system.cjs /tmp/real-report.md
+          if [ -f core/test_accounts.cjs ]; then node core/test_accounts.cjs; fi
       - name: Commit verified generated files to candidate only
         run: |
           set -eu
@@ -32,4 +33,4 @@ jobs:
           git add index.html core/release.js build-info.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'Build Engine 2.0: verified generated application'
-          git push origin HEAD:refs/heads/system-core-development
+          git push origin HEAD:refs/heads/${GITHUB_REF_NAME}

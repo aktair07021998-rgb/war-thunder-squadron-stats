@@ -22,7 +22,7 @@ const moduleDefinitions=Object.freeze([
     ]);
     const moduleStorageKey="3bepb-modules-v1";
     function parseModulePreferences(raw){try{const p=JSON.parse(raw||"{}");return Object.fromEntries(moduleDefinitions.filter(m=>!m.required).map(m=>[m.id,p?.[m.id]!==false]));}catch{return Object.fromEntries(moduleDefinitions.filter(m=>!m.required).map(m=>[m.id,true]));}}
-    let modulePreferences;try{modulePreferences=parseModulePreferences(localStorage.getItem(moduleStorageKey));}catch{modulePreferences=parseModulePreferences("");}
+    let modulePreferences;try{modulePreferences=parseModulePreferences(typeof AccountsCore!=="undefined"?AccountsCore.getModules():localStorage.getItem(moduleStorageKey));}catch{modulePreferences=parseModulePreferences("");}
     function moduleEnabled(id){const m=moduleDefinitions.find(m=>m.id===id);return !!m&&(m.required||modulePreferences[id]!==false&&(!m.parent||moduleEnabled(m.parent)));}
     function applyModules(){
       for(const m of moduleDefinitions){if(m.required)continue;document.documentElement.classList.toggle("module-off-"+m.id,!moduleEnabled(m.id));}
@@ -30,7 +30,7 @@ const moduleDefinitions=Object.freeze([
       document.getElementById("module-count").textContent=count+" из "+moduleDefinitions.length+" включено";
       document.getElementById("passport-modules").textContent=count+" / "+moduleDefinitions.length;refreshSystemOverview();
     }
-    function saveModules(){try{localStorage.setItem(moduleStorageKey,JSON.stringify(modulePreferences));document.getElementById("module-feedback").textContent="Настройки сохранены на этом устройстве.";}catch{document.getElementById("module-feedback").textContent="Настройки действуют в этой сессии: хранилище недоступно.";}applyModules();}
+    function saveModules(){try{if(typeof AccountsCore!=="undefined"){if(!AccountsCore.setModules(modulePreferences))throw Error("storage");}else localStorage.setItem(moduleStorageKey,JSON.stringify(modulePreferences));document.getElementById("module-feedback").textContent="Настройки сохранены на этом устройстве.";}catch{document.getElementById("module-feedback").textContent="Настройки действуют в этой сессии: хранилище недоступно.";}applyModules();}
     function renderModuleManager(){
       const container=document.getElementById("module-list");container.replaceChildren();
       for(const m of moduleDefinitions){const label=node("label");label.className="module-row";const check=node("input");check.type="checkbox";check.checked=m.required||modulePreferences[m.id]!==false;check.disabled=!!m.required;check.addEventListener("change",()=>{modulePreferences[m.id]=check.checked;saveModules();});const caption=node("span",m.name);label.append(check,caption);if(m.required)label.append(node("small","Обязательный"));else if(m.parent)label.append(node("small","Зависит от общей статистики"));container.append(label);}
