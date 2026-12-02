@@ -3,7 +3,7 @@
   "name": "Статистика полка .3BEPb.",
   "short_name": ".3BEPb.",
   "lang": "ru",
-  "start_url": "./",
+  "start_url": "./?mode=app",
   "scope": "./",
   "display": "standalone",
   "background_color": "#09090b",
