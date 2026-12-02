@@ -9,7 +9,7 @@
   <link rel="icon" href="./icon-192.png?v=1.1.3" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png?v=1.1.3">
   <meta name="theme-color" content="#09090b">
-  <meta name="app-version" content="1.7.0">
+  <meta name="app-version" content="1.7.1">
   <script>
   (()=>{const u=new URL(location.href);if(!u.searchParams.has("mode")&&(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)){u.searchParams.set("mode","app");location.replace(u.href);}})();
   </script>
@@ -379,12 +379,12 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
         <div class="update-actions"><button type="button" id="update-check">↻ Проверить обновления</button><button type="button" id="update-apply" hidden>Обновить</button></div>
         <p id="update-status" role="status" aria-live="polite"></p><details id="update-description" hidden><summary>Что нового в доступной версии</summary><div id="update-changes"></div></details>
       </section></div>
-    <details class="core-part" open><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.7.0</dd><dt>Ядро</dt><dd id="passport-core">v2.0.0</dd><dt>Сборка</dt><dd id="passport-build">20261203-170-accounts-test</dd><dt>Дата выпуска</dt><dd id="passport-date">03.12.2026</dd><dt>Формат данных</dt><dd id="passport-format">Markdown / CSV</dd><dt>Отпечаток модулей</dt><dd id="passport-digest">—</dd><dt>Проверки сборки</dt><dd id="passport-build-checks">—</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
+    <details class="core-part" open><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.7.1</dd><dt>Ядро</dt><dd id="passport-core">v2.1.0</dd><dt>Сборка</dt><dd id="passport-build">20261203-171-access-test</dd><dt>Дата выпуска</dt><dd id="passport-date">03.12.2026</dd><dt>Формат данных</dt><dd id="passport-format">Markdown / CSV</dd><dt>Отпечаток модулей</dt><dd id="passport-digest">—</dd><dt>Проверки сборки</dt><dd id="passport-build-checks">—</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
     <details class="core-part"><summary>Описание установленной версии</summary><div id="installed-release"></div></details>
   </section>
 </div>
     </details>
-    <footer class="system-info"><span><span id="release-mode">Система</span> <strong>v1.7.0</strong></span><span>Интерфейс: <span id="footer-release-date">03.12.2026</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a href="#system-core" id="system-open-link">Открыть систему</a></footer>
+    <footer class="system-info"><span><span id="release-mode">Система</span> <strong>v1.7.1</strong></span><span>Интерфейс: <span id="footer-release-date">03.12.2026</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a href="#system-core" id="system-open-link">Открыть систему</a></footer>
     <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
   </main>
   <script>
@@ -422,7 +422,7 @@ const AccountsCore=(()=>{
   function ready(){return /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(config.url)&&/^sb_publishable_[A-Za-z0-9_-]+$/.test(config.key);}
   async function request(path,body,access){
     if(!ready())throw Error("Сервер аккаунтов пока не подключён.");
-    const r=await fetch(config.url+"/auth/v1/"+path,{method:"POST",headers:{"Content-Type":"application/json","apikey":config.key,...(access?{Authorization:"Bearer "+access}:{})},body:JSON.stringify(body),cache:"no-store"});
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);let r;try{r=await fetch(config.url+"/auth/v1/"+path,{method:"POST",headers:{"Content-Type":"application/json","apikey":config.key,...(access?{Authorization:"Bearer "+access}:{})},body:JSON.stringify(body),cache:"no-store",signal:controller.signal});}finally{clearTimeout(timer);}
     const data=await r.json().catch(()=>({}));if(!r.ok){const e=Error("Не удалось выполнить операцию. Проверьте ник, пароль или попробуйте позже.");e.status=r.status;throw e;}return data;
   }
   function fromResponse(d,nick){const next={id:d.user?.id,nick,access:d.access_token,refresh:d.refresh_token,expires:Date.now()+Number(d.expires_in)*1000};if(!validSession(next)||d.user?.email?.toLowerCase()!==alias(nick))throw Error("Сервер не выдал сессию. Проверьте конфигурацию регистрации.");return next;}
@@ -434,6 +434,8 @@ const AccountsCore=(()=>{
     const previous=session;
     refreshJob=(async()=>{try{const d=await request("token?grant_type=refresh_token",{refresh_token:previous.refresh});if(session!==previous)return;const next=fromResponse(d,previous.nick);if(next.id!==previous.id)throw Error("Некорректная сессия.");store(next);}catch(e){if(session===previous&&(e.status===400||e.status===401||e.status===403)){remove(sessionKey);session=null;reloadClean();}}finally{refreshJob=null;}})();return refreshJob;
   }
+  function hasSession(){return !!session;}
+  async function verifySession(){if(!session||!ready()||!navigator.onLine)return false;await refresh();const s=session;if(!s||s.expires<=Date.now())return false;const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),8000);try{const r=await fetch(config.url+"/auth/v1/user",{headers:{apikey:config.key,Authorization:"Bearer "+s.access},cache:"no-store",signal:controller.signal});if(!r.ok)return false;const u=await r.json();return session===s&&u.id===s.id&&u.email?.toLowerCase()===alias(s.nick);}catch{return false;}finally{clearTimeout(timer);}}
   async function logout(){const s=session;if(s&&ready()){try{await request("logout?scope=local",{},s.access);}catch{}}remove(sessionKey);session=null;reloadClean();}
   function init(){
     const form=document.getElementById("account-form"), status=document.getElementById("account-status"), out=document.getElementById("account-logout"), nick=document.getElementById("account-nick"), password=document.getElementById("account-password"), register=document.getElementById("account-register"), login=document.getElementById("account-login");
@@ -443,12 +445,12 @@ const AccountsCore=(()=>{
     let busy=false;
     form.addEventListener("submit",async e=>{e.preventDefault();if(busy)return;busy=true;login.disabled=register.disabled=true;try{await authenticate(nick.value,password.value,e.submitter===register);}catch(err){status.textContent=err.message;}finally{password.value="";busy=false;login.disabled=register.disabled=!ready();}});
     out.addEventListener("click",async()=>{out.disabled=true;await logout();});
-    window.addEventListener("online",refresh);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
+    // Session verification and refresh are coordinated by AccessCore.
     window.addEventListener("storage",e=>{if(e.key===sessionKey){const next=read(sessionKey);if((validSession(next)?next.id:null)!==(session?.id||null))reloadClean();else if(validSession(next))session=next;}});
     document.addEventListener("click",e=>{if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const a=e.target.closest?.("a[href]");if(!a||a.target&&a.target!=="_self")return;const u=new URL(a.href);if(u.origin===location.origin&&u.pathname===location.pathname&&u.search!==location.search)saveUrl(u);});
-    saveUrl();refresh();
+    saveUrl();
   }
-  return Object.freeze({normalizeNick,alias,pick,restoreUrl,saveUrl,getModules,setModules,init});
+  return Object.freeze({normalizeNick,alias,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,init});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=AccountsCore;
     /* END ACCOUNT CORE */
@@ -501,6 +503,21 @@ if(typeof module!=="undefined"&&module.exports)module.exports=AccountsCore;
     }
 
     /* BEGIN BUNDLED MODULES */
+// Access Control 1.0: feature availability only. Public GitHub data is NOT private.
+const AccessCore=(()=>{
+  const publicPermissions=Object.freeze(["data","integrity","roster","system","updates","accounts","access","ratios"]);
+  const memberPermissions=Object.freeze(["statistics","monitor","history","leaders","charts","csv","copy","journal","profile","archive","ranks","calendar","module-settings","personal-profile"]);
+  const policies=Object.freeze({guest:publicPermissions,member:Object.freeze([...publicPermissions,...memberPermissions])});
+  function allows(role,permission){return Object.hasOwn(policies,role)&&policies[role].includes(permission);}
+  let role="guest", checking=null;
+  function can(permission){return allows(role,permission);}
+  function apply(){document.documentElement.dataset.access=role;const label=document.getElementById("access-level");label.textContent=role==="member"?"Пользователь · уровень 1":"Гость · уровень 0";const note=document.getElementById("access-note");note.textContent=role==="member"?"Расширенные функции доступны.": "Войдите в аккаунт для расширенной аналитики и личных настроек модулей.";if(typeof AccountsCore!=="undefined"&&AccountsCore.hasSession()&&role==="guest")note.textContent="Сессия не подтверждена сервером. Пока доступны функции гостя.";}
+  async function check(){if(checking)return checking;checking=(async()=>{const verified=await AccountsCore.verifySession();return verified?"member":"guest";})();try{return await checking;}finally{checking=null;}}
+  async function init(){role=await check();apply();const revisit=async()=>{const next=await check();if(next===role)return;if(next==="member"){location.reload();return;}role=next;apply();if(typeof ModuleCore!=="undefined")ModuleCore.refreshAccess();if(typeof selectSystemTab==="function")selectSystemTab("overview");};window.addEventListener("online",revisit);window.addEventListener("offline",()=>{if(role==="member"){role="guest";apply();if(typeof ModuleCore!=="undefined")ModuleCore.refreshAccess();if(typeof selectSystemTab==="function")selectSystemTab("overview");}});document.addEventListener("visibilitychange",()=>{if(!document.hidden)revisit();});setInterval(()=>{if(!document.hidden&&AccountsCore.hasSession())revisit();},60000);}
+  return Object.freeze({policies,allows,can,init,getRole:()=>role});
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=AccessCore;
+
 const DataCore=(()=>{
 
 function decode(text) {
@@ -660,6 +677,8 @@ const moduleDefinitions=Object.freeze([
       {id:"roster",name:"Состав, поиск и сортировка",required:true},
       {id:"system",name:"Диагностика и паспорт",required:true},
       {id:"updates",name:"Управление обновлениями",required:true},
+      {id:"accounts",name:"Система аккаунтов",required:true},
+      {id:"access",name:"Разграничение функций",required:true},
       {id:"statistics",name:"Общая статистика",required:false},
       {id:"monitor",name:"Мониторинг активности",required:false},
       {id:"history",name:"История замеров",required:false},
@@ -677,28 +696,28 @@ const moduleDefinitions=Object.freeze([
     const moduleStorageKey="3bepb-modules-v1";
     function parseModulePreferences(raw){try{const p=JSON.parse(raw||"{}");return Object.fromEntries(moduleDefinitions.filter(m=>!m.required).map(m=>[m.id,p?.[m.id]!==false]));}catch{return Object.fromEntries(moduleDefinitions.filter(m=>!m.required).map(m=>[m.id,true]));}}
     let modulePreferences;try{modulePreferences=parseModulePreferences(typeof AccountsCore!=="undefined"?AccountsCore.getModules():localStorage.getItem(moduleStorageKey));}catch{modulePreferences=parseModulePreferences("");}
-    function moduleEnabled(id){const m=moduleDefinitions.find(m=>m.id===id);return !!m&&(m.required||modulePreferences[id]!==false&&(!m.parent||moduleEnabled(m.parent)));}
+    function moduleEnabled(id){const m=moduleDefinitions.find(m=>m.id===id);return !!m&&(typeof AccessCore==="undefined"||AccessCore.can(id))&&(m.required||modulePreferences[id]!==false&&(!m.parent||moduleEnabled(m.parent)));}
     function applyModules(){
       for(const m of moduleDefinitions){if(m.required)continue;document.documentElement.classList.toggle("module-off-"+m.id,!moduleEnabled(m.id));}
       const count=moduleDefinitions.filter(m=>moduleEnabled(m.id)).length;
       document.getElementById("module-count").textContent=count+" из "+moduleDefinitions.length+" включено";
       document.getElementById("passport-modules").textContent=count+" / "+moduleDefinitions.length;refreshSystemOverview();
     }
-    function saveModules(){try{if(typeof AccountsCore!=="undefined"){if(!AccountsCore.setModules(modulePreferences))throw Error("storage");}else localStorage.setItem(moduleStorageKey,JSON.stringify(modulePreferences));document.getElementById("module-feedback").textContent="Настройки сохранены на этом устройстве.";}catch{document.getElementById("module-feedback").textContent="Настройки действуют в этой сессии: хранилище недоступно.";}applyModules();}
+    function saveModules(){if(typeof AccessCore!=="undefined"&&!AccessCore.can("module-settings"))return;try{if(typeof AccountsCore!=="undefined"){if(!AccountsCore.setModules(modulePreferences))throw Error("storage");}else localStorage.setItem(moduleStorageKey,JSON.stringify(modulePreferences));document.getElementById("module-feedback").textContent="Настройки сохранены на этом устройстве.";}catch{document.getElementById("module-feedback").textContent="Настройки действуют в этой сессии: хранилище недоступно.";}applyModules();}
     function renderModuleManager(){
       const container=document.getElementById("module-list");container.replaceChildren();
-      for(const m of moduleDefinitions){const label=node("label");label.className="module-row";const check=node("input");check.type="checkbox";check.checked=m.required||modulePreferences[m.id]!==false;check.disabled=!!m.required;check.addEventListener("change",()=>{modulePreferences[m.id]=check.checked;saveModules();});const caption=node("span",m.name);label.append(check,caption);if(m.required)label.append(node("small","Обязательный"));else if(m.parent)label.append(node("small","Зависит от общей статистики"));container.append(label);}
+      for(const m of moduleDefinitions){if(typeof AccessCore!=="undefined"&&!AccessCore.can(m.id))continue;const label=node("label");label.className="module-row";const check=node("input");check.type="checkbox";check.checked=m.required||modulePreferences[m.id]!==false;check.disabled=!!m.required;check.addEventListener("change",()=>{if(typeof AccessCore!=="undefined"&&!AccessCore.can("module-settings"))return;modulePreferences[m.id]=check.checked;saveModules();});const caption=node("span",m.name);label.append(check,caption);if(m.required)label.append(node("small","Обязательный"));else if(m.parent)label.append(node("small","Зависит от общей статистики"));container.append(label);}
       applyModules();
     }
-    function initModules(){renderModuleManager();document.getElementById("module-reset").addEventListener("click",()=>{modulePreferences=parseModulePreferences("");saveModules();renderModuleManager();});}
+    function initModules(){renderModuleManager();document.getElementById("module-reset").addEventListener("click",()=>{if(typeof AccessCore!=="undefined"&&!AccessCore.can("module-settings"))return;modulePreferences=parseModulePreferences("");saveModules();renderModuleManager();});}
     
-return Object.freeze({initModules,moduleEnabled,parseModulePreferences,moduleDefinitions});
+return Object.freeze({initModules,moduleEnabled,parseModulePreferences,moduleDefinitions,refreshAccess:renderModuleManager});
 })();
 const {initModules,moduleEnabled,parseModulePreferences,moduleDefinitions}=ModuleCore;
 
 const ReleaseCore=(()=>{
 
-const INSTALLED_RELEASE=Object.freeze({"version":"1.7.0","core":"2.0.0","date":"2026-12-03","build":"20261203-170-accounts-test","dataFormat":"Markdown / CSV","changes":["Тестовый модуль аккаунтов и сохранение личных настроек на устройстве. Сервер не подключён."],"details":[{"title":"Account System 0.1","body":"Регистрация и вход по нику и паролю после подключения сервера. Гостевой режим и отдельные локальные настройки. Без облачной синхронизации, ролей и восстановления пароля."}],"moduleDigest":"581639cace0b1c5fbee55a785d362e9a71c355e08eddf4107ba49ff12b15624f","buildChecks":["Метаданные версии","Синхронизация модулей","Синтаксис JS","HTML и ID","PWA и иконки"]});
+const INSTALLED_RELEASE=Object.freeze({"version":"1.7.1","core":"2.1.0","date":"2026-12-03","build":"20261203-171-access-test","dataFormat":"Markdown / CSV","changes":["Access Control 1.0: гостевой и зарегистрированный режимы.","Серверная проверка сессии перед открытием расширенных функций."],"details":[{"title":"Account System 0.1","body":"Регистрация и вход по нику и паролю через подключённый Supabase. Настройки локальны."},{"title":"Access Control 1.0","body":"Единая матрица доступности функций. Гость: состав, базовая статистика, фильтры, сортировки и диагностика. Пользователь: расширенная аналитика, история, экспорт, персональные модули. Публичные данные остаются публичными."}],"moduleDigest":"6f5896304d536f86baaf3be22790250e256318e26d14531ce2d17e21f13a8b95","buildChecks":["Метаданные версии","Синхронизация модулей","Синтаксис JS","HTML и ID","PWA и иконки"]});
     function renderReleaseDescription(container,info){container.replaceChildren();container.append(node("strong","v"+info.version+(info.date?" · "+info.date:"")));const details=Array.isArray(info.details)?info.details:[];if(details.length){for(const item of details){if(typeof item?.title!=="string"||typeof item?.body!=="string")continue;const div=node("div");div.className="release-entry";div.append(node("strong",item.title),node("p",item.body));container.append(div);}}else if(Array.isArray(info.changes)){const ul=node("ul");for(const item of info.changes)if(typeof item==="string")ul.append(node("li",item));container.append(ul);}}
     
 return Object.freeze({INSTALLED_RELEASE,renderReleaseDescription});
@@ -794,7 +813,7 @@ function refreshSystemOverview(){
 }
 function selectSystemTab(id){
   const valid=["overview","modules","data","version"];
-  if(!valid.includes(id))id="overview";
+  if(!valid.includes(id)||(id==="modules"&&typeof AccessCore!=="undefined"&&!AccessCore.can("module-settings")))id="overview";
   for(const button of document.querySelectorAll("[data-system-tab]"))button.setAttribute("aria-pressed",String(button.dataset.systemTab===id));
   for(const panel of document.querySelectorAll("[data-system-panel]"))panel.hidden=panel.dataset.systemPanel!==id;
 }
