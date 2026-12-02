@@ -115,18 +115,29 @@
     .short-stat small { font-size: .75rem; } .short-stat strong { font-size: 1.05rem; }
     .quick-nav { margin: .3rem 0 .65rem; }
     .legend strong { display: block; margin-top: .5rem; font-size: .88rem; }
+      header .quick-nav { display:flex; flex-wrap:wrap; gap:.3rem .8rem; width:100%; margin:0; }
+    header .quick-nav a { color:var(--link); }
+    .filter-options { display:flex; flex-wrap:wrap; align-items:end; gap:.55rem .8rem; flex-basis:100%; }
+    .filters #found { flex-basis:100%; }
+    .short-card { grid-template-columns:minmax(0,1fr) minmax(2.5rem,auto) minmax(2.5rem,auto) auto; }
+    .expand-player { border:0; background:transparent; color:var(--link); font:inherit; font-size:1.2rem; cursor:pointer; padding:.25rem; }
+    .player-extra { grid-column:1/-1; min-width:0; padding-top:.35rem; border-top:1px solid var(--line); }
+    .wide tbody tr.stripe > td { background:var(--band); }
+    .wide tbody tr.rank-divider > th { text-align:left; background:var(--summary); font-size:.85rem; }
+    .rank-group { font-size:.9rem; margin:.9rem 0 .25rem; padding:.3rem .4rem; border-bottom:1px solid var(--line); color:var(--muted); }
+    #back-top { position:fixed; bottom:1rem; right:1rem; z-index:5; border:1px solid var(--line); border-radius:50%; width:2.6rem; height:2.6rem; background:var(--panel); color:var(--link); font:inherit; cursor:pointer; box-shadow:0 2px 6px #0002; }
   </style>
 </head>
 <body>
   <main>
     <header>
       <h1>Состав полка .3BEPb.</h1>
-      <a id="source" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md">Таблица на GitHub</a>
+      <nav class="quick-nav" aria-label="Навигация"><a id="source" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md">Состав</a><a id="phone-view" href="?layout=compact">Телефон</a><a id="pc-view" href="?">ПК</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F.md">Инструкция</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.md">Обновления</a><a href="#itogi">Итоги ↓</a></nav>
     </header>
     <p id="report-meta" hidden></p>
-    <p class="quick-nav"><a href="#itogi">Итоги ↓</a></p>
+
     <details class="legend"><summary>Обозначения и управление</summary>
-      <strong>Управление</strong><ul><li>Ник — профиль игрока на официальном сайте War Thunder.</li><li>Заголовок столбца — смена сортировки.</li><li>Поиск и фильтры — выбор игроков.</li><li>Итоги — переход к средним значениям.</li></ul>
+      <strong>Управление</strong><ul><li>Стрелка в карточке — раскрытие замеров; ник остаётся ссылкой на профиль.</li><li>При сортировке по званиям состав разделён на группы.</li><li>Ник — профиль игрока на официальном сайте War Thunder.</li><li>Заголовок столбца — смена сортировки.</li><li>Поиск и фильтры — выбор игроков.</li><li>Итоги — переход к средним значениям.</li></ul>
       <strong>Статус игрока</strong><ul><li>🆕 — ник впервые появился в текущем месяце.</li><li>🟢 / 🔴 — планка СБ выполнена / не выполнена.</li><li>❗ / ❗❗ — предупреждение / на рассмотрении.</li></ul>
       <strong>Статистика</strong><ul><li>🟠 РБ / 🔵 СБ — режимы боёв.</li><li>Планка СБ — среднее предыдущего периода; прочерк — планка неизвестна.</li><li>Зелёное число — преимущество СБ; красное — преимущество РБ.</li><li>Серый ноль — отсутствие боёв; прочерк — нет данных.</li><li>Полужирный счётчик — прирост.</li><li>Бирюзовые числа — средние по полку.</li></ul>
       <strong>Звания</strong><ul><li>Золотой — командир; фиолетовый — заместитель; синий — офицер; зелёный — сержант; обычный цвет — рядовой.</li></ul></details>
@@ -134,14 +145,18 @@
     <p id="message" role="status">Загружаем состав…</p>
     <div class="filters" id="filters" hidden>
       <label class="search">Поиск игрока <input id="search" type="search" placeholder="Введите никнейм…" autocomplete="off"></label>
+      <button id="filter-toggle" type="button" aria-expanded="false" aria-controls="filter-options">Фильтры</button>
+      <div id="filter-options" class="filter-options" hidden>
       <label>Звание <select id="rank-filter"><option value="">Все звания</option><option>Командир</option><option>Заместитель</option><option>Офицер</option><option>Сержант</option><option>Рядовой</option></select></label>
       <label class="check"><input id="new-only" type="checkbox"> Только новые игроки</label>
       <button id="reset-filters" type="button">Сбросить</button>
+      </div>
       <span id="found" role="status"></span>
     </div>
     <label class="sort" id="sort-bar" hidden>Сортировка <select id="sort"></select></label>
     <fieldset id="density" class="density" hidden><legend>Вид списка</legend><label><input type="radio" name="density" value="short"> Кратко</label><label><input type="radio" name="density" value="full"> Подробно</label></fieldset>
     <div id="view"></div>
+    <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
   </main>
   <script>
     "use strict";
@@ -160,6 +175,20 @@
     const path = order ? "Рабочие файлы/Сортировка/" + order + ".md" : "Состав полка.md";
     const encoded = path.split("/").map(encodeURIComponent).join("/");
     document.getElementById("source").href = "https://github.com/" + repository + "/blob/" + branch + "/" + encoded;
+
+    function updateViewNav() {
+      for (const [id, mode] of [["phone-view","compact"],["pc-view",""]]) {
+        const url = new URL(location.href); url.hash = "";
+        if (mode) url.searchParams.set("layout",mode); else url.searchParams.delete("layout");
+        document.getElementById(id).href = url.href;
+      }
+    }
+    updateViewNav();
+    const backTop = document.getElementById("back-top");
+    function checkScroll() { backTop.hidden = window.scrollY < 600; }
+    window.addEventListener("scroll",checkScroll,{passive:true});
+    backTop.addEventListener("click",()=>window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
+    checkScroll();
 
     function viewLink(ordering) {
       const url = new URL(location.pathname, location.origin);
@@ -272,7 +301,7 @@
       article.append(table); return article;
     }
 
-    function shortCard(cells) {
+    function shortCard(cells, headings, expanded) {
       const article = node("article"); article.className = "short-card";
       const identity = node("div"); identity.className = "short-identity";
       const nick = node("h2"); nick.append(value(cells[0]));
@@ -284,6 +313,18 @@
         const number = node("strong"); number.append(value(cells[index]));
         item.append(caption, number); article.append(item);
       }
+      const toggle = node("button", "⌄"); toggle.type = "button"; toggle.className = "expand-player";
+      toggle.setAttribute("aria-label","Показать замеры игрока");
+      toggle.setAttribute("aria-expanded","false");
+      const key = cells[0]; const panel = node("div"); panel.className = "player-extra"; panel.hidden = true;
+      function setOpen(open) {
+        panel.hidden = !open; toggle.textContent = open ? "⌃" : "⌄";
+        toggle.setAttribute("aria-expanded",String(open)); toggle.setAttribute("aria-label",open?"Скрыть замеры игрока":"Показать замеры игрока");
+        if (open) { expanded.add(key); if (!panel.hasChildNodes()) { const full = card(cells, headings); full.firstElementChild.remove(); panel.append(...full.children); } }
+        else expanded.delete(key);
+      }
+      toggle.addEventListener("click",()=>setOpen(panel.hidden));
+      article.append(toggle,panel); setOpen(expanded.has(key));
       return article;
     }
 
@@ -328,6 +369,12 @@
       return article;
     }
 
+    function rankGroup(row) {
+      const rank = value(row[1]).textContent;
+      return /^(Командир|Заместитель|Зам\. ком\.)/.test(rank) ? "Командование" : ({"Офицер":"Офицеры","Сержант":"Сержанты","Рядовой":"Рядовые"}[rank] || rank);
+    }
+    const groupRanks = /^звание-/.test(order);
+
     function wideTable(report) {
       const table = node("table"); table.className = "wide";
       const head = table.createTHead().insertRow();
@@ -340,8 +387,15 @@
         th.append(a); head.append(th);
       }
       const body = table.createTBody();
+      let lastGroup = null; let playerIndex = 0;
       for (const record of [report.target, ...report.players, report.average]) {
+        const isPlayer = record !== report.target && record !== report.average;
+        if (isPlayer && groupRanks) {
+          const group = rankGroup(record);
+          if (group !== lastGroup) { const divider = body.insertRow(); divider.className = "rank-divider"; const th = node("th",group); th.colSpan = report.headings.length; divider.append(th); lastGroup = group; }
+        }
         const row = body.insertRow();
+        if (isPlayer && playerIndex++ % 2) row.classList.add("stripe");
         if (record === report.target || record === report.average) row.className = "summary-row";
         if (record === report.average) row.id = "itogi";
         for (const datum of record) cell(row, "td", datum);
@@ -371,6 +425,12 @@
       rankFilter.value = query.get("rank-filter") || "";
       newOnly.checked = query.get("new-only") === "1";
       document.getElementById("filters").hidden = false;
+      const filterToggle = document.getElementById("filter-toggle"), filterOptions = document.getElementById("filter-options");
+      function showFilters(open) { filterOptions.hidden = !open; filterToggle.setAttribute("aria-expanded",String(open)); }
+      function filterLabel() { const n = Number(!!rankFilter.value)+Number(newOnly.checked); filterToggle.textContent = n ? "Фильтры ("+n+")" : "Фильтры"; }
+      showFilters(!!rankFilter.value || newOnly.checked); filterLabel();
+      filterToggle.addEventListener("click",()=>showFilters(filterOptions.hidden));
+      const expanded = new Set();
       function filteredPlayers() {
         const needle = search.value.trim().toLocaleLowerCase("ru");
         return report.players.filter(row => {
@@ -388,7 +448,7 @@
         const url = new URL(location.href);
         url.search = query.toString();
         history.replaceState(null, "", url);
-        draw();
+        updateViewNav(); filterLabel(); draw();
       }
       search.addEventListener("input", changeFilters);
       rankFilter.addEventListener("change", changeFilters);
@@ -398,7 +458,7 @@
       let displayMode = query.get("density") === "full" ? "full" : "short";
       for (const radio of density.querySelectorAll("input")) {
         radio.checked = radio.value === displayMode;
-        radio.addEventListener("change", () => { if (!radio.checked) return; displayMode = radio.value; query.set("density", displayMode); const url = new URL(location.href); url.search = query.toString(); history.replaceState(null, "", url); draw(); });
+        radio.addEventListener("change", () => { if (!radio.checked) return; displayMode = radio.value; query.set("density", displayMode); const url = new URL(location.href); url.search = query.toString(); history.replaceState(null, "", url); updateViewNav(); draw(); });
       }
       function draw() {
         const players = filteredPlayers();
@@ -407,7 +467,12 @@
         bar.hidden = false;
         density.hidden = !cards;
         if (cards) {
-          view.replaceChildren(benchmark(report.target), ...players.map(row => displayMode === "short" ? shortCard(row) : card(row, report.headings)), averageCard(report.average, report.headings));
+          const items = []; let lastGroup = null;
+          for (const row of players) {
+            if (groupRanks) { const group = rankGroup(row); if (group !== lastGroup) { const heading = node("h2",group); heading.className = "rank-group"; items.push(heading); lastGroup = group; } }
+            items.push(displayMode === "short" ? shortCard(row,report.headings,expanded) : card(row,report.headings));
+          }
+          view.replaceChildren(benchmark(report.target), ...items, averageCard(report.average, report.headings));
         } else {
           view.replaceChildren(wideTable({...report, players}));
         }
