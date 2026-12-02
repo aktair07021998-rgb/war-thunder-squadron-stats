@@ -101,9 +101,7 @@ def load_history(path):
                     continue
                 # Для каждого режима берём последний основной замер отчётного месяца.
                 period = players.setdefault(key, {}).setdefault(month, {})
-                period.setdefault("замеры", {})[taken] = tuple(
-                    reading[mode][1] if mode in reading else None for mode in MODES
-                )
+                period.setdefault("замеры", {})[taken] = reading
                 for field, value in reading.items():
                     if field not in period or taken > period[field][0]:
                         period[field] = value
@@ -151,12 +149,21 @@ def inactivity_badge(history, period):
     previous = []
     last_counters = None
     unchanged_since = date.min
+    is_sergeant = False
     for month in sorted(key for key in history if key <= period):
         if adjacent(month, -1) != previous_month:
             previous = []
             last_counters = None
         current = []
-        for day, counters in sorted(history[month]["замеры"].items()):
+        for day, reading in sorted(history[month]["замеры"].items()):
+            if "звание" in reading:
+                is_sergeant = reading["звание"][1].casefold() == "сержант"
+            if is_sergeant:
+                # После перевода первый замер в другом звании станет началом нового отсчёта.
+                current.append((day, 0))
+                last_counters = None
+                continue
+            counters = tuple(reading[mode][1] if mode in reading else None for mode in MODES)
             if counters != last_counters or None in counters:
                 unchanged_since = day
             streak = 0
@@ -377,7 +384,7 @@ RULES = """## Правила подсчёта
 5. **РБ за месяц** и **СБ за месяц** показывают по одному числу. Если РБ больше, красным выделяем только число РБ. Если СБ больше, зелёным выделяем только число СБ. При равенстве или неполных данных оба итога показываем обычным цветом.
 6. """ + PRIZES + """
 
-7. При 0 РБ и 0 СБ за полный месяц рядом с ником появляется ❗. Два таких месяца подряд дают отметку «❗❗ На рассмотрении». Один бой в любом из двух режимов обнуляет серию."""
+7. Сержанты освобождены от проверки на неактивность. У игроков других званий при 0 РБ и 0 СБ за полный месяц рядом с ником появляется ❗. Два таких месяца подряд дают отметку «❗❗ На рассмотрении». Один бой в любом из двух режимов обнуляет серию."""
 
 
 def build(root=ROOT, publish=False):
