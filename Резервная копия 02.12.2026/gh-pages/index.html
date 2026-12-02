@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Состав полка .3BEPb.</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f8fa; --panel: #fff; --band: #edf2f7; --text: #202831;
+      --muted: #526171; --line: #cbd4df; --link: #095eaa; --good: #176d41; --bad: #ab3234;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e151d; --panel: #161f2a; --band: #202e3d; --text: #e6edf3;
+        --muted: #b4c0cf; --line: #3b4a5b; --link: #8ac5ff; --good: #84dca1; --bad: #ffa2a3;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.45 Inter, system-ui, sans-serif; }
+    main { max-width: 90rem; margin: auto; padding: clamp(.65rem, 2vw, 1.75rem); }
+    main.compact { max-width: 24rem; }
+    h1 { margin: 0; font-size: clamp(1.45rem, 3vw, 2.1rem); }
+    header, .player-heading, .average { display: flex; justify-content: space-between; align-items: baseline; gap: .35rem .8rem; flex-wrap: wrap; }
+    header { margin-bottom: .85rem; }
+    a { color: var(--link); }
+    a:focus-visible, select:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    header a, .rank, summary { color: var(--muted); font-size: .88rem; }
+    .sort { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .6rem; margin: 0 0 .8rem; }
+    [hidden] { display: none !important; }
+    select { font: inherit; max-width: 100%; padding: .3rem .45rem; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: .35rem; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; background: var(--panel); }
+    td, th { padding: .42rem .38rem; border: 1px solid var(--line); text-align: right; vertical-align: middle; overflow-wrap: anywhere; }
+    thead, .average { background: var(--band); }
+    .wide { font-size: .91rem; }
+    .wide th:first-child { width: 18%; } .wide th:nth-child(2) { width: 11%; } .wide th:nth-child(8) { width: 13%; }
+    .wide td:first-child, .wide td:nth-child(2), .wide th:first-child, .wide th:nth-child(2) { text-align: left; }
+    .green { color: var(--good); font-weight: 650; } .red { color: var(--bad); font-weight: 650; }
+    .average { margin: 0; padding: .45rem .6rem; border: 1px solid var(--line); font-size: .9rem; }
+    article { margin: .55rem 0; padding: .55rem .65rem; border: 1px solid var(--line); border-radius: .45rem; background: var(--panel); }
+    .player-heading { margin-bottom: .33rem; }
+    .player-heading h2 { font-size: 1rem; margin: 0; overflow-wrap: anywhere; }
+    .small { font-size: .88rem; }
+    .small th:first-child { width: 15%; text-align: left; } .small th:last-child { width: 32%; }
+    .small th, .small td { border-width: 1px 0 0; padding: .3rem .15rem; }
+    .small .date { display: block; color: var(--muted); font-size: .79rem; }
+    .small thead { color: var(--muted); background: var(--panel); }
+    dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin: .25rem 0 0; font-size: .88rem; }
+    dt, dd { margin: 0; padding: .18rem .15rem; overflow-wrap: anywhere; } dd { text-align: right; }
+    details { margin-top: .35rem; } summary { cursor: pointer; }
+    @media (min-width: 52rem) { .sort { font-size: .92rem; } }
+  
+    .rank-command { color: #B8860B; font-weight: 650; }
+    .rank-deputy { color: #A855F7; font-weight: 650; }
+    .rank-officer { color: #3984D8; font-weight: 650; }
+    .rank-sergeant { color: #299C65; font-weight: 650; }
+    @media (prefers-color-scheme: dark) {
+      .rank-command { color: #E5B83B; }
+      .rank-deputy { color: #B780E8; }
+      .rank-officer { color: #539BF5; }
+      .rank-sergeant { color: #36AD70; }
+    }
+
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Состав полка .3BEPb.</h1>
+      <a id="source" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md">Таблица на GitHub</a>
+    </header>
+    <noscript>Для просмотра состава откройте таблицу на GitHub.</noscript>
+    <p id="message" role="status">Загружаем состав…</p>
+    <label class="sort" id="sort-bar" hidden>Сортировка <select id="sort"></select></label>
+    <div id="view"></div>
+  </main>
+  <script>
+    "use strict";
+    const repository = "aktair07021998-rgb/war-thunder-squadron-stats";
+    const query = new URLSearchParams(location.search);
+    const analytics = query.get("view") === "analytics";
+    const compact = query.get("layout") === "compact";
+    if (compact) document.querySelector("main").classList.add("compact");
+    const branch = analytics ? "experiment-analytics" : "main";
+    const legacy = { rank: "звание", rb: "рб-за-месяц", sb: "сб-за-месяц", "from-rb": "рб-первый-замер",
+                     "from-sb": "сб-первый-замер", "to-rb": "рб-второй-замер", "to-sb": "сб-второй-замер" };
+    const previousKey = legacy[query.get("sort")];
+    const requested = query.get("order") || (typeof previousKey === "string" ?
+      previousKey + (query.get("dir") === "asc" ? "-возрастание" : "-убывание") : "");
+    const order = /^[а-яё-]+-(возрастание|убывание)$/.test(requested) ? requested : "";
+    const path = order ? "Рабочие файлы/Сортировка/" + order + ".md" : "Состав полка.md";
+    const encoded = path.split("/").map(encodeURIComponent).join("/");
+    document.getElementById("source").href = "https://github.com/" + repository + "/blob/" + branch + "/" + encoded;
+
+    function viewLink(ordering) {
+      const url = new URL(location.pathname, location.origin);
+      if (compact) url.searchParams.set("layout", "compact");
+      if (analytics) url.searchParams.set("view", "analytics");
+      if (ordering) url.searchParams.set("order", ordering);
+      return url.href;
+    }
+
+    function node(tag, text) {
+      const el = document.createElement(tag);
+      if (text !== undefined) el.textContent = text;
+      return el;
+    }
+
+    function decode(text) {
+      const entities = { amp: "&", lt: "<", gt: ">", quot: '"', nbsp: " " };
+      return text.replace(/&(amp|lt|gt|quot|nbsp|#\d+|#x[\da-f]+);/gi, (whole, key) => {
+        if (key[0] !== "#") return entities[key.toLowerCase()] ?? whole;
+        const code = key[1].toLowerCase() === "x" ? parseInt(key.slice(2), 16) : Number(key.slice(1));
+        return code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+      });
+    }
+
+    // Читаем заголовки, порядок и значения из той же готовой таблицы, которую открывает GitHub.
+    function readReport(markdown) {
+      const lines = markdown.split(/\r?\n/).filter(line => line.startsWith("| "));
+      const split = line => line.trim().slice(1, -1).split("|").map(cell => cell.trim());
+      const headings = split(lines[0]).map(cell => {
+        const match = /^\[([^\]]+)\]\(<([^>]+)>(?: "([^"]+)")?\)$/.exec(cell);
+        if (!match) throw Error("Нет ссылки сортировки");
+        const name = decode(match[1].replace(/<br\s*\/?>/gi, " ")).replace(/\s+/g, " ").trim();
+        const label = match[3] || name.replace(/\s*[↓↑]$/, "");
+        const filename = match[2].split("/").pop().split(".md")[0];
+        return { name, label, order: filename, field: filename.replace(/-(убывание|возрастание)$/, "") };
+      });
+      const rows = lines.slice(2).map(split);
+      if (headings.length < 8 || rows.length < 2 || rows.some(row => row.length !== headings.length)) throw Error("Неполная таблица");
+      return { headings, target: rows[0], players: rows.slice(1, -1), average: rows.at(-1) };
+    }
+
+    function value(raw) {
+      const content = document.createDocumentFragment();
+      const rankMath = /^\$\\color\{#[0-9A-Fa-f]{6}\}\\text\{([^}]+)\}\$/.exec(raw);
+      const rankText = rankMath ? rankMath[1] : raw;
+      const rankClasses = {"Командир":"rank-command","Заместитель командира":"rank-deputy","Заместитель":"rank-deputy","Офицер":"rank-officer","Сержант":"rank-sergeant"};
+      if (Object.hasOwn(rankClasses, rankText)) {
+        const rankSpan = node("span", rankText);
+        rankSpan.className = rankClasses[rankText];
+        content.append(rankSpan);
+        return content;
+      }
+
+      const player = /^(.*?)\[([^\]]+)\]\((https:\/\/warthunder\.com\/ru\/community\/userinfo\/\?nick=[^)]*)\)$/.exec(raw);
+      if (player) {
+        const link = node("a", decode(player[2]));
+        link.href = player[3];
+        content.append(player[1], link);
+        return content;
+      }
+      const text = raw.replace(/^\*\*(.*)\*\*$/, "$1");
+      // Оба варианта формулы берутся из отчёта: итог СБ и знаковая разница в аналитике.
+      const color = /\$\\color\{(red|green)\}(?:\{([+-]?\d+)\}|([+-]?\d+))\$/g;
+      let start = 0;
+      for (const match of text.matchAll(color)) {
+        const number = node("span", match[2] ?? match[3]);
+        number.className = match[1];
+        content.append(decode(text.slice(start, match.index)), number);
+        start = match.index + match[0].length;
+      }
+      content.append(decode(text.slice(start)));
+      return content;
+    }
+
+    function cell(row, tag, raw) {
+      const result = node(tag);
+      result.append(value(raw));
+      row.append(result);
+      return result;
+    }
+
+    function benchmark(row) {
+      const p = node("p");
+      p.className = "average";
+      const numbers = node("strong");
+      if (row[6]) numbers.append("РБ\u00a0", value(row[6]), " · СБ\u00a0");
+      numbers.append(value(row[7]));
+      p.append(value(row[0]), numbers);
+      return p;
+    }
+
+    function card(cells, headings) {
+      const article = node("article");
+      const heading = node("div");
+      heading.className = "player-heading";
+      const nick = node("h2"); nick.append(value(cells[0]));
+      const rank = node("span"); rank.className = "rank"; rank.append(value(cells[1]));
+      heading.append(nick, rank);
+      const table = node("table"); table.className = "small";
+      const head = table.createTHead().insertRow();
+      const dates = headings.slice(2, 6).map(h => h.label.replace(/ (?:РБ|СБ)$/, ""));
+      const sameDates = [dates[0] === dates[1], dates[2] === dates[3]];
+      const first = sameDates[0] ? dates[0] : "Первый замер";
+      const second = sameDates[1] ? dates[2] : "Второй замер";
+      for (const title of ["Режим", first, second, "За месяц"]) cell(head, "th", title).scope = "col";
+      const body = table.createTBody();
+      for (const [i, mode] of ["РБ", "СБ"].entries()) {
+        const row = body.insertRow();
+        cell(row, "th", mode).scope = "row";
+        for (const [period, index] of [2 + i, 4 + i].entries()) {
+          const td = cell(row, "td", cells[index]);
+          if (!sameDates[period]) {
+            const date = node("small", dates[index - 2]); date.className = "date";
+            td.prepend(date);
+          }
+        }
+        cell(row, "td", cells[6 + i]);
+      }
+      article.append(heading, table);
+      if (headings.length > 8) {
+        const more = node("details");
+        more.append(node("summary", "Показатели активности"));
+        const list = node("dl");
+        for (let i = 8; i < headings.length; i++) {
+          const field = node("dd"); field.append(value(cells[i]));
+          list.append(node("dt", headings[i].label), field);
+        }
+        more.append(list); article.append(more);
+      }
+      return article;
+    }
+
+    function wideTable(report) {
+      const table = node("table"); table.className = "wide";
+      const head = table.createTHead().insertRow();
+      for (const heading of report.headings) {
+        const th = node("th"); th.scope = "col";
+        const a = node("a", heading.name); a.title = heading.label; a.href = viewLink(heading.order);
+        th.append(a); head.append(th);
+      }
+      const body = table.createTBody();
+      for (const record of [report.target, ...report.players, report.average]) {
+        const row = body.insertRow();
+        for (const datum of record) cell(row, "td", datum);
+      }
+      return table;
+    }
+
+    function render(report) {
+      const select = document.getElementById("sort");
+      select.add(new Option("По алфавиту", ""));
+      for (const heading of report.headings.slice(1)) {
+        for (const [suffix, arrow] of [["убывание","↓"],["возрастание","↑"]]) {
+          select.add(new Option(heading.label + " " + arrow, heading.field + "-" + suffix));
+        }
+      }
+      select.value = order;
+      select.addEventListener("change", () => location.assign(viewLink(select.value)));
+      const bar = document.getElementById("sort-bar");
+      const view = document.getElementById("view");
+      const small = matchMedia(analytics ? "(max-width: 74rem)" : "(max-width: 51rem)");
+      function draw() {
+        const cards = compact || small.matches;
+        bar.hidden = !cards;
+        if (cards) {
+          view.replaceChildren(benchmark(report.target), ...report.players.map(row => card(row, report.headings)), benchmark(report.average));
+        } else {
+          view.replaceChildren(wideTable(report));
+        }
+      }
+      small.addEventListener("change", draw);
+      draw();
+    }
+
+    async function start() {
+      const status = document.getElementById("message");
+      const raw = "https://raw.githubusercontent.com/" + repository + "/refs/heads/" + branch + "/" + encoded;
+      const api = "https://api.github.com/repos/" + repository + "/contents/" + encoded + "?ref=" + branch;
+      for (const url of [raw, api]) {
+        try {
+          const headers = url === api ? {Accept: "application/vnd.github.raw+json"} : {};
+          const response = await fetch(url, {headers, cache: "no-cache"});
+          if (!response.ok) continue;
+          const report = readReport(await response.text());
+          render(report); status.remove(); return;
+        } catch { /* При недоступности первого источника открываем тот же файл через API. */ }
+      }
+      status.textContent = "Не удалось загрузить состав. Откройте таблицу на GitHub по ссылке выше.";
+    }
+    start();
+  </script>
+</body>
+</html>
