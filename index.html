@@ -50,6 +50,18 @@
     dt, dd { margin: 0; padding: .18rem .15rem; overflow-wrap: anywhere; } dd { text-align: right; }
     details { margin-top: .35rem; } summary { cursor: pointer; }
     @media (min-width: 52rem) { .sort { font-size: .92rem; } }
+  
+    .rank-command { color: #B8860B; font-weight: 650; }
+    .rank-deputy { color: #A855F7; font-weight: 650; }
+    .rank-officer { color: #3984D8; font-weight: 650; }
+    .rank-sergeant { color: #299C65; font-weight: 650; }
+    @media (prefers-color-scheme: dark) {
+      .rank-command { color: #E5B83B; }
+      .rank-deputy { color: #B780E8; }
+      .rank-officer { color: #539BF5; }
+      .rank-sergeant { color: #36AD70; }
+    }
+
   </style>
 </head>
 <body>
@@ -123,6 +135,16 @@
 
     function value(raw) {
       const content = document.createDocumentFragment();
+      const rankMath = /^\$\\color\{#[0-9A-Fa-f]{6}\}\\text\{([^}]+)\}\$/.exec(raw);
+      const rankText = rankMath ? rankMath[1] : raw;
+      const rankClasses = {"Командир":"rank-command","Заместитель командира":"rank-deputy","Заместитель":"rank-deputy","Офицер":"rank-officer","Сержант":"rank-sergeant"};
+      if (Object.hasOwn(rankClasses, rankText)) {
+        const rankSpan = node("span", rankText);
+        rankSpan.className = rankClasses[rankText];
+        content.append(rankSpan);
+        return content;
+      }
+
       const player = /^(.*?)\[([^\]]+)\]\((https:\/\/warthunder\.com\/ru\/community\/userinfo\/\?nick=[^)]*)\)$/.exec(raw);
       if (player) {
         const link = node("a", decode(player[2]));
@@ -166,7 +188,7 @@
       const heading = node("div");
       heading.className = "player-heading";
       const nick = node("h2"); nick.append(value(cells[0]));
-      const rank = node("span", cells[1]); rank.className = "rank";
+      const rank = node("span"); rank.className = "rank"; rank.append(value(cells[1]));
       heading.append(nick, rank);
       const table = node("table"); table.className = "small";
       const head = table.createTHead().insertRow();
