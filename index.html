@@ -145,6 +145,31 @@
     .history-item:not(:last-child) { border-bottom:1px solid var(--line); }
     #players-section > #view { margin-bottom:.65rem; }
     header .quick-nav a { padding:.15rem .25rem; }
+      :root { --chart-rb:#b77932; --chart-sb:#3196a0; --chart-good:#26834e; --chart-neutral:#798897; --chart-unknown:#b0bbc7; }
+    @media(prefers-color-scheme:dark) { :root { --chart-rb:#d29956; --chart-sb:#56b6c2; --chart-good:#3fb950; --chart-neutral:#82909e; --chart-unknown:#526171; } }
+    .analytics-list .analytics-visual { grid-column:1/-1; background:var(--band); border:1px solid var(--line); border-radius:.5rem; padding:.75rem; }
+    .analytics-visual h3,.analytics-visual h4 { font-size:.95rem; margin:0 0 .65rem; }
+    .analytics-visual h4 { font-size:.85rem; margin:.9rem 0 .4rem; }
+    .donut-layout { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:1rem; }
+    .battle-donut { width:clamp(7.5rem,27vw,10rem); aspect-ratio:1; border-radius:50%; background:conic-gradient(var(--chart-rb) 0 var(--rb-share),var(--chart-sb) var(--rb-share) 100%); display:grid; place-items:center; flex:none; }
+    .donut-center { width:70%; aspect-ratio:1; border-radius:50%; background:var(--band); display:flex; flex-direction:column; justify-content:center; align-items:center; }
+    .donut-center strong { font-size:1.35rem; } .donut-center small { color:var(--muted); }
+    .donut-legend { flex:1 1 7rem; display:grid; gap:.6rem; }
+    .donut-key { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:.15rem .4rem; }
+    .donut-key small { grid-column:2/-1; color:var(--muted); }
+    .chart-dot { width:.65rem; height:.65rem; border-radius:50%; }
+    .chart-dot.rb,.activity-fill.rb { background:var(--chart-rb); }
+    .chart-dot.sb,.activity-fill.sb { background:var(--chart-sb); }
+    .activity-bar { margin:.55rem 0; } .activity-label { display:flex; justify-content:space-between; gap:.35rem; font-size:.82rem; }
+    .activity-track { height:.5rem; margin-top:.3rem; background:var(--panel); border-radius:1rem; overflow:hidden; }
+    .activity-fill { display:block; height:100%; border-radius:1rem; }
+    .activity-fill.good { background:var(--chart-good); } .activity-fill.neutral { background:var(--chart-neutral); } .activity-fill.unknown { background:var(--chart-unknown); }
+    .analytics-visual > small { color:var(--muted); font-size:.76rem; }
+    .analytics-list.timeline { display:block; padding:.1rem 0 .1rem .5rem; }
+    .timeline .history-item { position:relative; margin-left:.45rem; border-left:2px solid var(--line); border-bottom:0; padding:.65rem .5rem .65rem 1rem; }
+    .timeline .history-item::before { content:""; position:absolute; left:-.38rem; top:1rem; width:.65rem; height:.65rem; border:2px solid var(--panel); border-radius:50%; background:var(--chart-good); }
+    .timeline .history-item.trial::before { background:var(--chart-rb); } .timeline .history-item.partial::before { background:var(--chart-neutral); }
+    .timeline .analytic-note { margin-top:.5rem; }
   </style>
 </head>
 <body>
@@ -432,6 +457,65 @@
       return table;
     }
 
+    function analyticsValues(lines) {
+      const result = {};
+      for (const line of lines) for (const part of line.split(" · ")) {
+        const m = part.match(/\*\*([^*]+)\*\*:\s*([\d\s]+(?:[,.]\d+)?%?)\s*$/);
+        if (m) result[m[1]] = Number(m[2].replace(/[\s%]/g,"").replace(",","."));
+      }
+      return result;
+    }
+
+    function analyticsVisual(lines,i) {
+      const v=analyticsValues(lines);
+      const li=node("li"); li.className="analytics-visual";
+      if(i===0) {
+        const rb=v["РБ"], sb=v["СБ"];
+        if(!Number.isFinite(rb)||!Number.isFinite(sb)||rb<0||sb<0||rb+sb===0)return null;
+        const total=rb+sb, percent=100*rb/total;
+        li.append(node("h3","Соотношение боёв"));
+        const layout=node("div"); layout.className="donut-layout";
+        const donut=node("div"); donut.className="battle-donut";
+        donut.style.setProperty("--rb-share",percent+"%");
+        donut.setAttribute("role","img");
+        donut.setAttribute("aria-label","РБ: "+rb+"; СБ: "+sb);
+        const center=node("div"); center.className="donut-center"; center.append(node("strong",total.toLocaleString("ru-RU")),node("small","боёв")); donut.append(center);
+        const legend=node("div"); legend.className="donut-legend";
+        for(const [label,n,c] of [["РБ",rb,"rb"],["СБ",sb,"sb"]]) {
+          const line=node("div"); line.className="donut-key";
+          const dot=node("span");dot.className="chart-dot "+c;
+          line.append(dot,node("span",label),node("strong",(100*n/total).toLocaleString("ru-RU",{maximumFractionDigits:1})+"%"),node("small",n.toLocaleString("ru-RU")+" боёв"));
+          legend.append(line);
+        }
+        layout.append(donut,legend);li.append(layout);return li;
+      }
+      if(i===1) {
+        const active=v["Активные"], idle=v["Без боёв"], unknown=v["Нет полного сравнения"];
+        if(![active,idle,unknown].every(n=>Number.isFinite(n)&&n>=0)||active+idle+unknown===0)return null;
+        li.append(node("h3","Активность за интервал"));
+        const total=active+idle+unknown;
+        function bar(label,n,den,cls) {
+          const row=node("div"); row.className="activity-bar";
+          const head=node("div");head.className="activity-label";
+          head.append(node("span",label),node("strong",n+" / "+den));
+          const track=node("div");track.className="activity-track";
+          track.setAttribute("role","img");track.setAttribute("aria-label",label+": "+n+" из "+den);
+          const fill=node("span");fill.className="activity-fill "+cls;fill.style.width=(100*n/den)+"%";track.append(fill);row.append(head,track);return row;
+        }
+        li.append(bar("Активные",active,total,"good"),bar("Без боёв",idle,total,"neutral"),bar("Нет полного сравнения",unknown,total,"unknown"));
+        const comparable=active+idle;
+        if(comparable>0) {
+          const heading=node("h4","Среди сопоставимых игроков");li.append(heading);
+          for(const [key,cls] of [["Преимущественно СБ","sb"],["Преимущественно РБ","rb"],["Без боёв в СБ","neutral"]]) {
+            if(Number.isFinite(v[key])&&v[key]>=0&&v[key]<=comparable)li.append(bar(key,v[key],comparable,cls));
+          }
+          li.append(node("small","Категории могут пересекаться. Ноль боёв за короткий интервал не является предупреждением."));
+        }
+        return li;
+      }
+      return null;
+    }
+
     function renderAnalytics(lines,i) {
       const list = document.getElementById("analytics-"+i);
       if (!list || !lines.length) return;
@@ -439,6 +523,7 @@
       for (const line of lines) {
         if (i===2 || !line.includes("**") || line.startsWith("ℹ️")) {
           const li=node("li"); li.className=line.startsWith("ℹ️")?"analytic-note":"history-item";
+          if(i===2 && !line.startsWith("ℹ️")) li.classList.add(line.includes("тестовый")?"trial":line.includes("частичный")?"partial":"regular");
           const parts=line.split(/\*\*([^*]+)\*\*/g);
           parts.forEach((s,j)=>li.append(j%2?node("strong",s):document.createTextNode(s)));
           items.push(li); continue;
@@ -457,6 +542,9 @@
           li.append(label,number); items.push(li);
         }
       }
+      const visual=analyticsVisual(lines,i);
+      if(visual) items.unshift(visual);
+      list.classList.toggle("timeline",i===2);
       list.replaceChildren(...items);
     }
 
