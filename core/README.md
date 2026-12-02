@@ -17,3 +17,5 @@ system.js объединяет существующую диагностику �
 
 ## Owner panel candidate
 Access Control 1.1 reads server grants; owner-only panel lists accounts and saves permissions via protected RPC. Not published until Supabase migration/bootstrap and integration test.
+
+Миграция и назначение владельца подтверждены пользователем в SQL Editor; live-тест проверяет гостевые и обычные аккаунты. Полный цикл выдачи/отзыва прав владельцем проверяется отдельно в браузере.
