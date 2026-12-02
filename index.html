@@ -62,6 +62,16 @@
       .rank-sergeant { color: #36AD70; }
     }
 
+  
+    .filters { display: flex; flex-wrap: wrap; align-items: end; gap: .55rem .8rem; margin-bottom: .85rem; }
+    .filters label { display: grid; gap: .2rem; font-size: .88rem; }
+    .filters .check { display: flex; align-items: center; gap: .35rem; }
+    .filters input[type=search], .filters button { font: inherit; max-width: 100%; padding: .35rem .45rem; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: .35rem; }
+    .filters input[type=search] { width: 100%; }
+    .filters .search { flex: 1 1 12rem; }
+    .filters button { cursor: pointer; }
+    #found { color: var(--muted); font-size: .88rem; }
+
   </style>
 </head>
 <body>
@@ -72,6 +82,13 @@
     </header>
     <noscript>Для просмотра состава откройте таблицу на GitHub.</noscript>
     <p id="message" role="status">Загружаем состав…</p>
+    <div class="filters" id="filters" hidden>
+      <label class="search">Поиск игрока <input id="search" type="search" placeholder="Введите никнейм…" autocomplete="off"></label>
+      <label>Звание <select id="rank-filter"><option value="">Все звания</option><option>Командир</option><option>Заместитель</option><option>Офицер</option><option>Сержант</option><option>Рядовой</option></select></label>
+      <label class="check"><input id="new-only" type="checkbox"> Только новые игроки</label>
+      <button id="reset-filters" type="button">Сбросить</button>
+      <span id="found" role="status"></span>
+    </div>
     <label class="sort" id="sort-bar" hidden>Сортировка <select id="sort"></select></label>
     <div id="view"></div>
   </main>
@@ -98,6 +115,7 @@
       if (compact) url.searchParams.set("layout", "compact");
       if (analytics) url.searchParams.set("view", "analytics");
       if (ordering) url.searchParams.set("order", ordering);
+      for (const key of ["q", "rank-filter", "new-only"]) if (query.get(key)) url.searchParams.set(key, query.get(key));
       return url.href;
     }
 
@@ -253,13 +271,46 @@
       const bar = document.getElementById("sort-bar");
       const view = document.getElementById("view");
       const small = matchMedia(analytics ? "(max-width: 74rem)" : "(max-width: 51rem)");
+      const search = document.getElementById("search");
+      const rankFilter = document.getElementById("rank-filter");
+      const newOnly = document.getElementById("new-only");
+      const reset = document.getElementById("reset-filters");
+      search.value = query.get("q") || "";
+      rankFilter.value = query.get("rank-filter") || "";
+      newOnly.checked = query.get("new-only") === "1";
+      document.getElementById("filters").hidden = false;
+      function filteredPlayers() {
+        const needle = search.value.trim().toLocaleLowerCase("ru");
+        return report.players.filter(row => {
+          const nick = value(row[0]).querySelector("a")?.textContent || "";
+          const rank = (value(row[1]).textContent || "").replace(/^Заместитель командира$/, "Заместитель");
+          const isNew = row[0].startsWith("🆕 ");
+          return nick.toLocaleLowerCase("ru").includes(needle) &&
+            (!rankFilter.value || rank === rankFilter.value) && (!newOnly.checked || isNew);
+        });
+      }
+      function changeFilters() {
+        for (const [key, val] of [["q", search.value], ["rank-filter", rankFilter.value], ["new-only", newOnly.checked ? "1" : ""]]) {
+          if (val) query.set(key, val); else query.delete(key);
+        }
+        const url = new URL(location.href);
+        url.search = query.toString();
+        history.replaceState(null, "", url);
+        draw();
+      }
+      search.addEventListener("input", changeFilters);
+      rankFilter.addEventListener("change", changeFilters);
+      newOnly.addEventListener("change", changeFilters);
+      reset.addEventListener("click", () => { search.value = ""; rankFilter.value = ""; newOnly.checked = false; changeFilters(); });
       function draw() {
+        const players = filteredPlayers();
+        document.getElementById("found").textContent = `Найдено: ${players.length} из ${report.players.length}`;
         const cards = compact || small.matches;
-        bar.hidden = !cards;
+        bar.hidden = false;
         if (cards) {
-          view.replaceChildren(benchmark(report.target), ...report.players.map(row => card(row, report.headings)), benchmark(report.average));
+          view.replaceChildren(benchmark(report.target), ...players.map(row => card(row, report.headings)), benchmark(report.average));
         } else {
-          view.replaceChildren(wideTable(report));
+          view.replaceChildren(wideTable({...report, players}));
         }
       }
       small.addEventListener("change", draw);
