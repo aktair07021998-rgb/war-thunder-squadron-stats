@@ -265,7 +265,8 @@ def rank_color(rank):
     colors = {"командир": "#B8860B", "заместитель командира": "#A855F7",
               "заместитель": "#A855F7", "офицер": "#3984D8", "сержант": "#299C65"}
     color = colors.get(rank.casefold())
-    return rf"$\color{{{color}}}\text{{{rank}}}$" if color else escape_nick(rank)
+    label = "Зам. ком." if rank.casefold() in ("заместитель", "заместитель командира") else rank
+    return rf"$\color{{{color}}}\text{{{label}}}$" if color else escape_nick(label)
 
 
 def display_number(value):
@@ -384,7 +385,12 @@ def sort_headers(headers, prefix="", active=None, descending=True):
             arrow = " ↓" if descending else " ↑"
             next_descending = not descending
         target = sort_filename(field, next_descending)
-        label = compact_heading(title) + arrow.replace(" ", "&nbsp;")
+        label = compact_heading(title)
+        if label.endswith(("<br>РБ", "<br>СБ")):
+            mode = label[-2:]
+            color = "#B77932" if mode == "РБ" else "#3196A0"
+            label = label[:-2] + rf"$\color{{{color}}}\text{{{mode}}}$"
+        label += arrow.replace(" ", "&nbsp;")
         links.append(f'[{label}](<{prefix}{target}#игроки> "{title}")')
     return links
 
@@ -407,7 +413,7 @@ def sorted_reports(root, headers, records, rows, coverage):
             links = sort_headers(headers, active=field, descending=descending)
             table = markdown_table(headers, [rows[0], *ordered, *missing, rows[-1]], linked_headers=links)
             path = root / SORT_DIR / sort_filename(field, descending)
-            reports[path] = squad_report(table, order=path.stem)
+            reports[path] = squad_report(table, order=path.stem, coverage=coverage)
     return reports
 
 
@@ -416,11 +422,29 @@ PRIZES = ("Призовые места определяем по числу СБ
           "Командир, заместитель и офицеры вне конкурса.")
 
 
-def squad_report(table, order=None):
+LEGEND = """<details>
+<summary>Обозначения в таблице</summary>
+
+- 🆕 — ник впервые появился в текущем месяце.
+- 🟢 / 🔴 — планка СБ выполнена / не выполнена.
+- ❗ / ❗❗ — предупреждение / на рассмотрении.
+- Зелёное число — преимущество СБ; красное — преимущество РБ.
+- Серый ноль — отсутствие боёв; прочерк — нет данных.
+- **Полужирный счётчик** — прирост относительно предыдущего замера.
+- Золотое звание — командир; фиолетовое — заместитель; синее — офицер; зелёное — сержант.
+
+</details>"""
+
+
+def squad_report(table, order=None, coverage=""):
     url = MOBILE_VIEW
+    desktop = MOBILE_VIEW.split("?")[0]
     if order:
         url += "&order=" + quote(order, safe="")
-    return f"# Игроки\n\n[Вид для телефона]({url})\n\n{table}\n"
+        desktop += "?order=" + quote(order, safe="")
+    return (f'<a name="игроки"></a>\n\n# Состав полка .3BEPb.\n\n{coverage}\n\n'
+            f'[Мобильная версия]({url}) · [Версия для ПК]({desktop})\n\n{LEGEND}\n\n{table}\n')
+
 
 
 RULES = """## Правила подсчёта
@@ -458,8 +482,13 @@ def build(root=ROOT, publish=False):
             )
             links = sort_headers(headers, prefix=f"{SORT_DIR}/")
             table = markdown_table(headers, rich, linked_headers=links)
-            outputs[root / SQUAD_TABLE] = squad_report(table)
-            outputs.update(sorted_reports(root, headers, records, rich, ""))
+            latest = max((day for history in players.values()
+                          for day in history.get(period, {}).get("замеры", {})), default=None)
+            count = sum(latest in history.get(period, {}).get("замеры", {}) for history in players.values()) if latest else 0
+            date_label = latest.strftime("%d.%m.%Y") if latest else DASH
+            coverage = f"**Отчётный период:** {month_name(period).lower()} · **Игроков:** {count} · **Последний замер:** {date_label}"
+            outputs[root / SQUAD_TABLE] = squad_report(table, coverage=coverage)
+            outputs.update(sorted_reports(root, headers, records, rich, coverage))
         else:
             monthly_totals[period] = sb_totals(records)
     for path, body in outputs.items():
