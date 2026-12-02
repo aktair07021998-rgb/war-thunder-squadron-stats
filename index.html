@@ -302,15 +302,23 @@
     .system-dashboard {padding:.25rem 0 .7rem;max-width:62rem;margin:auto;} .system-metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin:.5rem 0 .8rem;} .system-metrics>div {background:var(--band);border:1px solid var(--line);border-radius:.5rem;padding:.65rem;min-width:0;display:grid;gap:.3rem;} .system-metrics small {color:var(--muted);font-size:.72rem;} .system-metrics strong {font-size:1.05rem;overflow-wrap:anywhere;} .system-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem;margin-bottom:.6rem;} .system-tabs button {font:inherit;font-size:.8rem;color:var(--text);background:var(--control);border:1px solid var(--line);border-radius:.4rem;padding:.55rem .2rem;cursor:pointer;} .system-tabs button[aria-pressed="true"] {background:var(--accent);border-color:var(--accent);color:white;} .system-dashboard dl {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.4rem .8rem;font-size:.8rem;} .system-dashboard dt {color:var(--muted);} .system-dashboard dd {margin:0;text-align:right;overflow-wrap:anywhere;} #system-core {scroll-margin-top:1rem;} #system-update .update-panel {border:0;} @media(max-width:42rem){.system-metrics {grid-template-columns:repeat(2,minmax(0,1fr));}} 
 #account-form[hidden]{display:none!important;}
 html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-history,#module-profile,#module-archive,#module-ranks,#module-calendar,#export-tools,#module-journal,[data-system-tab="modules"],#system-panel-modules,.module-chart,.module-leaders,.module-copy){display:none!important;}
-</style>
+    #app-help .quick-nav {display:flex;flex-wrap:wrap;gap:.45rem .8rem;align-items:center;padding:.5rem 0;}
+    #app-help .quick-nav a {color:var(--link);}
+    .member-section>.players-section {margin:.45rem 0;}
+    #account-panel {margin-top:.5rem;}
+    html:not([data-access="member"]) .member-section,
+    html:not([data-access="member"]) main:not(.focus-mode) #focus-mode {display:none!important;}
+    .system-info #system-open-link {display:none;}
+    html:not([data-access="member"]) .system-info .footer-build {display:none;}
+    </style>
 </head>
 <body>
   <main>
     <header>
       <h1>Состав .3BEPb.</h1>
-      <nav class="quick-nav" aria-label="Навигация"><a id="source" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md">📋 Состав</a><a id="phone-view" href="?layout=compact">📱 Телефон</a><a id="pc-view" href="?">🖥️ ПК</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F.md">📘 Инструкция</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.md">📝 Обновления</a><a href="#itogi">📊 Итоги ↓</a><button type="button" id="install-app">📲 Установить</button></nav><p id="install-help" hidden role="status"></p>
+
     </header>
-    <details class="players-section" id="account-panel"><summary>👤 Аккаунт</summary>
+    <details class="players-section" id="account-panel"><summary id="account-summary">👤 Войти / Создать аккаунт</summary>
       <p><strong id="access-level">Гость · уровень 0</strong></p><p id="access-note" role="status">Войдите в аккаунт для расширенных функций.</p>
       <p id="account-status" role="status" aria-live="polite"></p>
       <form id="account-form" style="display:grid;gap:.55rem;max-width:28rem">
@@ -323,7 +331,7 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
     <p id="report-meta" hidden></p>
     <a id="update-notice" href="#system-update" hidden></a>
 
-    <details class="legend"><summary>🧭 Обозначения и управление</summary><section class="legend-group"><h3>🔗 Управление</h3><ul><li>🔗 <b>Ник</b> — профиль на официальном сайте War Thunder.</li><li>↕️ <b>Заголовок столбца</b> — смена сортировки.</li><li>📱 <b>Телефон / ПК</b> — поиск, фильтры, краткий и подробный виды.</li><li>📊 <b>Итоги</b> — переход к средним.</li><li>👥 <b>Состав участников</b> — свёрнута; страницы сортировки открыты.</li><li>▾ <b>Стрелка карточки</b> — раскрыть замеры в HTML.</li><li>🎖️ <b>Сортировка по званиям</b> — группировка в HTML.</li></ul></section><section class="legend-group"><h3>🚦 Статус участника</h3><ul><li>🆕 Новый ник в текущем месяце.</li><li>🟢 Планка СБ выполнена.</li><li>🔴 Планка СБ не выполнена.</li><li>❗ Предупреждение.</li><li>❗❗ На рассмотрении.</li></ul></section><section class="legend-group"><h3>📈 Статистика</h3><ul><li>🟠 <b>РБ</b> — реалистичные бои.</li><li>🔵 <b>СБ</b> — симуляторные бои.</li><li>📌 <b>Планка СБ</b> — среднее предыдущего периода.</li><li>🟢 Зелёное число — преимущество СБ.</li><li>🔴 Красное число — преимущество РБ.</li><li>⚪ Серый ноль — боёв нет; <b>—</b> нет данных.</li><li><b>Жирное число</b> — прирост счётчика.</li><li>🔹 Бирюзовые числа — средние по составу.</li></ul></section><section class="legend-group"><h3>🎖️ Звания</h3><ul><li>🟡 Командир · 🟣 Зам. ком. · 🔵 Офицер</li><li>🟢 Сержант · ⚪ Рядовой</li></ul></section></details>
+
     <noscript>Для просмотра состава откройте таблицу на GitHub.</noscript>
     <p id="message" role="status">Загружаем состав…</p>
     <div class="filters" id="filters" hidden>
@@ -337,21 +345,33 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
       </div>
       <span id="found" role="status" aria-live="polite"></span>
     </div>
-    <details class="export-tools" id="export-tools" hidden><summary>📥 Экспорт CSV</summary><div class="export-actions"><button type="button" id="csv-all">Весь состав</button><button type="button" id="csv-filtered">Выбранные участники</button></div><small id="csv-count"></small></details>
+
     <button id="focus-mode" type="button" aria-pressed="false" hidden>⛶ Только таблица</button>
     <label class="sort" id="sort-bar" hidden>Сортировка <select id="sort"></select></label>
     <fieldset id="density" class="density" hidden><legend>Вид списка</legend><label><input type="radio" name="density" value="short"> Кратко</label><label><input type="radio" name="density" value="full"> Подробно</label></fieldset>
-    <details id="players-section" class="players-section"><summary>👥 Состав участников</summary>
+    <details id="players-section" class="players-section" open><summary>👥 Состав участников</summary>
       <div id="view"></div>
     </details>
+    <details class="players-section member-section" id="member-analytics"><summary>📊 Аналитика и участники</summary>
     <details class="players-section" id="module-statistics"><summary>📊 Общая статистика состава</summary><ul id="analytics-0" class="analytics-list"><li>Нет данных.</li></ul></details>
     <details class="players-section" id="module-monitor"><summary>🚦 Мониторинг активности</summary><ul id="analytics-1" class="analytics-list"><li>Нет данных.</li></ul></details>
-    <details class="players-section" id="module-history"><summary>🕘 История замеров</summary><ul id="analytics-2" class="analytics-list"><li>Нет данных.</li></ul></details>
+
     <details class="players-section" id="module-profile"><summary>👤 Карточка участника</summary><div class="profile-layout"><div class="profile-controls"><label>Поиск по нику <input id="profile-search" type="search" placeholder="Введите никнейм…" autocomplete="off"></label><label>Участник <select id="profile-select"></select></label></div><div id="profile-content" class="feature-card">Загрузка…</div></div></details>
-    <details class="players-section" id="module-archive"><summary>🗂️ Архив месяцев</summary><label>Месяц <select id="archive-month"></select></label><p id="archive-source">Загрузка истории…</p><small>Счётчики на дату замера, не число боёв за месяц. Частичные и тестовые замеры сохраняются.</small><div id="archive-content"></div></details>
+
     <details class="players-section" id="module-ranks"><summary>🎖️ Аналитика по званиям</summary><small>По строкам текущего отчёта и записанным званиям. Средние считаются по известным значениям, включая нули.</small><div id="ranks-content" class="feature-grid"></div></details>
+
+    <details class="export-tools" id="export-tools" hidden><summary>📥 Экспорт CSV</summary><div class="export-actions"><button type="button" id="csv-all">Весь состав</button><button type="button" id="csv-filtered">Выбранные участники</button></div><small id="csv-count"></small></details>
+    </details>
+    <details class="players-section member-section" id="member-history"><summary>🕘 История и архив</summary>
+    <details class="players-section" id="module-history"><summary>🕘 История замеров</summary><ul id="analytics-2" class="analytics-list"><li>Нет данных.</li></ul></details>
+    <details class="players-section" id="module-archive"><summary>🗂️ Архив месяцев</summary><label>Месяц <select id="archive-month"></select></label><p id="archive-source">Загрузка истории…</p><small>Счётчики на дату замера, не число боёв за месяц. Частичные и тестовые замеры сохраняются.</small><div id="archive-content"></div></details>
     <details class="players-section" id="module-calendar"><summary>📅 Календарь активности</summary><label>Месяц <select id="calendar-month"></select></label><p id="calendar-source">Загрузка истории…</p><small>Бирюзовый — обычный замер; фиолетовый — только тест. Серый — нет данных, не отсутствие боёв. Прирост за интервал, не обязательно за сутки.</small><div id="calendar-content"></div></details>
-    <details class="players-section system-core" id="system-core"><summary>⚙️ Центр системного управления</summary>
+    </details>
+    <details class="players-section" id="app-help"><summary>ℹ️ Справка</summary>
+      <nav class="quick-nav" aria-label="Дополнительные ссылки"><a id="source" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md">📋 Состав на GitHub</a><a id="phone-view" href="?layout=compact">📱 Телефон</a><a id="pc-view" href="?">🖥️ ПК</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F.md">📘 Инструкция</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.md">📝 Обновления</a><a href="#itogi">📊 Итоги ↓</a><button type="button" id="install-app">📲 Установить</button></nav><p id="install-help" hidden role="status"></p>
+    <details class="legend"><summary>🧭 Обозначения и управление</summary><section class="legend-group"><h3>🔗 Управление</h3><ul><li>🔗 <b>Ник</b> — профиль на официальном сайте War Thunder.</li><li>↕️ <b>Заголовок столбца</b> — смена сортировки.</li><li>📱 <b>Телефон / ПК</b> — поиск, фильтры, краткий и подробный виды.</li><li>📊 <b>Итоги</b> — переход к средним.</li><li>👥 <b>Состав участников</b> — открывается при запуске.</li><li>▾ <b>Стрелка карточки</b> — раскрыть замеры в HTML.</li><li>🎖️ <b>Сортировка по званиям</b> — группировка в HTML.</li></ul></section><section class="legend-group"><h3>🚦 Статус участника</h3><ul><li>🆕 Новый ник в текущем месяце.</li><li>🟢 Планка СБ выполнена.</li><li>🔴 Планка СБ не выполнена.</li><li>❗ Предупреждение.</li><li>❗❗ На рассмотрении.</li></ul></section><section class="legend-group"><h3>📈 Статистика</h3><ul><li>🟠 <b>РБ</b> — реалистичные бои.</li><li>🔵 <b>СБ</b> — симуляторные бои.</li><li>📌 <b>Планка СБ</b> — среднее предыдущего периода.</li><li>🟢 Зелёное число — преимущество СБ.</li><li>🔴 Красное число — преимущество РБ.</li><li>⚪ Серый ноль — боёв нет; <b>—</b> нет данных.</li><li><b>Жирное число</b> — прирост счётчика.</li><li>🔹 Бирюзовые числа — средние по составу.</li></ul></section><section class="legend-group"><h3>🎖️ Звания</h3><ul><li>🟡 Командир · 🟣 Зам. ком. · 🔵 Офицер</li><li>🟢 Сержант · ⚪ Рядовой</li></ul></section></details>
+    </details>
+    <details class="players-section system-core" id="system-core"><summary id="system-summary">⚙️ О приложении</summary>
 <div class="system-dashboard" aria-label="Обзор состояния">
   <p id="core-health" role="status">Проверяем состояние…</p>
   <div class="system-metrics">
@@ -384,7 +404,7 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
   </section>
 </div>
     </details>
-    <footer class="system-info"><span><span id="release-mode">Система</span> <strong>v1.7.1</strong></span><span>Интерфейс: <span id="footer-release-date">03.12.2026</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a href="#system-core" id="system-open-link">Открыть систему</a></footer>
+    <footer class="system-info"><span><span id="release-mode">Система</span> <strong>v1.7.1</strong></span><span class="footer-build">Интерфейс: <span id="footer-release-date">03.12.2026</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a href="#system-core" id="system-open-link">Настройки и система</a></footer>
     <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
   </main>
   <script>
@@ -1158,7 +1178,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
       const bar = document.getElementById("sort-bar");
       const view = document.getElementById("view");
       const playersSection = document.getElementById("players-section");
-      playersSection.open = !!order || query.get("show") === "1" || !!query.get("q") || !!query.get("rank-filter") || query.get("new-only") === "1" || !!query.get("activity") || query.get("focus")==="1" || location.hash === "#itogi";
+      playersSection.open = true;
       for (const link of document.querySelectorAll('a[href="#itogi"]')) link.addEventListener("click", () => { playersSection.open = true; });
       window.addEventListener("hashchange", () => { if (location.hash === "#itogi") { playersSection.open = true; document.getElementById("itogi")?.scrollIntoView(); } });
       const small = matchMedia(analytics ? "(max-width: 74rem)" : "(max-width: 51rem)");
@@ -1171,7 +1191,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
       activity.value=Object.hasOwn(activityLabels,query.get("activity")||"")?query.get("activity")||"":"";
       const focus=document.getElementById("focus-mode"), main=document.querySelector("main");
       function setFocus(on){main.classList.toggle("focus-mode",on);focus.textContent=on?"↩ Вернуть обычный вид":"⛶ Только таблица";focus.setAttribute("aria-pressed",String(on));if(on)playersSection.open=true;}
-      focus.hidden=false;setFocus(query.get("focus")==="1");
+      focus.hidden=false;setFocus(AccessCore.can("personal-profile")&&query.get("focus")==="1");
       focus.addEventListener("click",()=>{const on=!main.classList.contains("focus-mode");setFocus(on);if(on)query.set("focus","1");else query.delete("focus");const u=new URL(location.href);u.search=query.toString();history.replaceState(null,"",u);AccountsCore.saveUrl(u);updateViewNav();});
       if(AccessCore.can("statistics")){
       const stats=document.getElementById("analytics-0");
