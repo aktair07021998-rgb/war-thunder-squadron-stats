@@ -265,7 +265,6 @@ def result_table(headers, records, threshold, link_profiles=False, *, inactivity
     previous_total, previous_count = threshold
     current_rb = battle_totals(rb for _, _, rb, _ in records)
     current_sb = sb_totals(records)
-    combined = battle_totals(rb + sb for _, _, rb, sb in records if rb is not None and sb is not None)
     space = [""] * (len(headers) - 3)
     target_row = ["Планка СБ с прошлого замера", *space, "", format_mean(*threshold)]
     plain = [target_row]
@@ -280,7 +279,7 @@ def result_table(headers, records, threshold, link_profiles=False, *, inactivity
         plain.append([badge + nick, *snapshots, cell(rb), cell(sb)])
         name = profile_link(nick) if link_profiles else escape_nick(nick)
         rich.append([badge + name, *(escape_nick(s) for s in snapshots), *markdown_totals(rb, sb)])
-    average_label = f"В среднем на игрока · всего {format_mean(*combined)}"
+    average_label = "Среднее на игрока"
     snapshot_means = [
         format_mean(*battle_totals(int(snapshots[i]) for _, snapshots, _, _ in records
                                    if snapshots[i] != DASH))
