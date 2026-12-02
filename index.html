@@ -72,6 +72,32 @@
     .filters button { cursor: pointer; }
     #found { color: var(--muted); font-size: .88rem; }
 
+  
+    /* Visual grouping, zero contrast and fixed headings; no data changes. */
+    :root { --zero: #697786; --group-line: #8c9aaa; --group-current: #eaf2fb; --group-result: #e8f3ec; --summary: #dce8f4; }
+    @media (prefers-color-scheme: dark) {
+      :root { --zero: #82909e; --group-line: #62758a; --group-current: #243347; --group-result: #23392e; --summary: #263449; }
+    }
+    .zero { color: var(--zero); font-weight: 400; }
+    .wide { border-collapse: separate; border-spacing: 0; }
+    .wide td, .wide th { border-width: 0 1px 1px 0; }
+    .wide tr > :first-child { border-left: 1px solid var(--line); }
+    .wide thead tr:first-child > * { border-top: 1px solid var(--line); }
+    .wide tr > :nth-child(3), .wide tr > :nth-child(5), .wide tr > :nth-child(7),
+    .small tr > :nth-child(2), .small tr > :nth-child(3), .small tr > :nth-child(4) { border-left: 2px solid var(--group-line); }
+    .wide thead th { position: sticky; top: 0; z-index: 3; background: var(--band); }
+    .wide thead th:nth-child(5), .wide thead th:nth-child(6), .small thead th:nth-child(3) { background: var(--group-current); }
+    .wide thead th:nth-child(7), .wide thead th:nth-child(8), .small thead th:nth-child(4) { background: var(--group-result); }
+    .wide tbody td:first-child { position: sticky; left: 0; z-index: 1; background: var(--panel); }
+    .wide thead th:first-child { left: 0; z-index: 4; }
+    .wide .summary-row > td, .wide .summary-row > td:first-child { background: var(--summary); font-weight: 650; }
+    .wide .summary-row > td { border-top: 2px solid var(--group-line); }
+    .average { background: var(--summary); border: 1px solid var(--group-line); border-radius: .35rem; font-weight: 650; }
+    .small th, .small td { padding-left: .25rem; padding-right: .25rem; }
+    .average-card { margin: .55rem 0 0; }
+    .average-card h2 { font-size: .95rem; margin: 0 0 .45rem; }
+    .average-card .small { background: var(--panel); }
+
   </style>
 </head>
 <body>
@@ -171,6 +197,7 @@
         return content;
       }
       const text = raw.replace(/^\*\*(.*)\*\*$/, "$1");
+      if (text === "0") { const zero = node("span", "0"); zero.className = "zero"; content.append(zero); return content; }
       // Оба варианта формулы берутся из отчёта: итог СБ и знаковая разница в аналитике.
       const color = /\$\\color\{(red|green)\}(?:\{([+-]?\d+)\}|([+-]?\d+))\$/g;
       let start = 0;
@@ -199,6 +226,21 @@
       numbers.append(value(row[7]));
       p.append(value(row[0]), numbers);
       return p;
+    }
+
+    function averageCard(row, headings) {
+      const article = node("article"); article.className = "average average-card";
+      article.append(node("h2", row[0].replace(/^\*\*(.*)\*\*$/, "$1")));
+      const table = node("table"); table.className = "small";
+      const head = table.createTHead().insertRow();
+      const dates = headings.slice(2, 6).map(h => h.label.replace(/ (?:РБ|СБ)$/, ""));
+      for (const title of ["Режим", dates[0] === dates[1] ? dates[0] : "Первый замер", dates[2] === dates[3] ? dates[2] : "Второй замер", "За месяц"]) cell(head, "th", title).scope = "col";
+      const body = table.createTBody();
+      for (const [i, mode] of ["РБ", "СБ"].entries()) {
+        const tr = body.insertRow(); cell(tr, "th", mode).scope = "row";
+        for (const j of [2+i, 4+i, 6+i]) cell(tr, "td", row[j]);
+      }
+      article.append(table); return article;
     }
 
     function card(cells, headings) {
@@ -253,6 +295,7 @@
       const body = table.createTBody();
       for (const record of [report.target, ...report.players, report.average]) {
         const row = body.insertRow();
+        if (record === report.target || record === report.average) row.className = "summary-row";
         for (const datum of record) cell(row, "td", datum);
       }
       return table;
@@ -308,7 +351,7 @@
         const cards = compact || small.matches;
         bar.hidden = false;
         if (cards) {
-          view.replaceChildren(benchmark(report.target), ...players.map(row => card(row, report.headings)), benchmark(report.average));
+          view.replaceChildren(benchmark(report.target), ...players.map(row => card(row, report.headings)), averageCard(report.average, report.headings));
         } else {
           view.replaceChildren(wideTable({...report, players}));
         }
