@@ -170,6 +170,15 @@
     .timeline .history-item::before { content:""; position:absolute; left:-.38rem; top:1rem; width:.65rem; height:.65rem; border:2px solid var(--panel); border-radius:50%; background:var(--chart-good); }
     .timeline .history-item.trial::before { background:var(--chart-rb); } .timeline .history-item.partial::before { background:var(--chart-neutral); }
     .timeline .analytic-note { margin-top:.5rem; }
+      .search-form { display:flex; align-items:flex-end; gap:.4rem; flex:1 1 17rem; min-width:0; max-width:100%; margin:0; }
+    .search-form .search { flex:1 1 0; min-width:0; }
+    .search-form input { min-width:0; font-size:16px !important; }
+    .filters #search-submit { flex:none; white-space:nowrap; border-color:var(--link); color:var(--link); font-weight:650; min-height:2.4rem; }
+    .search-empty { padding:.85rem; background:var(--band); border-radius:.4rem; }
+    #view article,#view tbody tr,#view .search-empty { scroll-margin-top:1rem; }
+    main,.players-section,.filters,.sort,.density,#view { min-width:0; max-width:100%; }
+    .density { flex-wrap:wrap; }
+    @media(max-width:35rem) { .search-form { flex-basis:100%; } .filters #filter-toggle { max-width:100%; } .quick-nav a { overflow-wrap:anywhere; } }
   </style>
 </head>
 <body>
@@ -184,14 +193,14 @@
     <noscript>Для просмотра состава откройте таблицу на GitHub.</noscript>
     <p id="message" role="status">Загружаем состав…</p>
     <div class="filters" id="filters" hidden>
-      <label class="search">Поиск игрока <input id="search" type="search" placeholder="Введите никнейм…" autocomplete="off"></label>
+      <form class="search-form" id="search-form" role="search"><label class="search" for="search">Поиск игрока <input id="search" type="search" placeholder="Введите никнейм…" autocomplete="off" enterkeyhint="search"></label><button id="search-submit" type="submit">🔍 Найти</button></form>
       <button id="filter-toggle" type="button" aria-expanded="false" aria-controls="filter-options">Фильтры</button>
       <div id="filter-options" class="filter-options" hidden>
       <label>Звание <select id="rank-filter"><option value="">Все звания</option><option>Командир</option><option>Заместитель</option><option>Офицер</option><option>Сержант</option><option>Рядовой</option></select></label>
       <label class="check"><input id="new-only" type="checkbox"> Только новые игроки</label>
       <button id="reset-filters" type="button">Сбросить</button>
       </div>
-      <span id="found" role="status"></span>
+      <span id="found" role="status" aria-live="polite"></span>
     </div>
     <label class="sort" id="sort-bar" hidden>Сортировка <select id="sort"></select></label>
     <fieldset id="density" class="density" hidden><legend>Вид списка</legend><label><input type="radio" name="density" value="short"> Кратко</label><label><input type="radio" name="density" value="full"> Подробно</label></fieldset>
@@ -602,6 +611,15 @@
         updateViewNav(); filterLabel(); draw();
       }
       search.addEventListener("input", changeFilters);
+      document.getElementById("search-form").addEventListener("submit", event => {
+        event.preventDefault();
+        changeFilters();
+        search.blur();
+        requestAnimationFrame(() => {
+          const result = view.querySelector(".search-empty, article:not(.average-card), tbody tr:not(.summary-row):not(.rank-divider)") || view;
+          result.scrollIntoView({block:"start",behavior:"auto"});
+        });
+      });
       rankFilter.addEventListener("change", changeFilters);
       newOnly.addEventListener("change", changeFilters);
       reset.addEventListener("click", () => { search.value = ""; rankFilter.value = ""; newOnly.checked = false; changeFilters(); });
@@ -617,6 +635,10 @@
         const cards = compact || small.matches;
         bar.hidden = false;
         density.hidden = !cards;
+        if (!players.length) {
+          const empty = node("p","Игроки не найдены. Проверьте ник или сбросьте фильтры.");
+          empty.className = "search-empty"; empty.setAttribute("role","status"); view.replaceChildren(empty); return;
+        }
         if (cards) {
           const items = []; let lastGroup = null;
           for (const row of players) {
