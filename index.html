@@ -196,6 +196,63 @@
     .leaders-table th:nth-child(3),.leaders-table th:nth-child(4) { width:20%; }
     .leaders-table td:nth-child(2),.leaders-table th:nth-child(2) { text-align:left; overflow-wrap:anywhere; }
     .leaders-panel > small { display:block; margin-top:.7rem; }
+  
+    /* Tactical Crimson: visual overrides only. */
+    :root {
+      --section: #f7f7f8; --control:#fff; --accent:#b91c1c; --accent-text:#a71919;
+      --section-table:#a6530b; --section-stats:#087d70; --section-monitor:#b91c1c; --section-history:#6941b5;
+      --rb-tint:#fff0d9; --sb-tint:#dcf4ef;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:#09090b; --section:#151517; --panel:#1c1c1f; --band:#27272a; --control:#242427;
+        --text:#fafafa; --muted:#b5b5bc; --line:#424248; --link:#f4f4f5;
+        --good:#4ade80; --bad:#ff6464; --zero:#96969e; --group-line:#63636b;
+        --group-current:#30251a; --group-result:#102d2a; --summary:#292725;
+        --chart-rb:#ffb547; --chart-sb:#2dd4bf; --chart-good:#4ade80; --chart-neutral:#96969e; --chart-unknown:#55555e;
+        --accent:#b91c1c; --accent-text:#ff7777;
+        --section-table:#ffb547; --section-stats:#2dd4bf; --section-monitor:#ff6464; --section-history:#a78bfa;
+        --rb-tint:#30251a; --sb-tint:#102d2a;
+      }
+      .mode-rb { color:var(--chart-rb); }
+      .mode-sb,.mean-value { color:var(--chart-sb); }
+      .rank-officer { color:#60a5fa; }
+      .rank-sergeant { color:#4ade80; }
+      .rank-deputy { color:#c4a0f4; }
+      .rank-command { color:#fbbf24; }
+      header h1 { color:var(--accent-text); }
+    }
+    header { border-bottom:2px solid var(--accent); padding-bottom:.65rem; }
+    header .quick-nav a { color:var(--text); text-decoration-color:var(--muted); text-underline-offset:.18em; }
+    #players-section,.legend,.players-section { background:var(--section); }
+    .legend { --section-accent:var(--muted); }
+    #players-section { --section-accent:var(--section-table); }
+    .players-section:has(>#analytics-0) { --section-accent:var(--section-stats); }
+    .players-section:has(>#analytics-1) { --section-accent:var(--section-monitor); }
+    .players-section:has(>#analytics-2) { --section-accent:var(--section-history); }
+    .legend,.players-section { border-inline-start:4px solid var(--section-accent,var(--line)); }
+    .legend>summary::marker,.players-section>summary::marker { color:var(--section-accent,var(--text)); }
+    #view article { background:var(--panel); }
+    #view .short-identity h2 a,#view .player-heading h2 a,.wide td:first-child a,.leaders-table td:nth-child(2) a {
+      color:var(--text); text-decoration-color:var(--muted); text-underline-offset:.15em;
+    }
+    .short-card .short-stat { border-radius:.35rem; padding:.22rem .32rem; min-width:0; }
+    .short-card .short-stat:has(.mode-rb) { background:var(--rb-tint); }
+    .short-card .short-stat:has(.mode-sb) { background:var(--sb-tint); }
+    .short-stat strong { line-height:1.3; }
+    #view>p.average { border-inline-start:3px solid var(--section-table); }
+    #view>p.average>strong { color:var(--section-table); }
+    .filters #search-submit,.report-copy,#focus-mode[aria-pressed="true"] { background:var(--accent); color:#fff; border-color:var(--accent); }
+    #focus-mode[aria-pressed="false"],.metric-action { color:var(--accent-text); background:var(--control); }
+    .filters input[type=search],.filters #filter-toggle,select,.density label { background:var(--control); }
+    .density label:has(input:checked) { border-color:var(--accent-text); }
+    input[type=radio],input[type=checkbox] { accent-color:var(--accent); }
+    .expand-player,#back-top { color:var(--muted); }
+    .analytics-list .analytic-metric:has(.mode-rb) { background:var(--rb-tint); }
+    .analytics-list .analytic-metric:has(.mode-sb) { background:var(--sb-tint); }
+    a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible { outline:2px solid var(--accent-text); outline-offset:2px; }
+    @media(max-width:24rem) { .short-card .short-stat { padding:.2rem .15rem; } }
+
   </style>
 </head>
 <body>
