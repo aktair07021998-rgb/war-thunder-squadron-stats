@@ -9,7 +9,7 @@
   <link rel="icon" href="./icon-192.png?v=1.1.3" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png?v=1.1.3">
   <meta name="theme-color" content="#09090b">
-  <meta name="app-version" content="1.1.3">
+  <meta name="app-version" content="1.2.0">
   <script>
   (()=>{const u=new URL(location.href);if(!u.searchParams.has("mode")&&(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)){u.searchParams.set("mode","app");location.replace(u.href);}})();
   </script>
@@ -278,6 +278,15 @@
     #update-notice { display:block; font-size:.85rem; color:var(--accent-text); padding:.45rem .6rem; border-inline-start:3px solid var(--accent); background:var(--panel); margin-bottom:.6rem; }
     main.focus-mode>#update-notice { display:none; }
     #system-update { scroll-margin-top:1rem; }
+      .system-core { --section-accent:var(--muted); } .core-part { border-top:1px solid var(--line); padding:.5rem 0; }
+    .core-part summary { color:var(--text); font-weight:600; } .core-part dl { font-size:.8rem; }
+    #core-health { font-size:.85rem; font-weight:650; margin:.6rem 0; }
+    #core-health[data-state="ok"],#core-checks li[data-state="ok"] strong { color:var(--good); }
+    #core-health[data-state="error"],#core-checks li[data-state="error"] strong { color:var(--bad); }
+    #core-health[data-state="warning"],#core-checks li[data-state="warning"] strong { color:var(--section-table); }
+    #core-checks,#core-attempts { padding:0; list-style:none; font-size:.8rem; } #core-checks li,#core-attempts li { padding:.35rem 0; border-bottom:1px solid var(--line); }
+    #core-checks small { display:block; color:var(--muted); } .core-part small,#core-audit-count { color:var(--muted); font-size:.75rem; }
+    #core-recheck { font:inherit; font-size:.8rem; background:var(--control); color:var(--text); border:1px solid var(--line); border-radius:.35rem; padding:.4rem .6rem; margin-top:.5rem; cursor:pointer; }
   </style>
 </head>
 <body>
@@ -313,7 +322,13 @@
     <details class="players-section"><summary>📊 Общая статистика состава</summary><ul id="analytics-0" class="analytics-list"><li>Нет данных.</li></ul></details>
     <details class="players-section"><summary>🚦 Мониторинг активности</summary><ul id="analytics-1" class="analytics-list"><li>Нет данных.</li></ul></details>
     <details class="players-section"><summary>🕘 История замеров</summary><ul id="analytics-2" class="analytics-list"><li>Нет данных.</li></ul></details>
-    <footer class="system-info" id="system-update"><span><span id="release-mode">Система</span> <strong>v1.1.3</strong></span><span>Интерфейс: 02.12.2026</span><span id="system-snapshot"></span><span id="offline-state" role="status"></span>
+    <details class="players-section system-core" id="system-core"><summary>⚙️ Система</summary>
+      <p id="core-health" role="status">Проверяем состояние…</p>
+      <details class="core-part"><summary>Состояние и подключение</summary><dl><dt>Источник данных</dt><dd id="core-source">—</dd><dt>Подключение</dt><dd id="core-connection">—</dd><dt>Отчёт получен</dt><dd id="core-loaded">—</dd><dt>Service worker</dt><dd id="core-worker">—</dd><dt>Строк / сравнения</dt><dd id="core-rows">—</dd></dl><button type="button" id="core-recheck">↻ Повторить проверку</button></details>
+      <details class="core-part"><summary>Целостность данных</summary><p id="core-audit-count"></p><ul id="core-checks"></ul></details>
+      <details class="core-part"><summary>Диагностика загрузки</summary><ul id="core-attempts"></ul><small>Проверяется доступность источников для этого устройства, а не состояние серверов GitHub в целом.</small></details>
+    </details>
+    <footer class="system-info" id="system-update"><span><span id="release-mode">Система</span> <strong>v1.2.0</strong></span><span>Интерфейс: 02.12.2026</span><span id="system-snapshot"></span><span id="offline-state" role="status"></span>
       <section class="update-panel" aria-label="Обновление приложения">
         <div class="update-version">Последняя доступная: <strong id="update-latest">—</strong></div>
         <div class="update-actions"><button type="button" id="update-check">↻ Проверить обновления</button><button type="button" id="update-apply" hidden>Обновить</button></div>
@@ -753,6 +768,70 @@
       a.href=url;a.download="3BEPb-"+kind+"-"+new Date().toISOString().slice(0,10)+".csv";
       document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
     }
+    function auditReport(report) {
+      const checks=[], rows=report.players;
+      const add=(name,ok,detail="",severity="error")=>checks.push({name,state:ok?"ok":severity,detail});
+      add("Структура таблицы",report.headings.length===8&&rows.length>0&&[report.target,...rows,report.average].every(r=>r.length===8),"Строк: "+rows.length);
+      const nicks=rows.map(r=>decode((r[0].match(/\[([^\]]+)\]/)||[])[1]||"").toLocaleLowerCase("ru"));
+      add("Уникальность участников",nicks.every(Boolean)&&new Set(nicks).size===rows.length);
+      const values=rows.map(r=>r.slice(2,8).map(battleNumber));
+      const invalid=rows.reduce((n,r)=>n+r.slice(2,8).filter(v=>v!=="—"&&(!Number.isSafeInteger(battleNumber(v))||battleNumber(v)<0)).length,0);
+      add("Числовые значения",invalid===0,invalid?"Некорректных значений: "+invalid:"");
+      function exactDate(s){const m=s.match(/^(\d{2})\.(\d{2})\.(\d{4}) (?:РБ|СБ)$/);if(!m)return null;const t=Date.UTC(+m[3],+m[2]-1,+m[1]);const d=new Date(t);return d.getUTCFullYear()===+m[3]&&d.getUTCMonth()===+m[2]-1&&d.getUTCDate()===+m[1]?t:NaN;}
+      let deltaErrors=0,resets=0,unchecked=0,dateErrors=0;
+      for(let j=0;j<2;j++){
+        const a=exactDate(report.headings[j+2].label),b=exactDate(report.headings[j+4].label);
+        if(Number.isNaN(a)||Number.isNaN(b)||(a!==null&&b!==null&&b<=a))dateErrors++;
+        for(const row of values){
+          const before=row[j],after=row[j+2],delta=row[j+4];
+          if(before===null||after===null){if(delta!==null)deltaErrors++;continue;}
+          if(after<before){resets++;if(delta!==null)deltaErrors++;continue;}
+          if(a===null||b===null){unchecked++;continue;}
+          if(delta!==after-before)deltaErrors++;
+        }
+      }
+      add("Хронология замеров",dateErrors===0);
+      add("Прирост счётчиков",deltaErrors===0,deltaErrors?"Несовпадений: "+deltaErrors:"");
+      if(resets||unchecked)add("Сбросы и неоднозначные даты",false,"Снижений: "+resets+"; без точной даты: "+unchecked,"warning");
+      const columns=Array.from({length:6},(_,i)=>values.map(r=>r[i]).filter(n=>n!==null));
+      const totals=columns.map(c=>c.reduce((a,b)=>a+b,0));
+      function meanValue(raw){if(raw==="—")return null;const m=raw.match(/^\$\\color\{#3196A0\}\\text\{([\d\s,]+)\}\$/);return m?Number(m[1].replace(/\s/g,"").replace(",",".")):NaN;}
+      const meanOK=columns.every((c,i)=>{const expected=c.length?totals[i]/c.length:null,shown=meanValue(report.average[i+2]);return expected===null?shown===null:Number.isFinite(shown)&&Math.abs(shown-expected)<=0.005000001;});
+      add("Средние показатели",meanOK,"Проверено шесть столбцов");
+      const stats=analyticsValues(report.sections[0]),activity=analyticsValues(report.sections[1]);
+      const pairs=values.filter(r=>r[4]!==null&&r[5]!==null),rb=totals[4],sb=totals[5],sum=rb+sb;
+      const statsOK=stats["Сопоставимых по обоим режимам"]===pairs.length&&
+        (!columns[4].length?stats["РБ"]===undefined:stats["РБ"]===rb)&&(!columns[5].length?stats["СБ"]===undefined:stats["СБ"]===sb)&&
+        (!columns[4].length||!columns[5].length?stats["Всего"]===undefined:stats["Всего"]===sum)&&
+        [4,5].every((i,j)=>{const shown=stats[j?"Среднее СБ":"Среднее РБ"];return columns[i].length?Number.isFinite(shown)&&Math.abs(shown-totals[i]/columns[i].length)<=0.005000001:shown===undefined;})&&
+        (!sum||!columns[4].length||!columns[5].length||[["Доля РБ",rb],["Доля СБ",sb]].every(([k,n])=>Number.isFinite(stats[k])&&Math.abs(stats[k]-100*n/sum)<=.050000001));
+      add("Суммы и общая аналитика",statsOK,"РБ: "+rb+" · СБ: "+sb);
+      const expected={"Активные":pairs.filter(r=>r[4]+r[5]>0).length,"Без боёв":pairs.filter(r=>r[4]+r[5]===0).length,"Преимущественно СБ":pairs.filter(r=>r[5]>r[4]).length,"Преимущественно РБ":pairs.filter(r=>r[4]>r[5]).length,"РБ и СБ поровну (не ноль)":pairs.filter(r=>r[4]===r[5]&&r[4]>0).length,"Без боёв в СБ":pairs.filter(r=>r[5]===0).length,"Нет полного сравнения":rows.length-pairs.length,"Предупреждения":rows.filter(r=>activityMatch(r,"warning")).length,"На рассмотрении":rows.filter(r=>activityMatch(r,"review")).length};
+      add("Мониторинг активности",Object.entries(expected).every(([k,n])=>activity[k]===n));
+      const ranks=new Set(["Рядовой","Сержант","Офицер","Заместитель","Заместитель командира","Зам. ком.","Командир"]);
+      const unknownRanks=rows.filter(r=>!ranks.has(r[1].replace(/^\$\\color\{#[0-9a-f]{6}\}\\text\{([^}]+)\}\$/i,"$1"))).length;
+      add("Звания",unknownRanks===0,unknownRanks?"Неизвестных: "+unknownRanks:"","warning");
+      if(expected["Нет полного сравнения"])checks.push({name:"Неполные сравнения",state:"info",detail:String(expected["Нет полного сравнения"])});
+      return {checks,errors:checks.filter(c=>c.state==="error").length,warnings:checks.filter(c=>c.state==="warning").length,rows:rows.length,complete:pairs.length,rb,sb};
+    }
+    const systemState={source:"",loadedAt:null,audit:null,attempts:[],sourceType:"loading"};
+    function systemField(id,text){document.getElementById(id).textContent=text;}
+    function showSystemState(){
+      const state=systemState,audit=state.audit;
+      systemField("core-source",state.source||"Проверяется…");
+      systemField("core-connection",navigator.onLine?"Сеть доступна (по браузеру)":"Нет подключения");
+      systemField("core-loaded",state.loadedAt?new Date(state.loadedAt).toLocaleString("ru-RU"):"—");
+      systemField("core-worker",!("serviceWorker" in navigator)?"Не поддерживается":navigator.serviceWorker.controller?"Активен":"Не управляет страницей");
+      systemField("core-rows",audit?audit.rows+" / "+audit.complete+" полных":"—");
+      const summary=document.getElementById("core-health");
+      const bad=state.sourceType==="failed"||audit?.errors>0;
+      summary.dataset.state=bad?"error":state.sourceType==="cache"||audit?.warnings?"warning":state.sourceType==="online"&&audit?"ok":"";
+      summary.textContent=bad?"Обнаружена проблема":state.sourceType==="cache"?"Используется сохранённый отчёт":audit?.warnings?"Есть замечания":state.sourceType==="online"&&audit?"Проверки пройдены":"Проверяем состояние…";
+      const list=document.getElementById("core-checks");list.replaceChildren();
+      if(audit)for(const check of audit.checks){const li=node("li");li.dataset.state=check.state;li.append(node("strong",({ok:"✓ ",warning:"! ",error:"× ",info:"ℹ "})[check.state]+check.name));if(check.detail)li.append(node("small",check.detail));list.append(li);}
+      systemField("core-audit-count",audit?audit.checks.filter(c=>c.state==="ok").length+" пройдено · "+audit.warnings+" замечаний · "+audit.errors+" ошибок":"Нет загруженных данных");
+      document.getElementById("core-attempts").replaceChildren(...state.attempts.map(t=>node("li",t)));
+    }
     function render(report) {
       report.sections.forEach(renderAnalytics);
       document.getElementById("system-snapshot").textContent="Последний замер: "+report.headings[4].label.replace(/ РБ$/,"");
@@ -890,19 +969,23 @@
         try {
           const headers = url === api ? {Accept: "application/vnd.github.raw+json"} : {};
           const response = await fetch(url, {headers, cache: "no-cache"});
-          if (!response.ok) continue;
+          if (!response.ok) {systemState.attempts.push((url===api?"GitHub API":"GitHub Raw")+": HTTP "+response.status);continue;}
           const markdown=await response.text();
           const report=readReport(markdown);
+          const audit=auditReport(report);
+          systemState.audit=audit;
+          if(audit.errors){systemState.attempts.push((url===api?"GitHub API":"GitHub Raw")+": ошибки целостности");continue;}
           render(report); status.remove();
+          systemState.source=url===api?"GitHub API":"GitHub Raw";systemState.sourceType="online";systemState.loadedAt=new Date().toISOString();systemState.attempts.push(systemState.source+": отчёт принят");showSystemState();
           try { localStorage.setItem("3bepb-report:"+branch+":"+path,JSON.stringify({markdown,saved:new Date().toISOString()})); } catch {}
           return;
-        } catch { /* При недоступности первого источника открываем тот же файл через API. */ }
+        } catch { systemState.attempts.push((url===api?"GitHub API":"GitHub Raw")+": не удалось загрузить или разобрать отчёт"); }
       }
       try {
         const saved=JSON.parse(localStorage.getItem("3bepb-report:"+branch+":"+path)||"null");
-        if(saved?.markdown){render(readReport(saved.markdown));status.textContent="Офлайн-копия: "+new Date(saved.saved).toLocaleString("ru-RU")+". Данные могут быть устаревшими.";document.getElementById("offline-state").textContent="Офлайн-копия";return;}
+        if(saved?.markdown){const report=readReport(saved.markdown),audit=auditReport(report);if(audit.errors)throw Error("Некорректная локальная копия");systemState.audit=audit;render(report);systemState.source="Локальная копия";systemState.sourceType="cache";systemState.loadedAt=saved.saved;systemState.attempts.push("Локальная копия: отчёт принят");showSystemState();status.textContent="Офлайн-копия: "+new Date(saved.saved).toLocaleString("ru-RU")+". Данные могут быть устаревшими.";document.getElementById("offline-state").textContent="Офлайн-копия";return;}
       } catch {}
-      status.textContent = "Не удалось загрузить состав. Откройте таблицу на GitHub по ссылке выше.";
+      systemState.source="Нет проверенного отчёта";systemState.sourceType="failed";showSystemState();status.textContent = "Не удалось загрузить проверенный состав. Откройте диагностику системы или таблицу на GitHub.";
     }
     let installPrompt=null;
     const installButton=document.getElementById("install-app"),installHelp=document.getElementById("install-help");
@@ -992,7 +1075,10 @@
     window.addEventListener("online",()=>checkUpdates());
     checkUpdates();
     
-    start();
+    document.getElementById("core-recheck").addEventListener("click",()=>location.reload());
+    window.addEventListener("online",showSystemState);window.addEventListener("offline",showSystemState);
+    if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("controllerchange",showSystemState);
+    showSystemState();start();
   </script>
 </body>
 </html>
