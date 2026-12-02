@@ -1,4 +1,5 @@
 """Read-only trial of official WT profile counters. No main report writes."""
+import argparse
 import csv
 import json
 import re
@@ -96,11 +97,48 @@ def roster():
         raise ValueError("Invalid roster")
     return date, selected
 
+def read_counters(html, row):
+    rb, sb = parse(html, row["игрок"])
+    for key, value in (("РБ_бои", rb), ("СБ_бои", sb)):
+        if row[key] and value < int(row[key]):
+            raise ValueError(f"{key}: counter below recorded baseline")
+    return rb, sb
+
+
+def describe_http_error(error):
+    details = {"error": f"HTTP {error.code}"}
+    if error.headers.get("cf-mitigated", "").lower() == "challenge":
+        details["reason"] = "cloudflare_challenge"
+    return details
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-html", nargs=2, metavar=("NICK", "FILE"),
+                        help="Validate one locally saved English profile without network access")
+    args = parser.parse_args()
     date, rows = roster()
+    if args.check_html:
+        nick, filename = args.check_html
+        row = next((r for r in rows if r["игрок"].casefold() == nick.casefold()), None)
+        if row is None:
+            parser.error(f"{nick}: member not found in baseline {date}")
+        try:
+            with Path(filename).open("rb") as profile_file:
+                raw = profile_file.read(LIMIT + 1)
+            if len(raw) > LIMIT:
+                raise ValueError("Profile HTML too large")
+            rb, sb = read_counters(raw.decode("utf-8-sig"), row)
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        print(json.dumps({"nick": row["игрок"], "rb": rb, "sb": sb,
+                          "baseline": date}, ensure_ascii=False))
+        return 0
+
     report = {"source":BASE,"baseline":date,"expected":len(rows),"started":datetime.now(timezone.utc).isoformat(),"records":[],"errors":[]}
     try:
         robot = RobotFileParser()
+        stage = "robots"
         robot.parse(fetch(BASE+"/robots.txt").splitlines())
         delay = max(3,robot.crawl_delay(AGENT) or 0,robot.crawl_delay("*") or 0)
         if delay > 15:
@@ -108,17 +146,15 @@ def main():
         urls = [BASE+"/en/community/userinfo/?"+urlencode({"nick":r["игрок"]}) for r in rows]
         if not all(robot.can_fetch(AGENT,url) for url in urls):
             raise ValueError("robots.txt disallows profile collection")
+        stage = "profile"
         for r,url in zip(rows,urls):
             nick = r["игрок"]
             try:
-                rb,sb = parse(fetch(url),nick)
-                for key,value in (("РБ_бои",rb),("СБ_бои",sb)):
-                    if r[key] and value < int(r[key]):
-                        raise ValueError("Counter below recorded baseline")
+                rb,sb = read_counters(fetch(url),r)
                 report["records"].append({"nick":nick,"rb":rb,"sb":sb,"at":datetime.now(timezone.utc).isoformat()})
                 print(nick,rb,sb,flush=True)
             except HTTPError as e:
-                report["errors"].append({"nick":nick,"error":"HTTP "+str(e.code)})
+                report["errors"].append({"nick": nick, "stage": stage, **describe_http_error(e)})
                 if e.code in (401,403,429,503):
                     break
             except Exception as e:
@@ -126,6 +162,8 @@ def main():
                 if not report["records"] or len(report["errors"])>=3:
                     break
             time.sleep(delay)
+    except HTTPError as e:
+        report["errors"].append({"stage": stage, **describe_http_error(e)})
     except Exception as e:
         report["errors"].append({"error":str(e)})
     report["complete"] = len(report["records"])==len(rows) and not report["errors"]
