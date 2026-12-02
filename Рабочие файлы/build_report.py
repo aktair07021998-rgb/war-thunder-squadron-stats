@@ -241,9 +241,13 @@ def trial_results(by_day, end, previous_dates):
     return headers, records
 
 
+def battle_totals(values):
+    known = [count for count in values if count is not None]
+    return sum(known), len(known)
+
+
 def sb_totals(records):
-    known_sb = [sb for _, _, _, sb in records if sb is not None]
-    return sum(known_sb), len(known_sb)
+    return battle_totals(sb for _, _, _, sb in records)
 
 
 def format_mean(total, count):
@@ -259,9 +263,10 @@ def profile_link(nick):
 
 def result_table(headers, records, threshold, link_profiles=False, *, inactivity=None):
     previous_total, previous_count = threshold
-    current = sb_totals(records)
-    space = [""] * (len(headers) - 2)
-    target_row = ["Планка СБ с прошлого замера", *space, format_mean(*threshold)]
+    current_rb = battle_totals(rb for _, _, rb, _ in records)
+    current_sb = sb_totals(records)
+    space = [""] * (len(headers) - 3)
+    target_row = ["Планка СБ с прошлого замера", *space, "", format_mean(*threshold)]
     plain = [target_row]
     rich = [[f"**{value}**" if value and value != DASH else value for value in target_row]]
     for nick, snapshots, rb, sb in records:
@@ -274,10 +279,10 @@ def result_table(headers, records, threshold, link_profiles=False, *, inactivity
         plain.append([badge + nick, *snapshots, cell(rb), cell(sb)])
         name = profile_link(nick) if link_profiles else escape_nick(nick)
         rich.append([badge + name, *(escape_nick(s) for s in snapshots), *markdown_totals(rb, sb)])
-    next_row = ["Среднее СБ для следующего замера", *space, format_mean(*current)]
-    plain.append(next_row)
-    rich.append(next_row)
-    return plain, rich, current
+    average_row = ["В среднем на игрока", *space, format_mean(*current_rb), format_mean(*current_sb)]
+    plain.append(average_row)
+    rich.append(average_row)
+    return plain, rich, current_sb
 
 
 def csv_text(headers, rows):
@@ -305,7 +310,7 @@ SORT_HELP = """Нажмите на название столбца. Нажмит
 - **Звание** ставит командира первым. За ним идут заместитель командира, офицеры, сержанты и рядовые. При повторном нажатии рядовые будут сверху.
 - **Ник** и **СБ за месяц** включают одну сортировку — по числу симуляторных боёв за месяц. При порядке ↓ сверху игрок с наибольшим числом СБ. 🟢 у ника означает, что игрок достиг планки прошлого месяца или превысил её, 🔴 — сыграл меньше. Сам ник открывает профиль игрока.
 - **РБ и СБ с датой или названием месяца** сортируют накопительные счётчики на момент замера. **РБ за месяц** и **СБ за месяц** сортируют прирост между двумя замерами. Стрелка ↓ означает «сначала больше», ↑ — «сначала меньше».
-- При равенстве ники идут по алфавиту. Ноль участвует в сортировке, а прочерк всегда остаётся внизу списка игроков. Планка закреплена в первой строке, среднее за текущий месяц — в последней.
+- При равенстве ники идут по алфавиту. Ноль участвует в сортировке, а прочерк всегда остаётся внизу списка игроков. Планка СБ закреплена в первой строке, средние РБ и СБ за период — в последней.
 
 </details>"""
 
@@ -380,7 +385,7 @@ RULES = """## Правила подсчёта
 1. **Сыгранные бои** считаем отдельно для РБ и СБ. Из нового счётчика «Миссий завершено» вычитаем предыдущий. Если один из замеров пропущен или счётчик уменьшился, ставим прочерк.
 2. **Планка в первой строке** — среднее число боёв СБ на игрока за предыдущий календарный месяц. В тестовой таблице берём среднее из предыдущей проверки. Одна планка действует для всех игроков текущего периода.
 3. **У ника** ставим 🟢, если игрок достиг планки в СБ или превысил её, и 🔴, если сыграл меньше. Пока прошлое среднее или личный результат неизвестны, показываем ник без отметки.
-4. **Среднее в последней строке** считаем по игрокам с двумя сопоставимыми замерами СБ. Делим сумму сыгранных ими боёв СБ за текущий период на число таких игроков, включая тех, у кого прирост равен нулю. Это планка следующего периода. При сравнении используем точное значение до округления.
+4. **В среднем на игрока** — среднее число боёв между замерами отдельно для РБ и СБ. Для каждого режима сумму сыгранных боёв делим на число игроков с двумя сопоставимыми замерами в этом режиме. Учитываем и тех, кто сыграл ноль боёв. Если подходящих замеров нет, ставим прочерк. Среднее СБ задаёт планку следующего периода. Для сравнения с ней берём значение до округления.
 5. **РБ за месяц** и **СБ за месяц** показывают по одному числу. Если РБ больше, красным выделяем только число РБ. Если СБ больше, зелёным выделяем только число СБ. При равенстве или неполных данных оба итога показываем обычным цветом.
 6. """ + PRIZES + """
 
