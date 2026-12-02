@@ -9,7 +9,10 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <meta name="theme-color" content="#09090b">
-  <meta name="app-version" content="1.1.0">
+  <meta name="app-version" content="1.1.1">
+  <script>
+  (()=>{const u=new URL(location.href);if(!u.searchParams.has("mode")&&(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)){u.searchParams.set("mode","app");location.replace(u.href);}})();
+  </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <style>
     :root {
@@ -310,7 +313,7 @@
     <details class="players-section"><summary>📊 Общая статистика полка</summary><ul id="analytics-0" class="analytics-list"><li>Нет данных.</li></ul></details>
     <details class="players-section"><summary>🚦 Мониторинг активности</summary><ul id="analytics-1" class="analytics-list"><li>Нет данных.</li></ul></details>
     <details class="players-section"><summary>🕘 История замеров</summary><ul id="analytics-2" class="analytics-list"><li>Нет данных.</li></ul></details>
-    <footer class="system-info" id="system-update"><span>Система <strong>v1.1.0</strong></span><span>Интерфейс: 02.12.2026</span><span id="system-snapshot"></span><span id="offline-state" role="status"></span>
+    <footer class="system-info" id="system-update"><span><span id="release-mode">Система</span> <strong>v1.1.1</strong></span><span>Интерфейс: 02.12.2026</span><span id="system-snapshot"></span><span id="offline-state" role="status"></span>
       <section class="update-panel" aria-label="Обновление приложения">
         <div class="update-version">Последняя доступная: <strong id="update-latest">—</strong></div>
         <div class="update-actions"><button type="button" id="update-check">↻ Проверить обновления</button><button type="button" id="update-apply" hidden>Обновить</button></div>
@@ -323,6 +326,8 @@
     "use strict";
     const repository = "aktair07021998-rgb/war-thunder-squadron-stats";
     const query = new URLSearchParams(location.search);
+    const appMode = query.get("mode")==="app";
+    document.getElementById("release-mode").textContent=appMode?"Приложение":"Сайт";
     const analytics = query.get("view") === "analytics";
     const compact = query.get("layout") === "compact";
     if (compact) document.querySelector("main").classList.add("compact");
@@ -354,6 +359,7 @@
     function viewLink(ordering) {
       const url = new URL(location.pathname, location.origin);
       if (compact) url.searchParams.set("layout", "compact");
+      if (appMode) url.searchParams.set("mode","app"); else if(query.get("mode")==="web")url.searchParams.set("mode","web");
       if (analytics) url.searchParams.set("view", "analytics");
       if (ordering) url.searchParams.set("order", ordering);
       url.searchParams.set("show", "1");
@@ -896,7 +902,7 @@
     }
     let installPrompt=null;
     const installButton=document.getElementById("install-app"),installHelp=document.getElementById("install-help");
-    if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)installButton.hidden=true;
+    if(appMode||matchMedia("(display-mode: standalone)").matches||navigator.standalone)installButton.hidden=true;
     window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;});
     window.addEventListener("appinstalled",()=>{installPrompt=null;installButton.hidden=true;});
     installButton.addEventListener("click",async()=>{
@@ -934,10 +940,10 @@
         updateChanges.hidden=!availableVersion;
         updateChanges.textContent=availableVersion&&Array.isArray(info.changes)?info.changes.filter(x=>typeof x==="string").join(" · "):"";
         if(availableVersion) {
-          updateApply.textContent="⬇ Обновить до v"+availableVersion;
+          updateApply.textContent=appMode?"⬇ Обновить до v"+availableVersion:"↻ Открыть последнюю версию сайта";
           updateNotice.textContent="↑ Доступна версия v"+availableVersion+" — перейти к обновлению";
-          setUpdateStatus("Доступно обновление. Установка только по кнопке.","available");
-        } else if(comparison===0)setUpdateStatus("Установлена последняя версия.","ok");
+          setUpdateStatus(appMode?"Доступно обновление. Установка только по кнопке.":"Опубликована новая версия сайта. Обновите страницу.","available");
+        } else if(comparison===0)setUpdateStatus(appMode?"Установлена последняя версия.":"Сайт показывает последнюю опубликованную версию.","ok");
         else setUpdateStatus("Сервер пока сообщает более раннюю версию. Обновление не требуется.","");
       } catch {
         updateLatest.textContent="Не удалось проверить";
@@ -957,6 +963,7 @@
     async function applyUpdate() {
       if(!availableVersion||applyingUpdate||checkingUpdate)return;
       const target=availableVersion;
+      if(!appMode){const url=new URL(location.href);url.searchParams.set("mode","web");url.searchParams.set("v",target);location.replace(url.href);return;}
       applyingUpdate=true;updateCheck.disabled=true;updateApply.disabled=true;
       setUpdateStatus("Загружаем и проверяем v"+target+"…");
       try {
@@ -967,7 +974,7 @@
         if(!worker||worker.state!=="activated")throw Error("Служба обновления ещё запускается. Повторите попытку.");
         await requestShellUpdate(worker,target);
         setUpdateStatus("Обновление проверено. Перезапускаем приложение…","ok");
-        const url=new URL(location.href);url.searchParams.set("v",target);location.replace(url.href);
+        const url=new URL(location.href);url.searchParams.set("mode","app");url.searchParams.set("v",target);location.replace(url.href);
       } catch(error) {
         setUpdateStatus((error.message||"Не удалось установить обновление")+". Текущая версия сохранена.","error");
         applyingUpdate=false;updateCheck.disabled=false;updateApply.disabled=false;

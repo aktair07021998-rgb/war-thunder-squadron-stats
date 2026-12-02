@@ -2,7 +2,7 @@
 const CACHE="3bepb-manual-shell-v1";
 const ROOT=new URL("./",self.location.href);
 const SHELL=new URL("index.html",ROOT).href;
-const BOOT_VERSION="1.1.0";
+
 const validVersion=v=>typeof v==="string"&&/^\d+\.\d+\.\d+$/.test(v);
 function remote(name,version) {
   const url=new URL(name,ROOT);
@@ -27,11 +27,7 @@ async function latestVersion() {
 }
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{
-    const cache=await caches.open(CACHE);
-    if(!await cache.match(SHELL)){
-      const version=await latestVersion();
-      await cache.put(SHELL,await verifiedShell(version));
-    }
+    // Do not pin a release merely because someone visits the website.
     await self.skipWaiting();
   })());
 });
@@ -46,6 +42,10 @@ self.addEventListener("fetch",event=>{
   if(event.request.mode!=="navigate"||new URL(event.request.url).origin!==ROOT.origin)return;
   const u=new URL(event.request.url);
   if(u.pathname!==ROOT.pathname&&u.pathname!==new URL(SHELL).pathname)return;
+  if(u.searchParams.get("mode")!=="app") {
+    // Website is independent of the approved PWA shell; never overwrite it here.
+    event.respondWith(fetch(event.request,{cache:"no-store"}));return;
+  }
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
     const approved=await cache.match(SHELL);
@@ -63,6 +63,7 @@ self.addEventListener("message",event=>{
   const data=event.data,port=event.ports?.[0];
   if(data?.type!=="INSTALL_APP_VERSION"||!port)return;
   event.waitUntil((async()=>{
+    if(event.source?.url&&new URL(event.source.url).searchParams.get("mode")!=="app"){port.postMessage({ok:false,error:"Ручная установка доступна только в приложении"});return;}
     if(installing){port.postMessage({ok:false,error:"Обновление уже выполняется"});return;}
     installing=true;
     try{
