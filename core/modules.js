@@ -28,7 +28,7 @@ const moduleDefinitions=Object.freeze([
       for(const m of moduleDefinitions){if(m.required)continue;document.documentElement.classList.toggle("module-off-"+m.id,!moduleEnabled(m.id));}
       const count=moduleDefinitions.filter(m=>moduleEnabled(m.id)).length;
       document.getElementById("module-count").textContent=count+" из "+moduleDefinitions.length+" включено";
-      document.getElementById("passport-modules").textContent=count+" / "+moduleDefinitions.length;
+      document.getElementById("passport-modules").textContent=count+" / "+moduleDefinitions.length;refreshSystemOverview();
     }
     function saveModules(){try{localStorage.setItem(moduleStorageKey,JSON.stringify(modulePreferences));document.getElementById("module-feedback").textContent="Настройки сохранены на этом устройстве.";}catch{document.getElementById("module-feedback").textContent="Настройки действуют в этой сессии: хранилище недоступно.";}applyModules();}
     function renderModuleManager(){
