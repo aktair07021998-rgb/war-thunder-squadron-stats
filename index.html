@@ -129,6 +129,7 @@
       .players-section { margin: .75rem 0; border-top: 1px solid var(--line); }
     .players-section > summary { color: var(--text); font-weight: 650; font-size: 1rem; padding: .65rem .2rem; }
     .players-section > #view { margin-top: .35rem; }
+      .analytics-list { margin:.25rem 0 .85rem; padding-left:1.35rem; font-size:.92rem; } .analytics-list li { padding:.22rem 0; }
   </style>
 </head>
 <body>
@@ -161,9 +162,9 @@
     <details id="players-section" class="players-section"><summary>Таблица игроков</summary>
       <div id="view"></div>
     </details>
-    <details class="players-section"><summary>Общая статистика полка</summary><p>Общие показатели боевой активности полка. Данные пока не добавлены.</p></details>
-    <details class="players-section"><summary>Мониторинг активности</summary><p>Активность игроков и выполнение планки СБ. Данные пока не добавлены.</p></details>
-    <details class="players-section"><summary>История замеров</summary><p>Архив предыдущих замеров. Данные пока не добавлены.</p></details>
+    <details class="players-section"><summary>Общая статистика полка</summary><ul id="analytics-0" class="analytics-list"><li>Нет данных.</li></ul></details>
+    <details class="players-section"><summary>Мониторинг активности</summary><ul id="analytics-1" class="analytics-list"><li>Нет данных.</li></ul></details>
+    <details class="players-section"><summary>История замеров</summary><ul id="analytics-2" class="analytics-list"><li>Нет данных.</li></ul></details>
     <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
   </main>
   <script>
@@ -238,7 +239,15 @@
       const rows = lines.slice(2).map(split);
       if (headings.length < 8 || rows.length < 2 || rows.some(row => row.length !== headings.length)) throw Error("Неполная таблица");
       const meta = markdown.split(/\r?\n/).find(line => line.startsWith("**Отчётный период:**") || / · Игроков: \d+ · Замер /.test(line)) || "";
-      return { headings, target: rows[0], players: rows.slice(1, -1), average: rows.at(-1), meta: meta.replace(/\*\*/g, "") };
+      const sections = ["Общая статистика полка","Мониторинг активности","История замеров"].map(title => {
+        const marker = "<summary>" + title + "</summary>";
+        const start = markdown.indexOf(marker);
+        if (start < 0) return [];
+        const end = markdown.indexOf("</details>", start);
+        if (end < 0) return [];
+        return markdown.slice(start + marker.length, end).split(/\r?\n/).filter(line => line.startsWith("- ")).map(line => line.slice(2));
+      });
+      return { headings, target: rows[0], players: rows.slice(1, -1), average: rows.at(-1), meta: meta.replace(/\*\*/g, ""), sections };
     }
 
     function value(raw) {
@@ -413,6 +422,7 @@
     }
 
     function render(report) {
+      report.sections.forEach((lines,i) => { const list = document.getElementById("analytics-"+i); if (lines.length) list.replaceChildren(...lines.map(line => node("li",line))); });
       const meta = document.getElementById("report-meta"); meta.textContent = report.meta; meta.hidden = !report.meta;
       const select = document.getElementById("sort");
       select.add(new Option("По алфавиту", ""));
