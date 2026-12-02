@@ -98,6 +98,10 @@
     .average-card h2 { font-size: .95rem; margin: 0 0 .45rem; }
     .average-card .small { background: var(--panel); }
 
+      .mode-rb { color: #a56827; font-weight: 650; } .mode-sb { color: #247e87; font-weight: 650; }
+    @media (prefers-color-scheme: dark) { .mode-rb { color: #D29956; } .mode-sb { color: #56B6C2; } }
+    #report-meta { color: var(--muted); font-size: .88rem; margin: 0 0 .65rem; }
+    .legend { margin: 0 0 .85rem; } .legend ul { margin: .4rem 0; padding-left: 1.3rem; font-size: .88rem; }
   </style>
 </head>
 <body>
@@ -106,6 +110,9 @@
       <h1>Состав полка .3BEPb.</h1>
       <a id="source" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md">Таблица на GitHub</a>
     </header>
+    <p id="report-meta" hidden></p>
+    <details class="legend"><summary>Обозначения в таблице</summary><ul>
+      <li>🆕 — ник впервые появился в текущем месяце.</li><li>🟢 / 🔴 — планка СБ выполнена / не выполнена.</li><li>❗ / ❗❗ — предупреждение / на рассмотрении.</li><li>Зелёное число — преимущество СБ; красное — преимущество РБ.</li><li>Серый ноль — отсутствие боёв; прочерк — нет данных.</li><li>Полужирный счётчик — прирост.</li></ul></details>
     <noscript>Для просмотра состава откройте таблицу на GitHub.</noscript>
     <p id="message" role="status">Загружаем состав…</p>
     <div class="filters" id="filters" hidden>
@@ -167,21 +174,22 @@
       const headings = split(lines[0]).map(cell => {
         const match = /^\[([^\]]+)\]\(<([^>]+)>(?: "([^"]+)")?\)$/.exec(cell);
         if (!match) throw Error("Нет ссылки сортировки");
-        const name = decode(match[1].replace(/<br\s*\/?>/gi, " ")).replace(/\s+/g, " ").trim();
+        const name = decode(match[1].replace(/\$\\color\{#[0-9A-Fa-f]{6}\}\\text\{(РБ|СБ)\}\$/g, "$1").replace(/<br\s*\/?>/gi, " ")).replace(/\s+/g, " ").trim();
         const label = match[3] || name.replace(/\s*[↓↑]$/, "");
         const filename = match[2].split("/").pop().split(".md")[0];
         return { name, label, order: filename, field: filename.replace(/-(убывание|возрастание)$/, "") };
       });
       const rows = lines.slice(2).map(split);
       if (headings.length < 8 || rows.length < 2 || rows.some(row => row.length !== headings.length)) throw Error("Неполная таблица");
-      return { headings, target: rows[0], players: rows.slice(1, -1), average: rows.at(-1) };
+      const meta = markdown.split(/\r?\n/).find(line => line.startsWith("**Отчётный период:**")) || "";
+      return { headings, target: rows[0], players: rows.slice(1, -1), average: rows.at(-1), meta: meta.replace(/\*\*/g, "") };
     }
 
     function value(raw) {
       const content = document.createDocumentFragment();
       const rankMath = /^\$\\color\{#[0-9A-Fa-f]{6}\}\\text\{([^}]+)\}\$/.exec(raw);
       const rankText = rankMath ? rankMath[1] : raw;
-      const rankClasses = {"Командир":"rank-command","Заместитель командира":"rank-deputy","Заместитель":"rank-deputy","Офицер":"rank-officer","Сержант":"rank-sergeant"};
+      const rankClasses = {"Командир":"rank-command","Заместитель командира":"rank-deputy","Заместитель":"rank-deputy","Зам. ком.":"rank-deputy","Офицер":"rank-officer","Сержант":"rank-sergeant"};
       if (Object.hasOwn(rankClasses, rankText)) {
         const rankSpan = node("span", rankText);
         rankSpan.className = rankClasses[rankText];
@@ -261,7 +269,7 @@
       const body = table.createTBody();
       for (const [i, mode] of ["РБ", "СБ"].entries()) {
         const row = body.insertRow();
-        cell(row, "th", mode).scope = "row";
+        const modeCell = cell(row, "th", mode); modeCell.scope = "row"; modeCell.className = mode === "РБ" ? "mode-rb" : "mode-sb";
         for (const [period, index] of [2 + i, 4 + i].entries()) {
           const td = cell(row, "td", cells[index]);
           if (!sameDates[period]) {
@@ -290,7 +298,10 @@
       const head = table.createTHead().insertRow();
       for (const heading of report.headings) {
         const th = node("th"); th.scope = "col";
-        const a = node("a", heading.name); a.title = heading.label; a.href = viewLink(heading.order);
+        const a = node("a"); a.title = heading.label; a.href = viewLink(heading.order);
+        const mode = heading.name.match(/^(.*?)(РБ|СБ)(\s*[↓↑])?$/);
+        if (mode) { const span = node("span", mode[2]); span.className = mode[2] === "РБ" ? "mode-rb" : "mode-sb"; a.append(mode[1], span, mode[3] || ""); }
+        else a.textContent = heading.name;
         th.append(a); head.append(th);
       }
       const body = table.createTBody();
@@ -303,6 +314,7 @@
     }
 
     function render(report) {
+      const meta = document.getElementById("report-meta"); meta.textContent = report.meta; meta.hidden = !report.meta;
       const select = document.getElementById("sort");
       select.add(new Option("По алфавиту", ""));
       for (const heading of report.headings.slice(1)) {
@@ -327,7 +339,7 @@
         const needle = search.value.trim().toLocaleLowerCase("ru");
         return report.players.filter(row => {
           const nick = value(row[0]).querySelector("a")?.textContent || "";
-          const rank = (value(row[1]).textContent || "").replace(/^Заместитель командира$/, "Заместитель");
+          const rank = (value(row[1]).textContent || "").replace(/^(Заместитель командира|Зам\. ком\.)$/, "Заместитель");
           const isNew = row[0].startsWith("🆕 ");
           return nick.toLocaleLowerCase("ru").includes(needle) &&
             (!rankFilter.value || rank === rankFilter.value) && (!newOnly.checked || isNew);
