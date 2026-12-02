@@ -386,10 +386,6 @@ def sort_headers(headers, prefix="", active=None, descending=True):
             next_descending = not descending
         target = sort_filename(field, next_descending)
         label = compact_heading(title)
-        if label.endswith(("<br>РБ", "<br>СБ")):
-            mode = label[-2:]
-            color = "#B77932" if mode == "РБ" else "#3196A0"
-            label = label[:-2] + rf"$\color{{{color}}}\text{{{mode}}}$"
         label += arrow.replace(" ", "&nbsp;")
         links.append(f'[{label}](<{prefix}{target}#игроки> "{title}")')
     return links
