@@ -13,7 +13,7 @@ const storage=new Map();
 const ctx=vm.createContext({console,document,navigator:{onLine:true,serviceWorker:{controller:{}}},localStorage:{getItem:k=>storage.get(k)||null},location:{hash:""},window:{addEventListener(){}},node:(tag,text)=>({tag,textContent:text,dataset:{},children:[],append(...x){this.children.push(...x)}}),appMode:true,branch:"main",path:"Состав полка.md",systemState:{source:"",loadedAt:null,audit:null,attempts:[],sourceType:"loading"}});
 for(const p of ["data","integrity","modules","release","system"])vm.runInContext(read("core/"+p+".js"),ctx);
 vm.runInContext("initSystemCenter();showSystemState()",ctx);
-assert.equal(el("system-version").textContent,"v1.6.0");
+assert.equal(el("system-version").textContent,"v"+JSON.parse(read("version.json")).version);
 assert.equal(el("system-modules").textContent,"18 / 18");
 assert.equal(el("system-audit").textContent,"—");
 vm.runInContext('selectSystemTab("version")',ctx);
