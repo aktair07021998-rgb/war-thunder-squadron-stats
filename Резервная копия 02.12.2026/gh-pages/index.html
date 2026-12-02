@@ -9,7 +9,7 @@
   <link rel="icon" href="./icon-192.png?v=1.1.3" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png?v=1.1.3">
   <meta name="theme-color" content="#09090b">
-  <meta name="app-version" content="1.2.0">
+  <meta name="app-version" content="1.3.0">
   <script>
   (()=>{const u=new URL(location.href);if(!u.searchParams.has("mode")&&(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)){u.searchParams.set("mode","app");location.replace(u.href);}})();
   </script>
@@ -287,6 +287,13 @@
     #core-checks,#core-attempts { padding:0; list-style:none; font-size:.8rem; } #core-checks li,#core-attempts li { padding:.35rem 0; border-bottom:1px solid var(--line); }
     #core-checks small { display:block; color:var(--muted); } .core-part small,#core-audit-count { color:var(--muted); font-size:.75rem; }
     #core-recheck { font:inherit; font-size:.8rem; background:var(--control); color:var(--text); border:1px solid var(--line); border-radius:.35rem; padding:.4rem .6rem; margin-top:.5rem; cursor:pointer; }
+      .module-row { display:flex; align-items:center; gap:.55rem; padding:.45rem 0; border-bottom:1px solid var(--line); font-size:.85rem; }
+    .module-row span { flex:1; } .module-row small { max-width:9rem; text-align:right; }
+    #module-reset { font:inherit; font-size:.8rem; color:var(--text); background:var(--control); border:1px solid var(--line); border-radius:.35rem; padding:.4rem .6rem; margin-top:.5rem; }
+    #module-count,#module-feedback { font-size:.8rem; color:var(--muted); }
+    .module-off-statistics #module-statistics,.module-off-monitor #module-monitor,.module-off-history #module-history,.module-off-leaders .module-leaders,.module-off-charts .module-chart,.module-off-ratios .player-ratio,.module-off-csv #export-tools,.module-off-copy .module-copy { display:none !important; }
+    .release-entry { border-bottom:1px solid var(--line); padding:.45rem 0; } .release-entry p { margin:.25rem 0; color:var(--muted); font-size:.8rem; }
+    #update-description { margin-top:.5rem; } 
   </style>
 </head>
 <body>
@@ -319,20 +326,23 @@
     <details id="players-section" class="players-section"><summary>👥 Состав участников</summary>
       <div id="view"></div>
     </details>
-    <details class="players-section"><summary>📊 Общая статистика состава</summary><ul id="analytics-0" class="analytics-list"><li>Нет данных.</li></ul></details>
-    <details class="players-section"><summary>🚦 Мониторинг активности</summary><ul id="analytics-1" class="analytics-list"><li>Нет данных.</li></ul></details>
-    <details class="players-section"><summary>🕘 История замеров</summary><ul id="analytics-2" class="analytics-list"><li>Нет данных.</li></ul></details>
+    <details class="players-section" id="module-statistics"><summary>📊 Общая статистика состава</summary><ul id="analytics-0" class="analytics-list"><li>Нет данных.</li></ul></details>
+    <details class="players-section" id="module-monitor"><summary>🚦 Мониторинг активности</summary><ul id="analytics-1" class="analytics-list"><li>Нет данных.</li></ul></details>
+    <details class="players-section" id="module-history"><summary>🕘 История замеров</summary><ul id="analytics-2" class="analytics-list"><li>Нет данных.</li></ul></details>
     <details class="players-section system-core" id="system-core"><summary>⚙️ Система</summary>
       <p id="core-health" role="status">Проверяем состояние…</p>
       <details class="core-part"><summary>Состояние и подключение</summary><dl><dt>Источник данных</dt><dd id="core-source">—</dd><dt>Подключение</dt><dd id="core-connection">—</dd><dt>Отчёт получен</dt><dd id="core-loaded">—</dd><dt>Service worker</dt><dd id="core-worker">—</dd><dt>Строк / сравнения</dt><dd id="core-rows">—</dd></dl><button type="button" id="core-recheck">↻ Повторить проверку</button></details>
       <details class="core-part"><summary>Целостность данных</summary><p id="core-audit-count"></p><ul id="core-checks"></ul></details>
+      <details class="core-part"><summary>Менеджер модулей</summary><p id="module-count"></p><div id="module-list"></div><button type="button" id="module-reset">Включить все</button><p id="module-feedback" role="status"></p><small>Необязательные функции скрываются; проверки данных всегда выполняются. Настройки локальны.</small></details>
+      <details class="core-part"><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.3.0</dd><dt>Ядро</dt><dd>v1.3.0</dd><dt>Сборка</dt><dd>20261202-130</dd><dt>Дата выпуска</dt><dd>02.12.2026</dd><dt>Формат данных</dt><dd>Markdown · 8 столбцов</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
+      <details class="core-part"><summary>Описание установленной версии</summary><div id="installed-release"></div></details>
       <details class="core-part"><summary>Диагностика загрузки</summary><ul id="core-attempts"></ul><small>Проверяется доступность источников для этого устройства, а не состояние серверов GitHub в целом.</small></details>
     </details>
-    <footer class="system-info" id="system-update"><span><span id="release-mode">Система</span> <strong>v1.2.0</strong></span><span>Интерфейс: 02.12.2026</span><span id="system-snapshot"></span><span id="offline-state" role="status"></span>
+    <footer class="system-info" id="system-update"><span><span id="release-mode">Система</span> <strong>v1.3.0</strong></span><span>Интерфейс: 02.12.2026</span><span id="system-snapshot"></span><span id="offline-state" role="status"></span>
       <section class="update-panel" aria-label="Обновление приложения">
         <div class="update-version">Последняя доступная: <strong id="update-latest">—</strong></div>
         <div class="update-actions"><button type="button" id="update-check">↻ Проверить обновления</button><button type="button" id="update-apply" hidden>Обновить</button></div>
-        <p id="update-status" role="status" aria-live="polite"></p><p id="update-changes" hidden></p>
+        <p id="update-status" role="status" aria-live="polite"></p><details id="update-description" hidden><summary>Что нового в доступной версии</summary><div id="update-changes"></div></details>
       </section>
     </footer>
     <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
@@ -388,7 +398,10 @@
       return el;
     }
 
-    function decode(text) {
+    /* BEGIN BUNDLED MODULES */
+const DataCore=(()=>{
+
+function decode(text) {
       const entities = { amp: "&", lt: "<", gt: ">", quot: '"', nbsp: " " };
       return text.replace(/&(amp|lt|gt|quot|nbsp|#\d+|#x[\da-f]+);/gi, (whole, key) => {
         if (key[0] !== "#") return entities[key.toLowerCase()] ?? whole;
@@ -427,6 +440,165 @@
       return { headings, target: rows[0], players: rows.slice(1, -1), average: rows.at(-1), meta: neutralText(meta.replace(/\*\*/g, "")), sections };
     }
 
+    function battleNumber(raw) {
+      const t=raw.replace(/^\*\*|\*\*$/g,"").replace(/^\$\\color\{(?:red|green|gray)\}|\$/g,"").replace(/[{}\s]/g,"");
+      return /^\d+$/.test(t)?Number(t):null;
+    }
+    const activityLabels={"":"Все участники",active:"✅ Активные",idle:"⚪ Без боёв",sb:"🔵 Преимущественно СБ",rb:"🟠 Преимущественно РБ",noSB:"🚫 Без СБ",new:"🆕 Новые",unknown:"❔ Нет полного сравнения",warning:"❗ Предупреждения",review:"❗❗ На рассмотрении"};
+    const activityKeys={"Активные":"active","Без боёв":"idle","Преимущественно СБ":"sb","Преимущественно РБ":"rb","Без боёв в СБ":"noSB","Нет полного сравнения":"unknown","Предупреждения":"warning","На рассмотрении":"review"};
+    function activityMatch(row,key) {
+      const a=battleNumber(row[6]),b=battleNumber(row[7]),known=a!==null&&b!==null, prefix=row[0].split("[")[0];
+      switch(key) {
+        case "active":return known&&a+b>0;case "idle":return known&&a+b===0;
+        case "sb":return known&&b>a;case "rb":return known&&a>b;case "noSB":return known&&b===0;
+        case "new":return prefix.includes("🆕");case "unknown":return !known;
+        case "warning":return prefix.includes("❗")&&!prefix.includes("❗❗");case "review":return prefix.includes("❗❗");
+        default:return true;
+      }
+    }
+    function analyticsValues(lines) {
+      const result = {};
+      for (const line of lines) for (const part of line.split(" · ")) {
+        const m = part.match(/\*\*([^*]+)\*\*:\s*([\d\s]+(?:[,.]\d+)?%?)\s*$/);
+        if (m) result[m[1]] = Number(m[2].replace(/[\s%]/g,"").replace(",","."));
+      }
+      return result;
+    }
+
+    
+return Object.freeze({decode,neutralText,readReport,battleNumber,activityLabels,activityKeys,activityMatch,analyticsValues});
+})();
+const {decode,neutralText,readReport,battleNumber,activityLabels,activityKeys,activityMatch,analyticsValues}=DataCore;
+
+const IntegrityCore=(()=>{
+const {decode,battleNumber,analyticsValues,activityMatch}=DataCore;
+function auditReport(report) {
+      const checks=[], rows=report.players;
+      const add=(name,ok,detail="",severity="error")=>checks.push({name,state:ok?"ok":severity,detail});
+      add("Структура таблицы",report.headings.length===8&&rows.length>0&&[report.target,...rows,report.average].every(r=>r.length===8),"Строк: "+rows.length);
+      const nicks=rows.map(r=>decode((r[0].match(/\[([^\]]+)\]/)||[])[1]||"").toLocaleLowerCase("ru"));
+      add("Уникальность участников",nicks.every(Boolean)&&new Set(nicks).size===rows.length);
+      const values=rows.map(r=>r.slice(2,8).map(battleNumber));
+      const invalid=rows.reduce((n,r)=>n+r.slice(2,8).filter(v=>v!=="—"&&(!Number.isSafeInteger(battleNumber(v))||battleNumber(v)<0)).length,0);
+      add("Числовые значения",invalid===0,invalid?"Некорректных значений: "+invalid:"");
+      function exactDate(s){const m=s.match(/^(\d{2})\.(\d{2})\.(\d{4}) (?:РБ|СБ)$/);if(!m)return null;const t=Date.UTC(+m[3],+m[2]-1,+m[1]);const d=new Date(t);return d.getUTCFullYear()===+m[3]&&d.getUTCMonth()===+m[2]-1&&d.getUTCDate()===+m[1]?t:NaN;}
+      let deltaErrors=0,resets=0,unchecked=0,dateErrors=0;
+      for(let j=0;j<2;j++){
+        const a=exactDate(report.headings[j+2].label),b=exactDate(report.headings[j+4].label);
+        if(Number.isNaN(a)||Number.isNaN(b)||(a!==null&&b!==null&&b<=a))dateErrors++;
+        for(const row of values){
+          const before=row[j],after=row[j+2],delta=row[j+4];
+          if(before===null||after===null){if(delta!==null)deltaErrors++;continue;}
+          if(after<before){resets++;if(delta!==null)deltaErrors++;continue;}
+          if(a===null||b===null){unchecked++;continue;}
+          if(delta!==after-before)deltaErrors++;
+        }
+      }
+      add("Хронология замеров",dateErrors===0);
+      add("Прирост счётчиков",deltaErrors===0,deltaErrors?"Несовпадений: "+deltaErrors:"");
+      if(resets||unchecked)add("Сбросы и неоднозначные даты",false,"Снижений: "+resets+"; без точной даты: "+unchecked,"warning");
+      const columns=Array.from({length:6},(_,i)=>values.map(r=>r[i]).filter(n=>n!==null));
+      const totals=columns.map(c=>c.reduce((a,b)=>a+b,0));
+      function meanValue(raw){if(raw==="—")return null;const m=raw.match(/^\$\\color\{#3196A0\}\\text\{([\d\s,]+)\}\$/);return m?Number(m[1].replace(/\s/g,"").replace(",",".")):NaN;}
+      const meanOK=columns.every((c,i)=>{const expected=c.length?totals[i]/c.length:null,shown=meanValue(report.average[i+2]);return expected===null?shown===null:Number.isFinite(shown)&&Math.abs(shown-expected)<=0.005000001;});
+      add("Средние показатели",meanOK,"Проверено шесть столбцов");
+      const stats=analyticsValues(report.sections[0]),activity=analyticsValues(report.sections[1]);
+      const pairs=values.filter(r=>r[4]!==null&&r[5]!==null),rb=totals[4],sb=totals[5],sum=rb+sb;
+      const statsOK=stats["Сопоставимых по обоим режимам"]===pairs.length&&
+        (!columns[4].length?stats["РБ"]===undefined:stats["РБ"]===rb)&&(!columns[5].length?stats["СБ"]===undefined:stats["СБ"]===sb)&&
+        (!columns[4].length||!columns[5].length?stats["Всего"]===undefined:stats["Всего"]===sum)&&
+        [4,5].every((i,j)=>{const shown=stats[j?"Среднее СБ":"Среднее РБ"];return columns[i].length?Number.isFinite(shown)&&Math.abs(shown-totals[i]/columns[i].length)<=0.005000001:shown===undefined;})&&
+        (!sum||!columns[4].length||!columns[5].length||[["Доля РБ",rb],["Доля СБ",sb]].every(([k,n])=>Number.isFinite(stats[k])&&Math.abs(stats[k]-100*n/sum)<=.050000001));
+      add("Суммы и общая аналитика",statsOK,"РБ: "+rb+" · СБ: "+sb);
+      const expected={"Активные":pairs.filter(r=>r[4]+r[5]>0).length,"Без боёв":pairs.filter(r=>r[4]+r[5]===0).length,"Преимущественно СБ":pairs.filter(r=>r[5]>r[4]).length,"Преимущественно РБ":pairs.filter(r=>r[4]>r[5]).length,"РБ и СБ поровну (не ноль)":pairs.filter(r=>r[4]===r[5]&&r[4]>0).length,"Без боёв в СБ":pairs.filter(r=>r[5]===0).length,"Нет полного сравнения":rows.length-pairs.length,"Предупреждения":rows.filter(r=>activityMatch(r,"warning")).length,"На рассмотрении":rows.filter(r=>activityMatch(r,"review")).length};
+      add("Мониторинг активности",Object.entries(expected).every(([k,n])=>activity[k]===n));
+      const ranks=new Set(["Рядовой","Сержант","Офицер","Заместитель","Заместитель командира","Зам. ком.","Командир"]);
+      const unknownRanks=rows.filter(r=>!ranks.has(r[1].replace(/^\$\\color\{#[0-9a-f]{6}\}\\text\{([^}]+)\}\$/i,"$1"))).length;
+      add("Звания",unknownRanks===0,unknownRanks?"Неизвестных: "+unknownRanks:"","warning");
+      if(expected["Нет полного сравнения"])checks.push({name:"Неполные сравнения",state:"info",detail:String(expected["Нет полного сравнения"])});
+      return {checks,errors:checks.filter(c=>c.state==="error").length,warnings:checks.filter(c=>c.state==="warning").length,rows:rows.length,complete:pairs.length,rb,sb};
+    }
+    
+return Object.freeze({auditReport});
+})();
+const {auditReport}=IntegrityCore;
+
+const ExportCore=(()=>{
+const {decode,battleNumber}=DataCore;
+function csvText(report,rows) {
+      function quote(value) {
+        let s=String(value??"");
+        if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;
+        return '"'+s.replace(/"/g,'""')+'"';
+      }
+      const fields=["НИК","ЗВАНИЕ",...report.headings.slice(2,6).map(h=>h.label),"ИТОГ РБ","ИТОГ СБ"];
+      const data=rows.map(row=>{
+        const nick=decode((row[0].match(/\[([^\]]+)\]/)||[])[1]||row[0]);
+        const rank=row[1].replace(/^\$\\color\{#[0-9a-f]{6}\}\\text\{([^}]+)\}\$/i,"$1");
+        return [nick,rank,...row.slice(2,8).map(battleNumber)];
+      });
+      return "\uFEFF"+[fields,...data].map(row=>row.map(quote).join(";")).join("\r\n")+"\r\n";
+    }
+    function downloadCSV(report,rows,kind) {
+      const file=new Blob([csvText(report,rows)],{type:"text/csv;charset=utf-8"});
+      const url=URL.createObjectURL(file),a=node("a");
+      a.href=url;a.download="3BEPb-"+kind+"-"+new Date().toISOString().slice(0,10)+".csv";
+      document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }
+    
+return Object.freeze({csvText,downloadCSV});
+})();
+const {csvText,downloadCSV}=ExportCore;
+
+const ModuleCore=(()=>{
+
+const moduleDefinitions=Object.freeze([
+      {id:"data",name:"Данные и расчёты",required:true},
+      {id:"integrity",name:"Контроль целостности",required:true},
+      {id:"roster",name:"Состав, поиск и сортировка",required:true},
+      {id:"system",name:"Диагностика и паспорт",required:true},
+      {id:"updates",name:"Управление обновлениями",required:true},
+      {id:"statistics",name:"Общая статистика",required:false},
+      {id:"monitor",name:"Мониторинг активности",required:false},
+      {id:"history",name:"История замеров",required:false},
+      {id:"leaders",name:"Рейтинги топ-10",required:false,parent:"statistics"},
+      {id:"charts",name:"Графики аналитики",required:false},
+      {id:"ratios",name:"Полоски РБ / СБ",required:false},
+      {id:"csv",name:"Экспорт CSV",required:false},
+      {id:"copy",name:"Копирование отчёта",required:false,parent:"statistics"}
+    ]);
+    const moduleStorageKey="3bepb-modules-v1";
+    function parseModulePreferences(raw){try{const p=JSON.parse(raw||"{}");return Object.fromEntries(moduleDefinitions.filter(m=>!m.required).map(m=>[m.id,p?.[m.id]!==false]));}catch{return Object.fromEntries(moduleDefinitions.filter(m=>!m.required).map(m=>[m.id,true]));}}
+    let modulePreferences;try{modulePreferences=parseModulePreferences(localStorage.getItem(moduleStorageKey));}catch{modulePreferences=parseModulePreferences("");}
+    function moduleEnabled(id){const m=moduleDefinitions.find(m=>m.id===id);return !!m&&(m.required||modulePreferences[id]!==false&&(!m.parent||moduleEnabled(m.parent)));}
+    function applyModules(){
+      for(const m of moduleDefinitions){if(m.required)continue;document.documentElement.classList.toggle("module-off-"+m.id,!moduleEnabled(m.id));}
+      const count=moduleDefinitions.filter(m=>moduleEnabled(m.id)).length;
+      document.getElementById("module-count").textContent=count+" из "+moduleDefinitions.length+" включено";
+      document.getElementById("passport-modules").textContent=count+" / "+moduleDefinitions.length;
+    }
+    function saveModules(){try{localStorage.setItem(moduleStorageKey,JSON.stringify(modulePreferences));document.getElementById("module-feedback").textContent="Настройки сохранены на этом устройстве.";}catch{document.getElementById("module-feedback").textContent="Настройки действуют в этой сессии: хранилище недоступно.";}applyModules();}
+    function renderModuleManager(){
+      const container=document.getElementById("module-list");container.replaceChildren();
+      for(const m of moduleDefinitions){const label=node("label");label.className="module-row";const check=node("input");check.type="checkbox";check.checked=m.required||modulePreferences[m.id]!==false;check.disabled=!!m.required;check.addEventListener("change",()=>{modulePreferences[m.id]=check.checked;saveModules();});const caption=node("span",m.name);label.append(check,caption);if(m.required)label.append(node("small","Обязательный"));else if(m.parent)label.append(node("small","Зависит от общей статистики"));container.append(label);}
+      applyModules();
+    }
+    function initModules(){renderModuleManager();document.getElementById("module-reset").addEventListener("click",()=>{modulePreferences=parseModulePreferences("");saveModules();renderModuleManager();});}
+    
+return Object.freeze({initModules,moduleEnabled,parseModulePreferences,moduleDefinitions});
+})();
+const {initModules,moduleEnabled,parseModulePreferences,moduleDefinitions}=ModuleCore;
+
+const ReleaseCore=(()=>{
+
+const INSTALLED_RELEASE=Object.freeze({"version":"1.3.0","date":"2026-12-02","core":"1.3.0","dataFormat":"Markdown / 8 столбцов (legacy)","build":"20261202-130","changes":["Модульное ядро: данные, проверки, экспорт и управление функциями","Менеджер модулей с локальными настройками","Подробное описание установленного и доступного выпуска","Паспорт системы с версиями и состоянием компонентов"],"details":[{"title":"Модульное ядро","body":"Логика разделена на отдельные исходные модули. В публикации они объединены в единый HTML, чтобы ручное обновление PWA сохраняло согласованность всей версии."},{"title":"Менеджер модулей","body":"Можно скрыть необязательные разделы и функции. Данные, проверки, поиск, сортировка, системная диагностика и обновления остаются обязательными."},{"title":"Описание изменений","body":"Установленная версия содержит собственное описание; описание доступного выпуска загружается из version.json."},{"title":"Паспорт системы","body":"Версия ядра, интерфейса, идентификатор сборки, формат источника, режим запуска и число активных модулей."}]});
+    function renderReleaseDescription(container,info){container.replaceChildren();container.append(node("strong","v"+info.version+(info.date?" · "+info.date:"")));const details=Array.isArray(info.details)?info.details:[];if(details.length){for(const item of details){if(typeof item?.title!=="string"||typeof item?.body!=="string")continue;const div=node("div");div.className="release-entry";div.append(node("strong",item.title),node("p",item.body));container.append(div);}}else if(Array.isArray(info.changes)){const ul=node("ul");for(const item of info.changes)if(typeof item==="string")ul.append(node("li",item));container.append(ul);}}
+    
+return Object.freeze({INSTALLED_RELEASE,renderReleaseDescription});
+})();
+const {INSTALLED_RELEASE,renderReleaseDescription}=ReleaseCore;
+
+/* END BUNDLED MODULES */
     function value(raw) {
       const content = document.createDocumentFragment();
       const mean = /^\$\\color\{#3196A0\}\\text\{([\d\s,]+)\}\$/.exec(raw);
@@ -570,22 +742,6 @@
     }
     const groupRanks = /^звание-/.test(order);
 
-    function battleNumber(raw) {
-      const t=raw.replace(/^\*\*|\*\*$/g,"").replace(/^\$\\color\{(?:red|green|gray)\}|\$/g,"").replace(/[{}\s]/g,"");
-      return /^\d+$/.test(t)?Number(t):null;
-    }
-    const activityLabels={"":"Все участники",active:"✅ Активные",idle:"⚪ Без боёв",sb:"🔵 Преимущественно СБ",rb:"🟠 Преимущественно РБ",noSB:"🚫 Без СБ",new:"🆕 Новые",unknown:"❔ Нет полного сравнения",warning:"❗ Предупреждения",review:"❗❗ На рассмотрении"};
-    const activityKeys={"Активные":"active","Без боёв":"idle","Преимущественно СБ":"sb","Преимущественно РБ":"rb","Без боёв в СБ":"noSB","Нет полного сравнения":"unknown","Предупреждения":"warning","На рассмотрении":"review"};
-    function activityMatch(row,key) {
-      const a=battleNumber(row[6]),b=battleNumber(row[7]),known=a!==null&&b!==null, prefix=row[0].split("[")[0];
-      switch(key) {
-        case "active":return known&&a+b>0;case "idle":return known&&a+b===0;
-        case "sb":return known&&b>a;case "rb":return known&&a>b;case "noSB":return known&&b===0;
-        case "new":return prefix.includes("🆕");case "unknown":return !known;
-        case "warning":return prefix.includes("❗")&&!prefix.includes("❗❗");case "review":return prefix.includes("❗❗");
-        default:return true;
-      }
-    }
     function playerBar(row,part="both") {
       const a=battleNumber(row[6]),b=battleNumber(row[7]);if(a===null||b===null)return null;
       const bar=node("div");bar.className="player-ratio";bar.setAttribute("role","img");bar.setAttribute("aria-label","РБ: "+a+", СБ: "+b);
@@ -655,15 +811,6 @@
         for (const [index,datum] of record.entries()) { const td=cell(row,"td",datum); if(isPlayer&&(index===6||index===7)){const ratio=playerBar(record,index===6?"rb":"sb");if(ratio)td.append(ratio);} }
       }
       return table;
-    }
-
-    function analyticsValues(lines) {
-      const result = {};
-      for (const line of lines) for (const part of line.split(" · ")) {
-        const m = part.match(/\*\*([^*]+)\*\*:\s*([\d\s]+(?:[,.]\d+)?%?)\s*$/);
-        if (m) result[m[1]] = Number(m[2].replace(/[\s%]/g,"").replace(",","."));
-      }
-      return result;
     }
 
     function analyticsVisual(lines,i) {
@@ -743,82 +890,16 @@
         }
       }
       const visual=analyticsVisual(lines,i);
-      if(visual) items.unshift(visual);
+      if(visual) {visual.classList.add("module-chart");items.unshift(visual);}
       list.classList.toggle("timeline",i===2);
       list.replaceChildren(...items);
     }
 
-    function csvText(report,rows) {
-      function quote(value) {
-        let s=String(value??"");
-        if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;
-        return '"'+s.replace(/"/g,'""')+'"';
-      }
-      const fields=["НИК","ЗВАНИЕ",...report.headings.slice(2,6).map(h=>h.label),"ИТОГ РБ","ИТОГ СБ"];
-      const data=rows.map(row=>{
-        const nick=decode((row[0].match(/\[([^\]]+)\]/)||[])[1]||row[0]);
-        const rank=row[1].replace(/^\$\\color\{#[0-9a-f]{6}\}\\text\{([^}]+)\}\$/i,"$1");
-        return [nick,rank,...row.slice(2,8).map(battleNumber)];
-      });
-      return "\uFEFF"+[fields,...data].map(row=>row.map(quote).join(";")).join("\r\n")+"\r\n";
-    }
-    function downloadCSV(report,rows,kind) {
-      const file=new Blob([csvText(report,rows)],{type:"text/csv;charset=utf-8"});
-      const url=URL.createObjectURL(file),a=node("a");
-      a.href=url;a.download="3BEPb-"+kind+"-"+new Date().toISOString().slice(0,10)+".csv";
-      document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-    }
-    function auditReport(report) {
-      const checks=[], rows=report.players;
-      const add=(name,ok,detail="",severity="error")=>checks.push({name,state:ok?"ok":severity,detail});
-      add("Структура таблицы",report.headings.length===8&&rows.length>0&&[report.target,...rows,report.average].every(r=>r.length===8),"Строк: "+rows.length);
-      const nicks=rows.map(r=>decode((r[0].match(/\[([^\]]+)\]/)||[])[1]||"").toLocaleLowerCase("ru"));
-      add("Уникальность участников",nicks.every(Boolean)&&new Set(nicks).size===rows.length);
-      const values=rows.map(r=>r.slice(2,8).map(battleNumber));
-      const invalid=rows.reduce((n,r)=>n+r.slice(2,8).filter(v=>v!=="—"&&(!Number.isSafeInteger(battleNumber(v))||battleNumber(v)<0)).length,0);
-      add("Числовые значения",invalid===0,invalid?"Некорректных значений: "+invalid:"");
-      function exactDate(s){const m=s.match(/^(\d{2})\.(\d{2})\.(\d{4}) (?:РБ|СБ)$/);if(!m)return null;const t=Date.UTC(+m[3],+m[2]-1,+m[1]);const d=new Date(t);return d.getUTCFullYear()===+m[3]&&d.getUTCMonth()===+m[2]-1&&d.getUTCDate()===+m[1]?t:NaN;}
-      let deltaErrors=0,resets=0,unchecked=0,dateErrors=0;
-      for(let j=0;j<2;j++){
-        const a=exactDate(report.headings[j+2].label),b=exactDate(report.headings[j+4].label);
-        if(Number.isNaN(a)||Number.isNaN(b)||(a!==null&&b!==null&&b<=a))dateErrors++;
-        for(const row of values){
-          const before=row[j],after=row[j+2],delta=row[j+4];
-          if(before===null||after===null){if(delta!==null)deltaErrors++;continue;}
-          if(after<before){resets++;if(delta!==null)deltaErrors++;continue;}
-          if(a===null||b===null){unchecked++;continue;}
-          if(delta!==after-before)deltaErrors++;
-        }
-      }
-      add("Хронология замеров",dateErrors===0);
-      add("Прирост счётчиков",deltaErrors===0,deltaErrors?"Несовпадений: "+deltaErrors:"");
-      if(resets||unchecked)add("Сбросы и неоднозначные даты",false,"Снижений: "+resets+"; без точной даты: "+unchecked,"warning");
-      const columns=Array.from({length:6},(_,i)=>values.map(r=>r[i]).filter(n=>n!==null));
-      const totals=columns.map(c=>c.reduce((a,b)=>a+b,0));
-      function meanValue(raw){if(raw==="—")return null;const m=raw.match(/^\$\\color\{#3196A0\}\\text\{([\d\s,]+)\}\$/);return m?Number(m[1].replace(/\s/g,"").replace(",",".")):NaN;}
-      const meanOK=columns.every((c,i)=>{const expected=c.length?totals[i]/c.length:null,shown=meanValue(report.average[i+2]);return expected===null?shown===null:Number.isFinite(shown)&&Math.abs(shown-expected)<=0.005000001;});
-      add("Средние показатели",meanOK,"Проверено шесть столбцов");
-      const stats=analyticsValues(report.sections[0]),activity=analyticsValues(report.sections[1]);
-      const pairs=values.filter(r=>r[4]!==null&&r[5]!==null),rb=totals[4],sb=totals[5],sum=rb+sb;
-      const statsOK=stats["Сопоставимых по обоим режимам"]===pairs.length&&
-        (!columns[4].length?stats["РБ"]===undefined:stats["РБ"]===rb)&&(!columns[5].length?stats["СБ"]===undefined:stats["СБ"]===sb)&&
-        (!columns[4].length||!columns[5].length?stats["Всего"]===undefined:stats["Всего"]===sum)&&
-        [4,5].every((i,j)=>{const shown=stats[j?"Среднее СБ":"Среднее РБ"];return columns[i].length?Number.isFinite(shown)&&Math.abs(shown-totals[i]/columns[i].length)<=0.005000001:shown===undefined;})&&
-        (!sum||!columns[4].length||!columns[5].length||[["Доля РБ",rb],["Доля СБ",sb]].every(([k,n])=>Number.isFinite(stats[k])&&Math.abs(stats[k]-100*n/sum)<=.050000001));
-      add("Суммы и общая аналитика",statsOK,"РБ: "+rb+" · СБ: "+sb);
-      const expected={"Активные":pairs.filter(r=>r[4]+r[5]>0).length,"Без боёв":pairs.filter(r=>r[4]+r[5]===0).length,"Преимущественно СБ":pairs.filter(r=>r[5]>r[4]).length,"Преимущественно РБ":pairs.filter(r=>r[4]>r[5]).length,"РБ и СБ поровну (не ноль)":pairs.filter(r=>r[4]===r[5]&&r[4]>0).length,"Без боёв в СБ":pairs.filter(r=>r[5]===0).length,"Нет полного сравнения":rows.length-pairs.length,"Предупреждения":rows.filter(r=>activityMatch(r,"warning")).length,"На рассмотрении":rows.filter(r=>activityMatch(r,"review")).length};
-      add("Мониторинг активности",Object.entries(expected).every(([k,n])=>activity[k]===n));
-      const ranks=new Set(["Рядовой","Сержант","Офицер","Заместитель","Заместитель командира","Зам. ком.","Командир"]);
-      const unknownRanks=rows.filter(r=>!ranks.has(r[1].replace(/^\$\\color\{#[0-9a-f]{6}\}\\text\{([^}]+)\}\$/i,"$1"))).length;
-      add("Звания",unknownRanks===0,unknownRanks?"Неизвестных: "+unknownRanks:"","warning");
-      if(expected["Нет полного сравнения"])checks.push({name:"Неполные сравнения",state:"info",detail:String(expected["Нет полного сравнения"])});
-      return {checks,errors:checks.filter(c=>c.state==="error").length,warnings:checks.filter(c=>c.state==="warning").length,rows:rows.length,complete:pairs.length,rb,sb};
-    }
     const systemState={source:"",loadedAt:null,audit:null,attempts:[],sourceType:"loading"};
     function systemField(id,text){document.getElementById(id).textContent=text;}
     function showSystemState(){
       const state=systemState,audit=state.audit;
-      systemField("core-source",state.source||"Проверяется…");
+      systemField("core-source",state.source||"Проверяется…");systemField("passport-source",state.source||"—");
       systemField("core-connection",navigator.onLine?"Сеть доступна (по браузеру)":"Нет подключения");
       systemField("core-loaded",state.loadedAt?new Date(state.loadedAt).toLocaleString("ru-RU"):"—");
       systemField("core-worker",!("serviceWorker" in navigator)?"Не поддерживается":navigator.serviceWorker.controller?"Активен":"Не управляет страницей");
@@ -834,7 +915,7 @@
     }
     function render(report) {
       report.sections.forEach(renderAnalytics);
-      document.getElementById("system-snapshot").textContent="Последний замер: "+report.headings[4].label.replace(/ РБ$/,"");
+      document.getElementById("system-snapshot").textContent="Последний замер: "+report.headings[4].label.replace(/ РБ$/,"");document.getElementById("passport-snapshot").textContent=report.headings[4].label.replace(/ РБ$/,"");
       const meta = document.getElementById("report-meta"); meta.textContent = report.meta; meta.hidden = !report.meta;
       const select = document.getElementById("sort");
       select.add(new Option("По алфавиту", ""));
@@ -872,8 +953,8 @@
       focus.hidden=false;setFocus(query.get("focus")==="1");
       focus.addEventListener("click",()=>{const on=!main.classList.contains("focus-mode");setFocus(on);if(on)query.set("focus","1");else query.delete("focus");const u=new URL(location.href);u.search=query.toString();history.replaceState(null,"",u);updateViewNav();});
       const stats=document.getElementById("analytics-0");
-      stats.append(contributionPanel(report.players));
-      const reportItem=node("li");reportItem.className="analytics-visual";
+      const leaders=contributionPanel(report.players);leaders.classList.add("module-leaders");stats.append(leaders);
+      const reportItem=node("li");reportItem.className="analytics-visual module-copy";
       const copy=node("button","📋 Скопировать отчёт");copy.type="button";copy.className="report-copy";
       const feedback=node("p");feedback.setAttribute("role","status");
       const reportText=["📊 Отчёт .3BEPb.",report.meta,"Период: "+report.headings[2].label.replace(/ РБ$/,"")+" → "+report.headings[4].label.replace(/ РБ$/,""),"",...report.sections[0].map(l=>neutralText(l.replace(/\*\*/g,""))),"","🚦 Активность",...report.sections[1].map(l=>neutralText(l.replace(/\*\*/g,"")))].join("\n");
@@ -1024,8 +1105,8 @@
         const comparison=compareVersions(info.version,APP_VERSION);
         availableVersion=comparison>0?info.version:null;
         updateApply.hidden=!availableVersion;updateNotice.hidden=!availableVersion;
-        updateChanges.hidden=!availableVersion;
-        updateChanges.textContent=availableVersion&&Array.isArray(info.changes)?info.changes.filter(x=>typeof x==="string").join(" · "):"";
+        document.getElementById("update-description").hidden=!availableVersion;
+        renderReleaseDescription(updateChanges,info);
         if(availableVersion) {
           updateApply.textContent=appMode?"⬇ Обновить до v"+availableVersion:"↻ Открыть последнюю версию сайта";
           updateNotice.textContent="↑ Доступна версия v"+availableVersion+" — перейти к обновлению";
@@ -1034,7 +1115,7 @@
         else setUpdateStatus("Сервер пока сообщает более раннюю версию. Обновление не требуется.","");
       } catch {
         updateLatest.textContent="Не удалось проверить";
-        availableVersion=null;updateApply.hidden=true;updateNotice.hidden=true;updateChanges.hidden=true;
+        availableVersion=null;updateApply.hidden=true;updateNotice.hidden=true;document.getElementById("update-description").hidden=true;
         setUpdateStatus("Не удалось проверить обновления. Проверьте подключение и повторите.","error");
       } finally {checkingUpdate=false;updateCheck.disabled=false;}
     }
@@ -1078,7 +1159,8 @@
     document.getElementById("core-recheck").addEventListener("click",()=>location.reload());
     window.addEventListener("online",showSystemState);window.addEventListener("offline",showSystemState);
     if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("controllerchange",showSystemState);
-    showSystemState();start();
+    document.getElementById("passport-mode").textContent=appMode?"Приложение · ручное обновление":"Сайт · актуальная публикация";
+    initModules();renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();start();
   </script>
 </body>
 </html>
