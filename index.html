@@ -126,6 +126,9 @@
     .wide tbody tr.rank-divider > th { text-align:left; background:var(--summary); font-size:.85rem; }
     .rank-group { font-size:.9rem; margin:.9rem 0 .25rem; padding:.3rem .4rem; border-bottom:1px solid var(--line); color:var(--muted); }
     #back-top { position:fixed; bottom:1rem; right:1rem; z-index:5; border:1px solid var(--line); border-radius:50%; width:2.6rem; height:2.6rem; background:var(--panel); color:var(--link); font:inherit; cursor:pointer; box-shadow:0 2px 6px #0002; }
+      .players-section { margin: .75rem 0; border-top: 1px solid var(--line); }
+    .players-section > summary { color: var(--text); font-weight: 650; font-size: 1rem; padding: .65rem .2rem; }
+    .players-section > #view { margin-top: .35rem; }
   </style>
 </head>
 <body>
@@ -137,7 +140,7 @@
     <p id="report-meta" hidden></p>
 
     <details class="legend"><summary>Обозначения и управление</summary>
-      <strong>Управление</strong><ul><li>Стрелка в карточке — раскрытие замеров; ник остаётся ссылкой на профиль.</li><li>При сортировке по званиям состав разделён на группы.</li><li>Ник — профиль игрока на официальном сайте War Thunder.</li><li>Заголовок столбца — смена сортировки.</li><li>Поиск и фильтры — выбор игроков.</li><li>Итоги — переход к средним значениям.</li></ul>
+      <strong>Управление</strong><ul><li>Стрелка в карточке — раскрытие замеров; ник остаётся ссылкой на профиль.</li><li>При сортировке по званиям состав разделён на группы.</li><li>Ник — профиль игрока на официальном сайте War Thunder.</li><li>Заголовок столбца — смена сортировки.</li><li>Поиск и фильтры — выбор игроков; состав раскрывается автоматически.</li><li>Таблица игроков — сворачиваемый раздел.</li><li>Итоги — переход к средним значениям.</li></ul>
       <strong>Статус игрока</strong><ul><li>🆕 — ник впервые появился в текущем месяце.</li><li>🟢 / 🔴 — планка СБ выполнена / не выполнена.</li><li>❗ / ❗❗ — предупреждение / на рассмотрении.</li></ul>
       <strong>Статистика</strong><ul><li>🟠 РБ / 🔵 СБ — режимы боёв.</li><li>Планка СБ — среднее предыдущего периода; прочерк — планка неизвестна.</li><li>Зелёное число — преимущество СБ; красное — преимущество РБ.</li><li>Серый ноль — отсутствие боёв; прочерк — нет данных.</li><li>Полужирный счётчик — прирост.</li><li>Бирюзовые числа — средние по полку.</li></ul>
       <strong>Звания</strong><ul><li>Золотой — командир; фиолетовый — заместитель; синий — офицер; зелёный — сержант; обычный цвет — рядовой.</li></ul></details>
@@ -155,7 +158,9 @@
     </div>
     <label class="sort" id="sort-bar" hidden>Сортировка <select id="sort"></select></label>
     <fieldset id="density" class="density" hidden><legend>Вид списка</legend><label><input type="radio" name="density" value="short"> Кратко</label><label><input type="radio" name="density" value="full"> Подробно</label></fieldset>
-    <div id="view"></div>
+    <details id="players-section" class="players-section"><summary>Таблица игроков</summary>
+      <div id="view"></div>
+    </details>
     <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
   </main>
   <script>
@@ -195,6 +200,7 @@
       if (compact) url.searchParams.set("layout", "compact");
       if (analytics) url.searchParams.set("view", "analytics");
       if (ordering) url.searchParams.set("order", ordering);
+      url.searchParams.set("show", "1");
       for (const key of ["q", "rank-filter", "new-only", "density"]) if (query.get(key)) url.searchParams.set(key, query.get(key));
       return url.href;
     }
@@ -416,6 +422,10 @@
       select.addEventListener("change", () => location.assign(viewLink(select.value)));
       const bar = document.getElementById("sort-bar");
       const view = document.getElementById("view");
+      const playersSection = document.getElementById("players-section");
+      playersSection.open = !!order || query.get("show") === "1" || !!query.get("q") || !!query.get("rank-filter") || query.get("new-only") === "1" || location.hash === "#itogi";
+      for (const link of document.querySelectorAll('a[href="#itogi"]')) link.addEventListener("click", () => { playersSection.open = true; });
+      window.addEventListener("hashchange", () => { if (location.hash === "#itogi") { playersSection.open = true; document.getElementById("itogi")?.scrollIntoView(); } });
       const small = matchMedia(analytics ? "(max-width: 74rem)" : "(max-width: 51rem)");
       const search = document.getElementById("search");
       const rankFilter = document.getElementById("rank-filter");
@@ -442,6 +452,7 @@
         });
       }
       function changeFilters() {
+        playersSection.open = true;
         for (const [key, val] of [["q", search.value], ["rank-filter", rankFilter.value], ["new-only", newOnly.checked ? "1" : ""]]) {
           if (val) query.set(key, val); else query.delete(key);
         }
@@ -458,7 +469,7 @@
       let displayMode = query.get("density") === "full" ? "full" : "short";
       for (const radio of density.querySelectorAll("input")) {
         radio.checked = radio.value === displayMode;
-        radio.addEventListener("change", () => { if (!radio.checked) return; displayMode = radio.value; query.set("density", displayMode); const url = new URL(location.href); url.search = query.toString(); history.replaceState(null, "", url); updateViewNav(); draw(); });
+        radio.addEventListener("change", () => { if (!radio.checked) return; playersSection.open = true; displayMode = radio.value; query.set("density", displayMode); const url = new URL(location.href); url.search = query.toString(); history.replaceState(null, "", url); updateViewNav(); draw(); });
       }
       function draw() {
         const players = filteredPlayers();
@@ -479,6 +490,7 @@
       }
       small.addEventListener("change", draw);
       draw();
+      if (location.hash === "#itogi") document.getElementById("itogi")?.scrollIntoView();
     }
 
     async function start() {
