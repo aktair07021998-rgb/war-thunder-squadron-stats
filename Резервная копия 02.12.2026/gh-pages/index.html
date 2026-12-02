@@ -9,6 +9,7 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <meta name="theme-color" content="#09090b">
+  <meta name="app-version" content="1.1.0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <style>
     :root {
@@ -264,6 +265,16 @@
     .export-actions button:disabled { opacity:.5; cursor:default; } .export-tools small,#install-help { color:var(--muted); font-size:.8rem; }
     #install-app { color:var(--accent-text); } .system-info { display:flex; flex-wrap:wrap; gap:.3rem 1rem; border-top:1px solid var(--line); margin-top:1rem; padding:.65rem 0; color:var(--muted); font-size:.75rem; }
     .system-info strong { color:var(--accent-text); } #offline-state { color:var(--accent-text); } main.focus-mode>.system-info { display:none; }
+      .update-panel { flex-basis:100%; min-width:0; border-top:1px solid var(--line); padding-top:.55rem; }
+    .update-version { margin-bottom:.45rem; } .update-actions { display:flex; flex-wrap:wrap; gap:.45rem; }
+    .update-actions button { background:var(--control); color:var(--text); border:1px solid var(--line); border-radius:.35rem; padding:.45rem .65rem; font:inherit; font-size:.85rem; cursor:pointer; }
+    .update-actions #update-apply { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .update-actions button:disabled { opacity:.55; cursor:default; }
+    #update-status,#update-changes { margin:.4rem 0 0; color:var(--muted); }
+    #update-status[data-state="ok"] { color:var(--good); } #update-status[data-state="available"] { color:var(--section-table); } #update-status[data-state="error"] { color:var(--bad); }
+    #update-notice { display:block; font-size:.85rem; color:var(--accent-text); padding:.45rem .6rem; border-inline-start:3px solid var(--accent); background:var(--panel); margin-bottom:.6rem; }
+    main.focus-mode>#update-notice { display:none; }
+    #system-update { scroll-margin-top:1rem; }
   </style>
 </head>
 <body>
@@ -273,6 +284,7 @@
       <nav class="quick-nav" aria-label="Навигация"><a id="source" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md">📋 Состав</a><a id="phone-view" href="?layout=compact">📱 Телефон</a><a id="pc-view" href="?">🖥️ ПК</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F.md">📘 Инструкция</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.md">📝 Обновления</a><a href="#itogi">📊 Итоги ↓</a><button type="button" id="install-app">📲 Установить</button></nav><p id="install-help" hidden role="status"></p>
     </header>
     <p id="report-meta" hidden></p>
+    <a id="update-notice" href="#system-update" hidden></a>
 
     <details class="legend"><summary>🧭 Обозначения и управление</summary><section class="legend-group"><h3>🔗 Управление</h3><ul><li>🔗 <b>Ник</b> — профиль на официальном сайте War Thunder.</li><li>↕️ <b>Заголовок столбца</b> — смена сортировки.</li><li>📱 <b>Телефон / ПК</b> — поиск, фильтры, краткий и подробный виды.</li><li>📊 <b>Итоги</b> — переход к средним.</li><li>👥 <b>Таблица игроков</b> — свёрнута; страницы сортировки открыты.</li><li>▾ <b>Стрелка карточки</b> — раскрыть замеры в HTML.</li><li>🎖️ <b>Сортировка по званиям</b> — группировка в HTML.</li></ul></section><section class="legend-group"><h3>🚦 Статус игрока</h3><ul><li>🆕 Новый ник в текущем месяце.</li><li>🟢 Планка СБ выполнена.</li><li>🔴 Планка СБ не выполнена.</li><li>❗ Предупреждение.</li><li>❗❗ На рассмотрении.</li></ul></section><section class="legend-group"><h3>📈 Статистика</h3><ul><li>🟠 <b>РБ</b> — реалистичные бои.</li><li>🔵 <b>СБ</b> — симуляторные бои.</li><li>📌 <b>Планка СБ</b> — среднее предыдущего периода.</li><li>🟢 Зелёное число — преимущество СБ.</li><li>🔴 Красное число — преимущество РБ.</li><li>⚪ Серый ноль — боёв нет; <b>—</b> нет данных.</li><li><b>Жирное число</b> — прирост счётчика.</li><li>🔹 Бирюзовые числа — средние по полку.</li></ul></section><section class="legend-group"><h3>🎖️ Звания</h3><ul><li>🟡 Командир · 🟣 Зам. ком. · 🔵 Офицер</li><li>🟢 Сержант · ⚪ Рядовой</li></ul></section></details>
     <noscript>Для просмотра состава откройте таблицу на GitHub.</noscript>
@@ -298,7 +310,13 @@
     <details class="players-section"><summary>📊 Общая статистика полка</summary><ul id="analytics-0" class="analytics-list"><li>Нет данных.</li></ul></details>
     <details class="players-section"><summary>🚦 Мониторинг активности</summary><ul id="analytics-1" class="analytics-list"><li>Нет данных.</li></ul></details>
     <details class="players-section"><summary>🕘 История замеров</summary><ul id="analytics-2" class="analytics-list"><li>Нет данных.</li></ul></details>
-    <footer class="system-info"><span>Система <strong>v1.0.0</strong></span><span>Интерфейс: 02.12.2026</span><span id="system-snapshot"></span><span id="offline-state" role="status"></span></footer>
+    <footer class="system-info" id="system-update"><span>Система <strong>v1.1.0</strong></span><span>Интерфейс: 02.12.2026</span><span id="system-snapshot"></span><span id="offline-state" role="status"></span>
+      <section class="update-panel" aria-label="Обновление приложения">
+        <div class="update-version">Последняя доступная: <strong id="update-latest">—</strong></div>
+        <div class="update-actions"><button type="button" id="update-check">↻ Проверить обновления</button><button type="button" id="update-apply" hidden>Обновить</button></div>
+        <p id="update-status" role="status" aria-live="polite"></p><p id="update-changes" hidden></p>
+      </section>
+    </footer>
     <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
   </main>
   <script>
@@ -886,7 +904,83 @@
       installHelp.hidden=!installHelp.hidden;
       installHelp.textContent=/iPhone|iPad|iPod/.test(navigator.userAgent)?"Safari: «Поделиться» → «На экран Домой».":"Откройте меню браузера и выберите «Установить приложение» или «Добавить на главный экран», если доступно.";
     });
-    if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{});
+    const APP_VERSION=document.querySelector('meta[name="app-version"]').content;
+    const updateCheck=document.getElementById("update-check"), updateApply=document.getElementById("update-apply");
+    const updateStatus=document.getElementById("update-status"), updateLatest=document.getElementById("update-latest");
+    const updateChanges=document.getElementById("update-changes"), updateNotice=document.getElementById("update-notice");
+    let availableVersion=null,checkingUpdate=false,applyingUpdate=false;
+    const validVersion=v=>typeof v==="string"&&/^\d+\.\d+\.\d+$/.test(v);
+    function compareVersions(a,b) {
+      if(!validVersion(a)||!validVersion(b))throw Error("Некорректный номер версии");
+      const x=a.split(".").map(Number),y=b.split(".").map(Number);
+      for(let i=0;i<3;i++)if(x[i]!==y[i])return x[i]>y[i]?1:-1;
+      return 0;
+    }
+    function setUpdateStatus(text,state="") { updateStatus.textContent=text;updateStatus.dataset.state=state; }
+    async function checkUpdates(manual=false) {
+      if(checkingUpdate||applyingUpdate)return;
+      checkingUpdate=true;updateCheck.disabled=true;
+      if(manual)setUpdateStatus("Проверяем обновления…");
+      try {
+        const url=new URL("./version.json",location.href);url.searchParams.set("_",Date.now());
+        const response=await fetch(url,{cache:"no-store"});
+        if(!response.ok)throw Error("HTTP "+response.status);
+        const info=await response.json();
+        if(!validVersion(info.version))throw Error("Некорректная версия");
+        updateLatest.textContent="v"+info.version;
+        const comparison=compareVersions(info.version,APP_VERSION);
+        availableVersion=comparison>0?info.version:null;
+        updateApply.hidden=!availableVersion;updateNotice.hidden=!availableVersion;
+        updateChanges.hidden=!availableVersion;
+        updateChanges.textContent=availableVersion&&Array.isArray(info.changes)?info.changes.filter(x=>typeof x==="string").join(" · "):"";
+        if(availableVersion) {
+          updateApply.textContent="⬇ Обновить до v"+availableVersion;
+          updateNotice.textContent="↑ Доступна версия v"+availableVersion+" — перейти к обновлению";
+          setUpdateStatus("Доступно обновление. Установка только по кнопке.","available");
+        } else if(comparison===0)setUpdateStatus("Установлена последняя версия.","ok");
+        else setUpdateStatus("Сервер пока сообщает более раннюю версию. Обновление не требуется.","");
+      } catch {
+        updateLatest.textContent="Не удалось проверить";
+        availableVersion=null;updateApply.hidden=true;updateNotice.hidden=true;updateChanges.hidden=true;
+        setUpdateStatus("Не удалось проверить обновления. Проверьте подключение и повторите.","error");
+      } finally {checkingUpdate=false;updateCheck.disabled=false;}
+    }
+    function requestShellUpdate(worker,version) {
+      return new Promise((resolve,reject)=>{
+        const channel=new MessageChannel();
+        const timer=setTimeout(()=>{channel.port1.close();reject(Error("Нет ответа от службы обновления"));},30000);
+        channel.port1.onmessage=event=>{clearTimeout(timer);channel.port1.close();event.data?.ok&&event.data.version===version?resolve():reject(Error(event.data?.error||"Обновление не подтверждено"));};
+        try {worker.postMessage({type:"INSTALL_APP_VERSION",version},[channel.port2]);}
+        catch(error){clearTimeout(timer);channel.port1.close();reject(error);}
+      });
+    }
+    async function applyUpdate() {
+      if(!availableVersion||applyingUpdate||checkingUpdate)return;
+      const target=availableVersion;
+      applyingUpdate=true;updateCheck.disabled=true;updateApply.disabled=true;
+      setUpdateStatus("Загружаем и проверяем v"+target+"…");
+      try {
+        if(!("serviceWorker" in navigator)||!workerRegistration)throw Error("Служба обновления недоступна. Закройте и снова откройте приложение онлайн.");
+        const registration=await workerRegistration;
+        if(!registration)throw Error("Служба обновления не установлена. Откройте приложение заново онлайн.");
+        const worker=registration.active;
+        if(!worker||worker.state!=="activated")throw Error("Служба обновления ещё запускается. Повторите попытку.");
+        await requestShellUpdate(worker,target);
+        setUpdateStatus("Обновление проверено. Перезапускаем приложение…","ok");
+        const url=new URL(location.href);url.searchParams.set("v",target);location.replace(url.href);
+      } catch(error) {
+        setUpdateStatus((error.message||"Не удалось установить обновление")+". Текущая версия сохранена.","error");
+        applyingUpdate=false;updateCheck.disabled=false;updateApply.disabled=false;
+      }
+    }
+    updateCheck.addEventListener("click",()=>checkUpdates(true));
+    updateApply.addEventListener("click",applyUpdate);
+    let workerRegistration=null;
+    if("serviceWorker" in navigator)workerRegistration=navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>null);
+    document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdates();});
+    window.addEventListener("online",()=>checkUpdates());
+    checkUpdates();
+    
     start();
   </script>
 </body>
