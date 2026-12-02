@@ -5,6 +5,7 @@ import csv
 import html
 import io
 import re
+from calendar import monthrange
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -100,6 +101,9 @@ def load_history(path):
                     continue
                 # Для каждого режима берём последний основной замер отчётного месяца.
                 period = players.setdefault(key, {}).setdefault(month, {})
+                period.setdefault("замеры", {})[taken] = tuple(
+                    reading[mode][1] if mode in reading else None for mode in MODES
+                )
                 for field, value in reading.items():
                     if field not in period or taken > period[field][0]:
                         period[field] = value
@@ -130,6 +134,42 @@ def markdown_totals(rb, sb):
     if rb > sb:
         return rf"$\color{{red}}{rb}$", cell(sb)
     return cell(rb), rf"$\color{{green}}{sb}$"
+
+
+def covers_month(start, end):
+    months = (end.year - start.year) * 12 + end.month - start.month
+    last_day = monthrange(end.year, end.month)[1]
+    if months == 0:
+        return start.day == 1 and end.day == last_day
+    return months > 1 or (months == 1 and end.day >= min(start.day, last_day))
+
+
+def inactivity_badge(history, period):
+    if period not in history:
+        return ""
+    previous_month = None
+    previous = []
+    last_counters = None
+    unchanged_since = date.min
+    for month in sorted(key for key in history if key <= period):
+        if adjacent(month, -1) != previous_month:
+            previous = []
+            last_counters = None
+        current = []
+        for day, counters in sorted(history[month]["замеры"].items()):
+            if counters != last_counters or None in counters:
+                unchanged_since = day
+            streak = 0
+            if previous and None not in counters and day > previous[-1][0]:
+                # Берём ближайшее начало полного месяца. Короткий замер может только сохранить отметку.
+                full = next((point for point in reversed(previous) if covers_month(point[0], day)), None)
+                start, prior_streak = full or previous[-1]
+                if unchanged_since <= start:
+                    streak = min(2, prior_streak + 1) if full else prior_streak
+            current.append((day, streak))
+            last_counters = counters
+        previous_month, previous = month, current
+    return ("", "❗ ", "❗❗ На рассмотрении · ")[previous[-1][1]]
 
 
 def escape_nick(nick):
@@ -210,7 +250,7 @@ def profile_link(nick):
     return f"[{escape_nick(nick)}]({url})"
 
 
-def result_table(headers, records, threshold, link_profiles=False):
+def result_table(headers, records, threshold, link_profiles=False, *, inactivity=None):
     previous_total, previous_count = threshold
     current = sb_totals(records)
     space = [""] * (len(headers) - 2)
@@ -222,6 +262,8 @@ def result_table(headers, records, threshold, link_profiles=False):
         if sb is not None and previous_count:
             # Сравнение с точным средним прошлого периода до округления для вывода.
             badge = "🟢 " if sb * previous_count >= previous_total else "🔴 "
+        if inactivity and rb == sb == 0:
+            badge += inactivity.get(nick.casefold(), "")
         plain.append([badge + nick, *snapshots, cell(rb), cell(sb)])
         name = profile_link(nick) if link_profiles else escape_nick(nick)
         rich.append([badge + name, *(escape_nick(s) for s in snapshots), *markdown_totals(rb, sb)])
@@ -333,7 +375,9 @@ RULES = """## Правила подсчёта
 3. **У ника** ставим 🟢, если игрок достиг планки в СБ или превысил её, и 🔴, если сыграл меньше. Пока прошлое среднее или личный результат неизвестны, показываем ник без отметки.
 4. **Среднее в последней строке** считаем по игрокам с двумя сопоставимыми замерами СБ. Делим сумму сыгранных ими боёв СБ за текущий период на число таких игроков, включая тех, у кого прирост равен нулю. Это планка следующего периода. При сравнении используем точное значение до округления.
 5. **РБ за месяц** и **СБ за месяц** показывают по одному числу. Если РБ больше, красным выделяем только число РБ. Если СБ больше, зелёным выделяем только число СБ. При равенстве или неполных данных оба итога показываем обычным цветом.
-6. """ + PRIZES
+6. """ + PRIZES + """
+
+7. При 0 РБ и 0 СБ за полный месяц рядом с ником появляется ❗. Два таких месяца подряд дают отметку «❗❗ На рассмотрении». Один бой в любом из двух режимов обнуляет серию."""
 
 
 def build(root=ROOT, publish=False):
@@ -350,13 +394,17 @@ def build(root=ROOT, publish=False):
     for period in completed or [displayed]:
         start = adjacent(period, -1)
         headers, records = monthly_results(players, start, period)
-        plain, rich, current = result_table(headers, records, monthly_totals.get(start, (0, 0)), link_profiles=True)
-        monthly_totals[period] = current
         if period == displayed:
+            marks = {key: inactivity_badge(history, period) for key, history in players.items()}
+            _, rich, _ = result_table(
+                headers, records, monthly_totals.get(start, (0, 0)), link_profiles=True, inactivity=marks
+            )
             links = sort_headers(headers, prefix=f"{SORT_DIR}/")
             table = markdown_table(headers, rich, linked_headers=links)
             outputs[root / SQUAD_TABLE] = squad_report(table)
             outputs.update(sorted_reports(root, headers, records, rich, ""))
+        else:
+            monthly_totals[period] = sb_totals(records)
     for path, body in outputs.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(body, encoding="utf-8")
