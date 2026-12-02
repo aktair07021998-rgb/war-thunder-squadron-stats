@@ -43,6 +43,15 @@ const AccountsCore=(()=>{
   }
   function hasSession(){return !!session;}
   async function verifySession(){if(!session||!ready()||!navigator.onLine)return false;await refresh();const s=session;if(!s||s.expires<=Date.now())return false;const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),8000);try{const r=await fetch(config.url+"/auth/v1/user",{headers:{apikey:config.key,Authorization:"Bearer "+s.access},cache:"no-store",signal:controller.signal});if(!r.ok)return false;const u=await r.json();return session===s&&u.id===s.id&&u.email?.toLowerCase()===alias(s.nick);}catch{return false;}finally{clearTimeout(timer);}}
+  async function rpc(name,args={}){
+    if(!["squadron_my_access","squadron_list_accounts","squadron_set_permissions"].includes(name))throw Error("Неизвестная операция.");
+    const s=session;if(!s||s.expires<=Date.now()||!ready()||!navigator.onLine)throw Error("Требуется действующая сессия.");
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+    try{const r=await fetch(config.url+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:config.key,Authorization:"Bearer "+s.access,"Content-Type":"application/json"},body:JSON.stringify(args),cache:"no-store",signal:controller.signal});
+      if(!r.ok||session!==s)throw Error(r.status===401||r.status===403?"Недостаточно полномочий.":"Серверная операция недоступна.");
+      return await r.json();
+    }finally{clearTimeout(timer);}
+  }
   async function logout(){const s=session;if(s&&ready()){try{await request("logout?scope=local",{},s.access);}catch{}}remove(sessionKey);session=null;reloadClean();}
   function init(){
     const form=document.getElementById("account-form"), status=document.getElementById("account-status"), out=document.getElementById("account-logout"), nick=document.getElementById("account-nick"), password=document.getElementById("account-password"), register=document.getElementById("account-register"), login=document.getElementById("account-login");
@@ -57,6 +66,6 @@ const AccountsCore=(()=>{
     document.addEventListener("click",e=>{if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const a=e.target.closest?.("a[href]");if(!a||a.target&&a.target!=="_self")return;const u=new URL(a.href);if(u.origin===location.origin&&u.pathname===location.pathname&&u.search!==location.search)saveUrl(u);});
     saveUrl();
   }
-  return Object.freeze({normalizeNick,alias,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,init});
+  return Object.freeze({normalizeNick,alias,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,rpc,init});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=AccountsCore;

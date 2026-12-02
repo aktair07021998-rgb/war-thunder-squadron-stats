@@ -18,5 +18,5 @@ commit;
 ```
 Only this privileged SQL bootstrap may assign the singleton owner. Application RPC cannot promote to owner.
 5. Test using actual owner and an independent member token: own access; owner list/grant/revoke; guest cannot invoke RPC; member cannot list/grant/revoke; member cannot self-promote; reject unknown permission and owner target; verify audit. No passwords or tokens in logs. The SQL has not been executed or integration-tested yet.
-6. Frontend next: call squadron_my_access after verified login, enforce allowlist and deny by default on RPC failure; separate administrative panel calls list/set. Existing member permissions are the default, with owner-managed overrides; existing UI currently does not consume overrides. Owner settings remain separate from War Thunder rank.
+6. Frontend candidate v1.7.4 now calls squadron_my_access after verified login, denies on RPC failure, exposes owner-only list/set controls and applies member feature grants. Do not publish until migration and integration tests succeed. Owner settings remain separate from War Thunder rank.
 7. Future private operations must use server-side permission checks (RLS or protected RPC). Public GitHub data cannot be protected by hiding frontend modules. Consider owner MFA before production use.

@@ -14,3 +14,6 @@ system.js объединяет существующую диагностику �
 
 ## Account privileges 1.0 (candidate)
 См. supabase/README.md. Подготовка серверной схемы, пока не активирована; клиентская обработка занятого ника.
+
+## Owner panel candidate
+Access Control 1.1 reads server grants; owner-only panel lists accounts and saves permissions via protected RPC. Not published until Supabase migration/bootstrap and integration test.

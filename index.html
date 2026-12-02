@@ -310,7 +310,8 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
     html:not([data-access="member"]) main:not(.focus-mode) #focus-mode {display:none!important;}
     .system-info #system-open-link {display:none;}
     html:not([data-access="member"]) .system-info .footer-build {display:none;}
-    </style>
+    #owner-panel[hidden]{display:none!important;} #owner-users fieldset{border:0;padding:0;margin:.5rem 0;} #owner-users .core-part{margin:.5rem 0;}
+</style>
 </head>
 <body>
   <main>
@@ -327,6 +328,11 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
         <div class="journal-actions"><button id="account-login" type="submit">Войти</button><button id="account-register" type="submit">Создать аккаунт</button></div>
         <small>Без почты и SMS. Используйте отдельный пароль, не пароль War Thunder. Восстановление пароля пока недоступно.</small>
       </form><button id="account-logout" type="button" hidden>Выйти</button>
+    </details>
+    <details class="players-section" id="owner-panel" hidden><summary>👑 Управление пользователями</summary>
+      <p>Права назначаются сервером для конкретного аккаунта. Изменение не затрагивает звание War Thunder.</p>
+      <button id="owner-refresh" type="button">Обновить список</button>
+      <p id="owner-status" role="status" aria-live="polite"></p><div id="owner-users"></div>
     </details>
     <p id="report-meta" hidden></p>
     <a id="update-notice" href="#system-update" hidden></a>
@@ -1155,7 +1161,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
 
     const systemState={source:"",loadedAt:null,audit:null,attempts:[],sourceType:"loading"};
     function render(report) {
-      if(AccessCore.can("statistics"))report.sections.forEach(renderAnalytics);
+      report.sections.forEach((lines,i)=>{if(AccessCore.can(["statistics","monitor","history"][i]))renderAnalytics(lines,i);});
       document.getElementById("system-snapshot").textContent="Последний замер: "+report.headings[4].label.replace(/ РБ$/,"");document.getElementById("passport-snapshot").textContent=report.headings[4].label.replace(/ РБ$/,"");
       const meta = document.getElementById("report-meta"); meta.textContent = report.meta; meta.hidden = !report.meta;
       const select = document.getElementById("sort");
@@ -1299,7 +1305,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
           const audit=auditReport(report);
           systemState.audit=audit;
           if(audit.errors){systemState.attempts.push((url===api?"GitHub API":"GitHub Raw")+": ошибки целостности");logEvent("error","Отчёт отклонён проверкой целостности");continue;}
-          render(report); status.remove(); logEvent("ok","Основной отчёт проверен: "+audit.rows+" строк"); try{if(AccessCore.can("profile"))initFeatures(report);}catch{logEvent("error","Ошибка дополнительных разделов");}
+          render(report); status.remove(); logEvent("ok","Основной отчёт проверен: "+audit.rows+" строк"); try{if(["profile","archive","ranks","calendar"].some(p=>AccessCore.can(p)))initFeatures(report);}catch{logEvent("error","Ошибка дополнительных разделов");}
           systemState.source=url===api?"GitHub API":"GitHub Raw";systemState.sourceType="online";systemState.loadedAt=new Date().toISOString();systemState.attempts.push(systemState.source+": отчёт принят");showSystemState();
           try { localStorage.setItem("3bepb-report:"+branch+":"+path,JSON.stringify({markdown,saved:new Date().toISOString()})); } catch {} refreshSystemOverview();
           return;
@@ -1307,7 +1313,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
       }
       try {
         const saved=JSON.parse(localStorage.getItem("3bepb-report:"+branch+":"+path)||"null");
-        if(saved?.markdown){const report=readReport(saved.markdown),audit=auditReport(report);if(audit.errors)throw Error("Некорректная локальная копия");systemState.audit=audit;render(report);logEvent("warning","Основной отчёт: локальная копия");try{if(AccessCore.can("profile"))initFeatures(report);}catch{logEvent("error","Ошибка дополнительных разделов");}systemState.source="Локальная копия";systemState.sourceType="cache";systemState.loadedAt=saved.saved;systemState.attempts.push("Локальная копия: отчёт принят");showSystemState();status.textContent="Офлайн-копия: "+new Date(saved.saved).toLocaleString("ru-RU")+". Данные могут быть устаревшими.";document.getElementById("offline-state").textContent="Офлайн-копия";return;}
+        if(saved?.markdown){const report=readReport(saved.markdown),audit=auditReport(report);if(audit.errors)throw Error("Некорректная локальная копия");systemState.audit=audit;render(report);logEvent("warning","Основной отчёт: локальная копия");try{if(["profile","archive","ranks","calendar"].some(p=>AccessCore.can(p)))initFeatures(report);}catch{logEvent("error","Ошибка дополнительных разделов");}systemState.source="Локальная копия";systemState.sourceType="cache";systemState.loadedAt=saved.saved;systemState.attempts.push("Локальная копия: отчёт принят");showSystemState();status.textContent="Офлайн-копия: "+new Date(saved.saved).toLocaleString("ru-RU")+". Данные могут быть устаревшими.";document.getElementById("offline-state").textContent="Офлайн-копия";return;}
       } catch {}
       logEvent("error","Нет проверенного отчёта");systemState.source="Нет проверенного отчёта";systemState.sourceType="failed";showSystemState();status.textContent = "Не удалось загрузить проверенный состав. Откройте диагностику системы или таблицу на GitHub.";
     }
@@ -1403,7 +1409,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
     window.addEventListener("online",showSystemState);window.addEventListener("offline",showSystemState);
     if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("controllerchange",showSystemState);
     document.getElementById("passport-mode").textContent=appMode?"Приложение · ручное обновление":"Сайт · актуальная публикация";
-    AccountsCore.init();AccessCore.init().then(()=>{initSystemCenter();initModules();initJournal();renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();start();});
+    AccountsCore.init();AccessCore.init().then(()=>{OwnerCore.init();initSystemCenter();initModules();initJournal();renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();start();});
   </script>
 </body>
 </html>
