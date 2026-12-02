@@ -104,6 +104,17 @@
     .legend { margin: 0 0 .85rem; } .legend ul { margin: .4rem 0; padding-left: 1.3rem; font-size: .88rem; }
       .mean-value { color: #247e87; } @media (prefers-color-scheme: dark) { .mean-value { color: #56B6C2; } }
     #itogi { scroll-margin-top: 4rem; }
+      .density { border: 0; padding: 0; margin: .5rem 0 .75rem; display: flex; gap: .45rem; }
+    .density legend { font-size: .85rem; color: var(--muted); margin-bottom: .2rem; }
+    .density label { padding: .3rem .6rem; border: 1px solid var(--line); border-radius: .35rem; background: var(--panel); cursor: pointer; }
+    .density label:has(input:checked) { border-color: var(--link); }
+    .short-card { display: grid; grid-template-columns: minmax(0,1fr) minmax(3rem,auto) minmax(3rem,auto); gap: .5rem; align-items: center; padding: .55rem .65rem; margin: .3rem 0; }
+    .short-identity { min-width: 0; overflow-wrap: anywhere; }
+    .short-identity h2 { font-size: .95rem; margin: 0; }
+    .short-stat { text-align: right; display: grid; gap: .1rem; font-variant-numeric: tabular-nums; }
+    .short-stat small { font-size: .75rem; } .short-stat strong { font-size: 1.05rem; }
+    .quick-nav { margin: .3rem 0 .65rem; }
+    .legend strong { display: block; margin-top: .5rem; font-size: .88rem; }
   </style>
 </head>
 <body>
@@ -113,10 +124,12 @@
       <a id="source" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md">Таблица на GitHub</a>
     </header>
     <p id="report-meta" hidden></p>
-    <p><a href="#itogi">К итогам ↓</a></p>
-    <details class="legend"><summary>Обозначения в таблице</summary><ul>
-      <li>Нажатие на ник открывает профиль игрока на официальном сайте War Thunder.</li>
-      <li>🆕 — ник впервые появился в текущем месяце.</li><li>🟢 / 🔴 — планка СБ выполнена / не выполнена.</li><li>❗ / ❗❗ — предупреждение / на рассмотрении.</li><li>Зелёное число — преимущество СБ; красное — преимущество РБ.</li><li>Серый ноль — отсутствие боёв; прочерк — нет данных.</li><li>Полужирный счётчик — прирост.</li></ul></details>
+    <p class="quick-nav"><a href="#itogi">Итоги ↓</a></p>
+    <details class="legend"><summary>Обозначения и управление</summary>
+      <strong>Управление</strong><ul><li>Ник — профиль игрока на официальном сайте War Thunder.</li><li>Заголовок столбца — смена сортировки.</li><li>Поиск и фильтры — выбор игроков.</li><li>Итоги — переход к средним значениям.</li></ul>
+      <strong>Статус игрока</strong><ul><li>🆕 — ник впервые появился в текущем месяце.</li><li>🟢 / 🔴 — планка СБ выполнена / не выполнена.</li><li>❗ / ❗❗ — предупреждение / на рассмотрении.</li></ul>
+      <strong>Статистика</strong><ul><li>🟠 РБ / 🔵 СБ — режимы боёв.</li><li>Планка СБ — среднее предыдущего периода; прочерк — планка неизвестна.</li><li>Зелёное число — преимущество СБ; красное — преимущество РБ.</li><li>Серый ноль — отсутствие боёв; прочерк — нет данных.</li><li>Полужирный счётчик — прирост.</li><li>Бирюзовые числа — средние по полку.</li></ul>
+      <strong>Звания</strong><ul><li>Золотой — командир; фиолетовый — заместитель; синий — офицер; зелёный — сержант; обычный цвет — рядовой.</li></ul></details>
     <noscript>Для просмотра состава откройте таблицу на GitHub.</noscript>
     <p id="message" role="status">Загружаем состав…</p>
     <div class="filters" id="filters" hidden>
@@ -127,6 +140,7 @@
       <span id="found" role="status"></span>
     </div>
     <label class="sort" id="sort-bar" hidden>Сортировка <select id="sort"></select></label>
+    <fieldset id="density" class="density" hidden><legend>Вид списка</legend><label><input type="radio" name="density" value="short"> Кратко</label><label><input type="radio" name="density" value="full"> Подробно</label></fieldset>
     <div id="view"></div>
   </main>
   <script>
@@ -152,7 +166,7 @@
       if (compact) url.searchParams.set("layout", "compact");
       if (analytics) url.searchParams.set("view", "analytics");
       if (ordering) url.searchParams.set("order", ordering);
-      for (const key of ["q", "rank-filter", "new-only"]) if (query.get(key)) url.searchParams.set(key, query.get(key));
+      for (const key of ["q", "rank-filter", "new-only", "density"]) if (query.get(key)) url.searchParams.set(key, query.get(key));
       return url.href;
     }
 
@@ -185,7 +199,7 @@
       });
       const rows = lines.slice(2).map(split);
       if (headings.length < 8 || rows.length < 2 || rows.some(row => row.length !== headings.length)) throw Error("Неполная таблица");
-      const meta = markdown.split(/\r?\n/).find(line => line.startsWith("**Отчётный период:**")) || "";
+      const meta = markdown.split(/\r?\n/).find(line => line.startsWith("**Отчётный период:**") || / · Игроков: \d+ · Замер /.test(line)) || "";
       return { headings, target: rows[0], players: rows.slice(1, -1), average: rows.at(-1), meta: meta.replace(/\*\*/g, "") };
     }
 
@@ -256,6 +270,21 @@
         for (const j of [2+i, 4+i, 6+i]) cell(tr, "td", row[j]);
       }
       article.append(table); return article;
+    }
+
+    function shortCard(cells) {
+      const article = node("article"); article.className = "short-card";
+      const identity = node("div"); identity.className = "short-identity";
+      const nick = node("h2"); nick.append(value(cells[0]));
+      const rank = node("div"); rank.className = "rank"; rank.append(value(cells[1]));
+      identity.append(nick, rank); article.append(identity);
+      for (const [index, mode] of [[6,"РБ"],[7,"СБ"]]) {
+        const item = node("div"); item.className = "short-stat";
+        const caption = node("small", mode); caption.className = mode === "РБ" ? "mode-rb" : "mode-sb";
+        const number = node("strong"); number.append(value(cells[index]));
+        item.append(caption, number); article.append(item);
+      }
+      return article;
     }
 
     function card(cells, headings) {
@@ -365,13 +394,20 @@
       rankFilter.addEventListener("change", changeFilters);
       newOnly.addEventListener("change", changeFilters);
       reset.addEventListener("click", () => { search.value = ""; rankFilter.value = ""; newOnly.checked = false; changeFilters(); });
+      const density = document.getElementById("density");
+      let displayMode = query.get("density") === "full" ? "full" : "short";
+      for (const radio of density.querySelectorAll("input")) {
+        radio.checked = radio.value === displayMode;
+        radio.addEventListener("change", () => { if (!radio.checked) return; displayMode = radio.value; query.set("density", displayMode); const url = new URL(location.href); url.search = query.toString(); history.replaceState(null, "", url); draw(); });
+      }
       function draw() {
         const players = filteredPlayers();
         document.getElementById("found").textContent = `Найдено: ${players.length} из ${report.players.length}`;
         const cards = compact || small.matches;
         bar.hidden = false;
+        density.hidden = !cards;
         if (cards) {
-          view.replaceChildren(benchmark(report.target), ...players.map(row => card(row, report.headings)), averageCard(report.average, report.headings));
+          view.replaceChildren(benchmark(report.target), ...players.map(row => displayMode === "short" ? shortCard(row) : card(row, report.headings)), averageCard(report.average, report.headings));
         } else {
           view.replaceChildren(wideTable({...report, players}));
         }
