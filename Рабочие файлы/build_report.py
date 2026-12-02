@@ -268,7 +268,7 @@ def rank_color(rank):
     return rf"$\color{{{color}}}\text{{{rank}}}$" if color else escape_nick(rank)
 
 
-def result_table(headers, records, threshold, link_profiles=False, *, inactivity=None):
+def result_table(headers, records, threshold, link_profiles=False, *, inactivity=None, newcomers=()):
     previous_total, previous_count = threshold
     current_rb = battle_totals(rb for _, _, rb, _ in records)
     current_sb = sb_totals(records)
@@ -281,7 +281,9 @@ def result_table(headers, records, threshold, link_profiles=False, *, inactivity
         if sb is not None and previous_count:
             # Сравнение с точным средним прошлого периода до округления для вывода.
             badge = "🟢 " if sb * previous_count >= previous_total else "🔴 "
-        if inactivity and rb == sb == 0:
+        if nick.casefold() in newcomers:
+            badge = "🆕 " + badge
+        elif inactivity and rb == sb == 0:
             badge += inactivity.get(nick.casefold(), "")
         plain.append([badge + nick, *snapshots, cell(rb), cell(sb)])
         name = profile_link(nick) if link_profiles else escape_nick(nick)
@@ -422,7 +424,9 @@ def build(root=ROOT, publish=False):
         if period == displayed:
             marks = {key: inactivity_badge(history, period) for key, history in players.items()}
             _, rich, _ = result_table(
-                headers, records, monthly_totals.get(start, (0, 0)), link_profiles=True, inactivity=marks
+                headers, records, monthly_totals.get(start, (0, 0)), link_profiles=True, inactivity=marks,
+                newcomers={key for key, history in players.items()
+                           if len(months) > 1 and period in history and min(history) == period}
             )
             links = sort_headers(headers, prefix=f"{SORT_DIR}/")
             table = markdown_table(headers, rich, linked_headers=links)
