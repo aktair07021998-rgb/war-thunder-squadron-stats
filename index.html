@@ -9,7 +9,7 @@
   <link rel="icon" href="./icon-192.png?v=1.1.3" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png?v=1.1.3">
   <meta name="theme-color" content="#09090b">
-  <meta name="app-version" content="1.3.1">
+  <meta name="app-version" content="1.3.0">
   <script>
   (()=>{const u=new URL(location.href);if(!u.searchParams.has("mode")&&(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)){u.searchParams.set("mode","app");location.replace(u.href);}})();
   </script>
@@ -294,8 +294,7 @@
     .module-off-statistics #module-statistics,.module-off-monitor #module-monitor,.module-off-history #module-history,.module-off-leaders .module-leaders,.module-off-charts .module-chart,.module-off-ratios .player-ratio,.module-off-csv #export-tools,.module-off-copy .module-copy { display:none !important; }
     .release-entry { border-bottom:1px solid var(--line); padding:.45rem 0; } .release-entry p { margin:.25rem 0; color:var(--muted); font-size:.8rem; }
     #update-description { margin-top:.5rem; } 
-   .module-off-statshark #module-statshark {display:none!important;} .shark-form {display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.5rem;margin:.75rem 0;} .shark-form label {display:flex;flex-direction:column;gap:.2rem;font-size:.8rem;} .shark-form input {min-width:0;width:100%;box-sizing:border-box;background:var(--control);color:var(--text);border:1px solid var(--line);border-radius:.35rem;padding:.4rem;} #module-statshark button {font:inherit;color:var(--text);background:var(--control);border:1px solid var(--line);border-radius:.35rem;padding:.4rem;} #shark-count,#shark-feedback {font-size:.8rem;color:var(--muted);}
-</style>
+  </style>
 </head>
 <body>
   <main>
@@ -330,17 +329,16 @@
     <details class="players-section" id="module-statistics"><summary>📊 Общая статистика состава</summary><ul id="analytics-0" class="analytics-list"><li>Нет данных.</li></ul></details>
     <details class="players-section" id="module-monitor"><summary>🚦 Мониторинг активности</summary><ul id="analytics-1" class="analytics-list"><li>Нет данных.</li></ul></details>
     <details class="players-section" id="module-history"><summary>🕘 История замеров</summary><ul id="analytics-2" class="analytics-list"><li>Нет данных.</li></ul></details>
-    <details class="players-section" id="module-statshark"><summary>🧪 StatShark · эксперимент v0.1</summary><p>Автоматический сбор не подключён. Показатели вводятся вручную с профиля и сохраняются только на этом устройстве; не участвуют в основной статистике.</p><a href="https://statshark.ru/" target="_blank" rel="noopener noreferrer">Открыть StatShark и найти участника по нику</a><p id="shark-count"></p><p id="shark-feedback" role="status"></p><div id="shark-players"></div><small>Поля предварительные; сравнивайте только одинаковые режимы и периоды. Прочерк означает отсутствие данных, не ноль.</small></details>
     <details class="players-section system-core" id="system-core"><summary>⚙️ Система</summary>
       <p id="core-health" role="status">Проверяем состояние…</p>
       <details class="core-part"><summary>Состояние и подключение</summary><dl><dt>Источник данных</dt><dd id="core-source">—</dd><dt>Подключение</dt><dd id="core-connection">—</dd><dt>Отчёт получен</dt><dd id="core-loaded">—</dd><dt>Service worker</dt><dd id="core-worker">—</dd><dt>Строк / сравнения</dt><dd id="core-rows">—</dd></dl><button type="button" id="core-recheck">↻ Повторить проверку</button></details>
       <details class="core-part"><summary>Целостность данных</summary><p id="core-audit-count"></p><ul id="core-checks"></ul></details>
       <details class="core-part"><summary>Менеджер модулей</summary><p id="module-count"></p><div id="module-list"></div><button type="button" id="module-reset">Включить все</button><p id="module-feedback" role="status"></p><small>Необязательные функции скрываются; проверки данных всегда выполняются. Настройки локальны.</small></details>
-      <details class="core-part"><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.3.1</dd><dt>Ядро</dt><dd>v1.3.1</dd><dt>Сборка</dt><dd>20261202-131</dd><dt>Дата выпуска</dt><dd>02.12.2026</dd><dt>Формат данных</dt><dd>Markdown · 8 столбцов</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
+      <details class="core-part"><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.3.0</dd><dt>Ядро</dt><dd>v1.3.0</dd><dt>Сборка</dt><dd>20261202-130</dd><dt>Дата выпуска</dt><dd>02.12.2026</dd><dt>Формат данных</dt><dd>Markdown · 8 столбцов</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
       <details class="core-part"><summary>Описание установленной версии</summary><div id="installed-release"></div></details>
       <details class="core-part"><summary>Диагностика загрузки</summary><ul id="core-attempts"></ul><small>Проверяется доступность источников для этого устройства, а не состояние серверов GitHub в целом.</small></details>
     </details>
-    <footer class="system-info" id="system-update"><span><span id="release-mode">Система</span> <strong>v1.3.1</strong></span><span>Интерфейс: 02.12.2026</span><span id="system-snapshot"></span><span id="offline-state" role="status"></span>
+    <footer class="system-info" id="system-update"><span><span id="release-mode">Система</span> <strong>v1.3.0</strong></span><span>Интерфейс: 02.12.2026</span><span id="system-snapshot"></span><span id="offline-state" role="status"></span>
       <section class="update-panel" aria-label="Обновление приложения">
         <div class="update-version">Последняя доступная: <strong id="update-latest">—</strong></div>
         <div class="update-actions"><button type="button" id="update-check">↻ Проверить обновления</button><button type="button" id="update-apply" hidden>Обновить</button></div>
@@ -567,8 +565,7 @@ const moduleDefinitions=Object.freeze([
       {id:"charts",name:"Графики аналитики",required:false},
       {id:"ratios",name:"Полоски РБ / СБ",required:false},
       {id:"csv",name:"Экспорт CSV",required:false},
-      {id:"copy",name:"Копирование отчёта",required:false,parent:"statistics"},
-      {id:"statshark",name:"StatShark · эксперимент",required:false}
+      {id:"copy",name:"Копирование отчёта",required:false,parent:"statistics"}
     ]);
     const moduleStorageKey="3bepb-modules-v1";
     function parseModulePreferences(raw){try{const p=JSON.parse(raw||"{}");return Object.fromEntries(moduleDefinitions.filter(m=>!m.required).map(m=>[m.id,p?.[m.id]!==false]));}catch{return Object.fromEntries(moduleDefinitions.filter(m=>!m.required).map(m=>[m.id,true]));}}
@@ -594,55 +591,13 @@ const {initModules,moduleEnabled,parseModulePreferences,moduleDefinitions}=Modul
 
 const ReleaseCore=(()=>{
 
-const INSTALLED_RELEASE=Object.freeze({"version":"1.3.1","core":"1.3.1","date":"2026-12-02","build":"20261202-131","dataFormat":"Markdown / 8 столбцов (legacy)","changes":["StatShark v0.1 — экспериментальный модуль для четырёх участников"],"details":[{"title":"StatShark — эксперимент","body":"Отдельный ручной ввод показателей с указанием страницы и даты. Автоматический сбор не подключён: доступ к профилям и публичный API не подтверждены. Основная статистика не изменяется."}]});
+const INSTALLED_RELEASE=Object.freeze({"version":"1.3.0","date":"2026-12-02","core":"1.3.0","dataFormat":"Markdown / 8 столбцов (legacy)","build":"20261202-130","changes":["Модульное ядро: данные, проверки, экспорт и управление функциями","Менеджер модулей с локальными настройками","Подробное описание установленного и доступного выпуска","Паспорт системы с версиями и состоянием компонентов"],"details":[{"title":"Модульное ядро","body":"Логика разделена на отдельные исходные модули. В публикации они объединены в единый HTML, чтобы ручное обновление PWA сохраняло согласованность всей версии."},{"title":"Менеджер модулей","body":"Можно скрыть необязательные разделы и функции. Данные, проверки, поиск, сортировка, системная диагностика и обновления остаются обязательными."},{"title":"Описание изменений","body":"Установленная версия содержит собственное описание; описание доступного выпуска загружается из version.json."},{"title":"Паспорт системы","body":"Версия ядра, интерфейса, идентификатор сборки, формат источника, режим запуска и число активных модулей."}]});
     function renderReleaseDescription(container,info){container.replaceChildren();container.append(node("strong","v"+info.version+(info.date?" · "+info.date:"")));const details=Array.isArray(info.details)?info.details:[];if(details.length){for(const item of details){if(typeof item?.title!=="string"||typeof item?.body!=="string")continue;const div=node("div");div.className="release-entry";div.append(node("strong",item.title),node("p",item.body));container.append(div);}}else if(Array.isArray(info.changes)){const ul=node("ul");for(const item of info.changes)if(typeof item==="string")ul.append(node("li",item));container.append(ul);}}
     
 return Object.freeze({INSTALLED_RELEASE,renderReleaseDescription});
 })();
 const {INSTALLED_RELEASE,renderReleaseDescription}=ReleaseCore;
 
-const StatSharkCore=(()=>{
-  const players=Object.freeze(["Altair0702","_DonStrapon_","__ЧИЖ__","-_Nikolleone_-"]);
-  const fields=[["rb","РБ · бои"],["sb","СБ · бои"],["rbWin","РБ · победы (%)"],["sbWin","СБ · победы (%)"],["rbKD","РБ · K/D"],["sbKD","СБ · K/D"]];
-  const key="3bepb-statshark-test-v1";
-  function validate(entry){
-    if(!entry||!players.includes(entry.nick))throw Error("Неизвестный участник");
-    const url=String(entry.url||"").trim();
-    if(!/^https:\/\/(?:www\.)?statshark\.(?:ru|net)\/player\/[0-9]+\/?(?:[?#][^\s]*)?$/i.test(url))throw Error("Укажите ссылку на профиль StatShark");
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(entry.date)||!Number.isFinite(Date.parse(entry.date))||new Date(entry.date).toISOString().slice(0,10)!==entry.date)throw Error("Укажите корректную дату замера");
-    const metrics={};
-    for(const [id] of fields){const raw=entry.metrics?.[id];if(raw===null||raw===undefined||raw===""){metrics[id]=null;continue;}if(typeof raw!=="string"&&typeof raw!=="number")throw Error("Некорректное число");const val=Number(String(raw).trim().replace(",","."));if(!Number.isFinite(val)||val<0||((id==="rb"||id==="sb")&&!Number.isSafeInteger(val))||(id.endsWith("Win")&&val>100))throw Error("Некорректный показатель "+id);metrics[id]=val;}
-    if(Object.values(metrics).every(v=>v===null))throw Error("Введите хотя бы один показатель");
-    return {nick:entry.nick,url,date:entry.date,metrics};
-  }
-  function load(){try{const raw=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(raw)?raw.flatMap(e=>{try{return [validate(e)];}catch{return [];}}):[];}catch{return [];}}
-  let entries=load();
-  function initStatShark(){
-    const root=document.getElementById("shark-players"),feedback=document.getElementById("shark-feedback");
-    function draw(){root.replaceChildren();for(const nick of players){
-      const entry=entries.find(x=>x.nick===nick),section=node("details");section.className="core-part";
-      section.append(node("summary",nick+" · "+(entry?"Ручной замер":"Нет данных StatShark")));
-      const table=node("dl");
-      for(const [id,label] of fields){table.append(node("dt",label),node("dd",entry?.metrics[id]===null||entry?.metrics[id]===undefined?"—":String(entry.metrics[id]).replace(".",",")));}
-      section.append(table);
-      if(entry){const a=node("a","Профиль StatShark · "+entry.date);a.href=entry.url;a.target="_blank";a.rel="noopener noreferrer";section.append(a);}
-      const form=node("form");form.className="shark-form";
-      function input(label,type,value){const l=node("label",label),i=node("input");i.type=type;i.value=value??"";l.append(i);form.append(l);return i;}
-      const url=input("Ссылка на профиль","url",entry?.url);url.required=true;
-      const date=input("Дата просмотра статистики","date",entry?.date||"");date.required=true;
-      const inputs=fields.map(([id,label])=>[id,input(label,"text",entry?.metrics[id])]);
-      for(const [,i] of inputs)i.inputMode="decimal";
-      const save=node("button","Сохранить замер");save.type="submit";form.append(save);
-      form.addEventListener("submit",event=>{event.preventDefault();try{const record=validate({nick,url:url.value,date:date.value,metrics:Object.fromEntries(inputs.map(([id,i])=>[id,i.value.trim()]))});const next=entries.filter(x=>x.nick!==nick).concat(record);localStorage.setItem(key,JSON.stringify(next));entries=next;draw();feedback.textContent="Ручной замер сохранён: "+nick;}catch(error){feedback.textContent=error.message;}});
-      section.append(form);
-      if(entry){const clear=node("button","Удалить локальный замер");clear.type="button";clear.addEventListener("click",()=>{try{const next=entries.filter(x=>x.nick!==nick);localStorage.setItem(key,JSON.stringify(next));entries=next;draw();feedback.textContent="Замер удалён: "+nick;}catch{feedback.textContent="Хранилище недоступно";}});section.append(clear);}
-      root.append(section);
-    }document.getElementById("shark-count").textContent=players.filter(n=>entries.some(e=>e.nick===n)).length+" / 4 ручных замеров";}
-    draw();
-  }
-  return Object.freeze({initStatShark,validate,players});
-})();
-const {initStatShark}=StatSharkCore;
 /* END BUNDLED MODULES */
     function value(raw) {
       const content = document.createDocumentFragment();
@@ -1205,7 +1160,7 @@ const {initStatShark}=StatSharkCore;
     window.addEventListener("online",showSystemState);window.addEventListener("offline",showSystemState);
     if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("controllerchange",showSystemState);
     document.getElementById("passport-mode").textContent=appMode?"Приложение · ручное обновление":"Сайт · актуальная публикация";
-    initModules();initStatShark();renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();start();
+    initModules();renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();start();
   </script>
 </body>
 </html>
