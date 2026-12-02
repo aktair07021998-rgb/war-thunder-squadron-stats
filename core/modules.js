@@ -13,7 +13,12 @@ const moduleDefinitions=Object.freeze([
       {id:"charts",name:"Графики аналитики",required:false},
       {id:"ratios",name:"Полоски РБ / СБ",required:false},
       {id:"csv",name:"Экспорт CSV",required:false},
-      {id:"copy",name:"Копирование отчёта",required:false,parent:"statistics"}
+      {id:"copy",name:"Копирование отчёта",required:false,parent:"statistics"},
+      {id:"journal",name:"Технический журнал",required:false},
+      {id:"profile",name:"Карточка участника",required:false},
+      {id:"archive",name:"Архив месяцев",required:false},
+      {id:"ranks",name:"Аналитика по званиям",required:false},
+      {id:"calendar",name:"Календарь активности",required:false}
     ]);
     const moduleStorageKey="3bepb-modules-v1";
     function parseModulePreferences(raw){try{const p=JSON.parse(raw||"{}");return Object.fromEntries(moduleDefinitions.filter(m=>!m.required).map(m=>[m.id,p?.[m.id]!==false]));}catch{return Object.fromEntries(moduleDefinitions.filter(m=>!m.required).map(m=>[m.id,true]));}}

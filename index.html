@@ -9,7 +9,7 @@
   <link rel="icon" href="./icon-192.png?v=1.1.3" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png?v=1.1.3">
   <meta name="theme-color" content="#09090b">
-  <meta name="app-version" content="1.3.0">
+  <meta name="app-version" content="1.4.0">
   <script>
   (()=>{const u=new URL(location.href);if(!u.searchParams.has("mode")&&(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)){u.searchParams.set("mode","app");location.replace(u.href);}})();
   </script>
@@ -294,7 +294,11 @@
     .module-off-statistics #module-statistics,.module-off-monitor #module-monitor,.module-off-history #module-history,.module-off-leaders .module-leaders,.module-off-charts .module-chart,.module-off-ratios .player-ratio,.module-off-csv #export-tools,.module-off-copy .module-copy { display:none !important; }
     .release-entry { border-bottom:1px solid var(--line); padding:.45rem 0; } .release-entry p { margin:.25rem 0; color:var(--muted); font-size:.8rem; }
     #update-description { margin-top:.5rem; } 
-  </style>
+   .module-off-journal #module-journal,.module-off-profile #module-profile,.module-off-archive #module-archive,.module-off-ranks #module-ranks,.module-off-calendar #module-calendar {display:none!important;}
+ .feature-card {background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:.75rem;margin:.5rem 0;overflow-wrap:anywhere;} .feature-card h3 {margin:.2rem 0 .6rem;} .feature-card dl {display:grid;grid-template-columns:1fr 1fr;gap:.35rem;font-size:.85rem;} .feature-card dd {margin:0;text-align:right;font-weight:600;} .feature-card dt {color:var(--muted);} .feature-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:.5rem;}
+ #module-profile label,#module-archive label,#module-calendar label {display:flex;flex-direction:column;gap:.25rem;margin:.5rem 0;} #module-profile input,#module-profile select,#module-archive select,#module-calendar select {font:inherit;background:var(--control);color:var(--text);border:1px solid var(--line);padding:.5rem;border-radius:.35rem;min-width:0;}
+ .calendar-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3rem;max-width:38rem;} .calendar-grid small {text-align:center;} .calendar-grid button {font:inherit;min-height:2.5rem;border:1px solid var(--line);border-radius:.35rem;background:var(--control);color:var(--text);} .calendar-grid button[data-kind=normal] {background:#146b64;color:white;} .calendar-grid button[data-kind=trial] {background:#7044a5;color:white;} .calendar-grid button:disabled {opacity:.4;} #journal-list {max-height:24rem;overflow:auto;list-style:none;padding:0;} #journal-list li {display:flex;flex-direction:column;padding:.4rem;border-bottom:1px solid var(--line);} #journal-list small {color:var(--muted);} #journal-list li[data-state=error] span {color:var(--bad);} #journal-list li[data-state=ok] span {color:var(--good);} .journal-actions {display:flex;gap:.5rem;flex-wrap:wrap;} #journal-fallback {width:100%;min-height:6rem;} #archive-content p {font-size:.8rem;overflow-wrap:anywhere;}
+</style>
 </head>
 <body>
   <main>
@@ -329,16 +333,21 @@
     <details class="players-section" id="module-statistics"><summary>📊 Общая статистика состава</summary><ul id="analytics-0" class="analytics-list"><li>Нет данных.</li></ul></details>
     <details class="players-section" id="module-monitor"><summary>🚦 Мониторинг активности</summary><ul id="analytics-1" class="analytics-list"><li>Нет данных.</li></ul></details>
     <details class="players-section" id="module-history"><summary>🕘 История замеров</summary><ul id="analytics-2" class="analytics-list"><li>Нет данных.</li></ul></details>
+    <details class="players-section" id="module-profile"><summary>👤 Карточка участника</summary><label>Поиск по нику <input id="profile-search" type="search" placeholder="Никнейм"></label><label>Участник <select id="profile-select"></select></label><div id="profile-content" class="feature-card">Загрузка…</div></details>
+    <details class="players-section" id="module-archive"><summary>🗂️ Архив месяцев</summary><label>Месяц <select id="archive-month"></select></label><p id="archive-source">Загрузка истории…</p><small>Счётчики на дату замера, не число боёв за месяц. Частичные и тестовые замеры сохраняются.</small><div id="archive-content"></div></details>
+    <details class="players-section" id="module-ranks"><summary>🎖️ Аналитика по званиям</summary><small>По строкам текущего отчёта и записанным званиям. Средние считаются по известным значениям, включая нули.</small><div id="ranks-content" class="feature-grid"></div></details>
+    <details class="players-section" id="module-calendar"><summary>📅 Календарь активности</summary><label>Месяц <select id="calendar-month"></select></label><p id="calendar-source">Загрузка истории…</p><small>Бирюзовый — обычный замер; фиолетовый — только тест. Серый — нет данных, не отсутствие боёв. Прирост за интервал, не обязательно за сутки.</small><div id="calendar-content"></div></details>
     <details class="players-section system-core" id="system-core"><summary>⚙️ Система</summary>
       <p id="core-health" role="status">Проверяем состояние…</p>
       <details class="core-part"><summary>Состояние и подключение</summary><dl><dt>Источник данных</dt><dd id="core-source">—</dd><dt>Подключение</dt><dd id="core-connection">—</dd><dt>Отчёт получен</dt><dd id="core-loaded">—</dd><dt>Service worker</dt><dd id="core-worker">—</dd><dt>Строк / сравнения</dt><dd id="core-rows">—</dd></dl><button type="button" id="core-recheck">↻ Повторить проверку</button></details>
       <details class="core-part"><summary>Целостность данных</summary><p id="core-audit-count"></p><ul id="core-checks"></ul></details>
       <details class="core-part"><summary>Менеджер модулей</summary><p id="module-count"></p><div id="module-list"></div><button type="button" id="module-reset">Включить все</button><p id="module-feedback" role="status"></p><small>Необязательные функции скрываются; проверки данных всегда выполняются. Настройки локальны.</small></details>
-      <details class="core-part"><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.3.0</dd><dt>Ядро</dt><dd>v1.3.0</dd><dt>Сборка</dt><dd>20261202-130</dd><dt>Дата выпуска</dt><dd>02.12.2026</dd><dt>Формат данных</dt><dd>Markdown · 8 столбцов</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
+      <details class="core-part"><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.4.0</dd><dt>Ядро</dt><dd>v1.4.0</dd><dt>Сборка</dt><dd>20261202-140</dd><dt>Дата выпуска</dt><dd>02.12.2026</dd><dt>Формат данных</dt><dd>Markdown · CSV истории</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
       <details class="core-part"><summary>Описание установленной версии</summary><div id="installed-release"></div></details>
+      <details class="core-part" id="module-journal"><summary>Технический журнал</summary><p id="journal-count"></p><div class="journal-actions"><button type="button" id="journal-copy">Копировать</button><button type="button" id="journal-clear">Очистить</button></div><p id="journal-feedback" role="status"></p><textarea id="journal-fallback" readonly hidden></textarea><ul id="journal-list"></ul><small>Локальные события, без отправки на сервер.</small></details>
       <details class="core-part"><summary>Диагностика загрузки</summary><ul id="core-attempts"></ul><small>Проверяется доступность источников для этого устройства, а не состояние серверов GitHub в целом.</small></details>
     </details>
-    <footer class="system-info" id="system-update"><span><span id="release-mode">Система</span> <strong>v1.3.0</strong></span><span>Интерфейс: 02.12.2026</span><span id="system-snapshot"></span><span id="offline-state" role="status"></span>
+    <footer class="system-info" id="system-update"><span><span id="release-mode">Система</span> <strong>v1.4.0</strong></span><span>Интерфейс: 02.12.2026</span><span id="system-snapshot"></span><span id="offline-state" role="status"></span>
       <section class="update-panel" aria-label="Обновление приложения">
         <div class="update-version">Последняя доступная: <strong id="update-latest">—</strong></div>
         <div class="update-actions"><button type="button" id="update-check">↻ Проверить обновления</button><button type="button" id="update-apply" hidden>Обновить</button></div>
@@ -565,7 +574,12 @@ const moduleDefinitions=Object.freeze([
       {id:"charts",name:"Графики аналитики",required:false},
       {id:"ratios",name:"Полоски РБ / СБ",required:false},
       {id:"csv",name:"Экспорт CSV",required:false},
-      {id:"copy",name:"Копирование отчёта",required:false,parent:"statistics"}
+      {id:"copy",name:"Копирование отчёта",required:false,parent:"statistics"},
+      {id:"journal",name:"Технический журнал",required:false},
+      {id:"profile",name:"Карточка участника",required:false},
+      {id:"archive",name:"Архив месяцев",required:false},
+      {id:"ranks",name:"Аналитика по званиям",required:false},
+      {id:"calendar",name:"Календарь активности",required:false}
     ]);
     const moduleStorageKey="3bepb-modules-v1";
     function parseModulePreferences(raw){try{const p=JSON.parse(raw||"{}");return Object.fromEntries(moduleDefinitions.filter(m=>!m.required).map(m=>[m.id,p?.[m.id]!==false]));}catch{return Object.fromEntries(moduleDefinitions.filter(m=>!m.required).map(m=>[m.id,true]));}}
@@ -591,13 +605,52 @@ const {initModules,moduleEnabled,parseModulePreferences,moduleDefinitions}=Modul
 
 const ReleaseCore=(()=>{
 
-const INSTALLED_RELEASE=Object.freeze({"version":"1.3.0","date":"2026-12-02","core":"1.3.0","dataFormat":"Markdown / 8 столбцов (legacy)","build":"20261202-130","changes":["Модульное ядро: данные, проверки, экспорт и управление функциями","Менеджер модулей с локальными настройками","Подробное описание установленного и доступного выпуска","Паспорт системы с версиями и состоянием компонентов"],"details":[{"title":"Модульное ядро","body":"Логика разделена на отдельные исходные модули. В публикации они объединены в единый HTML, чтобы ручное обновление PWA сохраняло согласованность всей версии."},{"title":"Менеджер модулей","body":"Можно скрыть необязательные разделы и функции. Данные, проверки, поиск, сортировка, системная диагностика и обновления остаются обязательными."},{"title":"Описание изменений","body":"Установленная версия содержит собственное описание; описание доступного выпуска загружается из version.json."},{"title":"Паспорт системы","body":"Версия ядра, интерфейса, идентификатор сборки, формат источника, режим запуска и число активных модулей."}]});
+const INSTALLED_RELEASE=Object.freeze({"version":"1.4.0","core":"1.4.0","date":"2026-12-02","build":"20261202-140","dataFormat":"Markdown / CSV","changes":["Технический журнал","Карточка участника","Архив месяцев","Аналитика по званиям","Календарь замеров"],"details":[{"title":"Технический журнал","body":"Локальные события запуска, загрузки, проверки и обновления; до 100 записей, копирование и очистка."},{"title":"Карточка участника","body":"Поиск по нику, текущие счётчики, прирост, звание, статус и исторические замеры."},{"title":"Архив месяцев","body":"Фактические записи CSV за выбранный месяц; тестовые замеры помечены отдельно."},{"title":"Аналитика по званиям","body":"Суммы, средние по известным значениям и активность по званиям из текущего отчёта."},{"title":"Календарь активности","body":"Даты фактических замеров и прирост между сопоставимыми обычными замерами; пропуски не считаются нулями."}]});
     function renderReleaseDescription(container,info){container.replaceChildren();container.append(node("strong","v"+info.version+(info.date?" · "+info.date:"")));const details=Array.isArray(info.details)?info.details:[];if(details.length){for(const item of details){if(typeof item?.title!=="string"||typeof item?.body!=="string")continue;const div=node("div");div.className="release-entry";div.append(node("strong",item.title),node("p",item.body));container.append(div);}}else if(Array.isArray(info.changes)){const ul=node("ul");for(const item of info.changes)if(typeof item==="string")ul.append(node("li",item));container.append(ul);}}
     
 return Object.freeze({INSTALLED_RELEASE,renderReleaseDescription});
 })();
 const {INSTALLED_RELEASE,renderReleaseDescription}=ReleaseCore;
 
+const JournalCore=(()=>{
+  const key="3bepb-tech-journal-v1";
+  let events=[];try{const saved=JSON.parse(localStorage.getItem(key)||"[]");if(Array.isArray(saved))events=saved.filter(e=>e&&typeof e.time==="string"&&typeof e.message==="string"&&["info","ok","warning","error"].includes(e.level)).slice(-100);}catch{}
+  function persist(){try{localStorage.setItem(key,JSON.stringify(events));}catch{}}
+  function drawJournal(){const list=document.getElementById("journal-list");if(!list)return;list.replaceChildren();for(const e of [...events].reverse()){const li=node("li");li.dataset.state=e.level;li.append(node("small",new Date(e.time).toLocaleString("ru-RU")),node("span",e.message));list.append(li);}if(!events.length)list.append(node("li","Журнал пуст."));document.getElementById("journal-count").textContent=events.length+" / 100 записей";}
+  function logEvent(level,message){events.push({time:new Date().toISOString(),level,message:String(message).slice(0,250)});events=events.slice(-100);persist();drawJournal();}
+  function initJournal(){document.getElementById("journal-clear").addEventListener("click",()=>{events=[];persist();drawJournal();});document.getElementById("journal-copy").addEventListener("click",async()=>{const text=events.map(e=>e.time+" ["+e.level+"] "+e.message).join("\n");const feedback=document.getElementById("journal-feedback");try{await navigator.clipboard.writeText(text);feedback.textContent="Журнал скопирован.";}catch{const field=document.getElementById("journal-fallback");field.hidden=false;field.value=text;field.select();feedback.textContent="Скопируйте выделенный текст.";}});window.addEventListener("online",()=>logEvent("info","Сетевое подключение восстановлено"));window.addEventListener("offline",()=>logEvent("warning","Сетевое подключение потеряно"));window.addEventListener("error",()=>logEvent("error","Ошибка выполнения интерфейса"));window.addEventListener("unhandledrejection",()=>logEvent("error","Необработанная ошибка операции"));logEvent("info","Запуск v"+INSTALLED_RELEASE.version);}
+  return Object.freeze({initJournal,logEvent});
+})();const {initJournal,logEvent}=JournalCore;
+
+const HistoryCore=(()=>{
+  const cacheKey="3bepb-history-v1";
+  const historyUrl="https://raw.githubusercontent.com/aktair07021998-rgb/war-thunder-squadron-stats/refs/heads/main/"+encodeURIComponent("Рабочие файлы")+"/"+encodeURIComponent("История замеров.csv");
+  function csvRows(text){const rows=[];let row=[],field="",quoted=false;const push=()=>{row.push(field);field="";};for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){field+='"';i++;}else if(quoted||field==="")quoted=!quoted;else throw Error("CSV: кавычки");}else if(!quoted&&c===",")push();else if(!quoted&&(c==="\n"||c==="\r")){if(c==="\r"&&text[i+1]==="\n")i++;push();if(row.some(Boolean))rows.push(row);row=[];}else field+=c;}if(quoted)throw Error("CSV: незакрытая кавычка");if(field||row.length){push();rows.push(row);}return rows;}
+  function parseHistory(text){const [header,...rows]=csvRows(text.replace(/^\uFEFF/,""));const names=["месяц","дата","игрок","РБ_бои","СБ_бои","проверка_от","звание"];if(!header||names.some(n=>!header.includes(n)))throw Error("Неизвестный формат истории");const seen=new Set();const dateOK=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;const num=s=>{if(s==="")return null;if(!/^\d+$/.test(s)||!Number.isSafeInteger(Number(s)))throw Error("Некорректный счётчик");return Number(s);};return rows.map(row=>{if(row.length!==header.length)throw Error("Неполная строка истории");const x=Object.fromEntries(header.map((k,i)=>[k,row[i]]));const nick=x["игрок"],date=x["дата"],month=x["месяц"],trial=x["проверка_от"],id=nick.toLocaleLowerCase("ru")+"\0"+date;if(!nick||!dateOK(date)||month!==date.slice(0,7)||seen.has(id)||trial&&(!dateOK(trial)||trial>=date))throw Error("Некорректная запись истории");seen.add(id);return {nick,date,month,trial,rank:x["звание"],rb:num(x["РБ_бои"]),sb:num(x["СБ_бои"])};});}
+  function snapshots(records){const map=new Map();for(const e of records){if(!map.has(e.date))map.set(e.date,{date:e.date,normal:[],trial:[]});map.get(e.date)[e.trial?"trial":"normal"].push(e);}return [...map.values()].sort((a,b)=>a.date.localeCompare(b.date));}
+  function intervals(records){const days=snapshots(records).filter(d=>d.normal.length);return days.slice(1).map((day,i)=>{const prev=days[i],before=new Map(prev.normal.map(e=>[e.nick.toLocaleLowerCase("ru"),e]));let rb=0,sb=0,nrb=0,nsb=0,pairs=0;for(const e of day.normal){const a=before.get(e.nick.toLocaleLowerCase("ru"));if(!a)continue;const dr=a.rb!==null&&e.rb!==null&&e.rb>=a.rb?e.rb-a.rb:null,ds=a.sb!==null&&e.sb!==null&&e.sb>=a.sb?e.sb-a.sb:null;if(dr!==null){rb+=dr;nrb++;}if(ds!==null){sb+=ds;nsb++;}if(dr!==null&&ds!==null)pairs++;}return {from:prev.date,to:day.date,rb:nrb?rb:null,sb:nsb?sb:null,nrb,nsb,pairs};});}
+  async function loadHistory(){try{const response=await fetch(historyUrl,{cache:"no-cache"});if(!response.ok)throw Error("HTTP "+response.status);const text=await response.text(),records=parseHistory(text);try{localStorage.setItem(cacheKey,JSON.stringify({text,saved:new Date().toISOString()}));}catch{}logEvent("ok","История CSV: "+records.length+" записей");return {records,source:"GitHub · актуальная история"};}catch{try{const saved=JSON.parse(localStorage.getItem(cacheKey)||"null");if(saved?.text){const records=parseHistory(saved.text);logEvent("warning","История: локальная копия");return {records,source:"Локальная копия · "+new Date(saved.saved).toLocaleString("ru-RU")};}}catch{}logEvent("warning","История замеров недоступна");return {records:[],source:"История недоступна"};}}
+  return Object.freeze({parseHistory,snapshots,intervals,loadHistory});
+})();const {parseHistory,snapshots,intervals,loadHistory}=HistoryCore;
+
+const FeaturesCore=(()=>{
+  const fmt=n=>n===null||n===undefined?"—":Number(n).toLocaleString("ru-RU",{maximumFractionDigits:2});
+  const nickOf=r=>decode((r[0].match(/\[([^\]]+)\]/)||[])[1]||r[0]);
+  const rankOf=r=>r[1].replace(/^\$\\color\{#[0-9a-f]{6}\}\\text\{([^}]+)\}\$/i,"$1").replace(/^(Зам\. ком\.|Заместитель командира)$/,"Заместитель");
+  function rankStats(rows){const groups=new Map();for(const r of rows){const rank=rankOf(r),a=battleNumber(r[6]),b=battleNumber(r[7]);if(!groups.has(rank))groups.set(rank,{rank,count:0,rb:0,sb:0,nrb:0,nsb:0,complete:0,active:0});const g=groups.get(rank);g.count++;if(a!==null){g.rb+=a;g.nrb++;}if(b!==null){g.sb+=b;g.nsb++;}if(a!==null&&b!==null){g.complete++;if(a+b>0)g.active++;}}const order=["Командир","Заместитель","Офицер","Сержант","Рядовой"];return [...groups.values()].sort((a,b)=>(order.indexOf(a.rank)<0?99:order.indexOf(a.rank))-(order.indexOf(b.rank)<0?99:order.indexOf(b.rank)));}
+  function pairList(pairs){const dl=node("dl");for(const [k,v] of pairs)dl.append(node("dt",k),node("dd",v));return dl;}
+  function renderRanks(report){const root=document.getElementById("ranks-content");root.replaceChildren();for(const g of rankStats(report.players)){const box=node("div");box.className="feature-card";box.append(node("h3",g.rank),pairList([["Строк в отчёте",String(g.count)],["РБ · всего / среднее",fmt(g.nrb?g.rb:null)+" / "+fmt(g.nrb?g.rb/g.nrb:null)],["СБ · всего / среднее",fmt(g.nsb?g.sb:null)+" / "+fmt(g.nsb?g.sb/g.nsb:null)],["Активные / сопоставимые",g.active+" / "+g.complete],["Известных РБ / СБ",g.nrb+" / "+g.nsb]]));root.append(box);}}
+  function initFeatures(report){renderRanks(report);const profile=document.getElementById("profile-select"),search=document.getElementById("profile-search"),out=document.getElementById("profile-content"),month=document.getElementById("archive-month"),cal=document.getElementById("calendar-month");let records=[];const rows=[...report.players].sort((a,b)=>nickOf(a).localeCompare(nickOf(b),"ru"));
+    function fill(){const old=profile.value;profile.replaceChildren(new Option("Выберите участника",""));for(const r of rows)if(nickOf(r).toLocaleLowerCase("ru").includes(search.value.trim().toLocaleLowerCase("ru")))profile.add(new Option(nickOf(r),nickOf(r)));if([...profile.options].some(o=>o.value===old))profile.value=old;else if(profile.options.length===2)profile.selectedIndex=1;drawProfile();}
+    function drawProfile(){out.replaceChildren();const r=rows.find(x=>nickOf(x)===profile.value);if(!r){out.append(node("p","Выберите участника."));return;}const nick=nickOf(r),link=node("a","Официальный профиль War Thunder");link.href="https://warthunder.com/ru/community/userinfo/?nick="+encodeURIComponent(nick);link.target="_blank";link.rel="noopener noreferrer";out.append(node("h3",nick),link,pairList([["Звание",rankOf(r)],["Статус",activityMatch(r,"new")?"Новый":activityMatch(r,"review")?"На рассмотрении":activityMatch(r,"warning")?"Предупреждение":activityMatch(r,"unknown")?"Нет полного сравнения":activityMatch(r,"active")?"Активен за интервал":"Без боёв за интервал"],...r.slice(2,8).map((v,i)=>[report.headings[i+2].label,fmt(battleNumber(v))])]));const past=records.filter(e=>e.nick.toLocaleLowerCase("ru")===nick.toLocaleLowerCase("ru")).sort((a,b)=>b.date.localeCompare(a.date));out.append(node("h4","История замеров"));for(const e of past)out.append(node("p",e.date+(e.trial?" · тест":"")+" · РБ "+fmt(e.rb)+" · СБ "+fmt(e.sb)));if(!past.length)out.append(node("p","Исторические записи отсутствуют или ещё не загружены."));}
+    search.addEventListener("input",fill);profile.addEventListener("change",drawProfile);fill();
+    function drawArchive(){const root=document.getElementById("archive-content");root.replaceChildren();const selected=records.filter(e=>e.month===month.value);if(!selected.length){root.append(node("p","Нет замеров."));return;}for(const d of snapshots(selected).reverse()){const sec=node("details");sec.className="core-part";sec.append(node("summary",d.date+" · обычных "+d.normal.length+" · тестовых "+d.trial.length));for(const e of [...d.normal,...d.trial].sort((a,b)=>a.nick.localeCompare(b.nick,"ru"))){const item=node("p",e.nick+" · "+(e.rank||"звание не записано")+" · РБ "+fmt(e.rb)+" · СБ "+fmt(e.sb)+(e.trial?" · тест от "+e.trial:""));sec.append(item);}root.append(sec);}}
+    function drawCalendar(){const root=document.getElementById("calendar-content");root.replaceChildren();if(!cal.value){root.append(node("p","Нет замеров."));return;}const [year,m]=cal.value.split("-").map(Number),days=new Date(Date.UTC(year,m,0)).getUTCDate(),offset=(new Date(Date.UTC(year,m-1,1)).getUTCDay()+6)%7,grid=node("div");grid.className="calendar-grid";const all=snapshots(records),map=new Map(all.map(d=>[d.date,d]));for(const label of ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"])grid.append(node("small",label));for(let i=0;i<offset;i++)grid.append(node("span"));const detail=node("div");detail.className="feature-card";detail.textContent="Выберите дату замера.";const changes=intervals(records);for(let n=1;n<=days;n++){const date=cal.value+"-"+String(n).padStart(2,"0"),d=map.get(date),button=node("button",String(n));button.type="button";button.disabled=!d;button.dataset.kind=d?d.normal.length?"normal":"trial":"none";button.setAttribute("aria-label",date+(d?" · записей "+(d.normal.length+d.trial.length):" · нет замера"));if(d)button.addEventListener("click",()=>{detail.replaceChildren(node("strong",date),node("p","Обычных записей: "+d.normal.length+" · тестовых: "+d.trial.length));const x=changes.find(c=>c.to===date);if(x)detail.append(node("p","Интервал "+x.from+" → "+x.to+": РБ "+fmt(x.rb)+" · СБ "+fmt(x.sb)),node("p","Сопоставимых по обоим режимам: "+x.pairs+"; РБ: "+x.nrb+"; СБ: "+x.nsb));else detail.append(node("p","Нет предыдущего сопоставимого обычного замера."));});grid.append(button);}root.append(grid,detail);}
+    month.addEventListener("change",drawArchive);cal.addEventListener("change",drawCalendar);
+    loadHistory().then(result=>{records=result.records;for(const id of ["archive-source","calendar-source"])document.getElementById(id).textContent=result.source;const months=[...new Set(records.map(e=>e.month))].sort().reverse();for(const select of [month,cal]){select.replaceChildren();for(const m of months)select.add(new Option(m,m));}drawProfile();drawArchive();drawCalendar();}).catch(()=>logEvent("error","Не удалось отобразить архив"));
+  }
+  return Object.freeze({initFeatures,rankStats});
+})();const {initFeatures,rankStats}=FeaturesCore;
 /* END BUNDLED MODULES */
     function value(raw) {
       const content = document.createDocumentFragment();
@@ -1050,13 +1103,13 @@ const {INSTALLED_RELEASE,renderReleaseDescription}=ReleaseCore;
         try {
           const headers = url === api ? {Accept: "application/vnd.github.raw+json"} : {};
           const response = await fetch(url, {headers, cache: "no-cache"});
-          if (!response.ok) {systemState.attempts.push((url===api?"GitHub API":"GitHub Raw")+": HTTP "+response.status);continue;}
+          if (!response.ok) {systemState.attempts.push((url===api?"GitHub API":"GitHub Raw")+": HTTP "+response.status);logEvent("warning","Источник отчёта: HTTP "+response.status);continue;}
           const markdown=await response.text();
           const report=readReport(markdown);
           const audit=auditReport(report);
           systemState.audit=audit;
-          if(audit.errors){systemState.attempts.push((url===api?"GitHub API":"GitHub Raw")+": ошибки целостности");continue;}
-          render(report); status.remove();
+          if(audit.errors){systemState.attempts.push((url===api?"GitHub API":"GitHub Raw")+": ошибки целостности");logEvent("error","Отчёт отклонён проверкой целостности");continue;}
+          render(report); status.remove(); logEvent("ok","Основной отчёт проверен: "+audit.rows+" строк"); try{initFeatures(report);}catch{logEvent("error","Ошибка дополнительных разделов");}
           systemState.source=url===api?"GitHub API":"GitHub Raw";systemState.sourceType="online";systemState.loadedAt=new Date().toISOString();systemState.attempts.push(systemState.source+": отчёт принят");showSystemState();
           try { localStorage.setItem("3bepb-report:"+branch+":"+path,JSON.stringify({markdown,saved:new Date().toISOString()})); } catch {}
           return;
@@ -1064,9 +1117,9 @@ const {INSTALLED_RELEASE,renderReleaseDescription}=ReleaseCore;
       }
       try {
         const saved=JSON.parse(localStorage.getItem("3bepb-report:"+branch+":"+path)||"null");
-        if(saved?.markdown){const report=readReport(saved.markdown),audit=auditReport(report);if(audit.errors)throw Error("Некорректная локальная копия");systemState.audit=audit;render(report);systemState.source="Локальная копия";systemState.sourceType="cache";systemState.loadedAt=saved.saved;systemState.attempts.push("Локальная копия: отчёт принят");showSystemState();status.textContent="Офлайн-копия: "+new Date(saved.saved).toLocaleString("ru-RU")+". Данные могут быть устаревшими.";document.getElementById("offline-state").textContent="Офлайн-копия";return;}
+        if(saved?.markdown){const report=readReport(saved.markdown),audit=auditReport(report);if(audit.errors)throw Error("Некорректная локальная копия");systemState.audit=audit;render(report);logEvent("warning","Основной отчёт: локальная копия");try{initFeatures(report);}catch{logEvent("error","Ошибка дополнительных разделов");}systemState.source="Локальная копия";systemState.sourceType="cache";systemState.loadedAt=saved.saved;systemState.attempts.push("Локальная копия: отчёт принят");showSystemState();status.textContent="Офлайн-копия: "+new Date(saved.saved).toLocaleString("ru-RU")+". Данные могут быть устаревшими.";document.getElementById("offline-state").textContent="Офлайн-копия";return;}
       } catch {}
-      systemState.source="Нет проверенного отчёта";systemState.sourceType="failed";showSystemState();status.textContent = "Не удалось загрузить проверенный состав. Откройте диагностику системы или таблицу на GitHub.";
+      logEvent("error","Нет проверенного отчёта");systemState.source="Нет проверенного отчёта";systemState.sourceType="failed";showSystemState();status.textContent = "Не удалось загрузить проверенный состав. Откройте диагностику системы или таблицу на GitHub.";
     }
     let installPrompt=null;
     const installButton=document.getElementById("install-app"),installHelp=document.getElementById("install-help");
@@ -1101,7 +1154,7 @@ const {INSTALLED_RELEASE,renderReleaseDescription}=ReleaseCore;
         if(!response.ok)throw Error("HTTP "+response.status);
         const info=await response.json();
         if(!validVersion(info.version))throw Error("Некорректная версия");
-        updateLatest.textContent="v"+info.version;
+        updateLatest.textContent="v"+info.version;if(manual)logEvent("ok","Проверка обновлений: v"+info.version);
         const comparison=compareVersions(info.version,APP_VERSION);
         availableVersion=comparison>0?info.version:null;
         updateApply.hidden=!availableVersion;updateNotice.hidden=!availableVersion;
@@ -1116,7 +1169,7 @@ const {INSTALLED_RELEASE,renderReleaseDescription}=ReleaseCore;
       } catch {
         updateLatest.textContent="Не удалось проверить";
         availableVersion=null;updateApply.hidden=true;updateNotice.hidden=true;document.getElementById("update-description").hidden=true;
-        setUpdateStatus("Не удалось проверить обновления. Проверьте подключение и повторите.","error");
+        logEvent("warning","Не удалось проверить обновления");setUpdateStatus("Не удалось проверить обновления. Проверьте подключение и повторите.","error");
       } finally {checkingUpdate=false;updateCheck.disabled=false;}
     }
     function requestShellUpdate(worker,version) {
@@ -1140,11 +1193,11 @@ const {INSTALLED_RELEASE,renderReleaseDescription}=ReleaseCore;
         if(!registration)throw Error("Служба обновления не установлена. Откройте приложение заново онлайн.");
         const worker=registration.active;
         if(!worker||worker.state!=="activated")throw Error("Служба обновления ещё запускается. Повторите попытку.");
-        await requestShellUpdate(worker,target);
+        await requestShellUpdate(worker,target);logEvent("ok","Установлен интерфейс v"+target);
         setUpdateStatus("Обновление проверено. Перезапускаем приложение…","ok");
         const url=new URL(location.href);url.searchParams.set("mode","app");url.searchParams.set("v",target);location.replace(url.href);
       } catch(error) {
-        setUpdateStatus((error.message||"Не удалось установить обновление")+". Текущая версия сохранена.","error");
+        logEvent("error","Не удалось установить обновление");setUpdateStatus((error.message||"Не удалось установить обновление")+". Текущая версия сохранена.","error");
         applyingUpdate=false;updateCheck.disabled=false;updateApply.disabled=false;
       }
     }
@@ -1160,7 +1213,7 @@ const {INSTALLED_RELEASE,renderReleaseDescription}=ReleaseCore;
     window.addEventListener("online",showSystemState);window.addEventListener("offline",showSystemState);
     if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("controllerchange",showSystemState);
     document.getElementById("passport-mode").textContent=appMode?"Приложение · ручное обновление":"Сайт · актуальная публикация";
-    initModules();renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();start();
+    initModules();initJournal();renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();start();
   </script>
 </body>
 </html>

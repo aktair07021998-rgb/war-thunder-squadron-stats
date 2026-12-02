@@ -4,7 +4,7 @@ import argparse
 
 root = Path(__file__).resolve().parent.parent
 page = root / "index.html"
-names = ("data.js", "integrity.js", "export.js", "modules.js", "release.js")
+names = ("data.js", "integrity.js", "export.js", "modules.js", "release.js", "journal.js", "history.js", "features.js")
 begin = "/* BEGIN BUNDLED MODULES */"
 end = "/* END BUNDLED MODULES */"
 parser = argparse.ArgumentParser(description=__doc__)
