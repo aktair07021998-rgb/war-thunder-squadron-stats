@@ -124,19 +124,12 @@ def played(before, after):
     return after[1] - before[1]
 
 
-def mode_result(rb, sb, markdown):
-    if rb is None or sb is None:
-        return cell(sb)
-    if rb == sb:
-        return f"{sb} (поровну)"
-    lead = "СБ" if sb > rb else "РБ"
-    if markdown:
-        color = "green" if sb > rb else "red"
-        number = r"$\color{" + color + "}" + str(sb) + "$"
-    else:
-        mark = "🟩" if sb > rb else "🟥"
-        number = f"{mark} {sb}"
-    return f"{number} ({lead} +{abs(sb - rb)})"
+def markdown_totals(rb, sb):
+    if rb is None or sb is None or rb == sb:
+        return cell(rb), cell(sb)
+    if rb > sb:
+        return rf"$\color{{red}}{rb}$", cell(sb)
+    return cell(rb), rf"$\color{{green}}{sb}$"
 
 
 def escape_nick(nick):
@@ -229,10 +222,9 @@ def result_table(headers, records, threshold, link_profiles=False):
         if sb is not None and previous_count:
             # Сравнение с точным средним прошлого периода до округления для вывода.
             badge = "🟢 " if sb * previous_count >= previous_total else "🔴 "
-        base = [*snapshots, cell(rb)]
-        plain.append([badge + nick, *base, mode_result(rb, sb, False)])
+        plain.append([badge + nick, *snapshots, cell(rb), cell(sb)])
         name = profile_link(nick) if link_profiles else escape_nick(nick)
-        rich.append([badge + name, *(escape_nick(s) for s in base), mode_result(rb, sb, True)])
+        rich.append([badge + name, *(escape_nick(s) for s in snapshots), *markdown_totals(rb, sb)])
     next_row = ["Среднее СБ для следующего замера", *space, format_mean(*current)]
     plain.append(next_row)
     rich.append(next_row)
@@ -473,7 +465,7 @@ RULES = """## Правила подсчёта
 2. **Планка в первой строке** — среднее число боёв СБ на игрока за предыдущий календарный месяц. В тестовой таблице берём среднее из предыдущей проверки. Одна планка действует для всех игроков текущего периода.
 3. **У ника** ставим 🟢, если игрок достиг планки в СБ или превысил её, и 🔴, если сыграл меньше. Пока прошлое среднее или личный результат неизвестны, показываем ник без отметки.
 4. **Среднее в последней строке** считаем по игрокам с двумя сопоставимыми замерами СБ. Делим сумму сыгранных ими боёв СБ за текущий период на число таких игроков, включая тех, у кого прирост равен нулю. Это планка следующего периода. При сравнении используем точное значение до округления.
-5. **Цифра СБ** зелёная, если игрок сыграл больше в СБ, и красная, если больше в РБ. При равенстве цвет нейтральный. В скобках указан перевес в боях.
+5. **РБ за месяц** и **СБ за месяц** показывают по одному числу. Если РБ больше, красным выделяем только число РБ. Если СБ больше, зелёным выделяем только число СБ. При равенстве или неполных данных оба итога показываем обычным цветом.
 6. """ + PRIZES
 
 
