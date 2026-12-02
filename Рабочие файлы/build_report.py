@@ -261,6 +261,13 @@ def profile_link(nick):
     return f"[{escape_nick(nick)}]({url})"
 
 
+def rank_color(rank):
+    colors = {"командир": "#B8860B", "заместитель командира": "#A855F7",
+              "заместитель": "#A855F7", "офицер": "#3984D8", "сержант": "#299C65"}
+    color = colors.get(rank.casefold())
+    return rf"$\color{{{color}}}\text{{{rank}}}$" if color else escape_nick(rank)
+
+
 def result_table(headers, records, threshold, link_profiles=False, *, inactivity=None):
     previous_total, previous_count = threshold
     current_rb = battle_totals(rb for _, _, rb, _ in records)
@@ -278,7 +285,7 @@ def result_table(headers, records, threshold, link_profiles=False, *, inactivity
             badge += inactivity.get(nick.casefold(), "")
         plain.append([badge + nick, *snapshots, cell(rb), cell(sb)])
         name = profile_link(nick) if link_profiles else escape_nick(nick)
-        rich.append([badge + name, *(escape_nick(s) for s in snapshots), *markdown_totals(rb, sb)])
+        rich.append([badge + name, rank_color(snapshots[0]), *(escape_nick(s) for s in snapshots[1:]), *markdown_totals(rb, sb)])
     average_label = "Среднее на игрока"
     snapshot_means = [
         format_mean(*battle_totals(int(snapshots[i]) for _, snapshots, _, _ in records
