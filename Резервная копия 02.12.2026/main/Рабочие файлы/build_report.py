@@ -265,15 +265,36 @@ def rank_color(rank):
     colors = {"командир": "#B8860B", "заместитель командира": "#A855F7",
               "заместитель": "#A855F7", "офицер": "#3984D8", "сержант": "#299C65"}
     color = colors.get(rank.casefold())
-    return rf"$\color{{{color}}}\text{{{rank}}}$" if color else escape_nick(rank)
+    label = "Зам. ком." if rank.casefold() in ("заместитель", "заместитель командира") else rank
+    return rf"$\color{{{color}}}\text{{{label}}}$" if color else escape_nick(label)
 
 
-def result_table(headers, records, threshold, link_profiles=False, *, inactivity=None):
+def display_number(value):
+    if value == DASH:
+        return value
+    whole, sep, fraction = str(value).partition(",")
+    return f"{int(whole):,}".replace(",", "\u202f") + (sep + fraction if sep else "")
+
+
+def display_counter(value, changed=False):
+    if value == DASH:
+        return value
+    if value == "0":
+        return r"$\color{gray}0$"
+    text = display_number(value)
+    return f"**{text}**" if changed else text
+
+
+def display_total(value):
+    return r"$\color{gray}0$" if value == "0" else value
+
+
+def result_table(headers, records, threshold, link_profiles=False, *, inactivity=None, newcomers=()):
     previous_total, previous_count = threshold
     current_rb = battle_totals(rb for _, _, rb, _ in records)
     current_sb = sb_totals(records)
     space = [""] * (len(headers) - 3)
-    target_row = ["Планка СБ с прошлого замера", *space, "", format_mean(*threshold)]
+    target_row = ["Планка СБ", *space, "", format_mean(*threshold)]
     plain = [target_row]
     rich = [[f"**{value}**" if value and value != DASH else value for value in target_row]]
     for nick, snapshots, rb, sb in records:
@@ -281,11 +302,20 @@ def result_table(headers, records, threshold, link_profiles=False, *, inactivity
         if sb is not None and previous_count:
             # Сравнение с точным средним прошлого периода до округления для вывода.
             badge = "🟢 " if sb * previous_count >= previous_total else "🔴 "
-        if inactivity and rb == sb == 0:
+        if nick.casefold() in newcomers:
+            badge = "🆕 " + badge
+        elif inactivity and rb == sb == 0:
             badge += inactivity.get(nick.casefold(), "")
         plain.append([badge + nick, *snapshots, cell(rb), cell(sb)])
         name = profile_link(nick) if link_profiles else escape_nick(nick)
-        rich.append([badge + name, rank_color(snapshots[0]), *(escape_nick(s) for s in snapshots[1:]), *markdown_totals(rb, sb)])
+        if len(headers) == 8:
+            counters = [display_counter(s, i >= 3 and snapshots[i-2] != DASH and s != DASH
+                                        and int(s) > int(snapshots[i-2]))
+                        for i, s in enumerate(snapshots[1:], 1)]
+            rich.append([badge + name, rank_color(snapshots[0]), *counters,
+                         *(display_total(s) for s in markdown_totals(rb, sb))])
+        else:
+            rich.append([badge + name, *(escape_nick(s) for s in snapshots), *markdown_totals(rb, sb)])
     average_label = "Среднее на игрока"
     snapshot_means = [
         format_mean(*battle_totals(int(snapshots[i]) for _, snapshots, _, _ in records
@@ -294,7 +324,9 @@ def result_table(headers, records, threshold, link_profiles=False, *, inactivity
     ] if len(headers) == 8 else [""] * (len(headers) - 3)
     average_row = [average_label, "", *snapshot_means, format_mean(*current_rb), format_mean(*current_sb)] if len(headers) == 8 else [average_label, *space, format_mean(*current_rb), format_mean(*current_sb)]
     plain.append(average_row)
-    rich.append(average_row)
+    rich.append([rf"$\color{{#3196A0}}\text{{{display_number(s)}}}$"
+                 if i >= 2 and s and s != DASH else f"**{s}**" if s and s != DASH else s
+                 for i, s in enumerate(average_row)])
     return plain, rich, current_sb
 
 
@@ -337,9 +369,9 @@ def compact_heading(title):
     # Полная подпись также доступна в подсказке ссылки.
     if title.endswith((" РБ", " СБ")) and title.count(".") == 2:
         day, month, year = title[:-3].split(".")
-        return f"{day}.{month}.{year[-2:]}<br>{title[-2:]}"
+        return f"{day}.{month}<br>{title[-2:]}"
     if title in ("РБ за месяц", "СБ за месяц"):
-        return title.replace(" за ", "<br>за ")
+        return "Итог<br>" + title[:2]
     first, space, last = title.rpartition(" ")
     return f"{first}<br>{last}" if space else title
 
@@ -350,11 +382,14 @@ def sort_headers(headers, prefix="", active=None, descending=True):
     for title, field in zip(["Ник", *headers[1:]], (SORT_FIELDS[-1], *SORT_FIELDS)):
         arrow = ""
         next_descending = True
-        if field == active:
+        if field == active and title != "Ник":
             arrow = " ↓" if descending else " ↑"
             next_descending = not descending
         target = sort_filename(field, next_descending)
-        label = compact_heading(title) + arrow.replace(" ", "&nbsp;")
+        label = compact_heading(title)
+        if label.endswith(("<br>РБ", "<br>СБ")):
+            label = label[:-2] + ("🟠 " if label.endswith("РБ") else "🔵 ") + label[-2:]
+        label += arrow.replace(" ", "&nbsp;")
         links.append(f'[{label}](<{prefix}{target}#игроки> "{title}")')
     return links
 
@@ -377,7 +412,7 @@ def sorted_reports(root, headers, records, rows, coverage):
             links = sort_headers(headers, active=field, descending=descending)
             table = markdown_table(headers, [rows[0], *ordered, *missing, rows[-1]], linked_headers=links)
             path = root / SORT_DIR / sort_filename(field, descending)
-            reports[path] = squad_report(table, order=path.stem)
+            reports[path] = squad_report(table, order=path.stem, coverage=coverage)
     return reports
 
 
@@ -386,11 +421,73 @@ PRIZES = ("Призовые места определяем по числу СБ
           "Командир, заместитель и офицеры вне конкурса.")
 
 
-def squad_report(table, order=None):
+LEGEND = """<details>
+<summary>Обозначения и управление</summary>
+
+**Управление**
+
+- Ник — профиль игрока на официальном сайте War Thunder.
+- Заголовок столбца — смена сортировки.
+- Телефон / ПК — HTML-версия с поиском и фильтрами.
+- Итоги — переход к средним значениям.
+- Таблица игроков по умолчанию свёрнута; нажмите на её заголовок, чтобы раскрыть. Страницы сортировки открываются с развёрнутым составом.
+- В HTML-версии стрелка в карточке раскрывает замеры; дополнительные фильтры сворачиваются.
+- При сортировке по званиям в HTML-версии игроки разделены на группы.
+
+**Статус игрока**
+
+- 🆕 — ник впервые появился в текущем месяце.
+- 🟢 / 🔴 — планка СБ выполнена / не выполнена.
+- ❗ / ❗❗ — предупреждение / на рассмотрении.
+
+**Статистика**
+
+- 🟠 РБ / 🔵 СБ — режимы боёв.
+- Планка СБ — среднее число СБ на игрока за предыдущий период; прочерк — планка неизвестна.
+- Зелёное число — преимущество СБ; красное — преимущество РБ.
+- Серый ноль — отсутствие боёв; прочерк — нет данных.
+- **Полужирный счётчик** — прирост относительно предыдущего замера.
+- Бирюзовые числа внизу — средние по полку.
+
+**Звания**
+
+- Золотой — командир; фиолетовый — заместитель; синий — офицер; зелёный — сержант; обычный цвет — рядовой.
+
+</details>"""
+
+
+ANALYTICS_SECTIONS = """<details>
+<summary>Общая статистика полка</summary>
+
+Общие показатели боевой активности полка. Данные пока не добавлены.
+
+</details>
+
+<details>
+<summary>Мониторинг активности</summary>
+
+Активность игроков и выполнение планки СБ. Данные пока не добавлены.
+
+</details>
+
+<details>
+<summary>История замеров</summary>
+
+Архив предыдущих замеров. Данные пока не добавлены.
+
+</details>"""
+
+
+def squad_report(table, order=None, coverage=""):
     url = MOBILE_VIEW
+    desktop = MOBILE_VIEW.split("?")[0]
     if order:
         url += "&order=" + quote(order, safe="")
-    return f"# Игроки\n\n[Вид для телефона]({url})\n\n{table}\n"
+        desktop += "?order=" + quote(order, safe="")
+    table_section = '<details open>' if order else '<details>'
+    return (f'<a name="игроки"></a>\n\n# Состав полка .3BEPb.\n\n{coverage}\n\n'
+            f'[Состав](https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md) · [📱 Телефон]({url}) · [ПК]({desktop}) · [Инструкция](https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F.md) · [Обновления](https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.md) · [Итоги ↓](#itogi)\n\n{LEGEND}\n\n{table_section}\n<summary>Таблица игроков</summary>\n\n{table}\n\n<a name="itogi"></a>\n\n[К началу ↑](#игроки)\n\n</details>\n\n{ANALYTICS_SECTIONS}\n')
+
 
 
 RULES = """## Правила подсчёта
@@ -422,12 +519,19 @@ def build(root=ROOT, publish=False):
         if period == displayed:
             marks = {key: inactivity_badge(history, period) for key, history in players.items()}
             _, rich, _ = result_table(
-                headers, records, monthly_totals.get(start, (0, 0)), link_profiles=True, inactivity=marks
+                headers, records, monthly_totals.get(start, (0, 0)), link_profiles=True, inactivity=marks,
+                newcomers={key for key, history in players.items()
+                           if len(months) > 1 and period in history and min(history) == period}
             )
             links = sort_headers(headers, prefix=f"{SORT_DIR}/")
             table = markdown_table(headers, rich, linked_headers=links)
-            outputs[root / SQUAD_TABLE] = squad_report(table)
-            outputs.update(sorted_reports(root, headers, records, rich, ""))
+            latest = max((day for history in players.values()
+                          for day in history.get(period, {}).get("замеры", {})), default=None)
+            count = sum(latest in history.get(period, {}).get("замеры", {}) for history in players.values()) if latest else 0
+            date_label = latest.strftime("%d.%m") if latest else DASH
+            coverage = f"{month_name(period).capitalize()} · Игроков: {count} · Замер {date_label}"
+            outputs[root / SQUAD_TABLE] = squad_report(table, coverage=coverage)
+            outputs.update(sorted_reports(root, headers, records, rich, coverage))
         else:
             monthly_totals[period] = sb_totals(records)
     for path, body in outputs.items():
