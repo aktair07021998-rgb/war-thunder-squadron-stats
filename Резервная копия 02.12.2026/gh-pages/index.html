@@ -179,6 +179,80 @@
     main,.players-section,.filters,.sort,.density,#view { min-width:0; max-width:100%; }
     .density { flex-wrap:wrap; }
     @media(max-width:35rem) { .search-form { flex-basis:100%; } .filters #filter-toggle { max-width:100%; } .quick-nav a { overflow-wrap:anywhere; } }
+      .player-ratio { display:flex; height:5px; background:var(--line); border-radius:5px; overflow:hidden; margin-top:.4rem; }
+    .short-card>.player-ratio { grid-column:1/-1; margin:0; } .player-ratio .rb { background:var(--chart-rb); } .player-ratio .sb { background:var(--chart-sb); }
+    #focus-mode,.metric-action,.report-copy { font:inherit; border:1px solid var(--line); background:var(--panel); color:var(--link); border-radius:.4rem; padding:.4rem .65rem; cursor:pointer; }
+    #focus-mode { margin:0 0 .65rem; } .metric-action { font-size:.75rem; align-self:flex-start; margin-top:.2rem; }
+    main.focus-mode>header,main.focus-mode>#report-meta,main.focus-mode>.legend,main.focus-mode>details:not(#players-section) { display:none; }
+    main.focus-mode #focus-mode { position:sticky; top:.2rem; z-index:6; }
+    .report-copy { width:100%; } .analytics-visual textarea { width:100%; min-height:10rem; font:inherit; } .analytics-visual p[role=status] { font-size:.8rem;margin:.25rem 0 0; }
+      .leaders-layout { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr)); gap:1rem; }
+    .leader-group { min-width:0; } .leader-heading { display:flex; align-items:baseline; justify-content:space-between; gap:.3rem; margin:.4rem 0; }
+    .leader-heading h4 { margin:0; } .leader-heading small { color:var(--muted); font-size:.75rem; }
+    .leaders-table { font-size:.82rem; table-layout:fixed; background:transparent; }
+    .leaders-table th,.leaders-table td { border:0; border-bottom:1px solid var(--line); padding:.38rem .2rem; }
+    .leaders-table th { color:var(--muted); font-size:.72rem; background:var(--band); font-weight:500; }
+    .leaders-table th:first-child { width:9%; } .leaders-table th:nth-child(2) { width:51%; }
+    .leaders-table th:nth-child(3),.leaders-table th:nth-child(4) { width:20%; }
+    .leaders-table td:nth-child(2),.leaders-table th:nth-child(2) { text-align:left; overflow-wrap:anywhere; }
+    .leaders-panel > small { display:block; margin-top:.7rem; }
+  
+    /* Tactical Crimson: visual overrides only. */
+    :root {
+      --section: #f7f7f8; --control:#fff; --accent:#b91c1c; --accent-text:#a71919;
+      --section-table:#a6530b; --section-stats:#087d70; --section-monitor:#b91c1c; --section-history:#6941b5;
+      --rb-tint:#fff0d9; --sb-tint:#dcf4ef;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:#09090b; --section:#151517; --panel:#1c1c1f; --band:#27272a; --control:#242427;
+        --text:#fafafa; --muted:#b5b5bc; --line:#424248; --link:#f4f4f5;
+        --good:#4ade80; --bad:#ff6464; --zero:#96969e; --group-line:#63636b;
+        --group-current:#30251a; --group-result:#102d2a; --summary:#292725;
+        --chart-rb:#ffb547; --chart-sb:#2dd4bf; --chart-good:#4ade80; --chart-neutral:#96969e; --chart-unknown:#55555e;
+        --accent:#b91c1c; --accent-text:#ff7777;
+        --section-table:#ffb547; --section-stats:#2dd4bf; --section-monitor:#ff6464; --section-history:#a78bfa;
+        --rb-tint:#30251a; --sb-tint:#102d2a;
+      }
+      .mode-rb { color:var(--chart-rb); }
+      .mode-sb,.mean-value { color:var(--chart-sb); }
+      .rank-officer { color:#60a5fa; }
+      .rank-sergeant { color:#4ade80; }
+      .rank-deputy { color:#c4a0f4; }
+      .rank-command { color:#fbbf24; }
+      header h1 { color:var(--accent-text); }
+    }
+    header { border-bottom:2px solid var(--accent); padding-bottom:.65rem; }
+    header .quick-nav a { color:var(--text); text-decoration-color:var(--muted); text-underline-offset:.18em; }
+    #players-section,.legend,.players-section { background:var(--section); }
+    .legend { --section-accent:var(--muted); }
+    #players-section { --section-accent:var(--section-table); }
+    .players-section:has(>#analytics-0) { --section-accent:var(--section-stats); }
+    .players-section:has(>#analytics-1) { --section-accent:var(--section-monitor); }
+    .players-section:has(>#analytics-2) { --section-accent:var(--section-history); }
+    .legend,.players-section { border-inline-start:4px solid var(--section-accent,var(--line)); }
+    .legend>summary::marker,.players-section>summary::marker { color:var(--section-accent,var(--text)); }
+    #view article { background:var(--panel); }
+    #view .short-identity h2 a,#view .player-heading h2 a,.wide td:first-child a,.leaders-table td:nth-child(2) a {
+      color:var(--text); text-decoration-color:var(--muted); text-underline-offset:.15em;
+    }
+    .short-card .short-stat { border-radius:.35rem; padding:.22rem .32rem; min-width:0; }
+    .short-card .short-stat:has(.mode-rb) { background:var(--rb-tint); }
+    .short-card .short-stat:has(.mode-sb) { background:var(--sb-tint); }
+    .short-stat strong { line-height:1.3; }
+    #view>p.average { border-inline-start:3px solid var(--section-table); }
+    #view>p.average>strong { color:var(--section-table); }
+    .filters #search-submit,.report-copy,#focus-mode[aria-pressed="true"] { background:var(--accent); color:#fff; border-color:var(--accent); }
+    #focus-mode[aria-pressed="false"],.metric-action { color:var(--accent-text); background:var(--control); }
+    .filters input[type=search],.filters #filter-toggle,select,.density label { background:var(--control); }
+    .density label:has(input:checked) { border-color:var(--accent-text); }
+    input[type=radio],input[type=checkbox] { accent-color:var(--accent); }
+    .expand-player,#back-top { color:var(--muted); }
+    .analytics-list .analytic-metric:has(.mode-rb) { background:var(--rb-tint); }
+    .analytics-list .analytic-metric:has(.mode-sb) { background:var(--sb-tint); }
+    a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible { outline:2px solid var(--accent-text); outline-offset:2px; }
+    @media(max-width:24rem) { .short-card .short-stat { padding:.2rem .15rem; } }
+
   </style>
 </head>
 <body>
@@ -197,11 +271,13 @@
       <button id="filter-toggle" type="button" aria-expanded="false" aria-controls="filter-options">Фильтры</button>
       <div id="filter-options" class="filter-options" hidden>
       <label>Звание <select id="rank-filter"><option value="">Все звания</option><option>Командир</option><option>Заместитель</option><option>Офицер</option><option>Сержант</option><option>Рядовой</option></select></label>
+      <label>Активность <select id="activity-filter"></select></label>
       <label class="check"><input id="new-only" type="checkbox"> Только новые игроки</label>
       <button id="reset-filters" type="button">Сбросить</button>
       </div>
       <span id="found" role="status" aria-live="polite"></span>
     </div>
+    <button id="focus-mode" type="button" aria-pressed="false" hidden>⛶ Только таблица</button>
     <label class="sort" id="sort-bar" hidden>Сортировка <select id="sort"></select></label>
     <fieldset id="density" class="density" hidden><legend>Вид списка</legend><label><input type="radio" name="density" value="short"> Кратко</label><label><input type="radio" name="density" value="full"> Подробно</label></fieldset>
     <details id="players-section" class="players-section"><summary>👥 Таблица игроков</summary>
@@ -250,7 +326,7 @@
       if (analytics) url.searchParams.set("view", "analytics");
       if (ordering) url.searchParams.set("order", ordering);
       url.searchParams.set("show", "1");
-      for (const key of ["q", "rank-filter", "new-only", "density"]) if (query.get(key)) url.searchParams.set(key, query.get(key));
+      for (const key of ["q", "rank-filter", "new-only", "density", "activity", "focus"]) if (query.get(key)) url.searchParams.set(key, query.get(key));
       return url.href;
     }
 
@@ -383,11 +459,11 @@
       function setOpen(open) {
         panel.hidden = !open; toggle.textContent = open ? "⌃" : "⌄";
         toggle.setAttribute("aria-expanded",String(open)); toggle.setAttribute("aria-label",open?"Скрыть замеры игрока":"Показать замеры игрока");
-        if (open) { expanded.add(key); if (!panel.hasChildNodes()) { const full = card(cells, headings); full.firstElementChild.remove(); panel.append(...full.children); } }
+        if (open) { expanded.add(key); if (!panel.hasChildNodes()) { const full = card(cells, headings); full.firstElementChild.remove(); full.querySelector(".player-ratio")?.remove(); panel.append(...full.children); } }
         else expanded.delete(key);
       }
       toggle.addEventListener("click",()=>setOpen(panel.hidden));
-      article.append(toggle,panel); setOpen(expanded.has(key));
+      article.append(toggle); const ratio=playerBar(cells); if(ratio)article.append(ratio); article.append(panel); setOpen(expanded.has(key));
       return article;
     }
 
@@ -418,7 +494,7 @@
         }
         cell(row, "td", cells[6 + i]);
       }
-      article.append(heading, table);
+      article.append(heading, table); const ratio=playerBar(cells); if(ratio)article.append(ratio);
       if (headings.length > 8) {
         const more = node("details");
         more.append(node("summary", "Показатели активности"));
@@ -438,6 +514,65 @@
     }
     const groupRanks = /^звание-/.test(order);
 
+    function battleNumber(raw) {
+      const t=raw.replace(/^\*\*|\*\*$/g,"").replace(/^\$\\color\{(?:red|green|gray)\}|\$/g,"").replace(/[{}\s]/g,"");
+      return /^\d+$/.test(t)?Number(t):null;
+    }
+    const activityLabels={"":"Все игроки",active:"✅ Активные",idle:"⚪ Без боёв",sb:"🔵 Преимущественно СБ",rb:"🟠 Преимущественно РБ",noSB:"🚫 Без СБ",new:"🆕 Новые",unknown:"❔ Нет полного сравнения",warning:"❗ Предупреждения",review:"❗❗ На рассмотрении"};
+    const activityKeys={"Активные":"active","Без боёв":"idle","Преимущественно СБ":"sb","Преимущественно РБ":"rb","Без боёв в СБ":"noSB","Нет полного сравнения":"unknown","Предупреждения":"warning","На рассмотрении":"review"};
+    function activityMatch(row,key) {
+      const a=battleNumber(row[6]),b=battleNumber(row[7]),known=a!==null&&b!==null, prefix=row[0].split("[")[0];
+      switch(key) {
+        case "active":return known&&a+b>0;case "idle":return known&&a+b===0;
+        case "sb":return known&&b>a;case "rb":return known&&a>b;case "noSB":return known&&b===0;
+        case "new":return prefix.includes("🆕");case "unknown":return !known;
+        case "warning":return prefix.includes("❗")&&!prefix.includes("❗❗");case "review":return prefix.includes("❗❗");
+        default:return true;
+      }
+    }
+    function playerBar(row,part="both") {
+      const a=battleNumber(row[6]),b=battleNumber(row[7]);if(a===null||b===null)return null;
+      const bar=node("div");bar.className="player-ratio";bar.setAttribute("role","img");bar.setAttribute("aria-label","РБ: "+a+", СБ: "+b);
+      if(a+b>0)for(const [n,c] of [[a,"rb"],[b,"sb"]]) {
+        if(part!=="both"&&part!==c)continue;
+        const span=node("span");span.className=c;span.style.width=100*n/(a+b)+"%";if(part==="sb")span.style.marginLeft="auto";bar.append(span);
+      }
+      return bar;
+    }
+    function contribution(rows,index) {
+      const known=rows.map(row=>({row,n:battleNumber(row[index])})).filter(entry=>entry.n!==null);
+      const total=known.reduce((sum,entry)=>sum+entry.n,0);
+      const nick=row=>decode((row[0].match(/\[([^\]]+)\]/)||[])[1]||row[0]);
+      const leaders=known.filter(entry=>entry.n>0).sort((a,b)=>b.n-a.n||nick(a.row).localeCompare(nick(b.row),"ru")|| (nick(a.row)<nick(b.row)?-1:nick(a.row)>nick(b.row)?1:0)).slice(0,10);
+      return {total,leaders:leaders.map(entry=>({...entry,nick:nick(entry.row),percent:100*entry.n/total}))};
+    }
+    function contributionPanel(rows) {
+      const li=node("li");li.className="analytics-visual leaders-panel";
+      li.append(node("h3","Топ-10 по активности"));
+      const layout=node("div");layout.className="leaders-layout";
+      for(const [index,label,cls] of [[6,"🟠 РБ","rb"],[7,"🔵 СБ","sb"]]) {
+        const {total,leaders}=contribution(rows,index);
+        const group=node("section");group.className="leader-group";
+        const heading=node("div");heading.className="leader-heading";
+        heading.append(node("h4",label),node("small","Всего: "+total.toLocaleString("ru-RU")));group.append(heading);
+        if(!leaders.length)group.append(node("p","Нет известных боёв за период."));
+        else {
+          const table=node("table");table.className="leaders-table";
+          const head=table.createTHead().insertRow();
+          for(const label of ["№","Игрок","Бои","Доля"]) {const th=node("th",label);th.scope="col";head.append(th);}
+          const body=table.createTBody();
+          leaders.forEach((entry,i)=>{
+            const tr=body.insertRow();tr.append(node("td",String(i+1)));
+            const player=node("td");const link=value(entry.row[0]).querySelector("a");if(link)player.append(link);else player.textContent=entry.nick;tr.append(player);
+            tr.append(node("td",entry.n.toLocaleString("ru-RU")));
+            const share=node("td",entry.percent.toLocaleString("ru-RU",{minimumFractionDigits:1,maximumFractionDigits:1})+"%");share.className="mode-"+cls;tr.append(share);
+          });
+          group.append(table);
+        }
+        layout.append(group);
+      }
+      li.append(layout,node("small","Доля от всех известных боёв соответствующего режима за период. Все звания; при равенстве — по нику."));return li;
+    }
     function wideTable(report) {
       const table = node("table"); table.className = "wide";
       const head = table.createTHead().insertRow();
@@ -461,7 +596,7 @@
         if (isPlayer && playerIndex++ % 2) row.classList.add("stripe");
         if (record === report.target || record === report.average) row.className = "summary-row";
         if (record === report.average) row.id = "itogi";
-        for (const datum of record) cell(row, "td", datum);
+        for (const [index,datum] of record.entries()) { const td=cell(row,"td",datum); if(isPlayer&&(index===6||index===7)){const ratio=playerBar(record,index===6?"rb":"sb");if(ratio)td.append(ratio);} }
       }
       return table;
     }
@@ -548,7 +683,7 @@
           if(m[1].includes("✅"))number.classList.add("green");
           if(m[1].includes("❗") && /^\d+$/.test(m[3]) && Number(m[3])>0)number.classList.add("red");
           if(m[3]==="0" || m[3].startsWith("—"))number.classList.add("zero");
-          li.append(label,number); items.push(li);
+          li.append(label,number); if(i===1&&activityKeys[m[2]]){const button=node("button","Показать игроков →");button.type="button";button.className="metric-action";button.dataset.activity=activityKeys[m[2]];li.append(button);} items.push(li);
         }
       }
       const visual=analyticsVisual(lines,i);
@@ -580,7 +715,7 @@
       const bar = document.getElementById("sort-bar");
       const view = document.getElementById("view");
       const playersSection = document.getElementById("players-section");
-      playersSection.open = !!order || query.get("show") === "1" || !!query.get("q") || !!query.get("rank-filter") || query.get("new-only") === "1" || location.hash === "#itogi";
+      playersSection.open = !!order || query.get("show") === "1" || !!query.get("q") || !!query.get("rank-filter") || query.get("new-only") === "1" || !!query.get("activity") || query.get("focus")==="1" || location.hash === "#itogi";
       for (const link of document.querySelectorAll('a[href="#itogi"]')) link.addEventListener("click", () => { playersSection.open = true; });
       window.addEventListener("hashchange", () => { if (location.hash === "#itogi") { playersSection.open = true; document.getElementById("itogi")?.scrollIntoView(); } });
       const small = matchMedia(analytics ? "(max-width: 74rem)" : "(max-width: 51rem)");
@@ -588,14 +723,29 @@
       const rankFilter = document.getElementById("rank-filter");
       const newOnly = document.getElementById("new-only");
       const reset = document.getElementById("reset-filters");
+      const activity=document.getElementById("activity-filter");
+      for(const [key,label] of Object.entries(activityLabels))activity.add(new Option(label+" ("+report.players.filter(row=>activityMatch(row,key)).length+")",key));
+      activity.value=Object.hasOwn(activityLabels,query.get("activity")||"")?query.get("activity")||"":"";
+      const focus=document.getElementById("focus-mode"), main=document.querySelector("main");
+      function setFocus(on){main.classList.toggle("focus-mode",on);focus.textContent=on?"↩ Вернуть обычный вид":"⛶ Только таблица";focus.setAttribute("aria-pressed",String(on));if(on)playersSection.open=true;}
+      focus.hidden=false;setFocus(query.get("focus")==="1");
+      focus.addEventListener("click",()=>{const on=!main.classList.contains("focus-mode");setFocus(on);if(on)query.set("focus","1");else query.delete("focus");const u=new URL(location.href);u.search=query.toString();history.replaceState(null,"",u);updateViewNav();});
+      const stats=document.getElementById("analytics-0");
+      stats.append(contributionPanel(report.players));
+      const reportItem=node("li");reportItem.className="analytics-visual";
+      const copy=node("button","📋 Скопировать отчёт");copy.type="button";copy.className="report-copy";
+      const feedback=node("p");feedback.setAttribute("role","status");
+      const reportText=["📊 Отчёт полка .3BEPb.",report.meta,"Период: "+report.headings[2].label.replace(/ РБ$/,"")+" → "+report.headings[4].label.replace(/ РБ$/,""),"",...report.sections[0].map(l=>l.replace(/\*\*/g,"")),"","🚦 Активность",...report.sections[1].map(l=>l.replace(/\*\*/g,""))].join("\n");
+      copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(reportText);feedback.textContent="Отчёт скопирован.";}catch{let field=reportItem.querySelector("textarea");if(!field){field=node("textarea");field.readOnly=true;field.value=reportText;reportItem.append(field);}field.focus();field.select();feedback.textContent="Автокопирование недоступно. Скопируйте выделенный текст.";}});reportItem.append(copy,feedback);stats.append(reportItem);
+      
       search.value = query.get("q") || "";
       rankFilter.value = query.get("rank-filter") || "";
       newOnly.checked = query.get("new-only") === "1";
       document.getElementById("filters").hidden = false;
       const filterToggle = document.getElementById("filter-toggle"), filterOptions = document.getElementById("filter-options");
       function showFilters(open) { filterOptions.hidden = !open; filterToggle.setAttribute("aria-expanded",String(open)); }
-      function filterLabel() { const n = Number(!!rankFilter.value)+Number(newOnly.checked); filterToggle.textContent = n ? "Фильтры ("+n+")" : "Фильтры"; }
-      showFilters(!!rankFilter.value || newOnly.checked); filterLabel();
+      function filterLabel() { const n = Number(!!rankFilter.value)+Number(newOnly.checked)+Number(!!activity.value); filterToggle.textContent = n ? "Фильтры ("+n+")" : "Фильтры"; }
+      showFilters(!!rankFilter.value || newOnly.checked || !!activity.value); filterLabel();
       filterToggle.addEventListener("click",()=>showFilters(filterOptions.hidden));
       const expanded = new Set();
       function filteredPlayers() {
@@ -605,12 +755,12 @@
           const rank = (value(row[1]).textContent || "").replace(/^(Заместитель командира|Зам\. ком\.)$/, "Заместитель");
           const isNew = row[0].startsWith("🆕 ");
           return nick.toLocaleLowerCase("ru").includes(needle) &&
-            (!rankFilter.value || rank === rankFilter.value) && (!newOnly.checked || isNew);
+            (!rankFilter.value || rank === rankFilter.value) && (!newOnly.checked || isNew) && activityMatch(row,activity.value);
         });
       }
       function changeFilters() {
         playersSection.open = true;
-        for (const [key, val] of [["q", search.value], ["rank-filter", rankFilter.value], ["new-only", newOnly.checked ? "1" : ""]]) {
+        for (const [key, val] of [["q", search.value], ["rank-filter", rankFilter.value], ["new-only", newOnly.checked ? "1" : ""], ["activity",activity.value]]) {
           if (val) query.set(key, val); else query.delete(key);
         }
         const url = new URL(location.href);
@@ -630,7 +780,9 @@
       });
       rankFilter.addEventListener("change", changeFilters);
       newOnly.addEventListener("change", changeFilters);
-      reset.addEventListener("click", () => { search.value = ""; rankFilter.value = ""; newOnly.checked = false; changeFilters(); });
+      activity.addEventListener("change",changeFilters);
+      for(const target of document.querySelectorAll("#analytics-1 [data-activity]"))target.addEventListener("click",()=>{search.value="";rankFilter.value="";newOnly.checked=false;activity.value=target.dataset.activity;showFilters(true);changeFilters();playersSection.scrollIntoView({block:"start"});});
+      reset.addEventListener("click", () => { search.value = ""; rankFilter.value = ""; newOnly.checked = false; activity.value=""; changeFilters(); });
       const density = document.getElementById("density");
       let displayMode = query.get("density") === "full" ? "full" : "short";
       for (const radio of density.querySelectorAll("input")) {
