@@ -29,7 +29,7 @@ const AccountsCore=(()=>{
   function ready(){return /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(config.url)&&/^sb_publishable_[A-Za-z0-9_-]+$/.test(config.key);}
   async function request(path,body,access){
     if(!ready())throw Error("Сервер аккаунтов пока не подключён.");
-    const r=await fetch(config.url+"/auth/v1/"+path,{method:"POST",headers:{"Content-Type":"application/json","apikey":config.key,...(access?{Authorization:"Bearer "+access}:{})},body:JSON.stringify(body),cache:"no-store"});
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);let r;try{r=await fetch(config.url+"/auth/v1/"+path,{method:"POST",headers:{"Content-Type":"application/json","apikey":config.key,...(access?{Authorization:"Bearer "+access}:{})},body:JSON.stringify(body),cache:"no-store",signal:controller.signal});}finally{clearTimeout(timer);}
     const data=await r.json().catch(()=>({}));if(!r.ok){const e=Error("Не удалось выполнить операцию. Проверьте ник, пароль или попробуйте позже.");e.status=r.status;throw e;}return data;
   }
   function fromResponse(d,nick){const next={id:d.user?.id,nick,access:d.access_token,refresh:d.refresh_token,expires:Date.now()+Number(d.expires_in)*1000};if(!validSession(next)||d.user?.email?.toLowerCase()!==alias(nick))throw Error("Сервер не выдал сессию. Проверьте конфигурацию регистрации.");return next;}
@@ -41,6 +41,8 @@ const AccountsCore=(()=>{
     const previous=session;
     refreshJob=(async()=>{try{const d=await request("token?grant_type=refresh_token",{refresh_token:previous.refresh});if(session!==previous)return;const next=fromResponse(d,previous.nick);if(next.id!==previous.id)throw Error("Некорректная сессия.");store(next);}catch(e){if(session===previous&&(e.status===400||e.status===401||e.status===403)){remove(sessionKey);session=null;reloadClean();}}finally{refreshJob=null;}})();return refreshJob;
   }
+  function hasSession(){return !!session;}
+  async function verifySession(){if(!session||!ready()||!navigator.onLine)return false;await refresh();const s=session;if(!s||s.expires<=Date.now())return false;const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),8000);try{const r=await fetch(config.url+"/auth/v1/user",{headers:{apikey:config.key,Authorization:"Bearer "+s.access},cache:"no-store",signal:controller.signal});if(!r.ok)return false;const u=await r.json();return session===s&&u.id===s.id&&u.email?.toLowerCase()===alias(s.nick);}catch{return false;}finally{clearTimeout(timer);}}
   async function logout(){const s=session;if(s&&ready()){try{await request("logout?scope=local",{},s.access);}catch{}}remove(sessionKey);session=null;reloadClean();}
   function init(){
     const form=document.getElementById("account-form"), status=document.getElementById("account-status"), out=document.getElementById("account-logout"), nick=document.getElementById("account-nick"), password=document.getElementById("account-password"), register=document.getElementById("account-register"), login=document.getElementById("account-login");
@@ -50,11 +52,11 @@ const AccountsCore=(()=>{
     let busy=false;
     form.addEventListener("submit",async e=>{e.preventDefault();if(busy)return;busy=true;login.disabled=register.disabled=true;try{await authenticate(nick.value,password.value,e.submitter===register);}catch(err){status.textContent=err.message;}finally{password.value="";busy=false;login.disabled=register.disabled=!ready();}});
     out.addEventListener("click",async()=>{out.disabled=true;await logout();});
-    window.addEventListener("online",refresh);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
+    // Session verification and refresh are coordinated by AccessCore.
     window.addEventListener("storage",e=>{if(e.key===sessionKey){const next=read(sessionKey);if((validSession(next)?next.id:null)!==(session?.id||null))reloadClean();else if(validSession(next))session=next;}});
     document.addEventListener("click",e=>{if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const a=e.target.closest?.("a[href]");if(!a||a.target&&a.target!=="_self")return;const u=new URL(a.href);if(u.origin===location.origin&&u.pathname===location.pathname&&u.search!==location.search)saveUrl(u);});
-    saveUrl();refresh();
+    saveUrl();
   }
-  return Object.freeze({normalizeNick,alias,pick,restoreUrl,saveUrl,getModules,setModules,init});
+  return Object.freeze({normalizeNick,alias,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,init});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=AccountsCore;

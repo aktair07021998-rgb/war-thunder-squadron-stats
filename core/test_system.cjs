@@ -14,7 +14,7 @@ const ctx=vm.createContext({console,document,navigator:{onLine:true,serviceWorke
 for(const p of ["data","integrity","modules","release","system"])vm.runInContext(read("core/"+p+".js"),ctx);
 vm.runInContext("initSystemCenter();showSystemState()",ctx);
 assert.equal(el("system-version").textContent,"v"+JSON.parse(read("version.json")).version);
-assert.equal(el("system-modules").textContent,"18 / 18");
+const moduleCount=vm.runInContext("moduleDefinitions.length",ctx);assert.equal(el("system-modules").textContent,moduleCount+" / "+moduleCount);
 assert.equal(el("system-audit").textContent,"—");
 vm.runInContext('selectSystemTab("version")',ctx);
 assert.equal(tabs[3]["aria-pressed"],"true");assert.equal(panels[3].hidden,false);assert.equal(panels[0].hidden,true);
