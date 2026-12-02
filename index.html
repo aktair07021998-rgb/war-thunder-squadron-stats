@@ -197,7 +197,7 @@
         return content;
       }
       const text = raw.replace(/^\*\*(.*)\*\*$/, "$1");
-      if (text === "0") { const zero = node("span", "0"); zero.className = "zero"; content.append(zero); return content; }
+      if (text === "0" || text === "$\\color{gray}0$") { const zero = node("span", "0"); zero.className = "zero"; content.append(zero); return content; }
       // Оба варианта формулы берутся из отчёта: итог СБ и знаковая разница в аналитике.
       const color = /\$\\color\{(red|green)\}(?:\{([+-]?\d+)\}|([+-]?\d+))\$/g;
       let start = 0;
@@ -208,6 +208,7 @@
         start = match.index + match[0].length;
       }
       content.append(decode(text.slice(start)));
+      if (/^\*\*.*\*\*$/.test(raw)) { const strong = node("strong"); strong.append(content); content.append(strong); }
       return content;
     }
 
