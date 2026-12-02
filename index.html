@@ -154,7 +154,10 @@
     function benchmark(row) {
       const p = node("p");
       p.className = "average";
-      p.append(value(row[0]), node("strong", row[7]));
+      const numbers = node("strong");
+      if (row[6]) numbers.append("РБ\u00a0", value(row[6]), " · СБ\u00a0");
+      numbers.append(value(row[7]));
+      p.append(value(row[0]), numbers);
       return p;
     }
 
