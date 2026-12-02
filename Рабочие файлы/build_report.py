@@ -430,6 +430,8 @@ LEGEND = """<details>
 - Заголовок столбца — смена сортировки.
 - Телефон / ПК — HTML-версия с поиском и фильтрами.
 - Итоги — переход к средним значениям.
+- В HTML-версии стрелка в карточке раскрывает замеры; дополнительные фильтры сворачиваются.
+- При сортировке по званиям в HTML-версии игроки разделены на группы.
 
 **Статус игрока**
 
@@ -460,7 +462,7 @@ def squad_report(table, order=None, coverage=""):
         url += "&order=" + quote(order, safe="")
         desktop += "?order=" + quote(order, safe="")
     return (f'<a name="игроки"></a>\n\n# Состав полка .3BEPb.\n\n{coverage}\n\n'
-            f'[📱 Телефон]({url}) · [ПК]({desktop}) · [Итоги ↓](#itogi)\n\n{LEGEND}\n\n{table}\n\n<a name="itogi"></a>\n\n[К началу ↑](#игроки)\n')
+            f'[Состав](https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md) · [📱 Телефон]({url}) · [ПК]({desktop}) · [Инструкция](https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F.md) · [Обновления](https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.md) · [Итоги ↓](#itogi)\n\n{LEGEND}\n\n{table}\n\n<a name="itogi"></a>\n\n[К началу ↑](#игроки)\n')
 
 
 
