@@ -324,8 +324,9 @@ def result_table(headers, records, threshold, link_profiles=False, *, inactivity
     ] if len(headers) == 8 else [""] * (len(headers) - 3)
     average_row = [average_label, "", *snapshot_means, format_mean(*current_rb), format_mean(*current_sb)] if len(headers) == 8 else [average_label, *space, format_mean(*current_rb), format_mean(*current_sb)]
     plain.append(average_row)
-    rich.append([f"**{display_number(s) if i >= 2 and s != DASH else s}**"
-                 if s and s != DASH else s for i, s in enumerate(average_row)])
+    rich.append([rf"$\color{{#3196A0}}\text{{{display_number(s)}}}$"
+                 if i >= 2 and s and s != DASH else f"**{s}**" if s and s != DASH else s
+                 for i, s in enumerate(average_row)])
     return plain, rich, current_sb
 
 
@@ -368,7 +369,7 @@ def compact_heading(title):
     # Полная подпись также доступна в подсказке ссылки.
     if title.endswith((" РБ", " СБ")) and title.count(".") == 2:
         day, month, year = title[:-3].split(".")
-        return f"{day}.{month}.{year[-2:]}<br>{title[-2:]}"
+        return f"{day}.{month}<br>{title[-2:]}"
     if title in ("РБ за месяц", "СБ за месяц"):
         return "Итог<br>" + title[:2]
     first, space, last = title.rpartition(" ")
@@ -381,11 +382,13 @@ def sort_headers(headers, prefix="", active=None, descending=True):
     for title, field in zip(["Ник", *headers[1:]], (SORT_FIELDS[-1], *SORT_FIELDS)):
         arrow = ""
         next_descending = True
-        if field == active:
+        if field == active and title != "Ник":
             arrow = " ↓" if descending else " ↑"
             next_descending = not descending
         target = sort_filename(field, next_descending)
         label = compact_heading(title)
+        if label.endswith(("<br>РБ", "<br>СБ")):
+            label = label[:-2] + ("🟠 " if label.endswith("РБ") else "🔵 ") + label[-2:]
         label += arrow.replace(" ", "&nbsp;")
         links.append(f'[{label}](<{prefix}{target}#игроки> "{title}")')
     return links
@@ -439,7 +442,7 @@ def squad_report(table, order=None, coverage=""):
         url += "&order=" + quote(order, safe="")
         desktop += "?order=" + quote(order, safe="")
     return (f'<a name="игроки"></a>\n\n# Состав полка .3BEPb.\n\n{coverage}\n\n'
-            f'[Мобильная версия]({url}) · [Версия для ПК]({desktop})\n\n{LEGEND}\n\n{table}\n')
+            f'[Мобильная версия]({url}) · [Версия для ПК]({desktop})\n\n[К итогам ↓](#itogi)\n\n{LEGEND}\n\n{table}\n\n<a name="itogi"></a>\n\n[К началу ↑](#игроки)\n')
 
 
 
