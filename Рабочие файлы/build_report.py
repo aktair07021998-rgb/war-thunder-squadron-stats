@@ -284,6 +284,12 @@ def result_table(headers, records, threshold, link_profiles=False, *, inactivity
     average_row = [average_label, *space, format_mean(*current_rb), format_mean(*current_sb)]
     plain.append(average_row)
     rich.append(average_row)
+    total_rb = cell(current_rb[0]) if current_rb[1] else DASH
+    total_sb = cell(current_sb[0]) if current_sb[1] else DASH
+    total = cell(current_rb[0] + current_sb[0]) if current_rb[1] or current_sb[1] else DASH
+    total_row = [f"Всего боёв РБ + СБ · {total}", *space, total_rb, total_sb]
+    plain.append(total_row)
+    rich.append([f"**{v}**" if v and v != DASH else v for v in total_row])
     return plain, rich, current_sb
 
 
@@ -350,7 +356,7 @@ def sort_headers(headers, prefix="", active=None, descending=True):
 
 def sorted_reports(root, headers, records, rows, coverage):
     players = []
-    for (_, snapshots, rb, sb), row in zip(records, rows[1:-1]):
+    for (_, snapshots, rb, sb), row in zip(records, rows[1:-2]):
         rank, *counters = snapshots
         totals = [None if value == DASH else int(value) for value in counters]
         values = [RANK_ORDER.get(rank.casefold()), *totals, rb, sb]
@@ -364,7 +370,7 @@ def sorted_reports(root, headers, records, rows, coverage):
         for descending in (True, False):
             ordered = [row for _, row in sorted(known, key=lambda entry: entry[0], reverse=descending)]
             links = sort_headers(headers, active=field, descending=descending)
-            table = markdown_table(headers, [rows[0], *ordered, *missing, rows[-1]], linked_headers=links)
+            table = markdown_table(headers, [rows[0], *ordered, *missing, *rows[-2:]], linked_headers=links)
             path = root / SORT_DIR / sort_filename(field, descending)
             reports[path] = squad_report(table, order=path.stem)
     return reports
