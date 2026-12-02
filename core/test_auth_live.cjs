@@ -1,5 +1,5 @@
 // Opt-in integration test. Creates one disposable user; no password/token in logs.
-// Run only for the explicit connection commit. Delete the test account in Dashboard afterward.
+// Run only for an explicitly authorized smoke-test commit. Delete the test account in Dashboard afterward.
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const crypto=require("node:crypto");
@@ -21,6 +21,14 @@ async function request(path,body,access){
  console.log("Disposable test account: "+nickname);
  const signup=await request("signup",{email,password});assert(signup.user?.id&&signup.access_token&&signup.refresh_token,"Signup did not create an immediate authenticated session");
  console.log("Signup without email verification: OK");
+ // Both spellings must identify one account; a second password must not create or take it over.
+ const secondPassword=crypto.randomBytes(24).toString("base64url");
+ const upper=nickname.toUpperCase()+"@accounts.example.com";
+ for(const candidate of [email,upper]){
+   await assert.rejects(request("signup",{email:candidate,password:secondPassword}),/HTTP (400|409|422) \((user_already_exists|email_exists)\)/);
+ }
+ await assert.rejects(request("token?grant_type=password",{email,password:secondPassword}),/HTTP (400|401)/);
+ console.log("Duplicate and mixed-case signup rejected; alternative password rejected: OK");
  const login=await request("token?grant_type=password",{email,password});assert.equal(login.user?.id,signup.user.id);assert(login.access_token&&login.refresh_token);
  console.log("Password login: OK");
  const user=await request("user",undefined,login.access_token);assert.equal(user.id,signup.user.id);

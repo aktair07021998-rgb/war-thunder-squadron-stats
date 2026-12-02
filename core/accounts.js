@@ -30,7 +30,7 @@ const AccountsCore=(()=>{
   async function request(path,body,access){
     if(!ready())throw Error("Сервер аккаунтов пока не подключён.");
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);let r;try{r=await fetch(config.url+"/auth/v1/"+path,{method:"POST",headers:{"Content-Type":"application/json","apikey":config.key,...(access?{Authorization:"Bearer "+access}:{})},body:JSON.stringify(body),cache:"no-store",signal:controller.signal});}finally{clearTimeout(timer);}
-    const data=await r.json().catch(()=>({}));if(!r.ok){const e=Error("Не удалось выполнить операцию. Проверьте ник, пароль или попробуйте позже.");e.status=r.status;throw e;}return data;
+    const data=await r.json().catch(()=>({}));if(!r.ok){const code=data.error_code||data.code;const duplicate=path==="signup"&&(code==="user_already_exists"||code==="email_exists"||/already registered|already exists/i.test(String(data.msg||data.message||"")));const e=Error(duplicate?"Этот никнейм уже зарегистрирован. Войдите в существующий аккаунт.":r.status===429?"Слишком много попыток. Попробуйте позже.":"Не удалось выполнить операцию. Проверьте ник, пароль или попробуйте позже.");e.status=r.status;throw e;}return data;
   }
   function fromResponse(d,nick){const next={id:d.user?.id,nick,access:d.access_token,refresh:d.refresh_token,expires:Date.now()+Number(d.expires_in)*1000};if(!validSession(next)||d.user?.email?.toLowerCase()!==alias(nick))throw Error("Сервер не выдал сессию. Проверьте конфигурацию регистрации.");return next;}
   function store(s){if(!write(sessionKey,s))throw Error("Хранилище недоступно: вход не сохранён.");session=s;}
