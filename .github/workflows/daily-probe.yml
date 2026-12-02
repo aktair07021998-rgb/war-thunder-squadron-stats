@@ -1,0 +1,30 @@
+name: Daily Collector - probe
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "Рабочие файлы/daily/collector.py"
+      - ".github/workflows/daily-probe.yml"
+permissions:
+  contents: read
+concurrency:
+  group: daily-probe
+  cancel-in-progress: false
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Python syntax
+        run: python3 -m py_compile "Рабочие файлы/daily/collector.py"
+      - name: Read official profiles
+        run: python3 "Рабочие файлы/daily/collector.py"
+      - name: Save diagnostic result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-probe
+          path: daily-probe.json
+          if-no-files-found: warn
+          retention-days: 7
