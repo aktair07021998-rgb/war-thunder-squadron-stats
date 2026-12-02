@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "Рабочие файлы/daily/collector.py"
+      - "Рабочие файлы/daily/test_profile.py"
       - ".github/workflows/daily-probe.yml"
 permissions:
   contents: read
@@ -11,20 +12,28 @@ concurrency:
   group: daily-probe
   cancel-in-progress: false
 jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test profile parsing and daily history
+        run: python3 -m unittest discover -s "Рабочие файлы/daily"
   probe:
+    needs: tests
+    if: github.event_name == 'workflow_dispatch' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Check Python syntax
-        run: python3 -m py_compile "Рабочие файлы/daily/collector.py"
       - name: Read official profiles
-        run: python3 "Рабочие файлы/daily/collector.py"
+        run: python3 "Рабочие файлы/daily/collector.py" --snapshot-dir daily-snapshots
       - name: Save diagnostic result
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: daily-probe
-          path: daily-probe.json
+          path: |
+            daily-probe.json
+            daily-snapshots/*.json
           if-no-files-found: warn
           retention-days: 7
