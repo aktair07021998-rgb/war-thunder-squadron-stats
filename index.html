@@ -186,6 +186,16 @@
     main.focus-mode>header,main.focus-mode>#report-meta,main.focus-mode>.legend,main.focus-mode>details:not(#players-section) { display:none; }
     main.focus-mode #focus-mode { position:sticky; top:.2rem; z-index:6; }
     .report-copy { width:100%; } .analytics-visual textarea { width:100%; min-height:10rem; font:inherit; } .analytics-visual p[role=status] { font-size:.8rem;margin:.25rem 0 0; }
+      .leaders-layout { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr)); gap:1rem; }
+    .leader-group { min-width:0; } .leader-heading { display:flex; align-items:baseline; justify-content:space-between; gap:.3rem; margin:.4rem 0; }
+    .leader-heading h4 { margin:0; } .leader-heading small { color:var(--muted); font-size:.75rem; }
+    .leaders-table { font-size:.82rem; table-layout:fixed; background:transparent; }
+    .leaders-table th,.leaders-table td { border:0; border-bottom:1px solid var(--line); padding:.38rem .2rem; }
+    .leaders-table th { color:var(--muted); font-size:.72rem; background:var(--band); font-weight:500; }
+    .leaders-table th:first-child { width:9%; } .leaders-table th:nth-child(2) { width:51%; }
+    .leaders-table th:nth-child(3),.leaders-table th:nth-child(4) { width:20%; }
+    .leaders-table td:nth-child(2),.leaders-table th:nth-child(2) { text-align:left; overflow-wrap:anywhere; }
+    .leaders-panel > small { display:block; margin-top:.7rem; }
   </style>
 </head>
 <body>
@@ -473,22 +483,38 @@
       return bar;
     }
     function contribution(rows,index) {
-      const values=rows.map(r=>battleNumber(r[index])).filter(n=>n!==null).sort((a,b)=>b-a),total=values.reduce((a,b)=>a+b,0);
-      return [5,10,20].map(n=>({n:Math.min(n,values.length),total,subtotal:values.slice(0,n).reduce((a,b)=>a+b,0)}));
+      const known=rows.map(row=>({row,n:battleNumber(row[index])})).filter(entry=>entry.n!==null);
+      const total=known.reduce((sum,entry)=>sum+entry.n,0);
+      const nick=row=>decode((row[0].match(/\[([^\]]+)\]/)||[])[1]||row[0]);
+      const leaders=known.filter(entry=>entry.n>0).sort((a,b)=>b.n-a.n||nick(a.row).localeCompare(nick(b.row),"ru")|| (nick(a.row)<nick(b.row)?-1:nick(a.row)>nick(b.row)?1:0)).slice(0,10);
+      return {total,leaders:leaders.map(entry=>({...entry,nick:nick(entry.row),percent:100*entry.n/total}))};
     }
     function contributionPanel(rows) {
-      const li=node("li");li.className="analytics-visual";
-      li.append(node("h3","Вклад наиболее активных игроков"));
+      const li=node("li");li.className="analytics-visual leaders-panel";
+      li.append(node("h3","Топ-10 по активности"));
+      const layout=node("div");layout.className="leaders-layout";
       for(const [index,label,cls] of [[6,"🟠 РБ","rb"],[7,"🔵 СБ","sb"]]) {
-        li.append(node("h4",label));
-        for(const entry of contribution(rows,index)) {
-          const line=node("div");line.className="activity-label";
-          const pct=entry.total?100*entry.subtotal/entry.total:null;
-          line.append(node("span","Топ-"+entry.n),node("strong",pct===null?"—":pct.toLocaleString("ru-RU",{maximumFractionDigits:1})+"% · "+entry.subtotal+"/"+entry.total));
-          const track=node("div");track.className="activity-track";const fill=node("span");fill.className="activity-fill "+cls;fill.style.width=(pct??0)+"%";track.append(fill);li.append(line,track);
+        const {total,leaders}=contribution(rows,index);
+        const group=node("section");group.className="leader-group";
+        const heading=node("div");heading.className="leader-heading";
+        heading.append(node("h4",label),node("small","Всего: "+total.toLocaleString("ru-RU")));group.append(heading);
+        if(!leaders.length)group.append(node("p","Нет известных боёв за период."));
+        else {
+          const table=node("table");table.className="leaders-table";
+          const head=table.createTHead().insertRow();
+          for(const label of ["№","Игрок","Бои","Доля"]) {const th=node("th",label);th.scope="col";head.append(th);}
+          const body=table.createTBody();
+          leaders.forEach((entry,i)=>{
+            const tr=body.insertRow();tr.append(node("td",String(i+1)));
+            const player=node("td");const link=value(entry.row[0]).querySelector("a");if(link)player.append(link);else player.textContent=entry.nick;tr.append(player);
+            tr.append(node("td",entry.n.toLocaleString("ru-RU")));
+            const share=node("td",entry.percent.toLocaleString("ru-RU",{minimumFractionDigits:1,maximumFractionDigits:1})+"%");share.className="mode-"+cls;tr.append(share);
+          });
+          group.append(table);
         }
+        layout.append(group);
       }
-      li.append(node("small","Рейтинг отдельно для каждого режима. Группы вложены друг в друга; неизвестные итоги исключены."));return li;
+      li.append(layout,node("small","Доля от всех известных боёв соответствующего режима за период. Все звания; при равенстве — по нику."));return li;
     }
     function wideTable(report) {
       const table = node("table"); table.className = "wide";
