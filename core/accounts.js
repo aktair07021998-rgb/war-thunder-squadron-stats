@@ -1,7 +1,7 @@
 // Account System 0.1. No passwords are saved in the browser or repository.
 // Only the public project URL and publishable key belong here.
 const AccountsCore=(()=>{
-  const config=Object.freeze({url:"",key:""}); // Set after provisioning a dedicated test Supabase project.
+  const config=Object.freeze({url:"https://wkstujxvlncxnoldapfm.supabase.co",key:"sb_publishable_-Arule2ERWic1R_TrBvWUw_owJsZaD1"}); // Public client configuration, not a server secret.
   const sessionKey="3bepb-account-session-v1", prefix="3bepb-preferences-v1:";
   const keys=["layout","order","sort","dir","q","rank-filter","new-only","density","activity","focus","show"];
   const nickPattern=/^[a-z0-9_-]{3,24}$/i;
