@@ -268,6 +268,26 @@ def rank_color(rank):
     return rf"$\color{{{color}}}\text{{{rank}}}$" if color else escape_nick(rank)
 
 
+def display_number(value):
+    if value == DASH:
+        return value
+    whole, sep, fraction = str(value).partition(",")
+    return f"{int(whole):,}".replace(",", "\u202f") + (sep + fraction if sep else "")
+
+
+def display_counter(value, changed=False):
+    if value == DASH:
+        return value
+    if value == "0":
+        return r"$\color{gray}0$"
+    text = display_number(value)
+    return f"**{text}**" if changed else text
+
+
+def display_total(value):
+    return r"$\color{gray}0$" if value == "0" else value
+
+
 def result_table(headers, records, threshold, link_profiles=False, *, inactivity=None, newcomers=()):
     previous_total, previous_count = threshold
     current_rb = battle_totals(rb for _, _, rb, _ in records)
@@ -287,7 +307,14 @@ def result_table(headers, records, threshold, link_profiles=False, *, inactivity
             badge += inactivity.get(nick.casefold(), "")
         plain.append([badge + nick, *snapshots, cell(rb), cell(sb)])
         name = profile_link(nick) if link_profiles else escape_nick(nick)
-        rich.append([badge + name, rank_color(snapshots[0]), *(escape_nick(s) for s in snapshots[1:]), *markdown_totals(rb, sb)])
+        if len(headers) == 8:
+            counters = [display_counter(s, i >= 3 and snapshots[i-2] != DASH and s != DASH
+                                        and int(s) > int(snapshots[i-2]))
+                        for i, s in enumerate(snapshots[1:], 1)]
+            rich.append([badge + name, rank_color(snapshots[0]), *counters,
+                         *(display_total(s) for s in markdown_totals(rb, sb))])
+        else:
+            rich.append([badge + name, *(escape_nick(s) for s in snapshots), *markdown_totals(rb, sb)])
     average_label = "Среднее на игрока"
     snapshot_means = [
         format_mean(*battle_totals(int(snapshots[i]) for _, snapshots, _, _ in records
@@ -296,7 +323,8 @@ def result_table(headers, records, threshold, link_profiles=False, *, inactivity
     ] if len(headers) == 8 else [""] * (len(headers) - 3)
     average_row = [average_label, "", *snapshot_means, format_mean(*current_rb), format_mean(*current_sb)] if len(headers) == 8 else [average_label, *space, format_mean(*current_rb), format_mean(*current_sb)]
     plain.append(average_row)
-    rich.append(average_row)
+    rich.append([f"**{display_number(s) if i >= 2 and s != DASH else s}**"
+                 if s and s != DASH else s for i, s in enumerate(average_row)])
     return plain, rich, current_sb
 
 
@@ -341,7 +369,7 @@ def compact_heading(title):
         day, month, year = title[:-3].split(".")
         return f"{day}.{month}.{year[-2:]}<br>{title[-2:]}"
     if title in ("РБ за месяц", "СБ за месяц"):
-        return title.replace(" за ", "<br>за ")
+        return "Итог<br>" + title[:2]
     first, space, last = title.rpartition(" ")
     return f"{first}<br>{last}" if space else title
 
