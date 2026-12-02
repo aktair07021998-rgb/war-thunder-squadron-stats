@@ -129,21 +129,33 @@
       .players-section { margin: .75rem 0; border-top: 1px solid var(--line); }
     .players-section > summary { color: var(--text); font-weight: 650; font-size: 1rem; padding: .65rem .2rem; }
     .players-section > #view { margin-top: .35rem; }
+      .analytics-list { margin:.25rem 0 .85rem; padding-left:1.35rem; font-size:.92rem; } .analytics-list li { padding:.22rem 0; }
+      .legend,.players-section { border:1px solid var(--line); border-radius:.55rem; background:var(--panel); margin:.6rem 0; padding:0 .65rem; }
+    .legend > summary,.players-section > summary { color:var(--text); font-weight:650; font-size:1rem; padding:.7rem 0; }
+    .legend[open]>summary,.players-section[open]>summary { border-bottom:1px solid var(--line); }
+    .legend-group { padding:.35rem 0; border-bottom:1px solid var(--line); }
+    .legend-group:last-child { border-bottom:0; }
+    .legend-group h3 { font-size:.9rem; margin:.4rem 0; color:var(--text); }
+    .legend-group ul { list-style:none; padding:0; } .legend-group li { padding:.18rem 0; }
+    .legend-group li b { font-weight:650; }
+    .analytics-list { list-style:none; padding:0; margin:.6rem 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.4rem; }
+    .analytics-list .analytic-metric { background:var(--band); border-radius:.35rem; padding:.5rem .6rem; display:flex; flex-direction:column; gap:.2rem; }
+    .metric-label { font-size:.8rem; color:var(--muted); } .metric-number { font-size:1.05rem; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+    .analytics-list .analytic-note,.analytics-list .history-item { grid-column:1/-1; padding:.4rem .1rem; } .analytic-note { color:var(--muted); font-size:.8rem; }
+    .history-item:not(:last-child) { border-bottom:1px solid var(--line); }
+    #players-section > #view { margin-bottom:.65rem; }
+    header .quick-nav a { padding:.15rem .25rem; }
   </style>
 </head>
 <body>
   <main>
     <header>
       <h1>Состав полка .3BEPb.</h1>
-      <nav class="quick-nav" aria-label="Навигация"><a id="source" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md">Состав</a><a id="phone-view" href="?layout=compact">Телефон</a><a id="pc-view" href="?">ПК</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F.md">Инструкция</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.md">Обновления</a><a href="#itogi">Итоги ↓</a></nav>
+      <nav class="quick-nav" aria-label="Навигация"><a id="source" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md">📋 Состав</a><a id="phone-view" href="?layout=compact">📱 Телефон</a><a id="pc-view" href="?">🖥️ ПК</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F.md">📘 Инструкция</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.md">📝 Обновления</a><a href="#itogi">📊 Итоги ↓</a></nav>
     </header>
     <p id="report-meta" hidden></p>
 
-    <details class="legend"><summary>Обозначения и управление</summary>
-      <strong>Управление</strong><ul><li>Стрелка в карточке — раскрытие замеров; ник остаётся ссылкой на профиль.</li><li>При сортировке по званиям состав разделён на группы.</li><li>Ник — профиль игрока на официальном сайте War Thunder.</li><li>Заголовок столбца — смена сортировки.</li><li>Поиск и фильтры — выбор игроков; состав раскрывается автоматически.</li><li>Таблица игроков — сворачиваемый раздел.</li><li>Итоги — переход к средним значениям.</li></ul>
-      <strong>Статус игрока</strong><ul><li>🆕 — ник впервые появился в текущем месяце.</li><li>🟢 / 🔴 — планка СБ выполнена / не выполнена.</li><li>❗ / ❗❗ — предупреждение / на рассмотрении.</li></ul>
-      <strong>Статистика</strong><ul><li>🟠 РБ / 🔵 СБ — режимы боёв.</li><li>Планка СБ — среднее предыдущего периода; прочерк — планка неизвестна.</li><li>Зелёное число — преимущество СБ; красное — преимущество РБ.</li><li>Серый ноль — отсутствие боёв; прочерк — нет данных.</li><li>Полужирный счётчик — прирост.</li><li>Бирюзовые числа — средние по полку.</li></ul>
-      <strong>Звания</strong><ul><li>Золотой — командир; фиолетовый — заместитель; синий — офицер; зелёный — сержант; обычный цвет — рядовой.</li></ul></details>
+    <details class="legend"><summary>🧭 Обозначения и управление</summary><section class="legend-group"><h3>🔗 Управление</h3><ul><li>🔗 <b>Ник</b> — профиль на официальном сайте War Thunder.</li><li>↕️ <b>Заголовок столбца</b> — смена сортировки.</li><li>📱 <b>Телефон / ПК</b> — поиск, фильтры, краткий и подробный виды.</li><li>📊 <b>Итоги</b> — переход к средним.</li><li>👥 <b>Таблица игроков</b> — свёрнута; страницы сортировки открыты.</li><li>▾ <b>Стрелка карточки</b> — раскрыть замеры в HTML.</li><li>🎖️ <b>Сортировка по званиям</b> — группировка в HTML.</li></ul></section><section class="legend-group"><h3>🚦 Статус игрока</h3><ul><li>🆕 Новый ник в текущем месяце.</li><li>🟢 Планка СБ выполнена.</li><li>🔴 Планка СБ не выполнена.</li><li>❗ Предупреждение.</li><li>❗❗ На рассмотрении.</li></ul></section><section class="legend-group"><h3>📈 Статистика</h3><ul><li>🟠 <b>РБ</b> — реалистичные бои.</li><li>🔵 <b>СБ</b> — симуляторные бои.</li><li>📌 <b>Планка СБ</b> — среднее предыдущего периода.</li><li>🟢 Зелёное число — преимущество СБ.</li><li>🔴 Красное число — преимущество РБ.</li><li>⚪ Серый ноль — боёв нет; <b>—</b> нет данных.</li><li><b>Жирное число</b> — прирост счётчика.</li><li>🔹 Бирюзовые числа — средние по полку.</li></ul></section><section class="legend-group"><h3>🎖️ Звания</h3><ul><li>🟡 Командир · 🟣 Зам. ком. · 🔵 Офицер</li><li>🟢 Сержант · ⚪ Рядовой</li></ul></section></details>
     <noscript>Для просмотра состава откройте таблицу на GitHub.</noscript>
     <p id="message" role="status">Загружаем состав…</p>
     <div class="filters" id="filters" hidden>
@@ -158,12 +170,12 @@
     </div>
     <label class="sort" id="sort-bar" hidden>Сортировка <select id="sort"></select></label>
     <fieldset id="density" class="density" hidden><legend>Вид списка</legend><label><input type="radio" name="density" value="short"> Кратко</label><label><input type="radio" name="density" value="full"> Подробно</label></fieldset>
-    <details id="players-section" class="players-section"><summary>Таблица игроков</summary>
+    <details id="players-section" class="players-section"><summary>👥 Таблица игроков</summary>
       <div id="view"></div>
     </details>
-    <details class="players-section"><summary>Общая статистика полка</summary><p>Общие показатели боевой активности полка. Данные пока не добавлены.</p></details>
-    <details class="players-section"><summary>Мониторинг активности</summary><p>Активность игроков и выполнение планки СБ. Данные пока не добавлены.</p></details>
-    <details class="players-section"><summary>История замеров</summary><p>Архив предыдущих замеров. Данные пока не добавлены.</p></details>
+    <details class="players-section"><summary>📊 Общая статистика полка</summary><ul id="analytics-0" class="analytics-list"><li>Нет данных.</li></ul></details>
+    <details class="players-section"><summary>🚦 Мониторинг активности</summary><ul id="analytics-1" class="analytics-list"><li>Нет данных.</li></ul></details>
+    <details class="players-section"><summary>🕘 История замеров</summary><ul id="analytics-2" class="analytics-list"><li>Нет данных.</li></ul></details>
     <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
   </main>
   <script>
@@ -238,7 +250,15 @@
       const rows = lines.slice(2).map(split);
       if (headings.length < 8 || rows.length < 2 || rows.some(row => row.length !== headings.length)) throw Error("Неполная таблица");
       const meta = markdown.split(/\r?\n/).find(line => line.startsWith("**Отчётный период:**") || / · Игроков: \d+ · Замер /.test(line)) || "";
-      return { headings, target: rows[0], players: rows.slice(1, -1), average: rows.at(-1), meta: meta.replace(/\*\*/g, "") };
+      const sections = ["Общая статистика полка","Мониторинг активности","История замеров"].map(title => {
+        const marker = markdown.match(new RegExp("<summary>[^<]*" + title + "</summary>"));
+        if (!marker) return [];
+        const start = marker.index;
+        const end = markdown.indexOf("</details>", start);
+        if (end < 0) return [];
+        return markdown.slice(start + marker[0].length, end).split(/\r?\n/).filter(line => line.startsWith("- ")).map(line => line.slice(2));
+      });
+      return { headings, target: rows[0], players: rows.slice(1, -1), average: rows.at(-1), meta: meta.replace(/\*\*/g, ""), sections };
     }
 
     function value(raw) {
@@ -412,7 +432,36 @@
       return table;
     }
 
+    function renderAnalytics(lines,i) {
+      const list = document.getElementById("analytics-"+i);
+      if (!list || !lines.length) return;
+      const items = [];
+      for (const line of lines) {
+        if (i===2 || !line.includes("**") || line.startsWith("ℹ️")) {
+          const li=node("li"); li.className=line.startsWith("ℹ️")?"analytic-note":"history-item";
+          const parts=line.split(/\*\*([^*]+)\*\*/g);
+          parts.forEach((s,j)=>li.append(j%2?node("strong",s):document.createTextNode(s)));
+          items.push(li); continue;
+        }
+        for(const part of line.split(" · ")) {
+          const m=part.match(/^(.*?)\*\*([^*]+)\*\*:\s*(.*)$/);
+          const li=node("li"); li.className="analytic-metric";
+          if(!m){li.textContent=part.replace(/\*\*/g,"");items.push(li);continue;}
+          const label=node("span",m[1]+m[2]); label.className="metric-label";
+          const number=node("strong",m[3]); number.className="metric-number";
+          if(m[1].includes("🟠"))number.classList.add("mode-rb");
+          if(m[1].includes("🔵"))number.classList.add("mode-sb");
+          if(m[1].includes("✅"))number.classList.add("green");
+          if(m[1].includes("❗") && /^\d+$/.test(m[3]) && Number(m[3])>0)number.classList.add("red");
+          if(m[3]==="0" || m[3].startsWith("—"))number.classList.add("zero");
+          li.append(label,number); items.push(li);
+        }
+      }
+      list.replaceChildren(...items);
+    }
+
     function render(report) {
+      report.sections.forEach(renderAnalytics);
       const meta = document.getElementById("report-meta"); meta.textContent = report.meta; meta.hidden = !report.meta;
       const select = document.getElementById("sort");
       select.add(new Option("По алфавиту", ""));

@@ -394,7 +394,7 @@ def sort_headers(headers, prefix="", active=None, descending=True):
     return links
 
 
-def sorted_reports(root, headers, records, rows, coverage):
+def sorted_reports(root, headers, records, rows, coverage, sections=""):
     players = []
     for (_, snapshots, rb, sb), row in zip(records, rows[1:-1]):
         rank, *counters = snapshots
@@ -412,7 +412,7 @@ def sorted_reports(root, headers, records, rows, coverage):
             links = sort_headers(headers, active=field, descending=descending)
             table = markdown_table(headers, [rows[0], *ordered, *missing, rows[-1]], linked_headers=links)
             path = root / SORT_DIR / sort_filename(field, descending)
-            reports[path] = squad_report(table, order=path.stem, coverage=coverage)
+            reports[path] = squad_report(table, order=path.stem, coverage=coverage, sections=sections)
     return reports
 
 
@@ -422,63 +422,93 @@ PRIZES = ("Призовые места определяем по числу СБ
 
 
 LEGEND = """<details>
-<summary>Обозначения и управление</summary>
+<summary>🧭 Обозначения и управление</summary>
 
-**Управление**
+**🔗 Управление**
 
-- Ник — профиль игрока на официальном сайте War Thunder.
-- Заголовок столбца — смена сортировки.
-- Телефон / ПК — HTML-версия с поиском и фильтрами.
-- Итоги — переход к средним значениям.
-- Таблица игроков по умолчанию свёрнута; нажмите на её заголовок, чтобы раскрыть. Страницы сортировки открываются с развёрнутым составом.
-- В HTML-версии стрелка в карточке раскрывает замеры; дополнительные фильтры сворачиваются.
-- При сортировке по званиям в HTML-версии игроки разделены на группы.
+- 🔗 **Ник** — профиль на официальном сайте War Thunder.
+- ↕️ **Заголовок столбца** — смена сортировки.
+- 📱 **Телефон / ПК** — поиск, фильтры, краткий и подробный виды.
+- 📊 **Итоги** — переход к средним.
+- 👥 **Таблица игроков** — свёрнута; страницы сортировки открыты.
+- ▾ **Стрелка карточки** — раскрыть замеры в HTML.
+- 🎖️ **Сортировка по званиям** — группировка в HTML.
 
-**Статус игрока**
+---
 
-- 🆕 — ник впервые появился в текущем месяце.
-- 🟢 / 🔴 — планка СБ выполнена / не выполнена.
-- ❗ / ❗❗ — предупреждение / на рассмотрении.
+**🚦 Статус игрока**
 
-**Статистика**
+- 🆕 Новый ник в текущем месяце.
+- 🟢 Планка СБ выполнена.
+- 🔴 Планка СБ не выполнена.
+- ❗ Предупреждение.
+- ❗❗ На рассмотрении.
 
-- 🟠 РБ / 🔵 СБ — режимы боёв.
-- Планка СБ — среднее число СБ на игрока за предыдущий период; прочерк — планка неизвестна.
-- Зелёное число — преимущество СБ; красное — преимущество РБ.
-- Серый ноль — отсутствие боёв; прочерк — нет данных.
-- **Полужирный счётчик** — прирост относительно предыдущего замера.
-- Бирюзовые числа внизу — средние по полку.
+---
 
-**Звания**
+**📈 Статистика**
 
-- Золотой — командир; фиолетовый — заместитель; синий — офицер; зелёный — сержант; обычный цвет — рядовой.
+- 🟠 **РБ** — реалистичные бои.
+- 🔵 **СБ** — симуляторные бои.
+- 📌 **Планка СБ** — среднее предыдущего периода.
+- 🟢 Зелёное число — преимущество СБ.
+- 🔴 Красное число — преимущество РБ.
+- ⚪ Серый ноль — боёв нет; **—** нет данных.
+- **Жирное число** — прирост счётчика.
+- 🔹 Бирюзовые числа — средние по полку.
 
-</details>"""
+---
 
+**🎖️ Звания**
 
-ANALYTICS_SECTIONS = """<details>
-<summary>Общая статистика полка</summary>
-
-Общие показатели боевой активности полка. Данные пока не добавлены.
-
-</details>
-
-<details>
-<summary>Мониторинг активности</summary>
-
-Активность игроков и выполнение планки СБ. Данные пока не добавлены.
-
-</details>
-
-<details>
-<summary>История замеров</summary>
-
-Архив предыдущих замеров. Данные пока не добавлены.
+- 🟡 Командир · 🟣 Зам. ком. · 🔵 Офицер
+- 🟢 Сержант · ⚪ Рядовой
 
 </details>"""
 
 
-def squad_report(table, order=None, coverage=""):
+def analytics_sections(records, rich, players, by_day, trials, count, threshold):
+    def section(title, lines):
+        return "<details>\n<summary>" + title + "</summary>\n\n" + "\n".join("- " + line for line in lines) + "\n\n</details>"
+    pairs = [(rb, sb) for _, _, rb, sb in records if rb is not None and sb is not None]
+    rb, nr = battle_totals(a for _, _, a, _ in records)
+    sb, ns = battle_totals(b for _, _, _, b in records)
+    total = rb + sb
+    share = lambda n: f"{Decimal(n)*100/total:.1f}".replace(".", ",") + "%" if total else DASH
+    stats = section("📊 Общая статистика полка", [
+        f"👥 **Игроков в последнем замере**: {count}",
+        f"🔎 **Сопоставимых по обоим режимам**: {len(pairs)}",
+        f"🟠 **РБ**: {rb if nr else DASH} · 🔵 **СБ**: {sb if ns else DASH} · ⚔️ **Всего**: {total if nr and ns else DASH}",
+        f"🟠 **Доля РБ**: {share(rb) if nr and ns else DASH} · 🔵 **Доля СБ**: {share(sb) if nr and ns else DASH}",
+        f"🟠 **Среднее РБ**: {format_mean(rb,nr)} · 🔵 **Среднее СБ**: {format_mean(sb,ns)}",
+        "ℹ️ Показатели относятся к интервалу между замерами, а не к завершённому месяцу."
+    ])
+    warning = sum("❗" in row[0].split("[",1)[0] and "❗❗" not in row[0].split("[",1)[0] for row in rich[1:-1])
+    review = sum("❗❗" in row[0].split("[",1)[0] for row in rich[1:-1])
+    plan = format_mean(*threshold)
+    activity = section("🚦 Мониторинг активности", [
+        f"✅ **Активные**: {sum(a+b>0 for a,b in pairs)} · ⚪ **Без боёв**: {sum(a+b==0 for a,b in pairs)}",
+        f"🔵 **Преимущественно СБ**: {sum(b>a for a,b in pairs)} · 🟠 **Преимущественно РБ**: {sum(a>b for a,b in pairs)}",
+        f"⚖️ **РБ и СБ поровну (не ноль)**: {sum(a==b and a>0 for a,b in pairs)}",
+        f"🚫 **Без боёв в СБ**: {sum(b==0 for a,b in pairs)}",
+        f"❔ **Нет полного сравнения**: {len(records)-len(pairs)}",
+        f"❗ **Предупреждения**: {warning} · ❗❗ **На рассмотрении**: {review}",
+        f"📌 **Планка СБ**: {plan}" + (" (нет данных предыдущего периода)" if plan == DASH else "")
+    ])
+    days = {}
+    for key, history in by_day.items():
+        for day in history:
+            kind = "тестовый" if key in trials.get(day,{}) else "основной"
+            days[(day,kind)] = days.get((day,kind),0)+1
+    max_main = max((n for (day,kind),n in days.items() if kind=="основной"),default=0)
+    archive = section("🕘 История замеров", [
+        ("🧪" if kind=="тестовый" else "🗂️" if n<max_main else "📅") + f" **{day:%d.%m.%Y}** — {n} игрок(ов) · {kind}" + (" (частичный)" if kind=="основной" and n<max_main else "")
+        for (day,kind),n in sorted(days.items(),reverse=True)
+    ] + ["ℹ️ Тестовые замеры не участвуют в месячных итогах."])
+    return "\n\n".join((stats, activity, archive))
+
+
+def squad_report(table, order=None, coverage="", sections=""):
     url = MOBILE_VIEW
     desktop = MOBILE_VIEW.split("?")[0]
     if order:
@@ -486,7 +516,7 @@ def squad_report(table, order=None, coverage=""):
         desktop += "?order=" + quote(order, safe="")
     table_section = '<details open>' if order else '<details>'
     return (f'<a name="игроки"></a>\n\n# Состав полка .3BEPb.\n\n{coverage}\n\n'
-            f'[Состав](https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md) · [📱 Телефон]({url}) · [ПК]({desktop}) · [Инструкция](https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F.md) · [Обновления](https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.md) · [Итоги ↓](#itogi)\n\n{LEGEND}\n\n{table_section}\n<summary>Таблица игроков</summary>\n\n{table}\n\n<a name="itogi"></a>\n\n[К началу ↑](#игроки)\n\n</details>\n\n{ANALYTICS_SECTIONS}\n')
+            f'[📋 Состав](https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md) · [📱 Телефон]({url}) · [🖥️ ПК]({desktop}) · [📘 Инструкция](https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F.md) · [📝 Обновления](https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.md) · [📊 Итоги ↓](#itogi)\n\n{LEGEND}\n\n{table_section}\n<summary>👥 Таблица игроков</summary>\n\n{table}\n\n<a name="itogi"></a>\n\n[⬆️ К началу](#игроки)\n\n</details>\n\n{sections}\n')
 
 
 
@@ -530,8 +560,9 @@ def build(root=ROOT, publish=False):
             count = sum(latest in history.get(period, {}).get("замеры", {}) for history in players.values()) if latest else 0
             date_label = latest.strftime("%d.%m") if latest else DASH
             coverage = f"{month_name(period).capitalize()} · Игроков: {count} · Замер {date_label}"
-            outputs[root / SQUAD_TABLE] = squad_report(table, coverage=coverage)
-            outputs.update(sorted_reports(root, headers, records, rich, coverage))
+            sections = analytics_sections(records, rich, players, by_day, trials, count, monthly_totals.get(start, (0, 0)))
+            outputs[root / SQUAD_TABLE] = squad_report(table, coverage=coverage, sections=sections)
+            outputs.update(sorted_reports(root, headers, records, rich, coverage, sections))
         else:
             monthly_totals[period] = sb_totals(records)
     for path, body in outputs.items():
