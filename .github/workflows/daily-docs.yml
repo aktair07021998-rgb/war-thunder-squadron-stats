@@ -1,0 +1,21 @@
+name: Daily Engine - API documentation discovery
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "Рабочие файлы/daily/docs_probe.py"
+      - ".github/workflows/daily-docs.yml"
+permissions:
+  contents: read
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 "Рабочие файлы/daily/docs_probe.py"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-docs-probe
+          path: daily-docs-probe.json
+          retention-days: 7
