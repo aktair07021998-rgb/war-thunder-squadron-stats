@@ -562,10 +562,18 @@
       const meta = document.getElementById("report-meta"); meta.textContent = report.meta; meta.hidden = !report.meta;
       const select = document.getElementById("sort");
       select.add(new Option("По алфавиту", ""));
-      for (const heading of report.headings.slice(1)) {
-        for (const [suffix, arrow] of [["убывание","↓"],["возрастание","↑"]]) {
-          select.add(new Option(heading.label + " " + arrow, heading.field + "-" + suffix));
-        }
+      for (const [field, desc, asc] of [
+        ["звание","🎖️ Звание: от командира","🎖️ Звание: от рядового"],
+        ["рб-за-месяц","🟠 РБ: больше → меньше","🟠 РБ: меньше → больше"],
+        ["сб-за-месяц","🔵 СБ: больше → меньше","🔵 СБ: меньше → больше"]
+      ]) {
+        select.add(new Option(desc,field+"-убывание"));
+        select.add(new Option(asc,field+"-возрастание"));
+      }
+      if(order && !Array.from(select.options).some(option=>option.value===order)) {
+        const previous = new Option("По столбцу таблицы",order);
+        previous.disabled = true;
+        select.add(previous);
       }
       select.value = order;
       select.addEventListener("change", () => location.assign(viewLink(select.value)));
