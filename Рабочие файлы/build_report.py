@@ -294,7 +294,7 @@ def result_table(headers, records, threshold, link_profiles=False, *, inactivity
     current_rb = battle_totals(rb for _, _, rb, _ in records)
     current_sb = sb_totals(records)
     space = [""] * (len(headers) - 3)
-    target_row = ["Планка СБ с прошлого замера", *space, "", format_mean(*threshold)]
+    target_row = ["Планка СБ", *space, "", format_mean(*threshold)]
     plain = [target_row]
     rich = [[f"**{value}**" if value and value != DASH else value for value in target_row]]
     for nick, snapshots, rb, sb in records:
@@ -422,16 +422,33 @@ PRIZES = ("Призовые места определяем по числу СБ
 
 
 LEGEND = """<details>
-<summary>Обозначения в таблице</summary>
+<summary>Обозначения и управление</summary>
 
-- Нажатие на ник открывает профиль игрока на официальном сайте War Thunder.
+**Управление**
+
+- Ник — профиль игрока на официальном сайте War Thunder.
+- Заголовок столбца — смена сортировки.
+- Телефон / ПК — HTML-версия с поиском и фильтрами.
+- Итоги — переход к средним значениям.
+
+**Статус игрока**
+
 - 🆕 — ник впервые появился в текущем месяце.
 - 🟢 / 🔴 — планка СБ выполнена / не выполнена.
 - ❗ / ❗❗ — предупреждение / на рассмотрении.
+
+**Статистика**
+
+- 🟠 РБ / 🔵 СБ — режимы боёв.
+- Планка СБ — среднее число СБ на игрока за предыдущий период; прочерк — планка неизвестна.
 - Зелёное число — преимущество СБ; красное — преимущество РБ.
 - Серый ноль — отсутствие боёв; прочерк — нет данных.
 - **Полужирный счётчик** — прирост относительно предыдущего замера.
-- Золотое звание — командир; фиолетовое — заместитель; синее — офицер; зелёное — сержант.
+- Бирюзовые числа внизу — средние по полку.
+
+**Звания**
+
+- Золотой — командир; фиолетовый — заместитель; синий — офицер; зелёный — сержант; обычный цвет — рядовой.
 
 </details>"""
 
@@ -443,7 +460,7 @@ def squad_report(table, order=None, coverage=""):
         url += "&order=" + quote(order, safe="")
         desktop += "?order=" + quote(order, safe="")
     return (f'<a name="игроки"></a>\n\n# Состав полка .3BEPb.\n\n{coverage}\n\n'
-            f'[Мобильная версия]({url}) · [Версия для ПК]({desktop})\n\n[К итогам ↓](#itogi)\n\n{LEGEND}\n\n{table}\n\n<a name="itogi"></a>\n\n[К началу ↑](#игроки)\n')
+            f'[📱 Телефон]({url}) · [ПК]({desktop}) · [Итоги ↓](#itogi)\n\n{LEGEND}\n\n{table}\n\n<a name="itogi"></a>\n\n[К началу ↑](#игроки)\n')
 
 
 
@@ -485,8 +502,8 @@ def build(root=ROOT, publish=False):
             latest = max((day for history in players.values()
                           for day in history.get(period, {}).get("замеры", {})), default=None)
             count = sum(latest in history.get(period, {}).get("замеры", {}) for history in players.values()) if latest else 0
-            date_label = latest.strftime("%d.%m.%Y") if latest else DASH
-            coverage = f"**Отчётный период:** {month_name(period).lower()} · **Игроков:** {count} · **Последний замер:** {date_label}"
+            date_label = latest.strftime("%d.%m") if latest else DASH
+            coverage = f"{month_name(period).capitalize()} · Игроков: {count} · Замер {date_label}"
             outputs[root / SQUAD_TABLE] = squad_report(table, coverage=coverage)
             outputs.update(sorted_reports(root, headers, records, rich, coverage))
         else:
