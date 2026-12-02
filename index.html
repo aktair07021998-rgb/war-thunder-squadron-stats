@@ -102,6 +102,8 @@
     @media (prefers-color-scheme: dark) { .mode-rb { color: #D29956; } .mode-sb { color: #56B6C2; } }
     #report-meta { color: var(--muted); font-size: .88rem; margin: 0 0 .65rem; }
     .legend { margin: 0 0 .85rem; } .legend ul { margin: .4rem 0; padding-left: 1.3rem; font-size: .88rem; }
+      .mean-value { color: #247e87; } @media (prefers-color-scheme: dark) { .mean-value { color: #56B6C2; } }
+    #itogi { scroll-margin-top: 4rem; }
   </style>
 </head>
 <body>
@@ -111,6 +113,7 @@
       <a id="source" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md">Таблица на GitHub</a>
     </header>
     <p id="report-meta" hidden></p>
+    <p><a href="#itogi">К итогам ↓</a></p>
     <details class="legend"><summary>Обозначения в таблице</summary><ul>
       <li>🆕 — ник впервые появился в текущем месяце.</li><li>🟢 / 🔴 — планка СБ выполнена / не выполнена.</li><li>❗ / ❗❗ — предупреждение / на рассмотрении.</li><li>Зелёное число — преимущество СБ; красное — преимущество РБ.</li><li>Серый ноль — отсутствие боёв; прочерк — нет данных.</li><li>Полужирный счётчик — прирост.</li></ul></details>
     <noscript>Для просмотра состава откройте таблицу на GitHub.</noscript>
@@ -187,6 +190,8 @@
 
     function value(raw) {
       const content = document.createDocumentFragment();
+      const mean = /^\$\\color\{#3196A0\}\\text\{([\d\s,]+)\}\$/.exec(raw);
+      if (mean) { const span = node("strong", mean[1]); span.className = "mean-value"; content.append(span); return content; }
       const rankMath = /^\$\\color\{#[0-9A-Fa-f]{6}\}\\text\{([^}]+)\}\$/.exec(raw);
       const rankText = rankMath ? rankMath[1] : raw;
       const rankClasses = {"Командир":"rank-command","Заместитель командира":"rank-deputy","Заместитель":"rank-deputy","Зам. ком.":"rank-deputy","Офицер":"rank-officer","Сержант":"rank-sergeant"};
@@ -238,7 +243,7 @@
     }
 
     function averageCard(row, headings) {
-      const article = node("article"); article.className = "average average-card";
+      const article = node("article"); article.className = "average average-card"; article.id = "itogi";
       article.append(node("h2", row[0].replace(/^\*\*(.*)\*\*$/, "$1")));
       const table = node("table"); table.className = "small";
       const head = table.createTHead().insertRow();
@@ -308,6 +313,7 @@
       for (const record of [report.target, ...report.players, report.average]) {
         const row = body.insertRow();
         if (record === report.target || record === report.average) row.className = "summary-row";
+        if (record === report.average) row.id = "itogi";
         for (const datum of record) cell(row, "td", datum);
       }
       return table;
