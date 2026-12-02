@@ -456,6 +456,28 @@ LEGEND = """<details>
 </details>"""
 
 
+ANALYTICS_SECTIONS = """<details>
+<summary>Общая статистика полка</summary>
+
+Общие показатели боевой активности полка. Данные пока не добавлены.
+
+</details>
+
+<details>
+<summary>Мониторинг активности</summary>
+
+Активность игроков и выполнение планки СБ. Данные пока не добавлены.
+
+</details>
+
+<details>
+<summary>История замеров</summary>
+
+Архив предыдущих замеров. Данные пока не добавлены.
+
+</details>"""
+
+
 def squad_report(table, order=None, coverage=""):
     url = MOBILE_VIEW
     desktop = MOBILE_VIEW.split("?")[0]
@@ -464,7 +486,7 @@ def squad_report(table, order=None, coverage=""):
         desktop += "?order=" + quote(order, safe="")
     table_section = '<details open>' if order else '<details>'
     return (f'<a name="игроки"></a>\n\n# Состав полка .3BEPb.\n\n{coverage}\n\n'
-            f'[Состав](https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md) · [📱 Телефон]({url}) · [ПК]({desktop}) · [Инструкция](https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F.md) · [Обновления](https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.md) · [Итоги ↓](#itogi)\n\n{LEGEND}\n\n{table_section}\n<summary>Таблица игроков</summary>\n\n{table}\n\n<a name="itogi"></a>\n\n[К началу ↑](#игроки)\n\n</details>\n')
+            f'[Состав](https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md) · [📱 Телефон]({url}) · [ПК]({desktop}) · [Инструкция](https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F.md) · [Обновления](https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.md) · [Итоги ↓](#itogi)\n\n{LEGEND}\n\n{table_section}\n<summary>Таблица игроков</summary>\n\n{table}\n\n<a name="itogi"></a>\n\n[К началу ↑](#игроки)\n\n</details>\n\n{ANALYTICS_SECTIONS}\n')
 
 
 
