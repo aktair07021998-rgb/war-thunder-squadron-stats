@@ -46,7 +46,7 @@ function boot({loadReport,checkRelease,mode}){
  runtime=createRegistry({onChange:lifecycleChanged});
  const add=(id,start,opts={})=>runtime.register({id,start,...opts});
  const pm=(name,fn)=>PerformanceCore.measure(name,fn),pa=(name,fn)=>PerformanceCore.measureAsync(name,fn);
- add("compat",()=>{}, {required:true,compatible:()=>INSTALLED_RELEASE.core===VERSION&&INSTALLED_RELEASE.performanceCore===PerformanceCore.VERSION&&INSTALLED_RELEASE.journalCore===JournalCore.VERSION});
+ add("compat",()=>{}, {required:true,compatible:()=>INSTALLED_RELEASE.core===VERSION&&INSTALLED_RELEASE.performanceCore===PerformanceCore.VERSION&&INSTALLED_RELEASE.journalCore===JournalCore.VERSION&&INSTALLED_RELEASE.moduleCore===ModuleCore.VERSION});
  add("performance",()=>PerformanceCore.init(),{version:"1.0.0",depends:["compat"]});
  add("journal",()=>JournalCore.startCapture(),{version:"2.0.0",depends:["compat","performance"]});
  add("release",()=>{try{ReleaseCore.initWhatsNew();}finally{checkRelease();}});
@@ -56,7 +56,7 @@ function boot({loadReport,checkRelease,mode}){
  add("appearance",()=>AppearanceCore.init(),{depends:["access"]});
  add("profile",()=>ProfileShell.init(),{required:true,depends:["access"]});
  add("system",()=>{initSystemCenter();renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();},{version:VERSION,required:true,depends:["profile"]});
- add("modules",()=>initModules(),{required:true,depends:["system","access"]});
+ add("modules",()=>initModules(),{version:ModuleCore.VERSION,required:true,depends:["system","access"]});
  add("workspace",()=>WorkspaceCore.init(),{depends:["modules","appearance"]});
  add("notice",()=>NoticeCore.init(),{depends:["appearance","access"]});
  add("journalui",()=>initJournal(),{depends:["system","journal"]});
