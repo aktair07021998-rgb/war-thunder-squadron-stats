@@ -389,6 +389,16 @@ body:has(.staff-dialog[open]){overflow:hidden;}
 .staff-player-result>div{min-width:0;overflow-wrap:anywhere;flex:1;}
 .staff-player-result small{display:block;color:var(--muted);}
 .staff-player-result button{min-height:40px;}
+#staff-center.staff-home{appearance:none;-webkit-appearance:none;display:flex;flex-direction:column;gap:.35rem;box-sizing:border-box;width:100%;margin:.5rem 0;padding:.8rem .9rem;text-align:left;background:var(--panel);color:var(--text);border:1px solid var(--accent);border-left:4px solid var(--accent);border-radius:.6rem;font:inherit;}
+#staff-center[hidden],main.focus-mode>#staff-center,main.focus-mode>#staff-owner{display:none!important;}
+.staff-home-top{display:flex;justify-content:space-between;align-items:center;width:100%;gap:.5rem;}
+#staff-center-summary{font-size:1.12rem;line-height:1.25;display:block;}
+.staff-home small{display:block;color:var(--muted);font-size:.8rem;line-height:1.3;font-weight:400;margin-top:.2rem;}
+.staff-home-arrow{font-size:1.7rem;line-height:1;color:var(--accent-text);}
+.staff-home-meta{font-size:.8rem;color:var(--accent-text);}
+.staff-home-meta:empty{display:none;}
+#staff-owner.staff-secondary-launch{appearance:none;-webkit-appearance:none;border:1px solid var(--line);border-radius:.55rem;background:var(--panel);color:var(--text);font:inherit;padding:.65rem .8rem;}
+#staff-center:focus-visible,#staff-owner:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;}
 </style>
 </head>
 <body>
@@ -420,8 +430,11 @@ body:has(.staff-dialog[open]){overflow:hidden;}
       <button id="account-logout" type="button" hidden>Выйти</button>
     </details>
     
-    <button class="staff-launch" id="staff-owner" hidden type="button">👑 Управление пользователями</button>
-    <button class="staff-launch" id="staff-center" hidden type="button"><span id="staff-center-summary">Офицерский центр</span></button>
+    <button class="staff-launch staff-home" id="staff-center" hidden type="button" aria-haspopup="dialog">
+      <span class="staff-home-top"><span><strong id="staff-center-summary">Офицерский центр</strong><small>Личные дела, отметки и работа офицеров</small></span><span class="staff-home-arrow" aria-hidden="true">›</span></span>
+      <span id="staff-home-notifications" class="staff-home-meta"></span>
+    </button>
+    <button class="staff-launch staff-secondary-launch" id="staff-owner" hidden type="button" aria-haspopup="dialog">👑 Управление пользователями</button>
     <p id="report-meta" hidden></p>
     <a id="update-notice" href="#system-update" hidden></a>
 

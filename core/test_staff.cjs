@@ -12,7 +12,7 @@ function makeNode(tag,text){return {tag,textContent:text||"",children:[],value:"
  assert.equal(getElementById("staff-owner").hidden,!(eligible&&scenario.owner));
  if(!eligible)assert.deepEqual(calls,[]);
  if(eligible&&!read)assert.deepEqual(calls,["staff_my_access"]);
- if(read){assert(getElementById("staff-center-summary").textContent.includes("1"));getElementById("staff-filter").value="note";assert.equal(vm.runInContext('StaffCore.matches("Exact")',ctx),true);assert.equal(vm.runInContext('StaffCore.matches("exact")',ctx),false);}
+ if(read){assert.equal(getElementById("staff-center-summary").textContent,"Офицерский центр");assert(getElementById("staff-home-notifications").textContent.includes("1"));getElementById("staff-filter").value="note";assert.equal(vm.runInContext('StaffCore.matches("Exact")',ctx),true);assert.equal(vm.runInContext('StaffCore.matches("exact")',ctx),false);}
  const root=makeNode("div");ctx.root=root;vm.runInContext('StaffCore.decorate(root,"Exact")',ctx);assert.equal(root.children.length,read?1:0);if(read){await root.children[0].handlers.click();assert.equal(getElementById("staff-dialog").open,true);assert.equal(getElementById("staff-picker").hidden,true);assert(calls.includes("staff_records"));getElementById("staff-dialog-close").handlers.click();assert.equal(getElementById("staff-dialog").open,false);assert.equal(getElementById("staff-picker").hidden,false);assert.equal(getElementById("staff-dossier").children.length,1);assert.equal(getElementById("staff-editor").children.length,0);}else assert.equal(getElementById("staff-dialog").open,false);
 }console.log("Officer UI: guest/preview never request private data, unverified user no officer UI, exact roster matches and notification count");})().catch(e=>{console.error(e);process.exitCode=1;});
 
@@ -80,3 +80,5 @@ assert.match(h,/id="staff-feed"/);assert.match(code,/Только мои зап�
  listeners.offline();assert.equal(getElementById("staff-dialog").open,false);assert.equal(root.children.length,0);
  console.log("Shared feed interaction: all/mine filtering, direct dossier navigation, separate audit right and offline cleanup");
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+assert(h.indexOf('id="account-panel"')<h.indexOf('id="staff-center" hidden'));assert(h.indexOf('id="staff-center" hidden')<h.indexOf('id="staff-owner" hidden'));assert(h.indexOf('id="staff-owner" hidden')<h.indexOf('id="players-section"'));assert.match(h,/main\.focus-mode>#staff-center/);console.log("Home order: profile first, officer center second, owner controls third, roster below");

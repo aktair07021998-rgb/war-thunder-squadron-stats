@@ -55,3 +55,6 @@ One owner launcher, account and roster search, confirmation and rights as focuse
 
 ## v1.8.6 Officer daily workspace
 Shared latest 500 records via existing protected staff_records, mine/category/nick filters, active-person summary, direct dossier links. No SQL changes. Audit remains separately protected. Mobile CSS refinements.
+
+## v1.8.7 Officer Home
+Profile/registration remains first. Prominent compact officer launcher directly after profile, owner controls below. Personal section order deferred; no SQL changes.
