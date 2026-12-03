@@ -1,5 +1,5 @@
 {
-  "build": "20261203-1901-profile-dialogs",
+  "build": "20261203-1902-header-alignment",
   "checks": [
     "Метаданные версии",
     "Синхронизация модулей",
@@ -25,17 +25,17 @@
     "core/modules.js": "01e5acef15001a03649159df6af5da63e00ef754e6e153fcc8bddc27040724ee",
     "core/owner.js": "df0d9bf99a3ce01ba4b3f05c6144f833aa197c47bd843e5d4972fa7ba1d14fcc",
     "core/profile.js": "03361c5483497e41b47ec83cf0d049ff2719a91a01743c688bcd2aae599c64ee",
-    "core/release.js": "64d581f8f697d5dcfc2df08bf325b09f60cee752ca2b140fb93e221cd6ef0946",
+    "core/release.js": "0346e48c0c9af8477b7cfa8f242bd914137be07e23ac6dd53b7320ce295ea191",
     "core/staff.js": "b666ed1d2131c1046f733aa1eeb5bbbe03bda58865cf0403ea7138d9156937d3",
     "core/system.js": "a561a2a1e16b533296d77bee2da4ba42c35f46f00b399301a251a2359afd52b7",
     "icon-192.png": "a25f1001c738c814afef0f771759d11326c9ae28915aa176d37c64caa422518a",
     "icon-512.png": "f8344b517cbef4ac22db413f3fd97ac44c4b7cd35abb5c109d2acda6bcf8ab2d",
     "icon-maskable.png": "a35cdf2515c51d57b422be39cfc5cafe92defcdfbde2d7bb49d32e91bab0230f",
     "icon.svg": "93b3e55145f54a556c218ef4007db87366540572d36eba2096eb8c009d4cc0ee",
-    "index.html": "81dd6f410535b397e5010bfacfb366160fee2972eca810286d81719ffefd41d3",
+    "index.html": "44bc03e6d0c656b32d5faccb93b4f158d1a153cfe7603a15c0d408dff7f1d15a",
     "manifest.webmanifest": "a37d0822ab06b03d00668a7da55b36a56d1e339196d980fff1842967de9079cc",
     "sw.js": "1d1559c38149959ca0acf153f99a5e8ad412eeda2487cbfaa9d9dab7a315eeba",
-    "version.json": "1c3a599170a993949189b2239ee66bea1700a4328cc97364f7cce00524e5cd5b"
+    "version.json": "9c64a5c804eb3082aec1de16128e255e84998e36281c49dd4201c93b96db32e8"
   },
-  "version": "1.9.1"
+  "version": "1.9.2"
 }
