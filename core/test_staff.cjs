@@ -52,7 +52,7 @@ assert.match(h,/id="staff-editor" hidden/);assert.match(code,/discardEditor\(tru
  const find=(root,predicate)=>{if(predicate(root))return root;for(const child of root.children||[]){if(typeof child==="object"){const v=find(child,predicate);if(v)return v;}}};
  const btn=(root,text)=>find(root,n=>n.tag==="button"&&n.textContent===text);
  const root=getElementById("staff-owner-body");vm.runInContext(fs.readFileSync("core/owner.js","utf8"),ctx);vm.runInContext(code,ctx);await vm.runInContext("StaffCore.init()",ctx);
- await getElementById("staff-owner").handlers.click();await new Promise(r=>setImmediate(r));assert.equal(getElementById("staff-owner-dialog").open,true);assert(btn(root,"Подтвердить"));assert(btn(root,"Управлять"));
+ await getElementById("staff-owner").handlers.click();await new Promise(r=>setImmediate(r));assert.equal(getElementById("staff-owner-dialog").open,true);assert(btn(root,"Подтвердить"));assert(btn(root,"Управлять"));assert(btn(root,"Права"));
  await btn(root,"Подтвердить").handlers.click();assert.equal(getElementById("staff-owner-title").textContent,"Подтвердить личность");await btn(root,"Подтвердить").handlers.click();assert.equal(writes.length,0);
  const form=find(root,n=>n.className==="staff-form");find(form,n=>n.tag==="select").value="p";find(form,n=>n.tag==="input"&&n.maxLength===12).value="ABCDEF123456";find(form,n=>n.tag==="input"&&n.type==="checkbox").checked=true;form.handlers.change();
  await btn(root,"Назад").handlers.click();assert.equal(getElementById("staff-owner-title").textContent,"Подтвердить личность");
