@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-access="guest">
+<html lang="ru" data-access="guest" data-role="guest">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +9,7 @@
   <link rel="icon" href="./icon-192.png?v=1.1.3" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png?v=1.1.3">
   <meta name="theme-color" content="#09090b">
-  <meta name="app-version" content="1.7.8">
+  <meta name="app-version" content="1.8.11">
   <script>
   (()=>{const u=new URL(location.href);if(!u.searchParams.has("mode")&&(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)){u.searchParams.set("mode","app");location.replace(u.href);}})();
   </script>
@@ -320,6 +320,108 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
 #profile-settings[hidden]{display:none!important;}
 #profile-settings{margin:.65rem 0;}
 #profile-modules{margin:.45rem 0 0;}
+#staff-center[hidden],#staff-owner[hidden],#staff-identity[hidden],#staff-filter-wrap[hidden],#staff-audit[hidden]{display:none!important;}
+.staff-record{border:1px solid var(--line);border-radius:.4rem;padding:.6rem;margin:.5rem 0;overflow-wrap:anywhere;}
+.staff-record p{white-space:pre-wrap;margin:.3rem 0;}
+.staff-form{display:grid;gap:.45rem;margin:.5rem 0;}
+.staff-form input,.staff-form select,.staff-form textarea{max-width:100%;font:inherit;}
+.staff-mark{font-size:.75rem;margin-left:.25rem;padding:.2rem .4rem;vertical-align:middle;white-space:nowrap;}
+.staff-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;margin:.5rem 0 .8rem;}
+.staff-tabs button{font:inherit;font-size:.85rem;padding:.5rem .3rem;min-height:40px;}
+.staff-tabs button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-text);}
+.staff-search,.staff-form label{display:grid;gap:.25rem;margin:.45rem 0;}
+.staff-search select,.staff-search input,.staff-form textarea,.staff-form select,.staff-form input:not([type="checkbox"]){width:100%;min-width:0;box-sizing:border-box;}
+.staff-form textarea{min-height:5rem;resize:vertical;}
+.staff-form [hidden],#staff-case-panel[hidden],#staff-overview[hidden],.staff-tabs [hidden]{display:none!important;}
+.staff-secondary{font-size:.8rem;margin-top:.4rem;}
+.staff-record .core-part{margin:.4rem 0;}
+.staff-feedback{font-size:.8rem;white-space:pre-wrap;}
+.staff-actions{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0;}
+.staff-launch{display:block;width:100%;margin:.4rem 0;text-align:left;padding:.65rem .8rem;}
+.staff-launch[hidden],#staff-picker[hidden],#staff-back[hidden]{display:none!important;}
+.staff-dialog{box-sizing:border-box;width:min(42rem,calc(100% - 2rem));max-width:calc(100% - 2rem);max-height:calc(100% - 2rem);max-height:calc(100dvh - 2rem);padding:0;border:1px solid var(--line);border-radius:.8rem;background:var(--panel);color:var(--text);overflow:hidden;}
+.staff-dialog[open]{display:flex;flex-direction:column;}
+.staff-dialog::backdrop{background:rgba(0,0,0,.62);}
+.staff-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.7rem 1rem;border-bottom:1px solid var(--line);flex:none;}
+.staff-dialog-head h2{margin:0;font-size:1.05rem;}
+.staff-dialog-head button{min-width:42px;min-height:42px;}
+.staff-dialog-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:.8rem 1rem;overflow-wrap:anywhere;}
+.staff-dialog-body .staff-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+.staff-dialog-body .staff-actions button{min-height:42px;}
+.staff-dialog-body .staff-form{background:var(--band);border-radius:.5rem;padding:.65rem;}
+body:has(.staff-dialog[open]){overflow:hidden;}
+@media(max-width:600px){.staff-dialog{width:calc(100% - .8rem);max-width:calc(100% - .8rem);max-height:calc(100% - .8rem);max-height:calc(100dvh - .8rem);border-radius:.65rem;}.staff-dialog-body{padding:.65rem;}.staff-dialog-head{padding:.5rem .65rem;}}
+#staff-editor[hidden],#staff-workspace[hidden]{display:none!important;}
+.staff-editor-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem;}
+.staff-editor-actions button{min-height:44px;flex:1;}
+.staff-editor-actions .staff-save{background:var(--accent);color:white;border-color:var(--accent);}
+.staff-editor-context{color:var(--muted);font-size:.85rem;white-space:pre-wrap;}
+.staff-record-actions{display:flex;gap:.4rem;flex-wrap:wrap;margin:.4rem 0 0;}
+.staff-record-actions button{font-size:.8rem;}
+.staff-record-filter{display:grid;gap:.3rem;margin:.5rem 0;}
+.staff-record-filter select{width:100%;max-width:100%;}
+.owner-list-row{display:flex;align-items:center;justify-content:space-between;gap:.55rem;border-bottom:1px solid var(--line);padding:.65rem 0;}
+.owner-list-row>div{min-width:0;flex:1;overflow-wrap:anywhere;}
+.owner-list-row strong,.owner-list-row small{display:block;}
+.owner-list-row small{color:var(--muted);}
+.owner-list-row button{min-height:40px;flex:none;}
+.owner-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin:.5rem 0;}
+.owner-controls button{min-height:42px;}
+.owner-controls button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-text);}
+.owner-checks[hidden]{display:none!important;}.owner-checks{display:grid;gap:.25rem;margin:.5rem 0;}
+.owner-checks label{display:flex;align-items:center;gap:.55rem;padding:.45rem 0;border-bottom:1px solid var(--line);}
+.owner-checks input{width:1.15rem;height:1.15rem;flex:none;}
+.owner-caption{color:var(--muted);font-size:.85rem;}
+.owner-verified{color:var(--good)!important;}
+.owner-danger{color:var(--bad);border-color:var(--bad);}
+#staff-owner-refresh[hidden]{display:none!important;}
+.staff-dialog button:not(.staff-save){-webkit-appearance:none;appearance:none;color:var(--text);border:1px solid var(--line);border-radius:.5rem;background:var(--control);}
+.staff-dialog button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-text);}
+.staff-dialog input,.staff-dialog textarea,.staff-dialog select{font-size:1rem;}
+.staff-feed-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin:.5rem 0;}
+.staff-feed-summary>div{border:1px solid var(--line);border-radius:.5rem;padding:.65rem;}
+.staff-feed-summary strong{display:block;font-size:1.15rem;}
+.staff-feed-filters{display:grid;gap:.35rem;margin:.7rem 0;}
+.staff-feed-filters label{display:grid;gap:.2rem;}
+.staff-feed-filters select,.staff-feed-filters input{width:100%;min-width:0;box-sizing:border-box;}
+.staff-feed-meta{color:var(--muted);font-size:.82rem;}
+.staff-player-result{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.45rem 0;border-bottom:1px solid var(--line);}
+.staff-player-result>div{min-width:0;overflow-wrap:anywhere;flex:1;}
+.staff-player-result small{display:block;color:var(--muted);}
+.staff-player-result button{min-height:40px;}
+#staff-center.staff-home{appearance:none;-webkit-appearance:none;display:flex;flex-direction:column;gap:.35rem;box-sizing:border-box;width:100%;margin:.5rem 0;padding:.8rem .9rem;text-align:left;background:var(--panel);color:var(--text);border:1px solid var(--accent);border-left:4px solid var(--accent);border-radius:.6rem;font:inherit;}
+#staff-center[hidden],main.focus-mode>#staff-center,main.focus-mode>#staff-owner{display:none!important;}
+.staff-home-top{display:flex;justify-content:space-between;align-items:center;width:100%;gap:.5rem;}
+#staff-center-summary{font-size:1.12rem;line-height:1.25;display:block;}
+.staff-home small{display:block;color:var(--muted);font-size:.8rem;line-height:1.3;font-weight:400;margin-top:.2rem;}
+.staff-home-arrow{font-size:1.7rem;line-height:1;color:var(--accent-text);}
+.staff-home-meta{font-size:.8rem;color:var(--accent-text);}
+.staff-home-meta:empty{display:none;}
+#staff-owner.staff-secondary-launch{appearance:none;-webkit-appearance:none;border:1px solid var(--line);border-radius:.55rem;background:var(--panel);color:var(--text);font:inherit;padding:.65rem .8rem;}
+#staff-center:focus-visible,#staff-owner:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;}
+#staff-inbox-launch{display:flex;align-items:center;justify-content:space-between;gap:.5rem;position:sticky;top:.35rem;z-index:5;appearance:none;-webkit-appearance:none;border:1px solid var(--line);border-radius:.55rem;background:var(--panel);color:var(--text);padding:.65rem .8rem;font:inherit;}
+#staff-inbox-launch[hidden],main.focus-mode>#staff-inbox-launch{display:none!important;}
+#staff-inbox-badge{min-width:1.55rem;padding:.15rem .4rem;border-radius:.4rem;background:var(--band);text-align:center;}
+#staff-inbox-launch[data-unread="true"] #staff-inbox-badge{background:var(--accent);color:white;}
+.staff-notice-new{border-left:3px solid var(--accent);}
+.staff-notice-actions{display:flex;gap:.4rem;flex-wrap:wrap;}
+.staff-notice-actions button{min-height:40px;}
+/* Technical presentation is owner-only; public report data and checks remain unchanged. */
+html:not([data-role="owner"]) .developer-only,html:not([data-role="owner"]) #module-journal{display:none!important;}
+html[data-role="owner"] .simple-system{display:none!important;}
+html[data-role="member"] #access-note{display:none;}
+html:not([data-role="owner"]) #system-core .system-dashboard{padding:.25rem 0;}
+html:not([data-role="owner"]) #system-core .update-panel{padding:.3rem 0;}
+.simple-system{font-size:.85rem;color:var(--muted);}
+#activity-launch[hidden],main.focus-mode>#activity-launch{display:none!important;}.activity-disclosure{color:var(--muted);font-size:.8rem;margin:.5rem 0;}
+.activity-person{border-bottom:1px solid var(--line);padding:.6rem 0;display:grid;gap:.2rem;}
+.activity-person small{display:block;color:var(--muted);font-size:.78rem;}
+.activity-person button{justify-self:start;min-height:36px;}
+.activity-recent{color:var(--good);}
+.activity-summary{font-size:.9rem;margin:.35rem 0 .7rem;}
+.activity-event{border-bottom:1px solid var(--line);padding:.45rem 0;overflow-wrap:anywhere;}
+.activity-event small{color:var(--muted);display:block;}
+#officer-preview-info[hidden],main.focus-mode>#officer-preview-info{display:none!important;}.officer-preview-info{font-size:.8rem;color:var(--muted);padding:.5rem .65rem;border:1px dashed var(--line);border-radius:.5rem;margin:.5rem 0;}
 </style>
 </head>
 <body>
@@ -333,27 +435,33 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
       <p id="account-status" role="status" aria-live="polite"></p>
       <form id="account-form" style="display:grid;gap:.55rem;max-width:28rem">
         <label>Ник <input id="account-nick" name="username" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_\\-]+"></label>
-        <label>Пароль <input id="account-password" name="password" type="password" autocomplete="current-password" required minlength="10" maxlength="72"></label>
+        <label>Пароль <input id="account-password" name="password" type="password" autocomplete="current-password" required minlength="10" maxlength="72"></label><label class="check"><input id="account-show-password" type="checkbox"> Показать пароль</label>
         <div class="journal-actions"><button id="account-login" type="submit">Войти</button><button id="account-register" type="submit">Создать аккаунт</button></div>
         <small>Без почты и SMS. Используйте отдельный пароль, не пароль War Thunder. Восстановление пароля пока недоступно.</small>
       </form>
       <details class="core-part member-section" id="profile-settings" hidden><summary>⚙️ Настройки профиля</summary>
-        <details class="core-part" id="profile-modules"><summary>Модули</summary><p id="module-count"></p><div id="module-list"></div><button type="button" id="module-reset">Включить все</button><p id="module-feedback" role="status"></p><small>Необязательные функции скрываются; проверки данных всегда выполняются. Настройки локальны.</small></details>
+        <details class="core-part" id="profile-modules"><summary id="profile-modules-title">Функции</summary><p id="module-count"></p><div id="module-list"></div><button type="button" id="module-reset">Включить все</button><p id="module-feedback" role="status"></p><small>Настройки отображения сохраняются на этом устройстве.</small></details>
       </details>
       <details class="core-part" id="role-preview-bar" hidden>
         <summary>🛠 Разработчик</summary>
         <div class="role-preview-controls"><label for="role-preview-select">Вид</label>
-        <select id="role-preview-select"><option value="owner">Владелец</option><option value="guest">Гость</option><option value="member">Пользователь</option></select>
+        <select id="role-preview-select"><option value="owner">Владелец</option><option value="guest">Гость</option><option value="member">Пользователь</option><option value="officer">Офицер</option></select>
         <button id="role-preview-exit" type="button" hidden>Вернуть свой вид</button></div>
         <small id="role-preview-note" role="status" hidden></small>
       </details>
+      <details class="core-part" id="staff-identity" hidden><summary>Подтверждение участника</summary><p id="staff-identity-state"></p><button id="staff-code" type="button">Получить код подтверждения</button><p id="staff-code-result" role="status"></p></details>
+      <p class="activity-disclosure"><small>Для работы приложения фиксируются время посещения и названия открытых разделов зарегистрированных пользователей. История посещений доступна владельцу за последние 30 дней. Пароли, тексты и действия вне приложения не записываются.</small></p>
       <button id="account-logout" type="button" hidden>Выйти</button>
     </details>
-    <details class="players-section" id="owner-panel" hidden><summary>👑 Управление пользователями</summary>
-      <p>Права назначаются сервером для конкретного аккаунта. Изменение не затрагивает звание War Thunder.</p>
-      <button id="owner-refresh" type="button">Обновить список</button>
-      <p id="owner-status" role="status" aria-live="polite"></p><div id="owner-users"></div>
-    </details>
+    
+    <p id="officer-preview-info" hidden class="officer-preview-info" role="status">Тестовый вид офицера · служебные данные условные, изменения не сохраняются на сервере.</p>
+    <button class="staff-launch staff-inbox-launch" id="staff-inbox-launch" hidden type="button" aria-haspopup="dialog"><span>🔔 Уведомления офицеров</span><strong id="staff-inbox-badge" aria-live="polite">0</strong></button>
+    <button class="staff-launch staff-home" id="staff-center" hidden type="button" aria-haspopup="dialog">
+      <span class="staff-home-top"><span><strong id="staff-center-summary">Офицерский центр</strong><small>Личные дела, отметки и работа офицеров</small></span><span class="staff-home-arrow" aria-hidden="true">›</span></span>
+      <span id="staff-home-notifications" class="staff-home-meta developer-only"></span>
+    </button>
+    <button class="staff-launch staff-secondary-launch" id="staff-owner" hidden type="button" aria-haspopup="dialog">👑 Управление пользователями</button>
+    <button id="activity-launch" hidden type="button" class="staff-launch staff-secondary-launch developer-only" aria-haspopup="dialog">📋 Активность приложения</button>
     <p id="report-meta" hidden></p>
     <a id="update-notice" href="#system-update" hidden></a>
 
@@ -366,6 +474,7 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
       <div id="filter-options" class="filter-options" hidden>
       <label>Звание <select id="rank-filter"><option value="">Все звания</option><option>Командир</option><option>Заместитель</option><option>Офицер</option><option>Сержант</option><option>Рядовой</option></select></label>
       <label>Активность <select id="activity-filter"></select></label>
+      <label id="staff-filter-wrap" hidden>Служебная отметка <select id="staff-filter"><option value="">Все</option><option value="note">Заметки</option><option value="warning">Предупреждения</option><option value="ban">Бан</option><option value="mute">Мут</option><option value="review">Рассмотрение</option><option value="leave">Отсутствие</option><option value="exemption">Освобождение</option><option value="career">Рекомендации</option><option value="tag">Отметки</option></select></label>
       <label class="check"><input id="new-only" type="checkbox"> Только новые участники</label>
       <button id="reset-filters" type="button">Сбросить</button>
       </div>
@@ -394,27 +503,27 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
     <details class="players-section" id="module-calendar"><summary>📅 Календарь активности</summary><label>Месяц <select id="calendar-month"></select></label><p id="calendar-source">Загрузка истории…</p><small>Бирюзовый — обычный замер; фиолетовый — только тест. Серый — нет данных, не отсутствие боёв. Прирост за интервал, не обязательно за сутки.</small><div id="calendar-content"></div></details>
     </details>
     <details class="players-section" id="app-help"><summary>ℹ️ Справка</summary>
-      <nav class="quick-nav" aria-label="Дополнительные ссылки"><a id="source" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md">📋 Состав на GitHub</a><a id="phone-view" href="?layout=compact">📱 Телефон</a><a id="pc-view" href="?">🖥️ ПК</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F.md">📘 Инструкция</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.md">📝 Обновления</a><a href="#itogi">📊 Итоги ↓</a><button type="button" id="install-app">📲 Установить</button></nav><p id="install-help" hidden role="status"></p>
-    <details class="legend"><summary>🧭 Обозначения и управление</summary><section class="legend-group"><h3>🔗 Управление</h3><ul><li>🔗 <b>Ник</b> — профиль на официальном сайте War Thunder.</li><li>↕️ <b>Заголовок столбца</b> — смена сортировки.</li><li>📱 <b>Телефон / ПК</b> — поиск, фильтры, краткий и подробный виды.</li><li>📊 <b>Итоги</b> — переход к средним.</li><li>👥 <b>Состав участников</b> — открывается при запуске.</li><li>▾ <b>Стрелка карточки</b> — раскрыть замеры в HTML.</li><li>🎖️ <b>Сортировка по званиям</b> — группировка в HTML.</li></ul></section><section class="legend-group"><h3>🚦 Статус участника</h3><ul><li>🆕 Новый ник в текущем месяце.</li><li>🟢 Планка СБ выполнена.</li><li>🔴 Планка СБ не выполнена.</li><li>❗ Предупреждение.</li><li>❗❗ На рассмотрении.</li></ul></section><section class="legend-group"><h3>📈 Статистика</h3><ul><li>🟠 <b>РБ</b> — реалистичные бои.</li><li>🔵 <b>СБ</b> — симуляторные бои.</li><li>📌 <b>Планка СБ</b> — среднее предыдущего периода.</li><li>🟢 Зелёное число — преимущество СБ.</li><li>🔴 Красное число — преимущество РБ.</li><li>⚪ Серый ноль — боёв нет; <b>—</b> нет данных.</li><li><b>Жирное число</b> — прирост счётчика.</li><li>🔹 Бирюзовые числа — средние по составу.</li></ul></section><section class="legend-group"><h3>🎖️ Звания</h3><ul><li>🟡 Командир · 🟣 Зам. ком. · 🔵 Офицер</li><li>🟢 Сержант · ⚪ Рядовой</li></ul></section></details>
+      <nav class="quick-nav" aria-label="Дополнительные ссылки"><a class="developer-only" id="source" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md">📋 Состав на GitHub</a><a id="phone-view" href="?layout=compact">📱 Телефон</a><a id="pc-view" href="?">🖥️ ПК</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F.md">📘 Инструкция</a><a class="developer-only" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.md">📝 Обновления</a><a href="#itogi">📊 Итоги ↓</a><button type="button" id="install-app">📲 Установить</button></nav><p id="install-help" hidden role="status"></p>
+    <details class="legend"><summary>🧭 Обозначения и управление</summary><section class="legend-group"><h3>🔗 Управление</h3><ul><li>🔗 <b>Ник</b> — профиль на официальном сайте War Thunder.</li><li>↕️ <b>Заголовок столбца</b> — смена сортировки.</li><li>📱 <b>Телефон / ПК</b> — поиск, фильтры, краткий и подробный виды.</li><li>📊 <b>Итоги</b> — переход к средним.</li><li>👥 <b>Состав участников</b> — нажмите на заголовок, чтобы открыть список.</li><li>▾ <b>Стрелка карточки</b> — раскрыть замеры в HTML.</li><li>🎖️ <b>Сортировка по званиям</b> — группировка в HTML.</li></ul></section><section class="legend-group"><h3>🚦 Статус участника</h3><ul><li>🆕 Новый ник в текущем месяце.</li><li>🟢 Планка СБ выполнена.</li><li>🔴 Планка СБ не выполнена.</li><li>❗ Предупреждение.</li><li>❗❗ На рассмотрении.</li></ul></section><section class="legend-group"><h3>📈 Статистика</h3><ul><li>🟠 <b>РБ</b> — реалистичные бои.</li><li>🔵 <b>СБ</b> — симуляторные бои.</li><li>📌 <b>Планка СБ</b> — среднее предыдущего периода.</li><li>🟢 Зелёное число — преимущество СБ.</li><li>🔴 Красное число — преимущество РБ.</li><li>⚪ Серый ноль — боёв нет; <b>—</b> нет данных.</li><li><b>Жирное число</b> — прирост счётчика.</li><li>🔹 Бирюзовые числа — средние по составу.</li></ul></section><section class="legend-group"><h3>🎖️ Звания</h3><ul><li>🟡 Командир · 🟣 Зам. ком. · 🔵 Офицер</li><li>🟢 Сержант · ⚪ Рядовой</li></ul></section></details>
     </details>
     <details class="players-section system-core" id="system-core"><summary id="system-summary">⚙️ О приложении</summary>
-<div class="system-dashboard" aria-label="Обзор состояния">
-  <p id="core-health" role="status">Проверяем состояние…</p>
-  <div class="system-metrics">
+<div class="system-dashboard" aria-label="Обзор состояния"><p class="simple-system" id="simple-system-version">Версия приложения: —</p>
+  <p id="core-health" class="developer-only" role="status">Проверяем состояние…</p>
+  <div class="system-metrics developer-only">
     <div><small>Версия приложения</small><strong id="system-version">—</strong></div>
     <div><small>Включённые модули</small><strong id="system-modules">—</strong></div>
     <div><small>Проверки данных</small><strong id="system-audit">—</strong></div>
     <div><small>Режим</small><strong id="system-mode">—</strong></div>
   </div>
-  <nav class="system-tabs" aria-label="Разделы системы">
+  <nav class="system-tabs developer-only" aria-label="Разделы системы">
   <button type="button" data-system-tab="overview" aria-controls="system-panel-overview" aria-pressed="true">Обзор</button><button type="button" data-system-tab="data" aria-controls="system-panel-data" aria-pressed="false">Данные</button><button type="button" data-system-tab="version" aria-controls="system-panel-version" aria-pressed="false">Версия</button>
   </nav>
-  <section id="system-panel-overview" data-system-panel="overview">
+  <section id="system-panel-overview" class="developer-only" data-system-panel="overview">
     <details class="core-part" open><summary>Состояние и подключение</summary><dl><dt>Источник данных</dt><dd id="core-source">—</dd><dt>Подключение</dt><dd id="core-connection">—</dd><dt>Отчёт получен</dt><dd id="core-loaded">—</dd><dt>Service worker</dt><dd id="core-worker">—</dd><dt>Локальная копия отчёта</dt><dd id="system-local">—</dd><dt>Строк / сравнения</dt><dd id="core-rows">—</dd></dl><button type="button" id="core-recheck">↻ Повторить проверку</button></details>
     <details class="core-part"><summary>Диагностика загрузки</summary><ul id="core-attempts"></ul><small>Проверяется доступность источников для этого устройства, а не состояние серверов GitHub в целом.</small></details>
     <details class="core-part" id="module-journal"><summary>Технический журнал</summary><p id="journal-count"></p><div class="journal-actions"><button type="button" id="journal-copy">Копировать</button><button type="button" id="journal-clear">Очистить</button></div><p id="journal-feedback" role="status"></p><textarea id="journal-fallback" readonly hidden></textarea><ul id="journal-list"></ul><small>Локальные события, без отправки на сервер.</small></details>
   </section>
-  <section id="system-panel-data" data-system-panel="data" hidden>
+  <section id="system-panel-data" class="developer-only" data-system-panel="data" hidden>
     <dl><dt>Последний замер</dt><dd id="system-data-snapshot">—</dd><dt>Строк отчёта</dt><dd id="system-data-rows">—</dd><dt>Источник</dt><dd id="system-data-source">—</dd></dl>
     <details class="core-part" open><summary>Целостность данных</summary><p id="core-audit-count"></p><ul id="core-checks"></ul></details>
   </section>
@@ -424,14 +533,17 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
         <div class="update-actions"><button type="button" id="update-check">↻ Проверить обновления</button><button type="button" id="update-apply" hidden>Обновить</button></div>
         <p id="update-status" role="status" aria-live="polite"></p><details id="update-description" hidden><summary>Что нового в доступной версии</summary><div id="update-changes"></div></details>
       </section></div>
-    <details class="core-part" open><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.7.8</dd><dt>Ядро</dt><dd id="passport-core">v2.1.0</dd><dt>Сборка</dt><dd id="passport-build">20261203-178</dd><dt>Дата выпуска</dt><dd id="passport-date">03.12.2026</dd><dt>Формат данных</dt><dd id="passport-format">Markdown / CSV</dd><dt>Отпечаток модулей</dt><dd id="passport-digest">—</dd><dt>Проверки сборки</dt><dd id="passport-build-checks">—</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
-    <details class="core-part"><summary>Описание установленной версии</summary><div id="installed-release"></div></details>
+    <details class="core-part developer-only" open><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.8.11</dd><dt>Ядро</dt><dd id="passport-core">v2.1.0</dd><dt>Сборка</dt><dd id="passport-build">20261203-1811-stable</dd><dt>Дата выпуска</dt><dd id="passport-date">03.12.2026</dd><dt>Формат данных</dt><dd id="passport-format">Markdown / CSV</dd><dt>Отпечаток модулей</dt><dd id="passport-digest">—</dd><dt>Проверки сборки</dt><dd id="passport-build-checks">—</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
+    <details class="core-part developer-only"><summary>Описание установленной версии</summary><div id="installed-release"></div></details>
   </section>
 </div>
     </details>
-    <footer class="system-info"><span><span id="release-mode">Система</span> <strong>v1.7.8</strong></span><span class="footer-build">Интерфейс: <span id="footer-release-date">03.12.2026</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a href="#system-core" id="system-open-link">Настройки и система</a></footer>
+    <footer class="system-info"><span class="developer-only"><span id="release-mode">Система</span> <strong>v1.8.11</strong></span><span class="footer-build developer-only">Интерфейс: <span id="footer-release-date">03.12.2026</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a class="developer-only" href="#system-core" id="system-open-link">Настройки и система</a></footer>
     <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
   </main>
+  <dialog id="activity-dialog" class="staff-dialog" aria-labelledby="activity-title"><div class="staff-dialog-head"><h2 id="activity-title">Активность приложения</h2><button id="activity-close" type="button" aria-label="Закрыть">✕</button></div><div class="staff-dialog-body"><div id="activity-content"></div><p id="activity-status" role="status"></p><button id="activity-refresh" type="button">Обновить</button></div></dialog>
+  <dialog id="staff-dialog" class="staff-dialog" aria-labelledby="staff-dialog-title"><div class="staff-dialog-head"><h2 id="staff-dialog-title">Офицерский центр</h2><button id="staff-dialog-close" type="button" aria-label="Закрыть окно">✕</button></div><div class="staff-dialog-body"><div id="staff-editor" hidden></div><div id="staff-workspace"><nav class="staff-tabs" aria-label="Офицерский центр"><button id="staff-feed" type="button" aria-pressed="false">Последние записи</button><button id="staff-cases" type="button" aria-pressed="true">Личные дела</button><button id="staff-active" type="button" aria-pressed="false">Действующие статусы</button><button id="staff-expiry" type="button" aria-pressed="false">Уведомления</button><button id="staff-audit" type="button" aria-pressed="false" hidden>Журнал</button></nav><div id="staff-case-panel"><button id="staff-back" type="button" hidden>← К списку участников</button><div id="staff-picker"><label class="staff-search">Найти участника <input id="staff-search" type="search" placeholder="Никнейм" autocomplete="off"></label><label class="staff-search">Участник <select id="staff-person"><option value="">Выберите участника</option></select></label><div id="staff-player-results"></div></div><div id="staff-dossier"><p>Выберите участника из списка или нажмите «Дело» рядом с его ником в таблице.</p></div></div><div id="staff-overview" hidden></div><p id="staff-status" role="status" aria-live="polite"></p><button id="staff-refresh" type="button" class="staff-secondary">Обновить данные</button></div></div></dialog>
+  <dialog id="staff-owner-dialog" class="staff-dialog" aria-labelledby="staff-owner-title"><div class="staff-dialog-head"><h2 id="staff-owner-title">Управление пользователями</h2><button id="staff-owner-close" type="button" aria-label="Закрыть окно">✕</button></div><div class="staff-dialog-body"><div id="staff-owner-body"></div><p id="staff-owner-status" role="status" aria-live="polite"></p><button id="staff-owner-refresh" type="button" class="staff-secondary">Обновить список</button></div></dialog>
   <script>
     "use strict";
     const repository = "aktair07021998-rgb/war-thunder-squadron-stats";
@@ -451,8 +563,8 @@ const AccountsCore=(()=>{
   function validSession(s){return !!(s&&typeof s.id==="string"&&/^[0-9a-f-]{36}$/i.test(s.id)&&nickPattern.test(s.nick)&&typeof s.access==="string"&&typeof s.refresh==="string"&&Number.isFinite(s.expires));}
   let session=read(sessionKey);if(!validSession(session))session=null;
   const previewKey=sessionKey+":role-preview";
-  function previewRole(){try{const p=sessionStorage.getItem(previewKey);return session&&["guest","member"].includes(p)?p:null;}catch{return null;}}
-  function setPreview(role){try{if(role===null)sessionStorage.removeItem(previewKey);else if(session&&["guest","member"].includes(role))sessionStorage.setItem(previewKey,role);else return false;return true;}catch{return false;}}
+  function previewRole(){try{const p=sessionStorage.getItem(previewKey);return session&&["guest","member","officer"].includes(p)?p:null;}catch{return null;}}
+  function setPreview(role){try{if(role===null)sessionStorage.removeItem(previewKey);else if(session&&["guest","member","officer"].includes(role))sessionStorage.setItem(previewKey,role);else return false;return true;}catch{return false;}}
   function scope(){const p=previewRole();return prefix+(session?session.id:"guest")+(p?":preview:"+p:"");}
   function switchPreview(role){if(!setPreview(role))return false;reloadClean();return true;}
   function preferences(){const x=read(scope());return x&&typeof x==="object"&&!Array.isArray(x)?x:{};}
@@ -469,10 +581,19 @@ const AccountsCore=(()=>{
   function getModules(){const p=preferences();if(p.modules&&typeof p.modules==="object")return JSON.stringify(p.modules);if(!session){try{return localStorage.getItem("3bepb-modules-v1");}catch{}}return null;}
   function setModules(modules){return mergePrefs({modules});}
   function ready(){return /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(config.url)&&/^sb_publishable_[A-Za-z0-9_-]+$/.test(config.key);}
+  function authError(status,code,signup=false){
+    if(status===429)return "Слишком много попыток. Попробуйте позже (429).";
+    if(signup&&["user_already_exists","email_exists"].includes(code))return "Этот ник уже зарегистрирован. Нажмите «Войти».";
+    if(code==="invalid_credentials")return "Сервер отклонил ник или пароль. Проверьте раскладку и пароль (invalid_credentials).";
+    if(code==="email_not_confirmed")return "Аккаунт не подтверждён сервером (email_not_confirmed).";
+    if(code==="user_banned")return "Аккаунт заблокирован сервером (user_banned).";
+    if(status>=500)return "Сервер аккаунтов временно недоступен ("+status+").";
+    return "Не удалось выполнить операцию ("+status+(code&&/^[a-z0-9_]{1,60}$/i.test(code)?": "+code:"")+").";
+  }
   async function request(path,body,access){
     if(!ready())throw Error("Сервер аккаунтов пока не подключён.");
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);let r;try{r=await fetch(config.url+"/auth/v1/"+path,{method:"POST",headers:{"Content-Type":"application/json","apikey":config.key,...(access?{Authorization:"Bearer "+access}:{})},body:JSON.stringify(body),cache:"no-store",signal:controller.signal});}finally{clearTimeout(timer);}
-    const data=await r.json().catch(()=>({}));if(!r.ok){const code=data.error_code||data.code;const duplicate=path==="signup"&&(code==="user_already_exists"||code==="email_exists"||/already registered|already exists/i.test(String(data.msg||data.message||"")));const e=Error(duplicate?"Этот никнейм уже зарегистрирован. Войдите в существующий аккаунт.":r.status===429?"Слишком много попыток. Попробуйте позже.":"Не удалось выполнить операцию. Проверьте ник, пароль или попробуйте позже.");e.status=r.status;throw e;}return data;
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);let r;try{r=await fetch(config.url+"/auth/v1/"+path,{method:"POST",headers:{"Content-Type":"application/json","apikey":config.key,...(access?{Authorization:"Bearer "+access}:{})},body:JSON.stringify(body),cache:"no-store",signal:controller.signal});}catch(e){throw Error(e.name==="AbortError"?"Сервер не ответил за 8 секунд. Проверьте соединение.":"Нет соединения с сервером аккаунтов. Проверьте сеть, VPN или блокировщик.");}finally{clearTimeout(timer);}
+    const data=await r.json().catch(()=>({}));if(!r.ok){const code=data.error_code||data.code;const duplicate=path==="signup"&&(code==="user_already_exists"||code==="email_exists"||/already registered|already exists/i.test(String(data.msg||data.message||"")));const e=Error(duplicate?"Этот никнейм уже зарегистрирован. Войдите в существующий аккаунт.":authError(r.status,code,path==="signup"));e.status=r.status;throw e;}return data;
   }
   function fromResponse(d,nick){const next={id:d.user?.id,nick,access:d.access_token,refresh:d.refresh_token,expires:Date.now()+Number(d.expires_in)*1000};if(!validSession(next)||d.user?.email?.toLowerCase()!==alias(nick))throw Error("Сервер не выдал сессию. Проверьте конфигурацию регистрации.");return next;}
   function store(s){if(!write(sessionKey,s))throw Error("Хранилище недоступно: вход не сохранён.");session=s;}
@@ -486,12 +607,16 @@ const AccountsCore=(()=>{
   function hasSession(){return !!session;}
   async function verifySession(){if(!session||!ready()||!navigator.onLine)return false;await refresh();const s=session;if(!s||s.expires<=Date.now())return false;const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),8000);try{const r=await fetch(config.url+"/auth/v1/user",{headers:{apikey:config.key,Authorization:"Bearer "+s.access},cache:"no-store",signal:controller.signal});if(!r.ok)return false;const u=await r.json();return session===s&&u.id===s.id&&u.email?.toLowerCase()===alias(s.nick);}catch{return false;}finally{clearTimeout(timer);}}
   async function rpc(name,args={}){
-    if(!["squadron_my_access","squadron_list_accounts","squadron_set_permissions"].includes(name))throw Error("Неизвестная операция.");
-    if(name!=="squadron_my_access"&&typeof AccessCore!=="undefined"&&!AccessCore.can("manage-accounts"))throw Error("Административные операции недоступны в этом режиме.");
+    const staff=["staff_my_access","staff_challenge","staff_owner_data","staff_confirm","staff_unlink","staff_set_grants","staff_roster_update","staff_list","staff_records","staff_add","staff_close","staff_expiry","staff_ack","staff_audit","staff_inbox","staff_inbox_read"];
+    const activity=["app_activity_ping","app_activity_report"];
+    if(!["squadron_my_access","squadron_list_accounts","squadron_set_permissions",...staff,...activity].includes(name))throw Error("Неизвестная операция.");
+    if(staff.includes(name)){if(previewRole()||typeof AccessCore==="undefined"||AccessCore.getRole()==="guest")throw Error("Служебные операции недоступны.");}
+    else if(activity.includes(name)){if(previewRole()||typeof AccessCore==="undefined"||AccessCore.getRole()==="guest"||(name==="app_activity_report"&&AccessCore.getRole()!=="owner"))throw Error("Операция недоступна.");}
+    else if(name!=="squadron_my_access"&&typeof AccessCore!=="undefined"&&!AccessCore.can("manage-accounts"))throw Error("Административные операции недоступны в этом режиме.");
     const s=session;if(!s||s.expires<=Date.now()||!ready()||!navigator.onLine)throw Error("Требуется действующая сессия.");
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
     try{const r=await fetch(config.url+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:config.key,Authorization:"Bearer "+s.access,"Content-Type":"application/json"},body:JSON.stringify(args),cache:"no-store",signal:controller.signal});
-      if(!r.ok||session!==s)throw Error(r.status===401||r.status===403?"Недостаточно полномочий.":"Серверная операция недоступна.");
+      if(!r.ok||session!==s){const e=Error(r.status===401||r.status===403?"Недостаточно полномочий.":"Серверная операция недоступна.");e.status=r.status;throw e;}
       return await r.json();
     }finally{clearTimeout(timer);}
   }
@@ -501,15 +626,16 @@ const AccountsCore=(()=>{
     form.hidden=!!session;out.hidden=!session;
     status.textContent=session?"Локальный профиль: "+session.nick:"Гостевой режим · настройки сохраняются на этом устройстве.";
     if(!ready()){login.disabled=true;register.disabled=true;status.textContent+=" Сервер аккаунтов ещё не подключён.";}
+    const show=document.getElementById("account-show-password");show?.addEventListener("change",()=>{password.type=show.checked?"text":"password";});
     let busy=false;
-    form.addEventListener("submit",async e=>{e.preventDefault();if(busy)return;busy=true;login.disabled=register.disabled=true;try{await authenticate(nick.value,password.value,e.submitter===register);}catch(err){status.textContent=err.message;}finally{password.value="";busy=false;login.disabled=register.disabled=!ready();}});
+    form.addEventListener("submit",async e=>{e.preventDefault();if(busy)return;busy=true;login.disabled=register.disabled=true;status.textContent="Проверяем данные…";try{await authenticate(nick.value,password.value,e.submitter===register);}catch(err){status.textContent=err.message;}finally{password.type="password";if(show)show.checked=false;password.value="";busy=false;login.disabled=register.disabled=!ready();}});
     out.addEventListener("click",async()=>{out.disabled=true;await logout();});
     // Session verification and refresh are coordinated by AccessCore.
     window.addEventListener("storage",e=>{if(e.key===sessionKey){const next=read(sessionKey);if((validSession(next)?next.id:null)!==(session?.id||null))reloadClean();else if(validSession(next))session=next;}});
     document.addEventListener("click",e=>{if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const a=e.target.closest?.("a[href]");if(!a||a.target&&a.target!=="_self")return;const u=new URL(a.href);if(u.origin===location.origin&&u.pathname===location.pathname&&u.search!==location.search)saveUrl(u);});
     saveUrl();
   }
-  return Object.freeze({normalizeNick,alias,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,rpc,previewRole,setPreview,switchPreview,init});
+  return Object.freeze({normalizeNick,alias,authError,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,rpc,previewRole,setPreview,switchPreview,init});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=AccountsCore;
     /* END ACCOUNT CORE */
@@ -572,31 +698,32 @@ const AccessCore=(()=>{
   function normalizeGrants(value){if(!Array.isArray(value)||value.some(p=>!Object.hasOwn(labels,p)))return null;return memberPermissions.filter(p=>value.includes(p));}
   function normalizeAccess(value){if(!value||!["member","owner"].includes(value.role))return {role:"guest",grants:[]};const grants=normalizeGrants(value.permissions);if(!grants)return {role:"guest",grants:[]};return {role:value.role,grants:value.role==="owner"?[...memberPermissions]:grants};}
   let real={role:"guest",grants:[]},state=real,checking=null;
-  function effective(actual,preview){if(actual.role!=="owner"||!["guest","member"].includes(preview))return actual;return {role:preview,grants:preview==="member"?[...memberPermissions]:[]};}
+  function effective(actual,preview){if(actual.role!=="owner"||!["guest","member","officer"].includes(preview))return actual;return {role:preview==="officer"?"member":preview,grants:preview==="guest"?[]:[...memberPermissions]};}
   function preview(){return real.role==="owner"?(AccountsCore.previewRole?.()||null):null;}
-  function selectPreview(role){if(real.role!=="owner"||!Object.hasOwn(policies,role))return false;return AccountsCore.switchPreview(role==="owner"?null:role);}
+  function selectPreview(role){if(real.role!=="owner"||(!Object.hasOwn(policies,role)&&role!=="officer"))return false;return AccountsCore.switchPreview(role==="owner"?null:role);}
   function syncState(){state=effective(real,preview());}
   function can(permission){if(!allows(state.role,permission))return false;if(state.role==="member"&&memberPermissions.includes(permission))return state.grants.includes(permission);return true;}
-  function apply(){const role=state.role,member=role!=="guest";document.documentElement.dataset.access=member?"member":"guest";
-    document.getElementById("account-summary").textContent=member?"👤 Мой профиль":"👤 Войти / Создать аккаунт";document.getElementById("system-summary").textContent=member?"⚙️ Настройки и система":"⚙️ О приложении";
-    document.getElementById("access-level").textContent=role==="owner"?"Владелец · уровень 2":member?"Пользователь · уровень 1":"Гость · уровень 0";
+  function apply(){const role=state.role,member=role!=="guest";document.documentElement.dataset.access=member?"member":"guest";document.documentElement.dataset.role=role;document.getElementById("activity-launch").hidden=role!=="owner";if(role!=="owner"){const d=document.getElementById("activity-dialog");if(d.open)d.close?.();document.getElementById("activity-content").replaceChildren();}
+    document.getElementById("account-summary").textContent=member?"👤 Мой профиль":"👤 Войти / Создать аккаунт";document.getElementById("system-summary").textContent=role==="owner"?"⚙️ Настройки и система":"↻ Обновление приложения";document.getElementById("profile-modules-title").textContent=role==="owner"?"Модули":"Мои функции";
+    document.getElementById("access-level").textContent=role==="owner"?"Владелец · разработчик":member?"Пользователь":"Гость";
     document.getElementById("access-note").textContent=role==="owner"?"Доступна панель управления пользователями.":member?"Функции определяются персональными полномочиями.":AccountsCore.hasSession()?"Сессия или права не подтверждены сервером. Пока доступны функции гостя.":"Войдите в аккаунт для расширенных функций.";
-    const p=preview(),bar=document.getElementById("role-preview-bar");
+    const p=preview();document.getElementById("officer-preview-info").hidden=p!=="officer";const bar=document.getElementById("role-preview-bar");
     bar.hidden=real.role!=="owner";
     if(bar.hidden)bar.open=false;
     if(p){bar.open=true;document.getElementById("account-summary").textContent+= " · тест";}
     document.getElementById("role-preview-select").value=p||"owner";
-    const note=document.getElementById("role-preview-note");note.hidden=!p;note.textContent=p?"Предпросмотр · права не изменены.":"";
+    const note=document.getElementById("role-preview-note");note.hidden=!p;note.textContent=p==="officer"?"Тестовый вид офицера · записи только демонстрационные.":p?"Предпросмотр · права не изменены.":"";
     document.getElementById("role-preview-exit").hidden=!p;
     const form=document.getElementById("account-form"),out=document.getElementById("account-logout");
+    if(p==="officer")document.getElementById("access-level").textContent="Офицер · тестовый вид";
     if(p){form.hidden=p!=="guest";out.hidden=true;for(const id of ["account-nick","account-password","account-login","account-register"])document.getElementById(id).disabled=true;
-      document.getElementById("account-status").textContent=p==="guest"?"Гостевой интерфейс · вход отключён в предпросмотре.":"Демонстрационный профиль пользователя · реальная сессия сохранена.";
+      document.getElementById("account-status").textContent=p==="guest"?"Гостевой интерфейс · вход отключён в предпросмотре.":p==="officer"?"Демонстрационный профиль офицера · реальная сессия сохранена.":"Демонстрационный профиль пользователя · реальная сессия сохранена.";
       document.getElementById("access-note").textContent=p==="guest"?"Войдите в аккаунт для расширенных функций.":"Функции стандартного зарегистрированного пользователя.";}
     const profileSettings=document.getElementById("profile-settings");
     profileSettings.hidden=!member||!can("module-settings");
     if(profileSettings.hidden){profileSettings.open=false;document.getElementById("profile-modules").open=false;document.getElementById("module-list").replaceChildren();}
-    document.getElementById("owner-panel").hidden=!can("manage-accounts");
-    if(!can("manage-accounts")){document.getElementById("owner-users").replaceChildren();document.getElementById("owner-status").textContent="";}
+    document.getElementById("staff-owner").hidden=!can("manage-accounts");
+    if(!can("manage-accounts")){const d=document.getElementById("staff-owner-dialog");if(d.open)d.close?.();document.getElementById("staff-owner-body").replaceChildren();document.getElementById("staff-owner-status").textContent="";}
   }
   async function check(){if(checking)return checking;checking=(async()=>{try{if(!await AccountsCore.verifySession())return normalizeAccess(null);return normalizeAccess(await AccountsCore.rpc("squadron_my_access"));}catch{return normalizeAccess(null);}})();try{return await checking;}finally{checking=null;}}
   async function init(){real=await check();
@@ -613,27 +740,214 @@ const AccessCore=(()=>{
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=AccessCore;
 
+// Ordinary account permissions are independent of verified staff permissions.
 const OwnerCore=(()=>{
- let loading=false;
- function message(text){document.getElementById("owner-status").textContent=text;}
- function element(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;}
- function render(users){const root=document.getElementById("owner-users");root.replaceChildren();
-  if(!Array.isArray(users))throw Error("Неверный ответ сервера.");
-  for(const u of users){if(typeof u.nickname!=="string"||typeof u.user_id!=="string"||!["owner","member"].includes(u.role))continue;
-    const grants=AccessCore.normalizeGrants(u.permissions);if(!grants)continue;
-    const card=element("details");card.className="core-part";card.append(element("summary",u.nickname+(u.role==="owner"?" · Владелец":" · Пользователь")));
-    if(u.role==="owner"){card.append(element("p","Полные права владельца. Изменение через панель запрещено."));root.append(card);continue;}
-    const field=element("fieldset");field.append(element("legend","Разрешённые функции"));const boxes=[];
-    for(const [id,title] of Object.entries(AccessCore.labels)){const label=element("label");label.className="module-row";const box=element("input");box.type="checkbox";box.checked=grants.includes(id);boxes.push([id,box]);label.append(box,element("span",title));field.append(label);}
-    const save=element("button","Сохранить полномочия");save.type="button";save.addEventListener("click",async()=>{if(!AccessCore.can("manage-accounts"))return;const selected=boxes.filter(([,box])=>box.checked).map(([id])=>id);save.disabled=true;field.disabled=true;
-      try{await AccountsCore.rpc("squadron_set_permissions",{p_user:u.user_id,p_permissions:selected});if(AccessCore.can("manage-accounts"))message("Полномочия сохранены: "+u.nickname+".");}
-      catch(e){if(AccessCore.can("manage-accounts"))message(e.message||"Не удалось сохранить.");}finally{save.disabled=false;field.disabled=false;}});
-    card.append(field,save);root.append(card);
-  }
+ function check(){if(!AccessCore.can("manage-accounts")||AccountsCore.previewRole())throw Error("Доступно только владельцу.");}
+ async function list(){check();const users=await AccountsCore.rpc("squadron_list_accounts");check();if(!Array.isArray(users))throw Error("Список аккаунтов недоступен.");return users.filter(u=>typeof u.user_id==="string"&&typeof u.nickname==="string"&&["member","owner"].includes(u.role)&&AccessCore.normalizeGrants(u.permissions)!==null);}
+ async function save(user,permissions){check();if(!AccessCore.normalizeGrants(permissions))throw Error("Неверные разрешения.");await AccountsCore.rpc("squadron_set_permissions",{p_user:user,p_permissions:permissions});check();}
+ return Object.freeze({init(){},list,save});
+})();
+
+// Officer Core: private data is never written to browser storage. Server is authoritative.
+const StaffCore=(()=>{
+ const $=id=>document.getElementById(id);
+ const ranks=["Рядовой","Сержант","Офицер","Заместитель командира","Командир"];
+ const grants={read:"Просмотр личных дел",note:"Заметки",comment:"Комментарии",discipline:"Предупреждения, баны, муты","revoke-own":"Снять своё наказание","revoke-any":"Снять любое наказание",review:"Рассмотрение",leave:"Отсутствие",exemption:"Освобождение",career:"Рекомендации","career-decide":"Кадровые решения",rank:"История званий",tag:"Служебные отметки",audit:"Общий журнал"};
+ const kinds={note:"Заметка",comment:"Комментарий",warning:"Предупреждение",ban:"Бан",mute:"Мут",review:"На рассмотрении",leave:"Отсутствие / отпуск",exemption:"Освобождение от активности",promote:"Повышение",demote:"Понижение",exclude:"Исключение",rank:"Изменение звания",tag:"Отметка"};
+ const required={note:"note",comment:"comment",warning:"discipline",ban:"discipline",mute:"discipline",review:"review",leave:"leave",exemption:"exemption",promote:"career",demote:"career",exclude:"career",tag:"tag"};
+ const marks={note:"📝",warning:"⚠",ban:"⛔",mute:"🔇",review:"📋",leave:"📅",exemption:"🛡",promote:"↑",demote:"↓",exclude:"×",tag:"•"};
+ const states={open:"Активно / открыто",scheduled:"Запланировано",expired:"Срок истёк",revoked:"Снято",approved:"Одобрено",rejected:"Отклонено",withdrawn:"Отозвано",closed:"Закрыто"};
+ let access={grants:[]},people=[],generation=0,selected=null,tab="cases",windowEpoch=0,ownerEpoch=0,returnFocus=null,ownerReturn=null,editorEpoch=0,editorOpen=false,editorBusy=false,editorDirty=false,editorReturn=null,ownerData=null,ownerPage="accounts",ownerFilter="all",ownerSearch="",ownerDirty=false,ownerBusy=false,ownerRevision=0,inboxUnreadOnly=true;
+ const demo=()=>AccountsCore.previewRole()==="officer"&&AccessCore.getRealRole?.()==="owner"&&AccessCore.getRole()==="member";
+ const permitted=()=>demo()||(AccessCore.getRole()!=="guest"&&!AccountsCore.previewRole());
+ const can=g=>permitted()&&access.grants.includes(g);
+ const demoGrants=["read","note","comment","discipline","revoke-own","review","leave","career","tag"];
+ const demoPeople=[{id:"demo-1",nick:"Тестовый игрок 01",rank:"Рядовой",active:true},{id:"demo-2",nick:"Тестовый игрок 02",rank:"Сержант",active:true},{id:"demo-3",nick:"Тестовый игрок 03",rank:"Офицер",active:true}];
+ const ago=n=>new Date(Date.now()-n*60000).toISOString();
+ let demoSeq=0;
+ const demoRows=[
+ {id:"demo-note",person_id:"demo-1",nick:demoPeople[0].nick,kind:"note",body:"Пример служебной заметки.",author:"Тестовый офицер",created_at:ago(30),starts_at:ago(30),status:"open",mine:false},
+ {id:"demo-warning",person_id:"demo-2",nick:demoPeople[1].nick,kind:"warning",body:"Пример предупреждения.",author:"Я (тест)",created_at:ago(20),starts_at:ago(20),status:"open",mine:true},
+ {id:"demo-leave",person_id:"demo-3",nick:demoPeople[2].nick,kind:"leave",body:"Пример отпуска на неделю.",author:"Тестовый офицер",created_at:ago(10),starts_at:ago(10),ends_at:new Date(Date.now()+7*86400000).toISOString(),status:"open",mine:false}];
+ const demoInbox=[{id:"demo-msg",action:"add:leave",kind:"leave",author:"Тестовый офицер",nick:demoPeople[2].nick,person_id:"demo-3",created_at:ago(10),read_at:null}];
+ const demoStatus=r=>r.status==="open"&&r.ends_at&&Date.parse(r.ends_at)<=Date.now()?"expired":r.status==="open"&&Date.parse(r.starts_at)>Date.now()?"scheduled":r.status;
+ const demoActive=r=>["open","scheduled"].includes(demoStatus(r))&&["warning","ban","mute","review","leave","exemption","promote","demote","exclude","tag"].includes(r.kind);
+ async function demoRpc(n,a){
+ const copy=x=>JSON.parse(JSON.stringify(x));
+ if(n==="my_access")return {owner:false,grants:[...demoGrants],link:{nick:"Тестовый офицер",rank:"Офицер",active:true}};
+ if(n==="list")return demoPeople.map(p=>({...p,marks:[...new Set(demoRows.filter(r=>r.person_id===p.id&&(demoActive(r)||r.kind==="note")).map(r=>r.kind))]}));
+ if(n==="records")return copy(demoRows.filter(r=>(!a.p_person||r.person_id===a.p_person)&&(!a.p_active||demoActive(r))).slice().reverse().map(r=>({...r,effective_status:demoStatus(r)})));
+ if(n==="audit"&&a.p_person)return [];
+ if(n==="expiry")return [];
+ if(n==="inbox")return {unread:demoInbox.filter(x=>!x.read_at).length,items:copy(demoInbox.filter(x=>!a.p_unread||!x.read_at))};
+ if(n==="inbox_read"){for(const x of demoInbox)if(a.p_ids.includes(x.id))x.read_at=new Date().toISOString();return {marked:1};}
+ if(n==="add"){const p=demoPeople.find(x=>x.id===a.p_person);if(!p||!demoGrants.includes(required[a.p_kind])||!a.p_body?.trim())throw Error("Действие недоступно.");const id="demo-new-"+(++demoSeq);demoRows.push({id,person_id:p.id,nick:p.nick,kind:a.p_kind,body:a.p_body,author:"Я (тест)",created_at:new Date().toISOString(),starts_at:a.p_starts||new Date().toISOString(),ends_at:a.p_ends,platform:a.p_platform,target_rank:a.p_target_rank,parent_id:a.p_parent,status:"open",mine:true});return {id};}
+ if(n==="close"){const r=demoRows.find(x=>x.id===a.p_record);if(!r||r.status!=="open"||!a.p_reason?.trim())throw Error("Действие недоступно.");const ok=(["warning","ban","mute"].includes(r.kind)&&r.mine&&a.p_status==="revoked")||(["promote","demote","exclude"].includes(r.kind)&&r.mine&&a.p_status==="withdrawn")||(["review","leave","tag"].includes(r.kind)&&a.p_status==="closed");if(!ok)throw Error("Недостаточно полномочий.");r.status=a.p_status;return {id:r.id};}
+ throw Error("Действие недоступно в тестовом виде.");
  }
- async function load(){if(loading||!AccessCore.can("manage-accounts"))return;loading=true;message("Загружаем пользователей…");try{const users=await AccountsCore.rpc("squadron_list_accounts");if(!AccessCore.can("manage-accounts"))return;render(users);message("Аккаунтов: "+users.length);}catch(e){if(AccessCore.can("manage-accounts"))message(e.message||"Список недоступен.");}finally{loading=false;}}
- function init(){const panel=document.getElementById("owner-panel");panel.addEventListener("toggle",()=>{if(panel.open)load();});document.getElementById("owner-refresh").addEventListener("click",load);}
- return Object.freeze({init});
+ const rpc=(n,a={})=>demo()?demoRpc(n,a):AccountsCore.rpc("staff_"+n,a);
+ const fmt=s=>s?new Date(s).toLocaleString("ru-RU"):"";
+ const el=(t,s)=>node(t,s);
+ function button(t,fn,feedback=null){const b=el("button",t);b.type="button";b.addEventListener("click",async()=>{b.disabled=true;if(feedback)feedback.textContent="";try{await fn();}catch(e){if(permitted()){if(feedback)feedback.textContent=e.message;else{$("staff-status").textContent=e.message;$("staff-owner-status").textContent=e.message;}}}finally{b.disabled=false;}});return b;}
+ function select(opts){const s=el("select");for(const [v,t] of opts){const o=el("option",t);o.value=v;s.append(o);}return s;}
+ function field(t,e){const l=el("label",t+" ");l.append(e);return l;}
+ function inp(type="text"){const i=el("input");i.type=type;return i;}
+ function detail(t){const d=el("details");d.className="core-part";d.append(el("summary",t));return d;}
+ function discardEditor(force=false){if(!editorOpen)return true;if(!force&&(editorBusy||(editorDirty&&!window.confirm("Закрыть форму без сохранения?"))))return false;editorEpoch++;editorOpen=false;editorBusy=false;editorDirty=false;$("staff-editor").replaceChildren();$("staff-editor").hidden=true;$("staff-workspace").hidden=false;$("staff-dialog-title").textContent="Офицерский центр";const target=editorReturn;editorReturn=null;if(!force&&target?.isConnected)target.focus?.({preventScroll:true});return true;}
+ function closeWindow(id,force=true){const d=$(id);if(id==="staff-dialog"&&!discardEditor(force))return;if(id==="staff-owner-dialog"&&!force&&!ownerLeave())return;if(d.open)d.close();}
+ function edit(title,person,trigger,content,submit,grant){
+ if(!can(grant)||!$("staff-dialog").open||!discardEditor())return;
+ const e=++editorEpoch,epoch=windowEpoch;editorOpen=true;editorBusy=false;editorDirty=false;editorReturn=trigger;
+ const root=$("staff-editor"),feedback=el("p");feedback.className="staff-feedback";feedback.setAttribute("role","status");
+ const form=el("div");form.className="staff-form";form.append(...content);form.addEventListener("input",()=>{editorDirty=true;});form.addEventListener("change",()=>{editorDirty=true;});
+ const actions=el("div");actions.className="staff-editor-actions";
+ const cancel=el("button","Отмена");cancel.type="button";cancel.addEventListener("click",()=>discardEditor());
+ const save=button("Сохранить",async()=>{if(editorBusy||!editorOpen||e!==editorEpoch||!stillOpen(epoch)||!can(grant))return;editorBusy=true;cancel.disabled=true;try{await submit();}catch(err){throw err;}finally{if(e===editorEpoch){editorBusy=false;cancel.disabled=false;}}if(e!==editorEpoch||!stillOpen(epoch))return;discardEditor(true);showStatus("Запись сохранена.");await refresh();if(stillOpen(epoch)){if(tab==="active")await active();else if(tab==="feed")await feed();else await dossier(selected||person.id);showStatus("Изменения сохранены.");}},feedback);save.className="staff-save";actions.append(cancel,save);root.replaceChildren(el("h3",title),el("p",person.nick),form,feedback,actions);$("staff-workspace").hidden=true;root.hidden=false;$("staff-dialog-title").textContent=title;
+ }
+
+ function resetCase(){selected=null;$("staff-person").value="";$("staff-search").value="";$("staff-player-results").replaceChildren();$("staff-picker").hidden=false;$("staff-back").hidden=true;$("staff-dossier").replaceChildren(el("p","Выберите участника из списка или нажмите «Дело» рядом с его ником в таблице."));}
+ function openWindow(id,trigger){const d=$(id);if(d.open)return true;if(typeof d.showModal!=="function"){showStatus("Браузер не поддерживает всплывающие окна. Обновите браузер.");return false;}if(id==="staff-dialog"){windowEpoch++;returnFocus=trigger||document.activeElement;}else{ownerEpoch++;ownerReturn=trigger||document.activeElement;}d.showModal();return true;}
+ function stillOpen(e){return $("staff-dialog").open&&e===windowEpoch&&can("read");}
+ function homeSummary(notifications=[],inbox=null){const n=notifications.length+(inbox?.unread||0);$("staff-center-summary").textContent="Офицерский центр";$("staff-home-notifications").textContent=notifications.length?"Новые уведомления: "+n:n?"Новые уведомления: "+n:"";$("staff-inbox-badge").textContent=n>99?"99+":String(n);$("staff-inbox-launch").setAttribute("data-unread",String(n>0));}
+ async function getInbox(unread=false){try{return await rpc("inbox",{p_unread:unread});}catch(e){if(e.status===401||e.status===403)throw e;return null;}}
+ function clear(){homeSummary();closeWindow("staff-dialog");closeWindow("staff-owner-dialog");windowEpoch++;ownerEpoch++;access={grants:[]};people=[];selected=null;for(const id of ["staff-center","staff-owner","staff-identity","staff-filter-wrap","staff-inbox-launch"])$(id).hidden=true;for(const id of ["staff-dossier","staff-overview","staff-owner-body","staff-person","staff-player-results"])$(id).replaceChildren();$("staff-code-result").textContent="";$("staff-filter").value="";document.dispatchEvent(new Event("staff-refresh-view"));}
+ function fillPeople(){const s=$("staff-person"),needle=$("staff-search").value.trim().toLocaleLowerCase("ru"),old=selected||s.value;const placeholder=el("option","Выберите участника");placeholder.value="";s.replaceChildren(placeholder);const visible=people.filter(p=>p.id===old||p.nick.toLocaleLowerCase("ru").includes(needle));for(const p of visible){const o=el("option",p.nick+" · "+p.rank+(p.active?"":" · архив"));o.value=p.id;s.append(o);}s.value=visible.some(p=>p.id===old)?old:"";const root=$("staff-player-results");root.replaceChildren();if(!needle)return;for(const p of visible.filter(x=>x.nick.toLocaleLowerCase("ru").includes(needle)).slice(0,20)){const row=el("div"),info=el("div");row.className="staff-player-result";info.append(el("strong",p.nick),el("small",p.rank+(p.active?"":" · Вне полка")));row.append(info,button("Дело",async()=>{if(!can("read"))return;s.value=p.id;await dossier(p.id);}));root.append(row);}if(!root.children.length)root.append(el("p","Никого не найдено."));}
+ function switchTab(next){if(!can("read")||!$("staff-dialog").open)return false;if(next==="audit"&&!can("audit"))next="cases";tab=next;if(typeof ActivityCore!=="undefined")ActivityCore.visit(({feed:"staff-feed",cases:"staff",active:"staff-status",expiry:"inbox",audit:"staff-audit"})[next]);$("staff-case-panel").hidden=next!=="cases";$("staff-overview").hidden=next==="cases";for(const k of ["feed","cases","active","expiry","audit"])$("staff-"+k).setAttribute("aria-pressed",String(k===next));return true;}
+ function actionName(x){if(x.startsWith("add:"))return "Добавлено: "+(kinds[x.slice(4)]||x.slice(4));if(x.startsWith("close:"))return "Решение: "+(states[x.slice(6)]||x.slice(6));return ({confirm:"Личность подтверждена",unlink:"Подтверждение отменено",grants:"Изменены права",roster:"Изменён состав"})[x]||x;}
+ function showStatus(text){$("staff-status").textContent=text;}
+ async function refresh(){const g=++generation;if(!permitted()){clear();return;}try{const a=await rpc("my_access");if(g!==generation||!permitted())return;const old=JSON.stringify(access),oldPeople=JSON.stringify(people);access=a;const show=can("read"),owner=a.owner&&AccessCore.getRole()==="owner";if(!owner&&AccessCore.getRole()==="member")$("access-level").textContent=demo()?"Офицер · тестовый вид":a.link?(a.link.active?a.link.rank:"Вне состава"):"Пользователь";$("staff-identity").hidden=owner||demo();$("staff-identity-state").textContent=a.link?"Подтверждён: "+a.link.nick+" · "+a.link.rank:"Не подтверждён. Получите код и назовите владельцу в Discord.";$("staff-code").hidden=!!a.link;$("staff-center").hidden=!show;if(!show)$("staff-inbox-launch").hidden=true;$("staff-owner").hidden=!owner;$("staff-filter-wrap").hidden=!show;$("staff-audit").hidden=!can("audit");
+ if(!owner){closeWindow("staff-owner-dialog");$("staff-owner-body").replaceChildren();}if(!show){closeWindow("staff-dialog");tab="cases";$("staff-case-panel").hidden=false;$("staff-overview").hidden=true;homeSummary();people=[];selected=null;$("staff-dossier").replaceChildren();$("staff-overview").replaceChildren();$("staff-filter").value="";}else{const ps=await rpc("list");if(g!==generation||!can("read"))return;people=ps;fillPeople();const notifications=await rpc("expiry"),inbox=await getInbox(true);if(g!==generation||!can("read"))return;homeSummary(notifications,inbox);$("staff-inbox-launch").hidden=false;if(old!==JSON.stringify(access)){discardEditor(true);$("staff-dossier").replaceChildren();$("staff-overview").replaceChildren();if($("staff-dialog").open&&selected&&tab==="cases")await dossier(selected);else if(tab==="audit"&&!can("audit"))switchTab("cases");else if($("staff-dialog").open&&tab==="feed")await feed();}}
+ if(old!==JSON.stringify(access)||oldPeople!==JSON.stringify(people))document.dispatchEvent(new Event("staff-refresh-view"));}catch{if(g===generation)clear();}}
+ function matches(nick){if(!can("read"))return true;const k=$("staff-filter").value;if(!k)return true;const p=people.find(p=>p.nick===nick);return !!p&&(k==="career"?p.marks.some(x=>["promote","demote","exclude"].includes(x)):p.marks.includes(k));}
+ function decorate(root,nick){if(!can("read")||!nick)return;let p=people.find(p=>p.nick===nick);if(!p&&demo()){p=demoPeople.find(x=>x.nick===nick);if(!p){p={id:"demo-roster-"+(++demoSeq),nick,rank:"Участник · тестовое дело",active:true,marks:[]};demoPeople.push(p);}people.push(p);}if(!p)return;const b=button("Дело "+p.marks.filter(x=>marks[x]).map(x=>marks[x]).join(""),async()=>{if(!can("read")||!openWindow("staff-dialog",b))return;switchTab("cases");$("staff-search").value="";fillPeople();$("staff-person").value=p.id;await dossier(p.id);});b.className="staff-mark";b.setAttribute("aria-label","Личное дело "+nick);root.append(b);}
+ function record(r,withControls=true){const epoch=windowEpoch,d=el("div");d.className="staff-record";d.append(el("strong",(kinds[r.kind]||r.kind)+" · "+(states[r.effective_status]||r.status)),el("p",r.nick+" · "+r.author+" · "+fmt(r.created_at)),el("p",r.body));if(r.platform)d.append(el("small",r.platform));if(r.target_rank)d.append(el("p","Звание: "+r.target_rank));if(r.ends_at)d.append(el("p","С "+fmt(r.starts_at)+" до "+fmt(r.ends_at)));if(!withControls)return d;
+ const actions=[];if(r.status==="open"){if(["warning","ban","mute"].includes(r.kind)&&(can("revoke-any")||(r.mine&&can("revoke-own"))))actions.push(["revoked","Снять"]);if(["promote","demote","exclude"].includes(r.kind)){if(can("career-decide"))actions.push(["approved","Одобрить"],["rejected","Отклонить"]);if(r.mine&&can("career"))actions.push(["withdrawn","Отозвать"]);}if(["review","leave","exemption","tag"].includes(r.kind)&&can(r.kind))actions.push(["closed","Закрыть"]);}
+ const controls=el("div");controls.className="staff-record-actions";
+ if(actions.length){const b=el("button","Изменить статус");b.type="button";b.addEventListener("click",()=>{const why=el("textarea"),choice=select(actions);why.maxLength=2000;why.placeholder="Причина решения";const person={id:r.person_id,nick:r.nick};const grant= ["warning","ban","mute"].includes(r.kind)?(can("revoke-any")?"revoke-any":"revoke-own"):["promote","demote","exclude"].includes(r.kind)?(can("career-decide")?"career-decide":"career"):r.kind;edit(kinds[r.kind]+": изменить статус",person,b,[field("Решение",choice),field("Причина",why)],async()=>{if(!why.value.trim())throw Error("Укажите причину.");await rpc("close",{p_record:r.id,p_status:choice.value,p_reason:why.value});},grant);});controls.append(b);}
+ if(can("comment")){const b=el("button","Комментировать");b.type="button";b.addEventListener("click",()=>{const t=el("textarea"),context=el("p",r.body);context.className="staff-editor-context";t.maxLength=2000;t.placeholder="Текст комментария";edit("Комментарий",{id:r.person_id,nick:r.nick},b,[context,field("Комментарий",t)],async()=>{if(!t.value.trim())throw Error("Введите комментарий.");await rpc("add",{p_person:r.person_id,p_kind:"comment",p_body:t.value,p_parent:r.id});},"comment");});controls.append(b);}
+ if(controls.children.length)d.append(controls);return d;}
+ function addForm(id){
+ const root=el("div");root.className="staff-actions";const person=people.find(p=>p.id===id);if(!person)return root;
+ const groups=[["Заметка",["note"]],["Наказание",["warning","ban","mute"]],["Отсутствие",["leave","exemption"]],["Решение / отметка",["review","promote","demote","exclude","tag"]]];
+ for(const [label,keys] of groups){const opts=keys.filter(k=>can(required[k])).map(k=>[k,kinds[k]]);if(!opts.length)continue;const b=el("button",label==="Заметка"?"+ Заметка":label);b.type="button";b.addEventListener("click",()=>{const k=select(opts),body=el("textarea"),start=inp("datetime-local"),end=inp("datetime-local"),platform=select(["Discord","War Thunder","Другое"].map(x=>[x,x])),rank=select(ranks.map(x=>[x,x]));body.maxLength=2000;body.placeholder=label==="Заметка"?"Текст заметки":"Причина / комментарий";const dates=el("div"),pf=field("Где применено",platform),rf=field("Новое звание",rank),duration=select([["permanent","Бессрочно"],["hour","1 час"],["1","1 день"],["3","3 дня"],["7","7 дней"],["14","14 дней"],["30","30 дней"],["custom","Указать даты"]]),custom=el("div");custom.append(field("Начало (пусто — сейчас)",start),field("Окончание",end));dates.append(field("Срок",duration),custom);
+ function show(){const timed=["warning","ban","mute","leave","exemption"].includes(k.value),absence=["leave","exemption"].includes(k.value);dates.hidden=!timed;pf.hidden=!["ban","mute"].includes(k.value);rf.hidden=!["promote","demote"].includes(k.value);custom.hidden=!timed||duration.value!=="custom";if(absence&&duration.value==="permanent"){duration.value="7";custom.hidden=true;}duration.options[0].disabled=absence;}
+ k.addEventListener("change",show);duration.addEventListener("change",show);show();const content=[];if(opts.length>1)content.push(field("Действие",k));content.push(field(label==="Заметка"?"Заметка":"Комментарий",body),dates,pf,rf);
+ edit(label==="Заметка"?"Новая заметка":label,person,b,content,async()=>{if(!can(required[k.value]))throw Error("Недостаточно полномочий.");if(!body.value.trim())throw Error("Введите текст записи.");let begins=null,ends=null;if(!dates.hidden){if(duration.value==="custom"){begins=start.value?new Date(start.value).toISOString():null;ends=end.value?new Date(end.value).toISOString():null;if(!ends)throw Error("Укажите окончание.");}else if(duration.value!=="permanent"){const now=Date.now();begins=new Date(now).toISOString();ends=new Date(now+(duration.value==="hour"?3600000:Number(duration.value)*86400000)).toISOString();}}if(ends&&Date.parse(ends)<= (begins?Date.parse(begins):Date.now()))throw Error("Окончание должно быть позже начала.");await rpc("add",{p_person:id,p_kind:k.value,p_body:body.value,p_starts:begins,p_ends:ends,p_platform:pf.hidden?null:platform.value,p_target_rank:rf.hidden?null:rank.value});},required[opts[0][0]]);});root.append(b);}
+ return root;
+ }
+ async function dossier(id){if(!can("read")||!$("staff-dialog").open)return;switchTab("cases");selected=id||null;if(id&&typeof ActivityCore!=="undefined")ActivityCore.visit("dossier");const root=$("staff-dossier");if(!id){resetCase();fillPeople();return;}$("staff-picker").hidden=true;$("staff-back").hidden=false;const g=generation,e=windowEpoch;root.replaceChildren(el("p","Загрузка личного дела…"));const r=await rpc("records",{p_person:id}),a=await rpc("audit",{p_person:id});if(g!==generation||!stillOpen(e)||selected!==id||tab!=="cases")return;const p=people.find(x=>x.id===id);root.replaceChildren(el("h3",p?.nick||"Личное дело"),el("small",p?.rank||""),addForm(id),el("h4","Записи · "+r.length));const list=el("div"),filter=select([["","Все записи"],["notes","Заметки и комментарии"],["discipline","Наказания"],["absence","Отсутствие"],["career","Кадровые решения"],["tags","Отметки и рассмотрения"]]);const categories={notes:["note","comment"],discipline:["warning","ban","mute"],absence:["leave","exemption"],career:["promote","demote","exclude","rank"],tags:["tag","review"]};function drawRecords(){list.replaceChildren();const visible=r.filter(x=>!filter.value||categories[filter.value]?.includes(x.kind));for(const row of visible)list.append(record(row));if(!visible.length)list.append(el("p","Записей пока нет."));}filter.addEventListener("change",drawRecords);if(r.length){const label=field("Показать",filter);label.className="staff-record-filter";root.append(label);}root.append(list);drawRecords();const history=detail("История действий");for(const x of a)history.append(el("p",fmt(x.created_at)+" · "+x.author+" · "+actionName(x.action)+(x.detail?.reason?" · "+x.detail.reason:"")));root.append(history);}
+ async function active(){if(!switchTab("active"))return;const g=generation,e=windowEpoch,r=await rpc("records",{p_active:true});if(g!==generation||!stillOpen(e)||tab!=="active")return;const root=$("staff-overview");root.replaceChildren(el("h3","Действующие и запланированные статусы"));renderFeedList(root,r,"Нет записей по выбранным условиям.",true);}
+ const feedCategories={notes:["note","comment"],discipline:["warning","ban","mute"],absence:["leave","exemption"],career:["promote","demote","exclude","rank"],review:["review","tag"]};
+ let feedFilter="",feedMine="all",feedSearch="",feedLimit=30;
+ function renderFeedList(root,rows,empty,activeOnly=false){
+ const filters=el("div"),search=inp("search"),scope=select([["all","Все офицеры"],["mine","Только мои записи"]]),category=select([["","Все записи"],["notes","Заметки и комментарии"],["discipline","Наказания"],["absence","Отсутствие"],["career","Кадровые решения"],["review","Рассмотрение и отметки"]]),list=el("div"),count=el("p");filters.className="staff-feed-filters";count.className="staff-feed-meta";search.placeholder="Ник игрока или автора";search.value=feedSearch;scope.value=feedMine;category.value=feedFilter;filters.append(field("Поиск",search),field("Автор",scope),field("Тип записи",category));
+ function draw(){if(!can("read")||!$("staff-dialog").open)return;list.replaceChildren();const q=feedSearch.trim().toLocaleLowerCase("ru");const shown=rows.filter(r=>(feedMine!=="mine"||r.mine)&&(!feedFilter||feedCategories[feedFilter]?.includes(r.kind))&&(!q||(r.nick+" "+r.author).toLocaleLowerCase("ru").includes(q)));count.textContent="Показано "+Math.min(feedLimit,shown.length)+" из "+shown.length+(activeOnly?"":" · последние 500 записей сервера");for(const r of shown.slice(0,feedLimit)){const d=record(r);d.append(button("Личное дело",async()=>{if(!can("read"))return;await dossier(r.person_id);}));list.append(d);}if(!shown.length)list.append(el("p",empty));if(shown.length>feedLimit)list.append(button("Показать ещё",async()=>{feedLimit+=30;draw();}));}
+ search.addEventListener("input",()=>{feedSearch=search.value;feedLimit=30;draw();});scope.addEventListener("change",()=>{feedMine=scope.value;feedLimit=30;draw();});category.addEventListener("change",()=>{feedFilter=category.value;feedLimit=30;draw();});root.append(filters,count,list);draw();
+ }
+ async function feed(){
+ if(!switchTab("feed"))return;const g=generation,e=windowEpoch,root=$("staff-overview");root.replaceChildren(el("p","Загружаем записи…"));
+ const r=await rpc("records",{});if(g!==generation||!stillOpen(e)||tab!=="feed")return;
+ root.replaceChildren(el("h3","Работа офицеров"));const summary=el("div");summary.className="staff-feed-summary";
+ const tiles=[["На рассмотрении",["review","promote","demote","exclude"]],["С наказаниями",["warning","ban","mute"]],["Отсутствие / освобождение",["leave","exemption"]],["С отметками",["tag"]]];
+ for(const [label,keys] of tiles){const n=people.filter(p=>p.active&&p.marks.some(k=>keys.includes(k))).length;const d=el("div");d.append(el("strong",String(n)),el("span",label));summary.append(d);}
+ root.append(summary,el("h4","Последние записи"));renderFeedList(root,r,"Пока нет записей по выбранным условиям.");
+ }
+ function noticeTitle(x){if(x.action==="confirm")return "Личность подтверждена";if(x.action==="grants")return "Ваши офицерские права изменены";if(x.action==="roster")return "Изменена запись состава";if(x.action.startsWith("add:"))return "Добавлено: "+(kinds[x.kind]||kinds[x.action.slice(4)]||"Запись");if(x.action.startsWith("close:"))return (kinds[x.kind]||"Запись")+" — "+(states[x.action.slice(6)]||"Статус изменён");return "Служебное изменение";}
+ async function expiry(){
+ if(!switchTab("expiry"))return;const g=generation,e=windowEpoch,root=$("staff-overview");root.replaceChildren(el("p","Загружаем уведомления…"));
+ const [r,inbox]=await Promise.all([rpc("expiry"),getInbox(inboxUnreadOnly)]);if(g!==generation||!stillOpen(e)||tab!=="expiry")return;homeSummary(r,inbox);
+ root.replaceChildren(el("h3","Уведомления"));const view=select([["new","Непрочитанные"],["all","Все последние"]]);view.value=inboxUnreadOnly?"new":"all";view.addEventListener("change",()=>{inboxUnreadOnly=view.value==="new";safe(expiry);});root.append(field("Показать",view));
+ if(!inbox)root.append(el("p","Общие уведомления пока недоступны. Истечение наказаний работает."));
+ const items=inbox?.items||[],ids=items.filter(x=>!x.read_at).map(x=>x.id);
+ if(ids.length)root.append(button("Отметить показанные прочитанными",async()=>{await rpc("inbox_read",{p_ids:ids});await refresh();if(stillOpen(e)&&tab==="expiry")await expiry();}));
+ for(const x of items){const d=el("div"),actions=el("div");d.className="staff-record"+(!x.read_at?" staff-notice-new":"");actions.className="staff-notice-actions";d.append(el("strong",noticeTitle(x)),el("p",(x.nick||"Ваш аккаунт")+" · "+fmt(x.created_at)),el("small","Автор: "+x.author));if(!x.read_at)actions.append(button("Прочитано",async()=>{await rpc("inbox_read",{p_ids:[x.id]});await refresh();if(stillOpen(e)&&tab==="expiry")await expiry();}));if(x.person_id)actions.append(button("Личное дело",async()=>{if(can("read"))await dossier(x.person_id);}));d.append(actions);root.append(d);}
+ if(r.length)root.append(el("h4","Истёкшие наказания"));
+ for(const x of r){const d=el("div");d.className="staff-record staff-notice-new";d.append(el("strong","Срок истёк: "+kinds[x.kind]),el("p",x.nick+" · "+fmt(x.ends_at)),button("Прочитано",async()=>{await rpc("ack",{p_record:x.id});await refresh();if(stillOpen(e)&&tab==="expiry")await expiry();}));root.append(d);}
+ if(!r.length&&!items.length&&inbox)root.append(el("p","Нет уведомлений по выбранному фильтру."));if(inbox)root.append(el("small",demo()?"Тестовые уведомления · только в этой вкладке.":"До 100 записей за раз. Непрочитанные сохраняются на сервере."));
+ }
+ async function audit(){if(!can("audit")||!switchTab("audit"))return;const g=generation,e=windowEpoch,r=await rpc("audit");if(g!==generation||!stillOpen(e)||!can("audit")||tab!=="audit")return;const root=$("staff-overview");root.replaceChildren(el("h3","Журнал офицеров"));for(const x of r)root.append(el("p",fmt(x.created_at)+" · "+x.author+" · "+actionName(x.action)+" · "+(x.nick||"")+(x.detail?.reason?" · "+x.detail.reason:"")));}
+ function ownerAllowed(){return access.owner&&AccessCore.getRole()==="owner"&&permitted()&&$("staff-owner-dialog").open;}
+ function ownerLeave(){return !ownerBusy&&(!ownerDirty||window.confirm("Закрыть без сохранения изменений?"));}
+ function ownerMessage(t){$("staff-owner-status").textContent=t;}
+ function ownerHeading(t){$("staff-owner-title").textContent=t;}
+ function ownerButton(t,fn){return button(t,fn,$("staff-owner-status"));}
+ function ownerScreen(title,children){if(!ownerAllowed())return;ownerHeading(title);$("staff-owner-body").replaceChildren(...children);$("staff-owner-refresh").hidden=true;}
+ function ownerBack(){if(!ownerLeave())return;ownerDirty=false;ownerRevision++;ownerRender();}
+ function ownerForm(title,context,content,submit,saveLabel="Сохранить"){
+ if(!ownerAllowed())return;const revision=++ownerRevision,epoch=ownerEpoch;ownerDirty=false;const form=el("div");form.className="staff-form";form.append(...content);form.addEventListener("input",()=>{ownerDirty=true;});form.addEventListener("change",()=>{ownerDirty=true;});const actions=el("div");actions.className="staff-editor-actions";
+ const back=ownerButton("Назад",async()=>ownerBack());const save=ownerButton(saveLabel,async()=>{if(!ownerAllowed()||revision!==ownerRevision||ownerBusy)return;ownerBusy=true;back.disabled=true;try{await submit();}finally{if(epoch===ownerEpoch){ownerBusy=false;back.disabled=false;}}if(!ownerAllowed()||epoch!==ownerEpoch||revision!==ownerRevision)return;ownerDirty=false;await owner("Изменения сохранены.");});save.className="staff-save";actions.append(back,save);ownerScreen(title,[el("p",context),form,actions]);
+ }
+ function ownerListRow(title,subtitle,label,onClick,verified=false){const row=el("div"),info=el("div"),small=el("small",subtitle);row.className="owner-list-row";if(verified)small.className="owner-verified";info.append(el("strong",title),small);row.append(info,ownerButton(label,onClick));return row;}
+ function accountInfo(u){const p=ownerData.personnel.find(x=>x.id===u.person_id);return {p,description:u.owner?"Владелец приложения":!p?"Не подтверждён":!p.active?"Вне состава · доступ закрыт":p.nick+" · "+p.rank+" · "+(u.grants.length?"Офицерский доступ":"Без офицерского доступа")};}
+ function accountPage(u){
+ if(!ownerAllowed())return;const {p,description}=accountInfo(u),actions=el("div");actions.className="owner-controls";const back=ownerButton("← К пользователям",async()=>ownerBack());const items=[back,el("h3",u.nick),el("p",description)];
+ if(u.owner){items.push(el("p","Полные права владельца. Изменить их здесь нельзя."));ownerScreen("Аккаунт",items);return;}
+ if(!p)actions.append(ownerButton("Подтвердить личность",async()=>confirmPage(u)));else actions.append(ownerButton("Офицерские права",async()=>staffRightsPage(u,p)),ownerButton("Отменить подтверждение",async()=>unlinkPage(u,p)));
+ actions.append(ownerButton("Обычные функции",async()=>ordinaryPage(u)));
+ items.push(actions,el("p","Обычные функции — статистика и возможности приложения. Офицерские права — доступ к закрытым личным делам и управлению полком."));ownerScreen("Аккаунт",items);
+ }
+ function confirmPage(u){
+ const options=[["","Выберите игрока"],...ownerData.personnel.filter(p=>p.active&&!ownerData.accounts.some(a=>a.person_id===p.id)).map(p=>[p.id,p.nick+" · "+p.rank])],person=select(options),code=inp();code.placeholder="12 символов из профиля";code.maxLength=12;code.autocomplete="off";const checked=inp("checkbox");const check=field("Лично узнал человека в Discord",checked);check.className="owner-checks";
+ ownerForm("Подтвердить личность","Аккаунт: "+u.nick,[el("p","Узнайте игрока в голосе Discord. Выберите его настоящий игровой ник и введите код, который он назвал."),field("Игровой ник",person),field("Код подтверждения",code),check],async()=>{if(!person.value||!checked.checked||!(/^[a-f0-9]{12}$/i.test(code.value.trim())))throw Error("Выберите игрока, введите 12 символов кода и отметьте личное подтверждение.");await rpc("confirm",{p_user:u.user_id,p_person:person.value,p_code:code.value});},"Подтвердить");
+ }
+ function rightsChecks(labels,selected){const root=el("div"),boxes=[];root.className="owner-checks";for(const [id,title] of Object.entries(labels)){const c=inp("checkbox");c.checked=selected.includes(id);boxes.push([id,c]);root.append(field(title,c));}return {root,boxes,values:()=>boxes.filter(x=>x[1].checked).map(x=>x[0])};}
+ function staffRightsPage(u,p){
+ const checks=rightsChecks(grants,u.grants),mode=select([["custom","Выбрать вручную"],["default","По званию"],["none","Закрыть офицерский доступ"]]);mode.value=u.custom_grants===null?"default":u.custom_grants?.length===0?"none":"custom";checks.root.hidden=mode.value!=="custom";mode.addEventListener("change",()=>{checks.root.hidden=mode.value!=="custom";});const tip=el("p","По званию — стандартные права. Вручную — только отмеченные функции. Закрыть доступ — сохраняет подтверждение личности, но убирает все офицерские права.");
+ ownerForm("Офицерские права",u.nick+" · "+p.rank,[field("Как назначить доступ",mode),tip,checks.root],async()=>{let value=mode.value==="default"?null:mode.value==="none"?[]:checks.values();if(value?.length&&!value.includes("read"))throw Error("Для служебных действий включите «Просмотр личных дел».");await rpc("set_grants",{p_user:u.user_id,p_grants:value});});
+ }
+ function ordinaryPage(u){const base=ownerData.ordinary.find(x=>x.user_id===u.user_id);if(!base){ownerMessage("Не удалось загрузить обычные права аккаунта.");return;}const checks=rightsChecks(AccessCore.labels,base.permissions);ownerForm("Обычные функции",u.nick,[el("p","Отметьте доступные функции приложения. Это не меняет офицерские права."),checks.root],async()=>OwnerCore.save(u.user_id,checks.values()));}
+ function unlinkPage(u,p){const why=el("textarea");why.placeholder="Причина";why.maxLength=2000;const confirm=inp("checkbox");ownerForm("Отменить подтверждение",u.nick+" · "+p.nick,[el("p","Аккаунт останется зарегистрированным, но потеряет привязку к игроку и все офицерские права. Для восстановления нужен новый код."),field("Причина",why),field("Я подтверждаю отмену",confirm)],async()=>{if(!why.value.trim()||!confirm.checked)throw Error("Укажите причину и подтвердите отмену.");await rpc("unlink",{p_user:u.user_id,p_reason:why.value});},"Отменить подтверждение");}
+ function rosterPage(p){const nick=inp(),rank=select(ranks.map(x=>[x,x])),active=select([["yes","В полку"],["no","Вне полка"]]),why=el("textarea");nick.value=p?.nick||"";rank.value=p?.rank||ranks[0];active.value=p?.active===false?"no":"yes";why.maxLength=2000;ownerForm(p?"Изменить участника":"Добавить участника",p?.nick||"Новая запись служебного состава",[field("Игровой ник",nick),field("Звание",rank),field("Состояние",active),field("Причина изменения",why),el("p","Изменение звания или состояния приостанавливает офицерские права до повторной настройки владельцем. Основная статистическая таблица не изменяется.")],async()=>{if(!nick.value.trim()||!why.value.trim())throw Error("Укажите ник и причину.");await rpc("roster_update",{p_person:p?.id||null,p_nick:nick.value.trim(),p_rank:rank.value,p_active:active.value==="yes",p_reason:why.value});await refresh();});}
+ function ownerRender(){
+ if(!ownerAllowed()||!ownerData)return;ownerRevision++;ownerDirty=false;ownerHeading("Управление пользователями");$("staff-owner-refresh").hidden=false;
+ const nav=el("div"),search=inp("search"),list=el("div"),counts=el("p");nav.className="owner-controls";counts.className="owner-caption";search.placeholder="Поиск по нику";search.value=ownerSearch;
+ for(const [id,title] of [["accounts","Аккаунты"],["roster","Состав полка"]]){const b=ownerButton(title,async()=>{ownerPage=id;ownerSearch="";ownerFilter="all";ownerRender();});b.setAttribute("aria-pressed",String(ownerPage===id));nav.append(b);}
+ const filter=select(ownerPage==="accounts"?[["all","Все аккаунты"],["pending","Без подтверждения"],["confirmed","Подтверждённые"],["staff","С офицерскими правами"]]:[["all","Весь состав"],["staff","Офицерский состав"],["archived","Вне полка"]]);filter.value=ownerFilter;
+ function draw(){if(!ownerAllowed()||!ownerData)return;list.replaceChildren();const q=ownerSearch.trim().toLocaleLowerCase("ru");let total=0;if(ownerPage==="accounts"){for(const u of ownerData.accounts){const {p,description}=accountInfo(u);if(q&&!(u.nick+" "+(p?.nick||"")).toLocaleLowerCase("ru").includes(q))continue;if(ownerFilter==="pending"&&(p||u.owner)||ownerFilter==="confirmed"&&!(p||u.owner)||ownerFilter==="staff"&&!u.grants.length)continue;total++;const row=ownerListRow(u.nick,description,u.owner?"Открыть":!p?"Подтвердить":"Управлять",async()=>!p&&!u.owner?confirmPage(u):accountPage(u),!!p||u.owner);if(!p&&!u.owner)row.append(ownerButton("Права",async()=>ordinaryPage(u)));list.append(row);}}
+ else{for(const p of ownerData.personnel){if(q&&!p.nick.toLocaleLowerCase("ru").includes(q))continue;if(ownerFilter==="staff"&&(!p.active||ranks.indexOf(p.rank)<2)||ownerFilter==="archived"&&p.active)continue;total++;list.append(ownerListRow(p.nick,p.rank+(p.active?"":" · Вне полка"),"Изменить",async()=>rosterPage(p)));}}counts.textContent="Найдено: "+total;if(!total)list.append(el("p","Ничего не найдено."));}
+ search.addEventListener("input",()=>{ownerSearch=search.value;draw();});filter.addEventListener("change",()=>{ownerFilter=filter.value;draw();});const root=$("staff-owner-body");const searchField=field("Поиск",search),filterField=field("Показать",filter);searchField.className="staff-search";filterField.className="staff-search";root.replaceChildren(nav,searchField,filterField,counts);if(ownerPage==="roster")root.append(ownerButton("+ Добавить участника",async()=>rosterPage(null)));root.append(list);draw();
+ }
+ async function owner(message=""){
+ if(!ownerAllowed()||ownerBusy)return;const e=ownerEpoch,revision=++ownerRevision;ownerMessage("Загрузка…");const [d,ordinary]=await Promise.all([rpc("owner_data"),OwnerCore.list()]);if(e!==ownerEpoch||revision!==ownerRevision||!ownerAllowed())return;ownerData={...d,ordinary};ownerRender();ownerMessage(message||"");
+ }
+ async function safe(fn){try{await fn();}catch(e){$("staff-status").textContent=e.message;$("staff-owner-status").textContent=e.message;}}
+ async function init(){await refresh();$("staff-code").addEventListener("click",()=>safe(async()=>{const r=await rpc("challenge");if(permitted())$("staff-code-result").textContent=r.code+" · до "+fmt(r.expires_at)+" · назовите только владельцу."; }));$("staff-owner").addEventListener("click",()=>{if(access.owner&&permitted()&&openWindow("staff-owner-dialog",$("staff-owner"))){ownerPage="accounts";ownerSearch="";ownerFilter="all";safe(owner);}});$("staff-owner-close").addEventListener("click",()=>closeWindow("staff-owner-dialog",false));$("staff-owner-dialog").addEventListener("cancel",e=>{if(!ownerLeave())e.preventDefault();});$("staff-owner-dialog").addEventListener("close",()=>{ownerEpoch++;ownerRevision++;ownerData=null;ownerBusy=false;ownerDirty=false;$("staff-owner-body").replaceChildren();$("staff-owner-status").textContent="";ownerReturn?.focus?.();ownerReturn=null;});$("staff-owner-refresh").addEventListener("click",()=>{if(ownerLeave())safe(owner);});$("staff-person").addEventListener("change",()=>safe(()=>dossier($("staff-person").value)));$("staff-search").addEventListener("input",fillPeople);$("staff-cases").addEventListener("click",()=>safe(()=>dossier(selected||$("staff-person").value)));$("staff-center").addEventListener("click",()=>{if(can("read")&&openWindow("staff-dialog",$("staff-center"))){resetCase();fillPeople();feedFilter="";feedMine="all";feedSearch="";feedLimit=30;safe(feed);}});$("staff-inbox-launch").addEventListener("click",()=>{if(can("read")&&openWindow("staff-dialog",$("staff-inbox-launch"))){inboxUnreadOnly=true;safe(expiry);}});$("staff-feed").addEventListener("click",()=>safe(feed));$("staff-dialog-close").addEventListener("click",()=>closeWindow("staff-dialog",false));$("staff-dialog").addEventListener("cancel",e=>{if(editorOpen){e.preventDefault();discardEditor();}});$("staff-dialog").addEventListener("close",()=>{discardEditor(true);windowEpoch++;resetCase();$("staff-overview").replaceChildren();feedSearch="";feedFilter="";feedMine="all";feedLimit=30;showStatus("");const target=returnFocus;returnFocus=null;if(target?.isConnected)target.focus?.({preventScroll:true});});$("staff-back").addEventListener("click",()=>{resetCase();fillPeople();});$("staff-refresh").addEventListener("click",()=>safe(async()=>{await refresh();if(can("read")){if(tab==="feed")await feed();else if(tab==="active")await active();else if(tab==="expiry")await expiry();else if(tab==="audit")await audit();else await dossier(selected||$("staff-person").value);}}));$("staff-active").addEventListener("click",()=>safe(active));$("staff-expiry").addEventListener("click",()=>safe(expiry));$("staff-audit").addEventListener("click",()=>safe(audit));window.addEventListener("offline",()=>{generation++;clear();});window.addEventListener("online",refresh);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});setInterval(()=>{if(!document.hidden)refresh();},30000);}
+ return Object.freeze({init,decorate,matches});
+})();
+// Minimal transparent app telemetry. No free text, search queries, URLs or player IDs.
+const ActivityCore=(()=>{
+ const $=id=>document.getElementById(id);
+ const labels={home:"Главная",profile:"Профиль",roster:"Состав полка",statistics:"Статистика",history:"История",staff:"Офицерский центр",inbox:"Уведомления",dossier:"Личное дело", "staff-feed":"Записи офицеров","staff-status":"Действующие статусы","staff-audit":"Офицерский журнал",help:"Справка",updates:"Обновление",owner:"Управление пользователями",system:"Настройки системы",activity:"Активность приложения"};
+ const sections={"account-panel":"profile","players-section":"roster","member-analytics":"statistics","member-history":"history","app-help":"help","system-core":"updates"};
+ let current="home",last=0,pending=null,busy=false,epoch=0,chosen=null,query="",report=null;
+ const allowed=()=>AccessCore.getRole()!=="guest"&&!AccountsCore.previewRole();
+ const owner=()=>allowed()&&AccessCore.getRole()==="owner";
+ const date=t=>t?new Date(t).toLocaleString("ru-RU"):"Нет данных";
+ async function send(){if(busy||!allowed()||document.hidden||!navigator.onLine)return;busy=true;const section=current;try{await AccountsCore.rpc("app_activity_ping",{p_section:section});last=Date.now();}catch{}finally{busy=false;}}
+ function visit(section){if(!Object.hasOwn(labels,section)||!allowed())return;current=section;if(pending)clearTimeout(pending);pending=setTimeout(()=>{pending=null;send();},2200);}
+ function button(text,fn){const b=node("button",text);b.type="button";b.addEventListener("click",fn);return b;}
+ function render(){if(!owner()||!$("activity-dialog").open||!report)return;const root=$("activity-content");root.replaceChildren();
+ if(chosen){const u=report.accounts.find(x=>x.id===chosen);root.append(button("← Все пользователи",()=>{chosen=null;load();}),node("h3",u?.nick||"Пользователь"),node("p","Последний вход: "+date(u?.last_login)),node("p","Последняя активность: "+date(u?.last_seen)),node("h4","Посещения разделов"));for(const e of report.events){const d=node("div");d.className="activity-event";d.append(node("strong",labels[e.section]||"Раздел"),node("small",date(e.seen_at)));root.append(d);}if(!report.events.length)root.append(node("p","Посещений пока нет."));root.append(node("small","Последние 100 посещений за 30 дней."));return;}
+ const summary=node("p","Открывали приложение за 3 мин: "+report.accounts.filter(x=>x.recent).length+" · Аккаунтов: "+report.accounts.length);summary.className="activity-summary";const search=node("input");search.type="search";search.placeholder="Найти по нику";search.value=query;const list=node("div");
+ function draw(){list.replaceChildren();for(const u of report.accounts.filter(x=>x.nick.toLowerCase().includes(query.toLowerCase()))){const d=node("div");d.className="activity-person";const status=node("small",u.recent?"Приложение открывалось за последние 3 минуты":"Последняя активность: "+date(u.last_seen));if(u.recent)status.className="activity-recent";d.append(node("strong",u.nick),status,node("small","Последний вход: "+date(u.last_login)),node("small","Последний раздел: "+(labels[u.section]||"Нет данных")),button("История",()=>{chosen=u.id;load();}));list.append(d);}if(!list.children.length)list.append(node("p","Никого не найдено."));}
+ search.addEventListener("input",()=>{query=search.value;draw();});root.append(summary,search,list);draw();
+ }
+ async function load(){if(!owner()||!$("activity-dialog").open)return;const e=++epoch,id=chosen;$("activity-status").textContent="Загрузка…";$("activity-content").replaceChildren();try{const r=await AccountsCore.rpc("app_activity_report",{p_user:id});if(e!==epoch||!owner()||!$("activity-dialog").open)return;report=r;render();$("activity-status").textContent="";}catch{if(e===epoch&&owner()&&$("activity-dialog").open)$("activity-status").textContent="Не удалось загрузить отчёт. Проверьте подключение и настройку базы.";}}
+ function close(){epoch++;report=null;chosen=null;query="";$("activity-content").replaceChildren();$("activity-status").textContent="";}
+ function init(){
+ for(const [id,section] of Object.entries(sections))$(id).addEventListener("toggle",()=>{if($(id).open)visit(id==="system-core"&&owner()?"system":section);});
+ $("staff-owner").addEventListener("click",()=>visit("owner"));
+ $("staff-center").addEventListener("click",()=>visit("staff"));
+ $("staff-inbox-launch").addEventListener("click",()=>visit("inbox"));
+ $("activity-launch").addEventListener("click",()=>{if(!owner())return;const d=$("activity-dialog");if(!d.open)d.showModal();visit("activity");load();});
+ $("activity-close").addEventListener("click",()=>$("activity-dialog").close());
+ $("activity-dialog").addEventListener("close",close);$("activity-refresh").addEventListener("click",load);
+ window.addEventListener("offline",()=>{if($("activity-dialog").open)$("activity-dialog").close();});
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden){send();if(owner()&&$("activity-dialog").open)load();}});
+ setInterval(()=>{if(!document.hidden&&Date.now()-last>=55000)send();},60000);
+ send();
+ }
+ return Object.freeze({init,visit});
 })();
 
 const DataCore=(()=>{
@@ -815,28 +1129,29 @@ const moduleDefinitions=Object.freeze([
     function parseModulePreferences(raw){try{const p=JSON.parse(raw||"{}");return Object.fromEntries(moduleDefinitions.filter(m=>!m.required).map(m=>[m.id,p?.[m.id]!==false]));}catch{return Object.fromEntries(moduleDefinitions.filter(m=>!m.required).map(m=>[m.id,true]));}}
     let modulePreferences;try{modulePreferences=parseModulePreferences(typeof AccountsCore!=="undefined"?AccountsCore.getModules():localStorage.getItem(moduleStorageKey));}catch{modulePreferences=parseModulePreferences("");}
     function moduleEnabled(id){const m=moduleDefinitions.find(m=>m.id===id);return !!m&&(typeof AccessCore==="undefined"||AccessCore.can(id))&&(m.required||modulePreferences[id]!==false&&(!m.parent||moduleEnabled(m.parent)));}
+    function visibleModules(){const owner=typeof AccessCore==="undefined"||AccessCore.getRole()==="owner";return moduleDefinitions.filter(m=>(owner||!m.required&&m.id!=="journal")&&(typeof AccessCore==="undefined"||AccessCore.can(m.id)));}
     function applyModules(){
       for(const m of moduleDefinitions){if(m.required)continue;document.documentElement.classList.toggle("module-off-"+m.id,!moduleEnabled(m.id));}
       const count=moduleDefinitions.filter(m=>moduleEnabled(m.id)).length;
-      document.getElementById("module-count").textContent=count+" из "+moduleDefinitions.length+" включено";
+      const visible=visibleModules();document.getElementById("module-count").textContent=visible.filter(m=>moduleEnabled(m.id)).length+" из "+visible.length+" включено";
       document.getElementById("passport-modules").textContent=count+" / "+moduleDefinitions.length;refreshSystemOverview();
     }
     function saveModules(){if(typeof AccessCore!=="undefined"&&!AccessCore.can("module-settings"))return;try{if(typeof AccountsCore!=="undefined"){if(!AccountsCore.setModules(modulePreferences))throw Error("storage");}else localStorage.setItem(moduleStorageKey,JSON.stringify(modulePreferences));document.getElementById("module-feedback").textContent="Настройки сохранены на этом устройстве.";}catch{document.getElementById("module-feedback").textContent="Настройки действуют в этой сессии: хранилище недоступно.";}applyModules();}
     function renderModuleManager(){
       const container=document.getElementById("module-list");container.replaceChildren();
       if(typeof AccessCore!=="undefined"&&!AccessCore.can("module-settings")){applyModules();return;}
-      for(const m of moduleDefinitions){if(typeof AccessCore!=="undefined"&&!AccessCore.can(m.id))continue;const label=node("label");label.className="module-row";const check=node("input");check.type="checkbox";check.checked=m.required||modulePreferences[m.id]!==false;check.disabled=!!m.required;check.addEventListener("change",()=>{if(typeof AccessCore!=="undefined"&&!AccessCore.can("module-settings"))return;modulePreferences[m.id]=check.checked;saveModules();});const caption=node("span",m.name);label.append(check,caption);if(m.required)label.append(node("small","Обязательный"));else if(m.parent)label.append(node("small","Зависит от общей статистики"));container.append(label);}
+      for(const m of visibleModules()){const label=node("label");label.className="module-row";const check=node("input");check.type="checkbox";check.checked=m.required||modulePreferences[m.id]!==false;check.disabled=!!m.required;check.addEventListener("change",()=>{if(typeof AccessCore!=="undefined"&&!AccessCore.can("module-settings"))return;modulePreferences[m.id]=check.checked;saveModules();});const caption=node("span",m.name);label.append(check,caption);if(m.required)label.append(node("small","Обязательный"));else if(m.parent)label.append(node("small","Зависит от общей статистики"));container.append(label);}
       applyModules();
     }
     function initModules(){renderModuleManager();document.getElementById("module-reset").addEventListener("click",()=>{if(typeof AccessCore!=="undefined"&&!AccessCore.can("module-settings"))return;modulePreferences=parseModulePreferences("");saveModules();renderModuleManager();});}
     
-return Object.freeze({initModules,moduleEnabled,parseModulePreferences,moduleDefinitions,refreshAccess:renderModuleManager});
+return Object.freeze({initModules,moduleEnabled,parseModulePreferences,moduleDefinitions,visibleModules,refreshAccess:renderModuleManager});
 })();
 const {initModules,moduleEnabled,parseModulePreferences,moduleDefinitions}=ModuleCore;
 
 const ReleaseCore=(()=>{
 
-const INSTALLED_RELEASE=Object.freeze({"version":"1.7.8","core":"2.1.0","date":"2026-12-03","build":"20261203-178","dataFormat":"Markdown / CSV","changes":["Режим разработчика: предпросмотр гостя и пользователя без смены аккаунта.","Переключатель ролей и настройки модулей перенесены в профиль.","Состав участников свёрнут при каждом открытии для всех ролей."],"details":[{"title":"Account System 0.1","body":"Регистрация и вход по нику и паролю через Supabase; повторная регистрация с тем же ником, включая другой регистр букв, отклоняется. Настройки сохраняются на устройстве. Восстановление пароля и облачная синхронизация пока отсутствуют."},{"title":"Access Control 1.1","body":"Гость, пользователь и владелец. Сервер проверяет сессию и индивидуальные полномочия. Публичные файлы GitHub остаются общедоступными."},{"title":"Compact Interface 1.0","body":"Состав свёрнут по умолчанию для всех ролей. Аналитика и история объединены в сворачиваемые разделы; справка и система вынесены отдельно."},{"title":"Owner Control 1.0","body":"Владелец назначен сервером по UUID. Панель управления аккаунтами выдаёт и отзывает индивидуальные разрешения через защищённые RPC. Серверные запреты проверены; владелец подтвердил работу панели в тестовой версии."},{"title":"Role Preview 1.0","body":"Только серверно подтверждённый владелец видит переключатель ролей. Предпросмотр меняет эффективные разрешения и интерфейс, не реальные права; вход и выход в предпросмотре заблокированы. Настройки отделены от настоящего профиля. Режим хранится в текущей вкладке."},{"title":"Profile Settings 1.0","body":"Модули в сворачиваемых настройках профиля доступны пользователю с разрешением module-settings и владельцу. Гостю и пользователю без разрешения раздел скрыт; личные настройки и обязательные модули сохранены."},{"title":"Developer Profile 1.0","body":"Переключатель ролей находится в Мой профиль → Разработчик, свёрнут по умолчанию. В предпросмотре раздел раскрыт внутри профиля, заголовок профиля отмечен «тест»; настоящие полномочия не изменяются."},{"title":"Collapsed Roster 1.0","body":"При загрузке состав всегда закрыт независимо от роли и прежнего состояния. Режим «Только таблица» не восстанавливается автоматически. Поиск, фильтры, переход к итогам и явное включение режима раскрывают состав."}],"moduleDigest":"7c190988ee468bfbf83a111a22226a2486baac8018155d47636141ad0c3e0c8d","buildChecks":["Метаданные версии","Синхронизация модулей","Синтаксис JS","HTML и ID","PWA и иконки"]});
+const INSTALLED_RELEASE=Object.freeze({"version":"1.8.11","core":"2.1.0","date":"2026-12-03","build":"20261203-1811-stable","dataFormat":"Markdown / CSV","changes":["Офицерский центр: личные дела, заметки, наказания, отпуска, кадровые рекомендации и служебные отметки.","Подтверждение личности владельцем, отдельные обычные и офицерские права.","Компактные всплывающие окна, общая лента и персональные уведомления.","Упрощённый интерфейс пользователей, полный технический центр владельца и отчёт активности.","Предпросмотр гостя, пользователя и офицера; улучшенная диагностика входа."],"details":[{"title":"Account System 0.1","body":"Регистрация и вход по нику и паролю через Supabase; повторная регистрация с тем же ником, включая другой регистр букв, отклоняется. Настройки сохраняются на устройстве. Восстановление пароля и облачная синхронизация пока отсутствуют."},{"title":"Access Control 1.1","body":"Гость, пользователь и владелец. Сервер проверяет сессию и индивидуальные полномочия. Публичные файлы GitHub остаются общедоступными."},{"title":"Compact Interface 1.0","body":"Состав свёрнут по умолчанию для всех ролей. Аналитика и история объединены в сворачиваемые разделы; справка и система вынесены отдельно."},{"title":"Owner Control 1.0","body":"Владелец назначен сервером по UUID. Панель управления аккаунтами выдаёт и отзывает индивидуальные разрешения через защищённые RPC. Серверные запреты проверены; владелец подтвердил работу панели в тестовой версии."},{"title":"Role Preview 1.0","body":"Только серверно подтверждённый владелец видит переключатель ролей. Предпросмотр меняет эффективные разрешения и интерфейс, не реальные права; вход и выход в предпросмотре заблокированы. Настройки отделены от настоящего профиля. Режим хранится в текущей вкладке."},{"title":"Profile Settings 1.0","body":"Модули в сворачиваемых настройках профиля доступны пользователю с разрешением module-settings и владельцу. Гостю и пользователю без разрешения раздел скрыт; личные настройки и обязательные модули сохранены."},{"title":"Developer Profile 1.0","body":"Переключатель ролей находится в Мой профиль → Разработчик, свёрнут по умолчанию. В предпросмотре раздел раскрыт внутри профиля, заголовок профиля отмечен «тест»; настоящие полномочия не изменяются."},{"title":"Collapsed Roster 1.0","body":"При загрузке состав всегда закрыт независимо от роли и прежнего состояния. Режим «Только таблица» не восстанавливается автоматически. Поиск, фильтры, переход к итогам и явное включение режима раскрывают состав."},{"title":"Squadron Management Core 1.0","body":"Служебные данные защищены сервером (миграция 002). Подтверждение личности владельцем, доверенный состав, индивидуальные права. Баны и муты учитываются в приложении, а не применяются в игре или Discord."},{"title":"Officer Interface 1.1","body":"Упрощённое управление личными делами. Серверные полномочия и миграция 002 не меняются."},{"title":"Account Diagnostics 1.0","body":"Понятные ошибки авторизации без вывода секретов. Проверка двух отдельных сессий. Серверные роли и данные не изменены."},{"title":"Officer Dialogs 1.0","body":"Нативные модальные окна: основной интерфейс остаётся компактным, личные дела открываются напрямую, закрытие возвращает к таблице. Серверные права и база не меняются."},{"title":"Officer Workspace 1.0","body":"Отдельный экран редактирования внутри окна, явная отмена/сохранение и возврат к личному делу; фильтры записей. Серверные права и SQL без изменений."},{"title":"Owner Workspace 1.0","body":"Единое управление аккаунтами. Отдельные экраны подтверждения личности, прав и служебного состава. Серверные разрешения не меняются, новая миграция не требуется."},{"title":"Officer Daily Workspace 1.0","body":"Лента последних 500 записей доступна аккаунтам с серверным правом просмотра. Журнал административных действий сохраняет отдельное разрешение. Сводка строится из действующих отметок, без новых серверных функций."},{"title":"Officer Home 1.0","body":"Профиль всегда первый; офицерский центр — приоритетный служебный раздел под профилем. Скрыт без полномочий, без изменений SQL. Персональный порядок блоков — отдельное будущее обновление."},{"title":"Officer Inbox 1.0","body":"Новые уведомления о служебных действиях после миграции 003. Индивидуальные изменения прав видны только получателю при наличии служебного доступа. Уведомления внутри приложения, без фоновых push. Требуется применение SQL 003 в рабочей базе."},{"title":"Role Interface 1.0","body":"Техническая информация скрывается по эффективной роли, включая предпросмотр. Служебные разрешения, автоматические проверки и публичные данные не меняются. Обновления доступны каждому."},{"title":"App Activity 1.0","body":"Последний вход берётся из Supabase Auth; посещения разделов сообщаются клиентом, не являются доказательством действий. Активность приблизительная, только зарегистрированные аккаунты, 30 дней, без фонового слежения. Отчёт защищён серверной проверкой владельца. Требуется применение SQL 004 в рабочей базе."},{"title":"Officer Preview 1.0","body":"Доступен только подтверждённому владельцу. Эффективная роль пользователя и обычные офицерские разрешения; демонстрационные данные в памяти, служебные RPC и аналитика посещений заблокированы. Публичный состав остаётся настоящим, действия над ним в тестовом виде условные."}],"moduleDigest":"f110a0392066fff4cb05da4cbf448a26106479b28c3681919695501d83fd71a3","buildChecks":["Метаданные версии","Синхронизация модулей","Синтаксис JS","HTML и ID","PWA и иконки"]});
     function renderReleaseDescription(container,info){container.replaceChildren();container.append(node("strong","v"+info.version+(info.date?" · "+info.date:"")));const details=Array.isArray(info.details)?info.details:[];if(details.length){for(const item of details){if(typeof item?.title!=="string"||typeof item?.body!=="string")continue;const div=node("div");div.className="release-entry";div.append(node("strong",item.title),node("p",item.body));container.append(div);}}else if(Array.isArray(info.changes)){const ul=node("ul");for(const item of info.changes)if(typeof item==="string")ul.append(node("li",item));container.append(ul);}}
     
 return Object.freeze({INSTALLED_RELEASE,renderReleaseDescription});
@@ -849,7 +1164,8 @@ const JournalCore=(()=>{
   function persist(){try{localStorage.setItem(key,JSON.stringify(events));}catch{}}
   function drawJournal(){const list=document.getElementById("journal-list");if(!list)return;list.replaceChildren();for(const e of [...events].reverse()){const li=node("li");li.dataset.state=e.level;li.append(node("small",new Date(e.time).toLocaleString("ru-RU")),node("span",e.message));list.append(li);}if(!events.length)list.append(node("li","Журнал пуст."));document.getElementById("journal-count").textContent=events.length+" / 100 записей";}
   function logEvent(level,message){events.push({time:new Date().toISOString(),level,message:String(message).slice(0,250)});events=events.slice(-100);persist();drawJournal();}
-  function initJournal(){document.getElementById("journal-clear").addEventListener("click",()=>{events=[];persist();drawJournal();});document.getElementById("journal-copy").addEventListener("click",async()=>{const text=events.map(e=>e.time+" ["+e.level+"] "+e.message).join("\n");const feedback=document.getElementById("journal-feedback");try{await navigator.clipboard.writeText(text);feedback.textContent="Журнал скопирован.";}catch{const field=document.getElementById("journal-fallback");field.hidden=false;field.value=text;field.select();feedback.textContent="Скопируйте выделенный текст.";}});window.addEventListener("online",()=>logEvent("info","Сетевое подключение восстановлено"));window.addEventListener("offline",()=>logEvent("warning","Сетевое подключение потеряно"));window.addEventListener("error",()=>logEvent("error","Ошибка выполнения интерфейса"));window.addEventListener("unhandledrejection",()=>logEvent("error","Необработанная ошибка операции"));logEvent("info","Запуск v"+INSTALLED_RELEASE.version);}
+  function canView(){return typeof AccessCore==="undefined"||AccessCore.getRole()==="owner";}
+  function initJournal(){document.getElementById("journal-clear").addEventListener("click",()=>{if(!canView())return;events=[];persist();drawJournal();});document.getElementById("journal-copy").addEventListener("click",async()=>{if(!canView())return;const text=events.map(e=>e.time+" ["+e.level+"] "+e.message).join("\n");const feedback=document.getElementById("journal-feedback");try{await navigator.clipboard.writeText(text);feedback.textContent="Журнал скопирован.";}catch{const field=document.getElementById("journal-fallback");field.hidden=false;field.value=text;field.select();feedback.textContent="Скопируйте выделенный текст.";}});window.addEventListener("online",()=>logEvent("info","Сетевое подключение восстановлено"));window.addEventListener("offline",()=>logEvent("warning","Сетевое подключение потеряно"));window.addEventListener("error",()=>logEvent("error","Ошибка выполнения интерфейса"));window.addEventListener("unhandledrejection",()=>logEvent("error","Необработанная ошибка операции"));logEvent("info","Запуск v"+INSTALLED_RELEASE.version);}
   return Object.freeze({initJournal,logEvent});
 })();const {initJournal,logEvent}=JournalCore;
 
@@ -918,7 +1234,7 @@ function systemField(id,text){document.getElementById(id).textContent=text;}
     }
 function refreshSystemOverview(){
   const audit=systemState.audit;
-  systemField("system-version","v"+INSTALLED_RELEASE.version);
+  systemField("system-version","v"+INSTALLED_RELEASE.version);systemField("simple-system-version","Версия приложения: v"+INSTALLED_RELEASE.version);
   systemField("system-mode",appMode?"Приложение":"Сайт");
   systemField("system-modules",moduleDefinitions.filter(m=>moduleEnabled(m.id)).length+" / "+moduleDefinitions.length);
   const checks=audit?.checks?.filter(c=>c.state!=="info")||[];
@@ -933,6 +1249,7 @@ function refreshSystemOverview(){
 function selectSystemTab(id){
   const valid=["overview","data","version"];
   if(!valid.includes(id))id="overview";
+  if(typeof AccessCore!=="undefined"&&AccessCore.getRole()!=="owner")id="version";
   for(const button of document.querySelectorAll("[data-system-tab]"))button.setAttribute("aria-pressed",String(button.dataset.systemTab===id));
   for(const panel of document.querySelectorAll("[data-system-panel]"))panel.hidden=panel.dataset.systemPanel!==id;
 }
@@ -950,7 +1267,7 @@ function initSystemCenter(){
   const meta=INSTALLED_RELEASE;
   systemField("passport-digest",meta.moduleDigest||"—");
   systemField("passport-build-checks",meta.buildChecks?.join(" · ")||"Не указаны");
-  refreshSystemOverview();
+  selectSystemTab("overview");refreshSystemOverview();
 }
 return Object.freeze({showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter});
 })();
@@ -1028,7 +1345,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
     function shortCard(cells, headings, expanded) {
       const article = node("article"); article.className = "short-card";
       const identity = node("div"); identity.className = "short-identity";
-      const nick = node("h2"); nick.append(value(cells[0]));
+      const nick = node("h2"); nick.append(value(cells[0])); StaffCore.decorate(nick,value(cells[0]).querySelector("a")?.textContent);
       const rank = node("div"); rank.className = "rank"; rank.append(value(cells[1]));
       identity.append(nick, rank); article.append(identity);
       for (const [index, mode] of [[6,"РБ"],[7,"СБ"]]) {
@@ -1056,7 +1373,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
       const article = node("article");
       const heading = node("div");
       heading.className = "player-heading";
-      const nick = node("h2"); nick.append(value(cells[0]));
+      const nick = node("h2"); nick.append(value(cells[0])); StaffCore.decorate(nick,value(cells[0]).querySelector("a")?.textContent);
       const rank = node("span"); rank.className = "rank"; rank.append(value(cells[1]));
       heading.append(nick, rank);
       const table = node("table"); table.className = "small";
@@ -1165,7 +1482,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
         if (isPlayer && playerIndex++ % 2) row.classList.add("stripe");
         if (record === report.target || record === report.average) row.className = "summary-row";
         if (record === report.average) row.id = "itogi";
-        for (const [index,datum] of record.entries()) { const td=cell(row,"td",datum); if(isPlayer&&(index===6||index===7)){const ratio=playerBar(record,index===6?"rb":"sb");if(ratio)td.append(ratio);} }
+        for (const [index,datum] of record.entries()) { const td=cell(row,"td",datum); if(isPlayer&&index===0)StaffCore.decorate(td,value(datum).querySelector("a")?.textContent); if(isPlayer&&(index===6||index===7)){const ratio=playerBar(record,index===6?"rb":"sb");if(ratio)td.append(ratio);} }
       }
       return table;
     }
@@ -1322,7 +1639,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
           const rank = (value(row[1]).textContent || "").replace(/^(Заместитель командира|Зам\. ком\.)$/, "Заместитель");
           const isNew = row[0].startsWith("🆕 ");
           return nick.toLocaleLowerCase("ru").includes(needle) &&
-            (!rankFilter.value || rank === rankFilter.value) && (!newOnly.checked || isNew) && activityMatch(row,activity.value);
+            (!rankFilter.value || rank === rankFilter.value) && (!newOnly.checked || isNew) && activityMatch(row,activity.value) && StaffCore.matches(nick);
         });
       }
       function changeFilters() {
@@ -1335,6 +1652,8 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
         history.replaceState(null, "", url);AccountsCore.saveUrl(url);
         updateViewNav(); filterLabel(); draw();
       }
+      document.getElementById("staff-filter").addEventListener("change",()=>{playersSection.open=true;draw();});
+      document.addEventListener("staff-refresh-view",draw);
       search.addEventListener("input", changeFilters);
       document.getElementById("search-form").addEventListener("submit", event => {
         event.preventDefault();
@@ -1349,7 +1668,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
       newOnly.addEventListener("change", changeFilters);
       activity.addEventListener("change",changeFilters);
       for(const target of document.querySelectorAll("#analytics-1 [data-activity]"))target.addEventListener("click",()=>{search.value="";rankFilter.value="";newOnly.checked=false;activity.value=target.dataset.activity;showFilters(true);changeFilters();playersSection.scrollIntoView({block:"start"});});
-      reset.addEventListener("click", () => { search.value = ""; rankFilter.value = ""; newOnly.checked = false; activity.value=""; changeFilters(); });
+      reset.addEventListener("click", () => { document.getElementById("staff-filter").value="";search.value = ""; rankFilter.value = ""; newOnly.checked = false; activity.value=""; changeFilters(); });
       document.getElementById("export-tools").hidden=!AccessCore.can("csv");
       document.getElementById("csv-all").addEventListener("click",()=>{if(AccessCore.can("csv"))downloadCSV(report,report.players,"all");});
       document.getElementById("csv-filtered").addEventListener("click",()=>{if(AccessCore.can("csv"))downloadCSV(report,filteredPlayers(),"filtered");});
@@ -1505,7 +1824,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
     window.addEventListener("online",showSystemState);window.addEventListener("offline",showSystemState);
     if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("controllerchange",showSystemState);
     document.getElementById("passport-mode").textContent=appMode?"Приложение · ручное обновление":"Сайт · актуальная публикация";
-    AccountsCore.init();AccessCore.init().then(()=>{OwnerCore.init();initSystemCenter();initModules();initJournal();renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();start();});
+    AccountsCore.init();AccessCore.init().then(()=>{OwnerCore.init();initSystemCenter();initModules();initJournal();renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();ActivityCore.init();StaffCore.init().then(start);});
   </script>
 </body>
 </html>

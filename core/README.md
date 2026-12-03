@@ -37,3 +37,36 @@ Access Control 1.1 reads server grants; owner-only panel lists accounts and save
 
 ## Стабильный выпуск v1.7.8
 Выпуск одобрен владельцем 03.12.2026. Сохранены все изменения v1.7.5–1.7.8. Резерв: backup-app-v1.7.4-20261203. Финальная сборка обновляет метаданные; миграция базы не требуется. Проверки CI автоматические; установка PWA и полная проверка переключений в браузере остаются ручными.
+
+## Officer Core 1.0 candidate
+Private RPCs from migration 002. Identity confirmation uses a live code and explicit roster selection. Staff rights are independent of nickname and old account permissions. No production publish until migration and security tests. Roster administration is manual. Role preview does not load real private staff data.
+
+## v1.8.1 Officer Interface 1.1
+Four compact tabs; explicit selection and search, direct Delo button, quick action groups, preset durations, localized audit labels. No server migration or changes to staff permissions. Existing roster defaults and main app untouched.
+
+## v1.8.3 Officer Dialogs
+Native modal dialogs for staff center and owner verification; direct table action opens dossier, closes without changing roster filters or layout. Server grants unchanged. Private modal content cleared on close/revocation. Safari 16.7/modern desktop browser manual checks pending.
+
+## v1.8.4 Focused editor
+Single modal with separate editor view; cancel unsaved drafts, save through existing RPCs, filter dossier history. No new SQL. UI changes only.
+
+## v1.8.5 Owner Workspace
+One owner launcher, account and roster search, confirmation and rights as focused forms. Ordinary account permissions use existing squadron RPCs, staff privileges remain separate. No migration. Owner data cleared on close.
+
+## v1.8.6 Officer daily workspace
+Shared latest 500 records via existing protected staff_records, mine/category/nick filters, active-person summary, direct dossier links. No SQL changes. Audit remains separately protected. Mobile CSS refinements.
+
+## v1.8.7 Officer Home
+Profile/registration remains first. Prominent compact officer launcher directly after profile, owner controls below. Personal section order deferred; no SQL changes.
+
+## v1.8.8 Officer Inbox
+Apply 003 after 002. Recipient rows created atomically from authorized staff audit events; no backfill, no own-event broadcast, identity and grants targeted only. Existing expiry notices retained. Per-account read state, up to 100 notices per request. In-app polling, no push.
+
+## v1.8.9 Role Interface
+Owner-only technical presentation; simple update view for guest/member, only allowed optional functional modules in profile. Underlying public data, validation and staff authorization unchanged. Notifications still require migration 003. No new SQL.
+
+## v1.8.10 App activity
+Migration 004 after 001/002. Owner-only report, authenticated account-level section telemetry with visible disclosure. No guest identity, search queries, contents, target IDs or IP. Recent means last heartbeat within 3 min. 30 day report retention; housekeeping on future pings. Client visits are indicative, not a security audit. Last sign-in from Auth. No server secrets.
+
+## v1.8.11 Officer Preview
+Owner-only officer preview, effective member role, exact default officer grants from 002, local in-memory fixture and mock writes. Real staff, activity and owner RPC blocked; public roster stays real, simulated dossiers are labeled. No new SQL.

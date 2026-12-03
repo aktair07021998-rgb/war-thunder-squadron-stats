@@ -19,7 +19,7 @@ function systemField(id,text){document.getElementById(id).textContent=text;}
     }
 function refreshSystemOverview(){
   const audit=systemState.audit;
-  systemField("system-version","v"+INSTALLED_RELEASE.version);
+  systemField("system-version","v"+INSTALLED_RELEASE.version);systemField("simple-system-version","Версия приложения: v"+INSTALLED_RELEASE.version);
   systemField("system-mode",appMode?"Приложение":"Сайт");
   systemField("system-modules",moduleDefinitions.filter(m=>moduleEnabled(m.id)).length+" / "+moduleDefinitions.length);
   const checks=audit?.checks?.filter(c=>c.state!=="info")||[];
@@ -34,6 +34,7 @@ function refreshSystemOverview(){
 function selectSystemTab(id){
   const valid=["overview","data","version"];
   if(!valid.includes(id))id="overview";
+  if(typeof AccessCore!=="undefined"&&AccessCore.getRole()!=="owner")id="version";
   for(const button of document.querySelectorAll("[data-system-tab]"))button.setAttribute("aria-pressed",String(button.dataset.systemTab===id));
   for(const panel of document.querySelectorAll("[data-system-panel]"))panel.hidden=panel.dataset.systemPanel!==id;
 }
@@ -51,7 +52,7 @@ function initSystemCenter(){
   const meta=INSTALLED_RELEASE;
   systemField("passport-digest",meta.moduleDigest||"—");
   systemField("passport-build-checks",meta.buildChecks?.join(" · ")||"Не указаны");
-  refreshSystemOverview();
+  selectSystemTab("overview");refreshSystemOverview();
 }
 return Object.freeze({showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter});
 })();

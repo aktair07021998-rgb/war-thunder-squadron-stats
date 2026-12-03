@@ -8,31 +8,32 @@ const AccessCore=(()=>{
   function normalizeGrants(value){if(!Array.isArray(value)||value.some(p=>!Object.hasOwn(labels,p)))return null;return memberPermissions.filter(p=>value.includes(p));}
   function normalizeAccess(value){if(!value||!["member","owner"].includes(value.role))return {role:"guest",grants:[]};const grants=normalizeGrants(value.permissions);if(!grants)return {role:"guest",grants:[]};return {role:value.role,grants:value.role==="owner"?[...memberPermissions]:grants};}
   let real={role:"guest",grants:[]},state=real,checking=null;
-  function effective(actual,preview){if(actual.role!=="owner"||!["guest","member"].includes(preview))return actual;return {role:preview,grants:preview==="member"?[...memberPermissions]:[]};}
+  function effective(actual,preview){if(actual.role!=="owner"||!["guest","member","officer"].includes(preview))return actual;return {role:preview==="officer"?"member":preview,grants:preview==="guest"?[]:[...memberPermissions]};}
   function preview(){return real.role==="owner"?(AccountsCore.previewRole?.()||null):null;}
-  function selectPreview(role){if(real.role!=="owner"||!Object.hasOwn(policies,role))return false;return AccountsCore.switchPreview(role==="owner"?null:role);}
+  function selectPreview(role){if(real.role!=="owner"||(!Object.hasOwn(policies,role)&&role!=="officer"))return false;return AccountsCore.switchPreview(role==="owner"?null:role);}
   function syncState(){state=effective(real,preview());}
   function can(permission){if(!allows(state.role,permission))return false;if(state.role==="member"&&memberPermissions.includes(permission))return state.grants.includes(permission);return true;}
-  function apply(){const role=state.role,member=role!=="guest";document.documentElement.dataset.access=member?"member":"guest";
-    document.getElementById("account-summary").textContent=member?"👤 Мой профиль":"👤 Войти / Создать аккаунт";document.getElementById("system-summary").textContent=member?"⚙️ Настройки и система":"⚙️ О приложении";
-    document.getElementById("access-level").textContent=role==="owner"?"Владелец · уровень 2":member?"Пользователь · уровень 1":"Гость · уровень 0";
+  function apply(){const role=state.role,member=role!=="guest";document.documentElement.dataset.access=member?"member":"guest";document.documentElement.dataset.role=role;document.getElementById("activity-launch").hidden=role!=="owner";if(role!=="owner"){const d=document.getElementById("activity-dialog");if(d.open)d.close?.();document.getElementById("activity-content").replaceChildren();}
+    document.getElementById("account-summary").textContent=member?"👤 Мой профиль":"👤 Войти / Создать аккаунт";document.getElementById("system-summary").textContent=role==="owner"?"⚙️ Настройки и система":"↻ Обновление приложения";document.getElementById("profile-modules-title").textContent=role==="owner"?"Модули":"Мои функции";
+    document.getElementById("access-level").textContent=role==="owner"?"Владелец · разработчик":member?"Пользователь":"Гость";
     document.getElementById("access-note").textContent=role==="owner"?"Доступна панель управления пользователями.":member?"Функции определяются персональными полномочиями.":AccountsCore.hasSession()?"Сессия или права не подтверждены сервером. Пока доступны функции гостя.":"Войдите в аккаунт для расширенных функций.";
-    const p=preview(),bar=document.getElementById("role-preview-bar");
+    const p=preview();document.getElementById("officer-preview-info").hidden=p!=="officer";const bar=document.getElementById("role-preview-bar");
     bar.hidden=real.role!=="owner";
     if(bar.hidden)bar.open=false;
     if(p){bar.open=true;document.getElementById("account-summary").textContent+= " · тест";}
     document.getElementById("role-preview-select").value=p||"owner";
-    const note=document.getElementById("role-preview-note");note.hidden=!p;note.textContent=p?"Предпросмотр · права не изменены.":"";
+    const note=document.getElementById("role-preview-note");note.hidden=!p;note.textContent=p==="officer"?"Тестовый вид офицера · записи только демонстрационные.":p?"Предпросмотр · права не изменены.":"";
     document.getElementById("role-preview-exit").hidden=!p;
     const form=document.getElementById("account-form"),out=document.getElementById("account-logout");
+    if(p==="officer")document.getElementById("access-level").textContent="Офицер · тестовый вид";
     if(p){form.hidden=p!=="guest";out.hidden=true;for(const id of ["account-nick","account-password","account-login","account-register"])document.getElementById(id).disabled=true;
-      document.getElementById("account-status").textContent=p==="guest"?"Гостевой интерфейс · вход отключён в предпросмотре.":"Демонстрационный профиль пользователя · реальная сессия сохранена.";
+      document.getElementById("account-status").textContent=p==="guest"?"Гостевой интерфейс · вход отключён в предпросмотре.":p==="officer"?"Демонстрационный профиль офицера · реальная сессия сохранена.":"Демонстрационный профиль пользователя · реальная сессия сохранена.";
       document.getElementById("access-note").textContent=p==="guest"?"Войдите в аккаунт для расширенных функций.":"Функции стандартного зарегистрированного пользователя.";}
     const profileSettings=document.getElementById("profile-settings");
     profileSettings.hidden=!member||!can("module-settings");
     if(profileSettings.hidden){profileSettings.open=false;document.getElementById("profile-modules").open=false;document.getElementById("module-list").replaceChildren();}
-    document.getElementById("owner-panel").hidden=!can("manage-accounts");
-    if(!can("manage-accounts")){document.getElementById("owner-users").replaceChildren();document.getElementById("owner-status").textContent="";}
+    document.getElementById("staff-owner").hidden=!can("manage-accounts");
+    if(!can("manage-accounts")){const d=document.getElementById("staff-owner-dialog");if(d.open)d.close?.();document.getElementById("staff-owner-body").replaceChildren();document.getElementById("staff-owner-status").textContent="";}
   }
   async function check(){if(checking)return checking;checking=(async()=>{try{if(!await AccountsCore.verifySession())return normalizeAccess(null);return normalizeAccess(await AccountsCore.rpc("squadron_my_access"));}catch{return normalizeAccess(null);}})();try{return await checking;}finally{checking=null;}}
   async function init(){real=await check();

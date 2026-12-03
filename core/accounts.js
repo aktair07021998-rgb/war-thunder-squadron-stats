@@ -13,8 +13,8 @@ const AccountsCore=(()=>{
   function validSession(s){return !!(s&&typeof s.id==="string"&&/^[0-9a-f-]{36}$/i.test(s.id)&&nickPattern.test(s.nick)&&typeof s.access==="string"&&typeof s.refresh==="string"&&Number.isFinite(s.expires));}
   let session=read(sessionKey);if(!validSession(session))session=null;
   const previewKey=sessionKey+":role-preview";
-  function previewRole(){try{const p=sessionStorage.getItem(previewKey);return session&&["guest","member"].includes(p)?p:null;}catch{return null;}}
-  function setPreview(role){try{if(role===null)sessionStorage.removeItem(previewKey);else if(session&&["guest","member"].includes(role))sessionStorage.setItem(previewKey,role);else return false;return true;}catch{return false;}}
+  function previewRole(){try{const p=sessionStorage.getItem(previewKey);return session&&["guest","member","officer"].includes(p)?p:null;}catch{return null;}}
+  function setPreview(role){try{if(role===null)sessionStorage.removeItem(previewKey);else if(session&&["guest","member","officer"].includes(role))sessionStorage.setItem(previewKey,role);else return false;return true;}catch{return false;}}
   function scope(){const p=previewRole();return prefix+(session?session.id:"guest")+(p?":preview:"+p:"");}
   function switchPreview(role){if(!setPreview(role))return false;reloadClean();return true;}
   function preferences(){const x=read(scope());return x&&typeof x==="object"&&!Array.isArray(x)?x:{};}
@@ -31,10 +31,19 @@ const AccountsCore=(()=>{
   function getModules(){const p=preferences();if(p.modules&&typeof p.modules==="object")return JSON.stringify(p.modules);if(!session){try{return localStorage.getItem("3bepb-modules-v1");}catch{}}return null;}
   function setModules(modules){return mergePrefs({modules});}
   function ready(){return /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(config.url)&&/^sb_publishable_[A-Za-z0-9_-]+$/.test(config.key);}
+  function authError(status,code,signup=false){
+    if(status===429)return "Слишком много попыток. Попробуйте позже (429).";
+    if(signup&&["user_already_exists","email_exists"].includes(code))return "Этот ник уже зарегистрирован. Нажмите «Войти».";
+    if(code==="invalid_credentials")return "Сервер отклонил ник или пароль. Проверьте раскладку и пароль (invalid_credentials).";
+    if(code==="email_not_confirmed")return "Аккаунт не подтверждён сервером (email_not_confirmed).";
+    if(code==="user_banned")return "Аккаунт заблокирован сервером (user_banned).";
+    if(status>=500)return "Сервер аккаунтов временно недоступен ("+status+").";
+    return "Не удалось выполнить операцию ("+status+(code&&/^[a-z0-9_]{1,60}$/i.test(code)?": "+code:"")+").";
+  }
   async function request(path,body,access){
     if(!ready())throw Error("Сервер аккаунтов пока не подключён.");
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);let r;try{r=await fetch(config.url+"/auth/v1/"+path,{method:"POST",headers:{"Content-Type":"application/json","apikey":config.key,...(access?{Authorization:"Bearer "+access}:{})},body:JSON.stringify(body),cache:"no-store",signal:controller.signal});}finally{clearTimeout(timer);}
-    const data=await r.json().catch(()=>({}));if(!r.ok){const code=data.error_code||data.code;const duplicate=path==="signup"&&(code==="user_already_exists"||code==="email_exists"||/already registered|already exists/i.test(String(data.msg||data.message||"")));const e=Error(duplicate?"Этот никнейм уже зарегистрирован. Войдите в существующий аккаунт.":r.status===429?"Слишком много попыток. Попробуйте позже.":"Не удалось выполнить операцию. Проверьте ник, пароль или попробуйте позже.");e.status=r.status;throw e;}return data;
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);let r;try{r=await fetch(config.url+"/auth/v1/"+path,{method:"POST",headers:{"Content-Type":"application/json","apikey":config.key,...(access?{Authorization:"Bearer "+access}:{})},body:JSON.stringify(body),cache:"no-store",signal:controller.signal});}catch(e){throw Error(e.name==="AbortError"?"Сервер не ответил за 8 секунд. Проверьте соединение.":"Нет соединения с сервером аккаунтов. Проверьте сеть, VPN или блокировщик.");}finally{clearTimeout(timer);}
+    const data=await r.json().catch(()=>({}));if(!r.ok){const code=data.error_code||data.code;const duplicate=path==="signup"&&(code==="user_already_exists"||code==="email_exists"||/already registered|already exists/i.test(String(data.msg||data.message||"")));const e=Error(duplicate?"Этот никнейм уже зарегистрирован. Войдите в существующий аккаунт.":authError(r.status,code,path==="signup"));e.status=r.status;throw e;}return data;
   }
   function fromResponse(d,nick){const next={id:d.user?.id,nick,access:d.access_token,refresh:d.refresh_token,expires:Date.now()+Number(d.expires_in)*1000};if(!validSession(next)||d.user?.email?.toLowerCase()!==alias(nick))throw Error("Сервер не выдал сессию. Проверьте конфигурацию регистрации.");return next;}
   function store(s){if(!write(sessionKey,s))throw Error("Хранилище недоступно: вход не сохранён.");session=s;}
@@ -48,12 +57,16 @@ const AccountsCore=(()=>{
   function hasSession(){return !!session;}
   async function verifySession(){if(!session||!ready()||!navigator.onLine)return false;await refresh();const s=session;if(!s||s.expires<=Date.now())return false;const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),8000);try{const r=await fetch(config.url+"/auth/v1/user",{headers:{apikey:config.key,Authorization:"Bearer "+s.access},cache:"no-store",signal:controller.signal});if(!r.ok)return false;const u=await r.json();return session===s&&u.id===s.id&&u.email?.toLowerCase()===alias(s.nick);}catch{return false;}finally{clearTimeout(timer);}}
   async function rpc(name,args={}){
-    if(!["squadron_my_access","squadron_list_accounts","squadron_set_permissions"].includes(name))throw Error("Неизвестная операция.");
-    if(name!=="squadron_my_access"&&typeof AccessCore!=="undefined"&&!AccessCore.can("manage-accounts"))throw Error("Административные операции недоступны в этом режиме.");
+    const staff=["staff_my_access","staff_challenge","staff_owner_data","staff_confirm","staff_unlink","staff_set_grants","staff_roster_update","staff_list","staff_records","staff_add","staff_close","staff_expiry","staff_ack","staff_audit","staff_inbox","staff_inbox_read"];
+    const activity=["app_activity_ping","app_activity_report"];
+    if(!["squadron_my_access","squadron_list_accounts","squadron_set_permissions",...staff,...activity].includes(name))throw Error("Неизвестная операция.");
+    if(staff.includes(name)){if(previewRole()||typeof AccessCore==="undefined"||AccessCore.getRole()==="guest")throw Error("Служебные операции недоступны.");}
+    else if(activity.includes(name)){if(previewRole()||typeof AccessCore==="undefined"||AccessCore.getRole()==="guest"||(name==="app_activity_report"&&AccessCore.getRole()!=="owner"))throw Error("Операция недоступна.");}
+    else if(name!=="squadron_my_access"&&typeof AccessCore!=="undefined"&&!AccessCore.can("manage-accounts"))throw Error("Административные операции недоступны в этом режиме.");
     const s=session;if(!s||s.expires<=Date.now()||!ready()||!navigator.onLine)throw Error("Требуется действующая сессия.");
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
     try{const r=await fetch(config.url+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:config.key,Authorization:"Bearer "+s.access,"Content-Type":"application/json"},body:JSON.stringify(args),cache:"no-store",signal:controller.signal});
-      if(!r.ok||session!==s)throw Error(r.status===401||r.status===403?"Недостаточно полномочий.":"Серверная операция недоступна.");
+      if(!r.ok||session!==s){const e=Error(r.status===401||r.status===403?"Недостаточно полномочий.":"Серверная операция недоступна.");e.status=r.status;throw e;}
       return await r.json();
     }finally{clearTimeout(timer);}
   }
@@ -63,14 +76,15 @@ const AccountsCore=(()=>{
     form.hidden=!!session;out.hidden=!session;
     status.textContent=session?"Локальный профиль: "+session.nick:"Гостевой режим · настройки сохраняются на этом устройстве.";
     if(!ready()){login.disabled=true;register.disabled=true;status.textContent+=" Сервер аккаунтов ещё не подключён.";}
+    const show=document.getElementById("account-show-password");show?.addEventListener("change",()=>{password.type=show.checked?"text":"password";});
     let busy=false;
-    form.addEventListener("submit",async e=>{e.preventDefault();if(busy)return;busy=true;login.disabled=register.disabled=true;try{await authenticate(nick.value,password.value,e.submitter===register);}catch(err){status.textContent=err.message;}finally{password.value="";busy=false;login.disabled=register.disabled=!ready();}});
+    form.addEventListener("submit",async e=>{e.preventDefault();if(busy)return;busy=true;login.disabled=register.disabled=true;status.textContent="Проверяем данные…";try{await authenticate(nick.value,password.value,e.submitter===register);}catch(err){status.textContent=err.message;}finally{password.type="password";if(show)show.checked=false;password.value="";busy=false;login.disabled=register.disabled=!ready();}});
     out.addEventListener("click",async()=>{out.disabled=true;await logout();});
     // Session verification and refresh are coordinated by AccessCore.
     window.addEventListener("storage",e=>{if(e.key===sessionKey){const next=read(sessionKey);if((validSession(next)?next.id:null)!==(session?.id||null))reloadClean();else if(validSession(next))session=next;}});
     document.addEventListener("click",e=>{if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const a=e.target.closest?.("a[href]");if(!a||a.target&&a.target!=="_self")return;const u=new URL(a.href);if(u.origin===location.origin&&u.pathname===location.pathname&&u.search!==location.search)saveUrl(u);});
     saveUrl();
   }
-  return Object.freeze({normalizeNick,alias,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,rpc,previewRole,setPreview,switchPreview,init});
+  return Object.freeze({normalizeNick,alias,authError,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,rpc,previewRole,setPreview,switchPreview,init});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=AccountsCore;

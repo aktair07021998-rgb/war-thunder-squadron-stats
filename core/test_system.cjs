@@ -34,3 +34,5 @@ ctx.systemState.sourceType="failed";
 vm.runInContext("showSystemState()",ctx);assert.equal(el("core-health").dataset.state,"error");
 assert.equal(el("passport-digest").textContent.length,64);
 console.log("System center regression OK; real report:",audit.rows,"rows,",audit.complete,"complete,",audit.errors,"errors");
+
+ctx.AccessCore={getRole:()=>"member"};vm.runInContext('selectSystemTab("overview")',ctx);assert.equal(panels[0].hidden,true);assert.equal(panels[1].hidden,true);assert.equal(panels[2].hidden,false);vm.runInContext('selectSystemTab("data")',ctx);assert.equal(panels[2].hidden,false);ctx.AccessCore={getRole:()=>"owner"};vm.runInContext('selectSystemTab("data")',ctx);assert.equal(panels[1].hidden,false);console.log("Simplified system view: members and guests retain updates, owner can open diagnostics");
