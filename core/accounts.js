@@ -93,6 +93,6 @@ const AccountsCore=(()=>{
     document.addEventListener("click",e=>{if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const a=e.target.closest?.("a[href]");if(!a||a.target&&a.target!=="_self")return;const u=new URL(a.href);if(u.origin===location.origin&&u.pathname===location.pathname&&u.search!==location.search)saveUrl(u);});
     saveUrl();
   }
-  return Object.freeze({normalizeNick,validateCredentials,checkConnection,alias,authError,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,rpc,previewRole,setPreview,switchPreview,init});
+  return Object.freeze({isCurrentActor:id=>!!session&&session.id===id,normalizeNick,validateCredentials,checkConnection,alias,authError,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,rpc,previewRole,setPreview,switchPreview,init});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=AccountsCore;

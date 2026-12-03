@@ -87,3 +87,6 @@ Apply 006 after 003. Full record/decision text and original reply context from s
 
 ## v1.8.16 Officer Journal Clear
 Apply 007. Owner-only server-side global audit view cutoff with confirmation. Existing immutable events, dossiers, officer action feed and inbox remain intact. New events appear normally.
+
+## v1.8.17 Officer Journal UI
+Date-grouped cards, event categories, author/player search, own events via session actor comparison, full text matched by event ID with existing actions RPC, direct dossier links and separate owner clear controls. No new SQL.
