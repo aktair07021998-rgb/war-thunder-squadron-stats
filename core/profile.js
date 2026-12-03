@@ -12,14 +12,14 @@ const ProfileShell=(()=>{
  $("profile-launch").addEventListener("click",menu);
  for(const id of ids){$(id+"-close").addEventListener("click",()=>close(id));if(id!=="profile"&&id!=="appearance")$(id+"-back").addEventListener("click",menu);}
  $("profile-menu-account").addEventListener("click",()=>{$("account-panel").open=true;show("account");});
- $("appearance-launch").addEventListener("click",()=>{if(typeof AppearanceCore!=="undefined")AppearanceCore.refresh();show("appearance");});
- $("profile-menu-settings").addEventListener("click",()=>{$("profile-settings").open=!$("profile-settings").hidden;$("profile-modules").open=!$("profile-settings").hidden;show("preferences");});
+ $("appearance-launch").addEventListener("click",()=>{if(typeof AppearanceCore!=="undefined")AppearanceCore.refresh();if(typeof WorkspaceCore!=="undefined")WorkspaceCore.openTab("style");show("appearance");});
+ $("preferences-workspace").addEventListener("click",()=>{if(typeof WorkspaceCore!=="undefined")WorkspaceCore.openTab("workspace");show("appearance");});
+ $("profile-menu-settings").addEventListener("click",()=>show("preferences"));
  $("preferences-system").addEventListener("click",()=>SystemCore.openSystem("overview"));
  $("profile-menu-updates").addEventListener("click",()=>SystemCore.openSystem("version"));
  $("profile-menu-history").addEventListener("click",()=>{close("profile");$("whats-new-history").click();});
  $("profile-menu-developer").addEventListener("click",()=>{if(AccessCore.getRealRole()!=="owner")return;$("role-preview-bar").open=true;show("developer");});
  $("account-dialog").addEventListener("close",()=>{if(!$("account-dialog").open)$("account-panel").open=false;});
- $("preferences-dialog").addEventListener("close",()=>{if(!$("preferences-dialog").open){$("profile-settings").open=false;$("profile-modules").open=false;}});
  $("developer-dialog").addEventListener("close",()=>{if(!$("developer-dialog").open)$("role-preview-bar").open=false;});
  document.addEventListener("staff-refresh-view",sync);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync();});sync();}
  return Object.freeze({init,openSettings,sync});

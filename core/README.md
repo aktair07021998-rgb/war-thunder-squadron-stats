@@ -111,3 +111,6 @@ Theme, six accessible accent choices, type scale, spacing and radius, live previ
 
 ## v1.9.4 — Appearance header shortcut
 Direct palette button between officer inbox and profile. Centered SVG, 44px targets, narrow-screen header sizing, close-only appearance dialog. No storage or server changes.
+
+## v1.9.5 — Workspace stage 3
+Two appearance tabs, reorder roster/analytics/history/help as groups without breaking filters; roster always visible, permission gates intact. Optional last-section restore after report load. Workspace settings per account and device, existing module controls moved to appearance without duplicating IDs. No database changes.

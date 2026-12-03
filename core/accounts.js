@@ -34,6 +34,8 @@ const AccountsCore=(()=>{
   function setModules(modules){return mergePrefs({modules});}
   function getAppearance(device){return ["phone","pc"].includes(device)?preferences().appearance?.[device]||null:null;}
   function setAppearance(device,value){if(!["phone","pc"].includes(device))return false;return mergePrefs({appearance:{...preferences().appearance,[device]:value}});}
+  function getWorkspace(device){return ["phone","pc"].includes(device)?preferences().workspace?.[device]||null:null;}
+  function setWorkspace(device,value){if(!["phone","pc"].includes(device))return false;return mergePrefs({workspace:{...preferences().workspace,[device]:value}});}
   function getAvatar(){return session&&!previewRole()?read(scope()+":avatar"):null;}
   function setAvatar(value){if(!session||previewRole())return false;if(value!==null&&(typeof value!=="string"||value.length>100000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value)))return false;return write(scope()+":avatar",value);}
 
@@ -98,6 +100,6 @@ const AccountsCore=(()=>{
     document.addEventListener("click",e=>{if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const a=e.target.closest?.("a[href]");if(!a||a.target&&a.target!=="_self")return;const u=new URL(a.href);if(u.origin===location.origin&&u.pathname===location.pathname&&u.search!==location.search)saveUrl(u);});
     saveUrl();
   }
-  return Object.freeze({getAppearance,setAppearance,getAvatar,setAvatar,profileName:()=>previewRole()?"Предпросмотр":session?.nick||null,isCurrentActor:id=>!!session&&session.id===id,normalizeNick,validateCredentials,checkConnection,alias,authError,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,rpc,previewRole,setPreview,switchPreview,init});
+  return Object.freeze({getAppearance,setAppearance,getWorkspace,setWorkspace,getAvatar,setAvatar,profileName:()=>previewRole()?"Предпросмотр":session?.nick||null,isCurrentActor:id=>!!session&&session.id===id,normalizeNick,validateCredentials,checkConnection,alias,authError,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,rpc,previewRole,setPreview,switchPreview,init});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=AccountsCore;

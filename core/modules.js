@@ -31,7 +31,7 @@ const moduleDefinitions=Object.freeze([
       for(const m of moduleDefinitions){if(m.required)continue;document.documentElement.classList.toggle("module-off-"+m.id,!moduleEnabled(m.id));}
       const count=moduleDefinitions.filter(m=>moduleEnabled(m.id)).length;
       const visible=visibleModules();document.getElementById("module-count").textContent=visible.filter(m=>moduleEnabled(m.id)).length+" из "+visible.length+" включено";
-      document.getElementById("passport-modules").textContent=count+" / "+moduleDefinitions.length;refreshSystemOverview();
+      document.getElementById("passport-modules").textContent=count+" / "+moduleDefinitions.length;refreshSystemOverview();if(typeof WorkspaceCore!=="undefined")WorkspaceCore.refreshAccess();
     }
     function saveModules(){if(typeof AccessCore!=="undefined"&&!AccessCore.can("module-settings"))return;try{if(typeof AccountsCore!=="undefined"){if(!AccountsCore.setModules(modulePreferences))throw Error("storage");}else localStorage.setItem(moduleStorageKey,JSON.stringify(modulePreferences));document.getElementById("module-feedback").textContent="Настройки сохранены на этом устройстве.";}catch{document.getElementById("module-feedback").textContent="Настройки действуют в этой сессии: хранилище недоступно.";}applyModules();}
     function renderModuleManager(){
