@@ -102,3 +102,6 @@ Header profile launcher and existing officer inbox; native profile/settings dial
 
 ## v1.9.1 — Separate profile dialogs
 Account, preferences and developer have their own dialogs with back/close controls; system/update uses existing dialog. No duplicated controls, no new permissions or database migration.
+
+## v1.9.2 — Header alignment
+Explicit centered SVG, symmetric bell path and independent unread badge placement. No database changes.
