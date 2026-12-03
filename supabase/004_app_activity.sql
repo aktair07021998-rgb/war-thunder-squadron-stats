@@ -1,4 +1,4 @@
--- Application activity; apply after 001. No credentials, URLs, IP, device fingerprints or record content.
+-- Application activity; apply after 001 and 002. No credentials, URLs, IP, device fingerprints or record content.
 begin;
 create schema if not exists squadron_activity;
 revoke all on schema squadron_activity from public,anon,authenticated;
