@@ -137,3 +137,6 @@ Single collapsible system section immediately after Help, including when workspa
 
 ## v1.9.12 — Preview update fix
 Account-test treats legacy mode=app links as network mode; no worker registration, cache-busting reload on update. Production manual shell path unchanged. Browser regression covers preview update.
+
+## v1.9.13 — Current system inventory and reload comparison
+Release details describe current functionality; chronological history retained. System reload saves a one-time account-scoped sessionStorage marker, reopens overview after startup and compares two startup samples. Different data source, device class, mode or row count suppresses speed delta. Small version cohorts are labeled. No scheduling or server changes.
