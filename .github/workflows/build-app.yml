@@ -33,6 +33,7 @@ jobs:
           node core/test_appearance.cjs
           node core/test_workspace.cjs
           node core/test_notifications.cjs
+          node core/test_diagnostics.cjs
       - name: Browser integration and manual PWA upgrade (isolated)
         run: |
           git fetch origin backup-app-v1.8.19-20261203

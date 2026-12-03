@@ -518,6 +518,8 @@ html.notice-badge-off #staff-inbox-badge{display:none!important}.notice-toast{po
 .staff-quick-footer{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;padding:.6rem;border-top:1px solid var(--line);flex:none;}.staff-quick-footer button{min-height:44px;padding:.35rem;font-size:.8rem;}
 .staff-notice-target{outline:2px solid var(--accent);outline-offset:1px;scroll-margin:.5rem;}
 html.workspace-unavailable-analytics #member-analytics,html.workspace-unavailable-history #member-history{display:none!important}
+/* System center diagnostics: measured, session-only aggregates. */
+.system-tabs{grid-template-columns:repeat(5,minmax(0,1fr));}.system-tabs button{min-height:44px;overflow-wrap:anywhere;}.diag-summary h3,#system-panel-cores h3,#system-panel-network h3{font-size:.98rem;margin:.75rem 0 .45rem}.diag-summary>button{width:100%;min-height:44px;margin:.3rem 0;padding:.4rem;font:inherit}.diag-summary>small,.diag-note{color:var(--muted);font-size:.8rem}#diag-report-text{width:100%;box-sizing:border-box;min-height:7rem;font:inherit;font-size:.75rem}.diag-row{border-bottom:1px solid var(--line);padding:.6rem 0;display:grid;gap:.3rem}.diag-row-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem}.diag-row-head strong{font-size:.9rem}.diag-row small{color:var(--muted);font-size:.78rem;overflow-wrap:anywhere}.diag-state{font-size:.78rem;flex:none}.diag-state[data-state="done"]{color:var(--good)}.diag-state[data-state="error"]{color:var(--bad)}.diag-state[data-state="running"]{color:var(--accent-text)}#diag-checks,#diag-network-errors{padding-left:1.2rem;font-size:.8rem;overflow-wrap:anywhere}#diag-checks:empty,#diag-feedback:empty{display:none}@media(max-width:350px){.system-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -649,13 +651,16 @@ html.workspace-unavailable-analytics #member-analytics,html.workspace-unavailabl
     <div><small>Режим</small><strong id="system-mode">—</strong></div>
   </div>
   <nav class="system-tabs developer-only" aria-label="Разделы системы">
-  <button type="button" data-system-tab="overview" aria-controls="system-panel-overview" aria-pressed="true">Обзор</button><button type="button" data-system-tab="data" aria-controls="system-panel-data" aria-pressed="false">Данные</button><button type="button" data-system-tab="version" aria-controls="system-panel-version" aria-pressed="false">Версия</button>
+  <button type="button" data-system-tab="overview" aria-controls="system-panel-overview" aria-pressed="true">Обзор</button><button type="button" data-system-tab="cores" aria-controls="system-panel-cores" aria-pressed="false">Ядра</button><button type="button" data-system-tab="network" aria-controls="system-panel-network" aria-pressed="false">Сеть</button><button type="button" data-system-tab="data" aria-controls="system-panel-data" aria-pressed="false">Данные</button><button type="button" data-system-tab="version" aria-controls="system-panel-version" aria-pressed="false">Версия</button>
   </nav>
   <section id="system-panel-overview" class="developer-only" data-system-panel="overview">
-    <details class="core-part" open><summary>Состояние и подключение</summary><dl><dt>Источник данных</dt><dd id="core-source">—</dd><dt>Подключение</dt><dd id="core-connection">—</dd><dt>Отчёт получен</dt><dd id="core-loaded">—</dd><dt>Service worker</dt><dd id="core-worker">—</dd><dt>Локальная копия отчёта</dt><dd id="system-local">—</dd><dt>Строк / сравнения</dt><dd id="core-rows">—</dd></dl><button type="button" id="core-recheck">↻ Повторить проверку</button></details>
+    <details class="core-part" open><summary>Состояние и подключение</summary><dl><dt>Источник данных</dt><dd id="core-source">—</dd><dt>Подключение</dt><dd id="core-connection">—</dd><dt>Отчёт получен</dt><dd id="core-loaded">—</dd><dt>Service worker</dt><dd id="core-worker">—</dd><dt>Локальная копия отчёта</dt><dd id="system-local">—</dd><dt>Строк / сравнения</dt><dd id="core-rows">—</dd></dl><button type="button" id="core-recheck">↻ Перезагрузить приложение</button></details>
+    <section class="diag-summary"><h3>Диагностика текущего сеанса</h3><div class="system-metrics"><div><small>Состав готов</small><strong id="diag-ready">—</strong></div><div><small>Запросы</small><strong id="diag-total">0</strong></div><div><small>Ошибки запросов</small><strong id="diag-failures">0</strong></div><div><small>Этапы завершены</small><strong id="diag-phases">—</strong></div></div><button id="diag-check" type="button">Комплексная самопроверка</button><ul id="diag-checks" aria-live="polite"></ul><button id="diag-report" type="button">Сформировать и скопировать отчёт</button><p id="diag-feedback" role="status"></p><textarea id="diag-report-text" readonly hidden aria-label="Технический отчёт"></textarea><small>Проверки локальные, без новых запросов и изменений данных. Показатели измеряются в текущей вкладке.</small></section>
     <details class="core-part"><summary>Диагностика загрузки</summary><ul id="core-attempts"></ul><small>Проверяется доступность источников для этого устройства, а не состояние серверов GitHub в целом.</small></details>
     <details class="core-part" id="module-journal"><summary>Технический журнал</summary><p id="journal-count"></p><div class="journal-actions"><button type="button" id="journal-copy">Копировать</button><button type="button" id="journal-clear">Очистить</button></div><p id="journal-feedback" role="status"></p><textarea id="journal-fallback" readonly hidden></textarea><ul id="journal-list"></ul><small>Локальные события, без отправки на сервер.</small></details>
   </section>
+  <section id="system-panel-cores" class="developer-only" data-system-panel="cores" hidden><h3>Этапы и зависимости</h3><p class="diag-note">Фактические этапы запуска и загрузки. Завершение инициализации не означает проверку всех функций.</p><div id="diag-core-list"></div></section>
+  <section id="system-panel-network" class="developer-only" data-system-panel="network" hidden><h3>Сетевые запросы</h3><p class="diag-note">Измерение до получения HTTP-ответа; без времени разбора тела и запросов service worker. Без URL, заголовков и содержимого запросов.</p><div id="diag-network-list"></div><h3>Последние ошибки запросов</h3><ul id="diag-network-errors"></ul></section>
   <section id="system-panel-data" class="developer-only" data-system-panel="data" hidden>
     <dl><dt>Последний замер</dt><dd id="system-data-snapshot">—</dd><dt>Строк отчёта</dt><dd id="system-data-rows">—</dd><dt>Источник</dt><dd id="system-data-source">—</dd></dl>
     <details class="core-part" open><summary>Целостность данных</summary><p id="core-audit-count"></p><ul id="core-checks"></ul></details>
@@ -2037,7 +2042,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
       for (const url of [raw, api]) {
         try {
           const headers = url === api ? {Accept: "application/vnd.github.raw+json"} : {};
-          const response = await fetch(url, {headers, cache: "no-cache"});
+          const response = await DiagnosticCore.fetch("report",url, {headers, cache: "no-cache"});
           if (!response.ok) {systemState.attempts.push((url===api?"GitHub API":"GitHub Raw")+": HTTP "+response.status);logEvent("warning","Источник отчёта: HTTP "+response.status);continue;}
           const markdown=await response.text();
           const report=readReport(markdown);
@@ -2085,7 +2090,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
       if(manual)setUpdateStatus("Проверяем обновления…");
       try {
         const url=new URL("./version.json",location.href);url.searchParams.set("_",Date.now());
-        const response=await fetch(url,{cache:"no-store"});
+        const response=await DiagnosticCore.fetch("release",url,{cache:"no-store"});
         if(!response.ok)throw Error("HTTP "+response.status);
         const info=await response.json();
         if(!validVersion(info.version))throw Error("Некорректная версия");
@@ -2148,7 +2153,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
     window.addEventListener("online",showSystemState);window.addEventListener("offline",showSystemState);
     if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("controllerchange",showSystemState);
     document.getElementById("passport-mode").textContent=appMode?"Приложение · ручное обновление":"Сайт · актуальная публикация";
-    ReleaseCore.initWhatsNew();AccountsCore.init();AccessCore.init().then(()=>{OwnerCore.init();AppearanceCore.init();ProfileShell.init();initSystemCenter();initModules();WorkspaceCore.init();NoticeCore.init();initJournal();renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();ActivityCore.init();StaffCore.init().then(start).then(()=>WorkspaceCore.restore());});
+    DiagnosticCore.run("release-ui",()=>ReleaseCore.initWhatsNew());DiagnosticCore.run("accounts",()=>AccountsCore.init());DiagnosticCore.run("access",()=>AccessCore.init()).then(()=>{DiagnosticCore.run("owner",()=>OwnerCore.init());DiagnosticCore.run("appearance",()=>AppearanceCore.init());DiagnosticCore.run("profile",()=>ProfileShell.init());DiagnosticCore.run("system",()=>initSystemCenter());DiagnosticCore.run("modules",()=>initModules());DiagnosticCore.run("workspace",()=>WorkspaceCore.init());DiagnosticCore.run("notice",()=>NoticeCore.init());DiagnosticCore.run("journal",()=>initJournal());renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();DiagnosticCore.run("activity",()=>ActivityCore.init());DiagnosticCore.run("staff",()=>StaffCore.init()).then(()=>DiagnosticCore.run("report",start)).then(()=>DiagnosticCore.run("restore",()=>WorkspaceCore.restore()));});
   </script>
 </body>
 </html>
