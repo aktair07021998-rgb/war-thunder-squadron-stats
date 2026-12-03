@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-access="guest">
+<html lang="ru" data-access="guest" data-role="guest">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -406,6 +406,13 @@ body:has(.staff-dialog[open]){overflow:hidden;}
 .staff-notice-new{border-left:3px solid var(--accent);}
 .staff-notice-actions{display:flex;gap:.4rem;flex-wrap:wrap;}
 .staff-notice-actions button{min-height:40px;}
+/* Technical presentation is owner-only; public report data and checks remain unchanged. */
+html:not([data-role="owner"]) .developer-only,html:not([data-role="owner"]) #module-journal{display:none!important;}
+html[data-role="owner"] .simple-system{display:none!important;}
+html[data-role="member"] #access-note{display:none;}
+html:not([data-role="owner"]) #system-core .system-dashboard{padding:.25rem 0;}
+html:not([data-role="owner"]) #system-core .update-panel{padding:.3rem 0;}
+.simple-system{font-size:.85rem;color:var(--muted);}
 </style>
 </head>
 <body>
@@ -424,7 +431,7 @@ body:has(.staff-dialog[open]){overflow:hidden;}
         <small>Без почты и SMS. Используйте отдельный пароль, не пароль War Thunder. Восстановление пароля пока недоступно.</small>
       </form>
       <details class="core-part member-section" id="profile-settings" hidden><summary>⚙️ Настройки профиля</summary>
-        <details class="core-part" id="profile-modules"><summary>Модули</summary><p id="module-count"></p><div id="module-list"></div><button type="button" id="module-reset">Включить все</button><p id="module-feedback" role="status"></p><small>Необязательные функции скрываются; проверки данных всегда выполняются. Настройки локальны.</small></details>
+        <details class="core-part" id="profile-modules"><summary id="profile-modules-title">Функции</summary><p id="module-count"></p><div id="module-list"></div><button type="button" id="module-reset">Включить все</button><p id="module-feedback" role="status"></p><small>Настройки отображения сохраняются на этом устройстве.</small></details>
       </details>
       <details class="core-part" id="role-preview-bar" hidden>
         <summary>🛠 Разработчик</summary>
@@ -440,7 +447,7 @@ body:has(.staff-dialog[open]){overflow:hidden;}
     <button class="staff-launch staff-inbox-launch" id="staff-inbox-launch" hidden type="button" aria-haspopup="dialog"><span>🔔 Уведомления офицеров</span><strong id="staff-inbox-badge" aria-live="polite">0</strong></button>
     <button class="staff-launch staff-home" id="staff-center" hidden type="button" aria-haspopup="dialog">
       <span class="staff-home-top"><span><strong id="staff-center-summary">Офицерский центр</strong><small>Личные дела, отметки и работа офицеров</small></span><span class="staff-home-arrow" aria-hidden="true">›</span></span>
-      <span id="staff-home-notifications" class="staff-home-meta"></span>
+      <span id="staff-home-notifications" class="staff-home-meta developer-only"></span>
     </button>
     <button class="staff-launch staff-secondary-launch" id="staff-owner" hidden type="button" aria-haspopup="dialog">👑 Управление пользователями</button>
     <p id="report-meta" hidden></p>
@@ -484,27 +491,27 @@ body:has(.staff-dialog[open]){overflow:hidden;}
     <details class="players-section" id="module-calendar"><summary>📅 Календарь активности</summary><label>Месяц <select id="calendar-month"></select></label><p id="calendar-source">Загрузка истории…</p><small>Бирюзовый — обычный замер; фиолетовый — только тест. Серый — нет данных, не отсутствие боёв. Прирост за интервал, не обязательно за сутки.</small><div id="calendar-content"></div></details>
     </details>
     <details class="players-section" id="app-help"><summary>ℹ️ Справка</summary>
-      <nav class="quick-nav" aria-label="Дополнительные ссылки"><a id="source" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md">📋 Состав на GitHub</a><a id="phone-view" href="?layout=compact">📱 Телефон</a><a id="pc-view" href="?">🖥️ ПК</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F.md">📘 Инструкция</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.md">📝 Обновления</a><a href="#itogi">📊 Итоги ↓</a><button type="button" id="install-app">📲 Установить</button></nav><p id="install-help" hidden role="status"></p>
-    <details class="legend"><summary>🧭 Обозначения и управление</summary><section class="legend-group"><h3>🔗 Управление</h3><ul><li>🔗 <b>Ник</b> — профиль на официальном сайте War Thunder.</li><li>↕️ <b>Заголовок столбца</b> — смена сортировки.</li><li>📱 <b>Телефон / ПК</b> — поиск, фильтры, краткий и подробный виды.</li><li>📊 <b>Итоги</b> — переход к средним.</li><li>👥 <b>Состав участников</b> — открывается при запуске.</li><li>▾ <b>Стрелка карточки</b> — раскрыть замеры в HTML.</li><li>🎖️ <b>Сортировка по званиям</b> — группировка в HTML.</li></ul></section><section class="legend-group"><h3>🚦 Статус участника</h3><ul><li>🆕 Новый ник в текущем месяце.</li><li>🟢 Планка СБ выполнена.</li><li>🔴 Планка СБ не выполнена.</li><li>❗ Предупреждение.</li><li>❗❗ На рассмотрении.</li></ul></section><section class="legend-group"><h3>📈 Статистика</h3><ul><li>🟠 <b>РБ</b> — реалистичные бои.</li><li>🔵 <b>СБ</b> — симуляторные бои.</li><li>📌 <b>Планка СБ</b> — среднее предыдущего периода.</li><li>🟢 Зелёное число — преимущество СБ.</li><li>🔴 Красное число — преимущество РБ.</li><li>⚪ Серый ноль — боёв нет; <b>—</b> нет данных.</li><li><b>Жирное число</b> — прирост счётчика.</li><li>🔹 Бирюзовые числа — средние по составу.</li></ul></section><section class="legend-group"><h3>🎖️ Звания</h3><ul><li>🟡 Командир · 🟣 Зам. ком. · 🔵 Офицер</li><li>🟢 Сержант · ⚪ Рядовой</li></ul></section></details>
+      <nav class="quick-nav" aria-label="Дополнительные ссылки"><a class="developer-only" id="source" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md">📋 Состав на GitHub</a><a id="phone-view" href="?layout=compact">📱 Телефон</a><a id="pc-view" href="?">🖥️ ПК</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F.md">📘 Инструкция</a><a class="developer-only" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.md">📝 Обновления</a><a href="#itogi">📊 Итоги ↓</a><button type="button" id="install-app">📲 Установить</button></nav><p id="install-help" hidden role="status"></p>
+    <details class="legend"><summary>🧭 Обозначения и управление</summary><section class="legend-group"><h3>🔗 Управление</h3><ul><li>🔗 <b>Ник</b> — профиль на официальном сайте War Thunder.</li><li>↕️ <b>Заголовок столбца</b> — смена сортировки.</li><li>📱 <b>Телефон / ПК</b> — поиск, фильтры, краткий и подробный виды.</li><li>📊 <b>Итоги</b> — переход к средним.</li><li>👥 <b>Состав участников</b> — нажмите на заголовок, чтобы открыть список.</li><li>▾ <b>Стрелка карточки</b> — раскрыть замеры в HTML.</li><li>🎖️ <b>Сортировка по званиям</b> — группировка в HTML.</li></ul></section><section class="legend-group"><h3>🚦 Статус участника</h3><ul><li>🆕 Новый ник в текущем месяце.</li><li>🟢 Планка СБ выполнена.</li><li>🔴 Планка СБ не выполнена.</li><li>❗ Предупреждение.</li><li>❗❗ На рассмотрении.</li></ul></section><section class="legend-group"><h3>📈 Статистика</h3><ul><li>🟠 <b>РБ</b> — реалистичные бои.</li><li>🔵 <b>СБ</b> — симуляторные бои.</li><li>📌 <b>Планка СБ</b> — среднее предыдущего периода.</li><li>🟢 Зелёное число — преимущество СБ.</li><li>🔴 Красное число — преимущество РБ.</li><li>⚪ Серый ноль — боёв нет; <b>—</b> нет данных.</li><li><b>Жирное число</b> — прирост счётчика.</li><li>🔹 Бирюзовые числа — средние по составу.</li></ul></section><section class="legend-group"><h3>🎖️ Звания</h3><ul><li>🟡 Командир · 🟣 Зам. ком. · 🔵 Офицер</li><li>🟢 Сержант · ⚪ Рядовой</li></ul></section></details>
     </details>
     <details class="players-section system-core" id="system-core"><summary id="system-summary">⚙️ О приложении</summary>
-<div class="system-dashboard" aria-label="Обзор состояния">
-  <p id="core-health" role="status">Проверяем состояние…</p>
-  <div class="system-metrics">
+<div class="system-dashboard" aria-label="Обзор состояния"><p class="simple-system" id="simple-system-version">Версия приложения: —</p>
+  <p id="core-health" class="developer-only" role="status">Проверяем состояние…</p>
+  <div class="system-metrics developer-only">
     <div><small>Версия приложения</small><strong id="system-version">—</strong></div>
     <div><small>Включённые модули</small><strong id="system-modules">—</strong></div>
     <div><small>Проверки данных</small><strong id="system-audit">—</strong></div>
     <div><small>Режим</small><strong id="system-mode">—</strong></div>
   </div>
-  <nav class="system-tabs" aria-label="Разделы системы">
+  <nav class="system-tabs developer-only" aria-label="Разделы системы">
   <button type="button" data-system-tab="overview" aria-controls="system-panel-overview" aria-pressed="true">Обзор</button><button type="button" data-system-tab="data" aria-controls="system-panel-data" aria-pressed="false">Данные</button><button type="button" data-system-tab="version" aria-controls="system-panel-version" aria-pressed="false">Версия</button>
   </nav>
-  <section id="system-panel-overview" data-system-panel="overview">
+  <section id="system-panel-overview" class="developer-only" data-system-panel="overview">
     <details class="core-part" open><summary>Состояние и подключение</summary><dl><dt>Источник данных</dt><dd id="core-source">—</dd><dt>Подключение</dt><dd id="core-connection">—</dd><dt>Отчёт получен</dt><dd id="core-loaded">—</dd><dt>Service worker</dt><dd id="core-worker">—</dd><dt>Локальная копия отчёта</dt><dd id="system-local">—</dd><dt>Строк / сравнения</dt><dd id="core-rows">—</dd></dl><button type="button" id="core-recheck">↻ Повторить проверку</button></details>
     <details class="core-part"><summary>Диагностика загрузки</summary><ul id="core-attempts"></ul><small>Проверяется доступность источников для этого устройства, а не состояние серверов GitHub в целом.</small></details>
     <details class="core-part" id="module-journal"><summary>Технический журнал</summary><p id="journal-count"></p><div class="journal-actions"><button type="button" id="journal-copy">Копировать</button><button type="button" id="journal-clear">Очистить</button></div><p id="journal-feedback" role="status"></p><textarea id="journal-fallback" readonly hidden></textarea><ul id="journal-list"></ul><small>Локальные события, без отправки на сервер.</small></details>
   </section>
-  <section id="system-panel-data" data-system-panel="data" hidden>
+  <section id="system-panel-data" class="developer-only" data-system-panel="data" hidden>
     <dl><dt>Последний замер</dt><dd id="system-data-snapshot">—</dd><dt>Строк отчёта</dt><dd id="system-data-rows">—</dd><dt>Источник</dt><dd id="system-data-source">—</dd></dl>
     <details class="core-part" open><summary>Целостность данных</summary><p id="core-audit-count"></p><ul id="core-checks"></ul></details>
   </section>
@@ -514,12 +521,12 @@ body:has(.staff-dialog[open]){overflow:hidden;}
         <div class="update-actions"><button type="button" id="update-check">↻ Проверить обновления</button><button type="button" id="update-apply" hidden>Обновить</button></div>
         <p id="update-status" role="status" aria-live="polite"></p><details id="update-description" hidden><summary>Что нового в доступной версии</summary><div id="update-changes"></div></details>
       </section></div>
-    <details class="core-part" open><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.8.8</dd><dt>Ядро</dt><dd id="passport-core">v2.1.0</dd><dt>Сборка</dt><dd id="passport-build">20261203-188-officer-inbox</dd><dt>Дата выпуска</dt><dd id="passport-date">03.12.2026</dd><dt>Формат данных</dt><dd id="passport-format">Markdown / CSV</dd><dt>Отпечаток модулей</dt><dd id="passport-digest">—</dd><dt>Проверки сборки</dt><dd id="passport-build-checks">—</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
-    <details class="core-part"><summary>Описание установленной версии</summary><div id="installed-release"></div></details>
+    <details class="core-part developer-only" open><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.8.8</dd><dt>Ядро</dt><dd id="passport-core">v2.1.0</dd><dt>Сборка</dt><dd id="passport-build">20261203-188-officer-inbox</dd><dt>Дата выпуска</dt><dd id="passport-date">03.12.2026</dd><dt>Формат данных</dt><dd id="passport-format">Markdown / CSV</dd><dt>Отпечаток модулей</dt><dd id="passport-digest">—</dd><dt>Проверки сборки</dt><dd id="passport-build-checks">—</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
+    <details class="core-part developer-only"><summary>Описание установленной версии</summary><div id="installed-release"></div></details>
   </section>
 </div>
     </details>
-    <footer class="system-info"><span><span id="release-mode">Система</span> <strong>v1.8.8</strong></span><span class="footer-build">Интерфейс: <span id="footer-release-date">03.12.2026</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a href="#system-core" id="system-open-link">Настройки и система</a></footer>
+    <footer class="system-info"><span class="developer-only"><span id="release-mode">Система</span> <strong>v1.8.8</strong></span><span class="footer-build developer-only">Интерфейс: <span id="footer-release-date">03.12.2026</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a class="developer-only" href="#system-core" id="system-open-link">Настройки и система</a></footer>
     <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
   </main>
   <dialog id="staff-dialog" class="staff-dialog" aria-labelledby="staff-dialog-title"><div class="staff-dialog-head"><h2 id="staff-dialog-title">Офицерский центр</h2><button id="staff-dialog-close" type="button" aria-label="Закрыть окно">✕</button></div><div class="staff-dialog-body"><div id="staff-editor" hidden></div><div id="staff-workspace"><nav class="staff-tabs" aria-label="Офицерский центр"><button id="staff-feed" type="button" aria-pressed="false">Последние записи</button><button id="staff-cases" type="button" aria-pressed="true">Личные дела</button><button id="staff-active" type="button" aria-pressed="false">Действующие статусы</button><button id="staff-expiry" type="button" aria-pressed="false">Уведомления</button><button id="staff-audit" type="button" aria-pressed="false" hidden>Журнал</button></nav><div id="staff-case-panel"><button id="staff-back" type="button" hidden>← К списку участников</button><div id="staff-picker"><label class="staff-search">Найти участника <input id="staff-search" type="search" placeholder="Никнейм" autocomplete="off"></label><label class="staff-search">Участник <select id="staff-person"><option value="">Выберите участника</option></select></label><div id="staff-player-results"></div></div><div id="staff-dossier"><p>Выберите участника из списка или нажмите «Дело» рядом с его ником в таблице.</p></div></div><div id="staff-overview" hidden></div><p id="staff-status" role="status" aria-live="polite"></p><button id="staff-refresh" type="button" class="staff-secondary">Обновить данные</button></div></div></dialog>

@@ -61,3 +61,6 @@ Profile/registration remains first. Prominent compact officer launcher directly 
 
 ## v1.8.8 Officer Inbox
 Apply 003 after 002. Recipient rows created atomically from authorized staff audit events; no backfill, no own-event broadcast, identity and grants targeted only. Existing expiry notices retained. Per-account read state, up to 100 notices per request. In-app polling, no push.
+
+## v1.8.9 Role Interface
+Owner-only technical presentation; simple update view for guest/member, only allowed optional functional modules in profile. Underlying public data, validation and staff authorization unchanged. Notifications still require migration 003. No new SQL.
