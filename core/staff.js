@@ -13,7 +13,7 @@ const StaffCore=(()=>{
  const rpc=(n,a={})=>AccountsCore.rpc("staff_"+n,a);
  const fmt=s=>s?new Date(s).toLocaleString("ru-RU"):"";
  const el=(t,s)=>node(t,s);
- function button(t,fn){const b=el("button",t);b.type="button";b.addEventListener("click",async()=>{b.disabled=true;try{await fn();}catch(e){if(permitted())$("staff-status").textContent=e.message;}finally{b.disabled=false;}});return b;}
+ function button(t,fn){const b=el("button",t);b.type="button";b.addEventListener("click",async()=>{b.disabled=true;try{await fn();}catch(e){if(permitted()){$("staff-status").textContent=e.message;$("staff-owner-status").textContent=e.message;}}finally{b.disabled=false;}});return b;}
  function select(opts){const s=el("select");for(const [v,t] of opts){const o=el("option",t);o.value=v;s.append(o);}return s;}
  function field(t,e){const l=el("label",t+" ");l.append(e);return l;}
  function inp(type="text"){const i=el("input");i.type=type;return i;}

@@ -32,6 +32,20 @@ jobs:
       - name: One-time live privilege boundary test
         if: github.ref_name == 'accounts-development' && github.event.head_commit.message == 'Verify deployed account privilege boundaries'
         run: node core/test_privileges_live.cjs
+      - name: Officer Core isolated PostgreSQL integration
+        if: github.ref_name == 'accounts-development' && hashFiles('supabase/test_officer.sql') != ''
+        run: |
+          set -eu
+          docker run -d --name officer-test-db -e POSTGRES_PASSWORD=local-test-only postgres:16
+          trap 'docker rm -f officer-test-db >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 60); do
+            if docker exec officer-test-db pg_isready -U postgres >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          docker exec -i officer-test-db psql -X -v ON_ERROR_STOP=1 -U postgres < supabase/test_auth_stub.sql
+          docker exec -i officer-test-db psql -X -v ON_ERROR_STOP=1 -U postgres < supabase/001_account_privileges.sql
+          docker exec -i officer-test-db psql -X -v ON_ERROR_STOP=1 -U postgres < supabase/002_officer_core.sql
+          docker exec -i officer-test-db psql -X -v ON_ERROR_STOP=1 -U postgres < supabase/test_officer.sql
       - name: Commit verified generated files to candidate only
         run: |
           set -eu
