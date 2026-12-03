@@ -58,7 +58,7 @@ const JournalCore=(()=>{
  function exportText(){if(!canView())return null;load();return "Journal Core "+VERSION+"\n"+selected().map(format).join("\n");}
  function drawJournal(){if(!ready)return;const list=document.getElementById("journal-list"),count=document.getElementById("journal-count");if(!list||!count)return;if(!canView()){list.replaceChildren();count.textContent="";const field=document.getElementById("journal-fallback");field.value="";field.hidden=true;return;}
   const snap=snapshot();count.textContent=snap.entries+" / "+MAX+" · Ошибок: "+snap.counts.error+" · Предупр.: "+snap.counts.warning+(snap.storageOK?"":" · Хранилище недоступно");
-  if(!document.getElementById("module-journal").open)return;
+  if(!document.getElementById("module-journal").open||!document.getElementById("system-core").open||document.getElementById("system-panel-journal").hidden)return;
   list.replaceChildren();for(const e of [...snap.events].reverse().slice(0,100)){const li=node("li");li.dataset.state=e.level;li.append(node("small",new Date(e.time).toLocaleString("ru-RU")+" · "+e.system),node("span",e.operation+(e.durationMs===null?"":" · "+e.durationMs+" мс")+(e.count>1?" ×"+e.count:"")));list.append(li);}
   if(!snap.events.length)list.append(node("li","Нет событий."));}
  function startCapture(){if(capture)return;capture=true;load();try{if(typeof PerformanceCore!=="undefined")unsubscribe=PerformanceCore.subscribe(observe);}catch{}

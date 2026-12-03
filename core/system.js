@@ -38,9 +38,9 @@ function runtimeHealth(){return runtime?runtime.health():{state:"waiting",ready:
 function drawRuntime(){const summary=document.getElementById("system-runtime-summary"),list=document.getElementById("system-runtime-list");if(!summary||!list)return;
  if(typeof AccessCore==="undefined"||AccessCore.getRole()!=="owner"){summary.textContent="";list.replaceChildren();return;}
  const h=runtimeHealth();summary.textContent=(h.state==="error"?"Критический сбой":h.state==="limited"?"Ограниченный режим":h.state==="running"?"Системы готовы":"Запуск систем")+" · "+h.ready+" / "+h.total+" · Ошибок: "+h.errors;
- if(!document.getElementById("system-runtime").open)return;
+ if(!document.getElementById("system-core").open||centerTab!=="cores"||!document.getElementById("system-runtime").open)return;
  list.replaceChildren();for(const s of runtimeSnapshot()){const li=node("li");li.dataset.state=s.state==="error"?"error":s.state==="limited"||s.state==="blocked"?"warning":s.state==="running"?"ok":"info";li.append(node("strong",(registryLabels[s.id]||s.id)+(s.version?" v"+s.version:"")),node("small",stateLabels[s.state]+(s.durationMs===null?"":" · "+s.durationMs+" мс")+(s.reason==="compatibility"?" · несовместимость":s.reason==="dependency"?" · зависимость": "")));list.append(li);}}
-function safeStartupFailure(){try{AccessCore.lockGuest();}catch{}try{StaffCore.disable();}catch{}try{const status=document.getElementById("message");if(status){status.textContent="Не удалось безопасно запустить приложение. ";const retry=node("button","Перезагрузить");retry.type="button";retry.addEventListener("click",()=>location.reload());const update=node("button","Обновления");update.type="button";update.addEventListener("click",()=>{const dialog=document.getElementById("settings-dialog");if(!dialog.open)dialog.showModal();document.getElementById("system-core").open=true;selectSystemTab("version");});status.append(retry,update);}showSystemState();}catch{}}
+function safeStartupFailure(){try{AccessCore.lockGuest();}catch{}try{StaffCore.disable();}catch{}try{const status=document.getElementById("message");if(status){status.textContent="Не удалось безопасно запустить приложение. ";const retry=node("button","Перезагрузить");retry.type="button";retry.addEventListener("click",()=>location.reload());const update=node("button","Обновления");update.type="button";update.addEventListener("click",()=>{openSystem("version",true);});status.append(retry,update);}showSystemState();}catch{}}
 function boot({loadReport,checkRelease,mode}){
  if(bootJob)return bootJob;
  runtime=createRegistry({onChange:lifecycleChanged});
@@ -69,9 +69,35 @@ function boot({loadReport,checkRelease,mode}){
  const token=PerformanceCore.begin("startup.bootstrap");
  bootJob=(async()=>{let h;try{h=await runtime.startAll();if(h.state==="error"){if(runtimeSnapshot().some(s=>s.required&&s.id!=="report"&&["error","blocked"].includes(s.state)))safeStartupFailure();}else PerformanceCore.navigationReady();return h;}
  catch{safeStartupFailure();return {state:"error",safeMode:true};}
- finally{const failed=!h||h.state==="error";PerformanceCore.end(token,failed?"error":"ok");PerformanceCore.saveStartup(INSTALLED_RELEASE.build,mode,["online","cache","failed"].includes(systemState.sourceType)?systemState.sourceType:"unknown");try{drawRuntime();}catch{}}})();return bootJob;
+ finally{const failed=!h||h.state==="error";PerformanceCore.end(token,failed?"error":"ok");PerformanceCore.saveStartup(INSTALLED_RELEASE.build,mode,["online","cache","failed"].includes(systemState.sourceType)?systemState.sourceType:"unknown");try{drawRuntime();drawCenter();}catch{}}})();return bootJob;
 }
 function systemField(id,text){document.getElementById(id).textContent=text;}
+
+let centerTab="overview",centerTimer=null;
+const operationLabels={"startup.navigation":"Готовность приложения","startup.bootstrap":"Запуск систем","startup.accounts":"Аккаунты","startup.access":"Доступ","startup.interface":"Интерфейс","startup.staff":"Офицерский центр","startup.report":"Подготовка отчёта","startup.workspace":"Восстановление разделов","report.fetch":"Запрос отчёта","report.body":"Получение отчёта","report.parse":"Разбор отчёта","report.audit":"Проверка данных","report.render":"Построение состава","report.features":"Дополнительные разделы","report.cache":"Чтение кеша","network.account":"Запрос аккаунтов","network.rpc":"Серверный запрос","release.check":"Проверка версии","release.install":"Установка обновления","roster.draw":"Перерисовка состава"};
+const fmtMs=n=>typeof n==="number"&&Number.isFinite(n)?Number(n.toFixed(2)).toLocaleString("ru-RU")+" мс":"—";
+const ownerView=()=>typeof AccessCore!=="undefined"&&AccessCore.getRole()==="owner";
+function drawCenter(){
+ const root=document.getElementById("system-core");if(!root?.open||!ownerView())return;
+ const h=runtimeHealth(),p=typeof PerformanceCore!=="undefined"?PerformanceCore.snapshot():{operations:{},longTasks:null},tasks=ModuleCore.taskSnapshot(),op=p.operations;
+ const state=h.state==="error"?"Ошибка":h.state==="limited"?"Ограничен":h.state==="running"?"Готов":"Запуск";
+ systemField("system-run-state",state);document.getElementById("system-run-state").dataset.state=h.state==="error"?"error":h.state==="limited"?"warning":h.state==="running"?"ok":"info";
+ systemField("system-ready-count",h.ready+" / "+h.total);systemField("system-start-ms",fmtMs(op["startup.navigation"]?.lastMs));systemField("system-task-count",tasks.filter(x=>x.state==="running").length+" / "+tasks.length);
+ systemField("system-error-count",String(h.errors+tasks.reduce((n,t)=>n+t.errors,0))+" · запуск / модули");
+ if(centerTab==="cores"){
+  const list=document.getElementById("system-core-versions");list.replaceChildren();for(const id of ["system","modules","journal","performance"]){const s=runtimeSnapshot().find(x=>x.id===id);const li=node("li");li.dataset.state=s?.state==="running"?"ok":s?.state==="error"?"error":"info";li.append(node("strong",registryLabels[id]+" v"+(s?.version||"—")),node("small",(stateLabels[s?.state]||"Ожидает")+" · "+fmtMs(s?.durationMs)));list.append(li);}
+  const taskList=document.getElementById("system-task-list");taskList.replaceChildren();for(const t of tasks){const li=node("li");li.dataset.state=t.state==="running"?"ok":t.state==="error"?"error":"info";li.append(node("strong",moduleDefinitions.find(m=>m.id===t.id)?.name||t.id),node("small",(stateLabels[t.state]||t.state)+" · запусков: "+t.starts+" · ошибок: "+t.errors));taskList.append(li);}drawRuntime();
+ }else if(centerTab==="speed"){
+  systemField("system-longtasks",p.longTasks?String(p.longTasks.count):"Недоступно");
+  const measured=Object.entries(op).filter(([k])=>["report.fetch","network.account","network.rpc","release.check","release.install"].includes(k));systemField("system-request-count",measured.length?String(measured.reduce((n,[,v])=>n+v.count,0)):"—");
+  const body=document.getElementById("system-speed-rows");body.replaceChildren();for(const [id,m] of Object.entries(op)){const tr=node("tr");for(const v of [operationLabels[id]||id,fmtMs(m.lastMs),fmtMs(m.medianMs),fmtMs(m.p95Ms),String(m.samples),String(m.errors)])tr.append(node("td",v));body.append(tr);}
+  if(!Object.keys(op).length){const tr=node("tr"),td=node("td","Нет измерений");td.colSpan=6;tr.append(td);body.append(tr);}
+  const history=document.getElementById("system-speed-history");history.replaceChildren();for(const e of (typeof PerformanceCore!=="undefined"?PerformanceCore.history():[]).slice(-5).reverse()){const li=node("li");li.append(node("strong",fmtMs(e.operations["startup.navigation"]?.lastMs)+" · "+(e.mode==="app"?"PWA":"Сайт")+" · "+e.source),node("small",new Date(e.at).toLocaleString("ru-RU")+" · "+e.build));history.append(li);}if(!history.children.length)history.append(node("li","Нет сохранённых запусков."));
+ }else if(centerTab==="journal"){try{JournalCore.refreshAccess();}catch{}}
+}
+function scheduleCenter(){if(centerTimer!==null||!document.getElementById("system-core")?.open||!ownerView()||typeof setTimeout!=="function")return;centerTimer=setTimeout(()=>{centerTimer=null;drawCenter();},500);}
+function refreshCenterAccess(){if(!ownerView()){for(const id of ["system-core-versions","system-task-list","system-runtime-list","system-speed-rows","system-speed-history"])document.getElementById(id)?.replaceChildren();for(const id of ["system-run-state","system-ready-count","system-start-ms","system-task-count","system-error-count","system-longtasks","system-request-count"])systemField(id,"—");}selectSystemTab(ownerView()?centerTab:"version");}
+
     function showSystemState(){
       const state=systemState,audit=state.audit;
       systemField("core-source",state.source||"Проверяется…");systemField("passport-source",state.source||"—");
@@ -101,19 +127,22 @@ function refreshSystemOverview(){
   systemField("system-data-source",systemState.source||"—");
   let local="Недоступно";
   try{const item=localStorage.getItem("3bepb-report:"+branch+":"+path);local=item?"Есть сохранённая копия":"Нет сохранённой копии";}catch{}
-  systemField("system-local",local);drawRuntime();
+  systemField("system-local",local);drawRuntime();scheduleCenter();
 }
 function selectSystemTab(id){
-  const valid=["overview","data","version"];
+  const valid=["overview","cores","speed","journal","data","version"];
   if(!valid.includes(id))id="overview";
   if(typeof AccessCore!=="undefined"&&AccessCore.getRole()!=="owner")id="version";
+  centerTab=id;
   for(const button of document.querySelectorAll("[data-system-tab]"))button.setAttribute("aria-pressed",String(button.dataset.systemTab===id));
   for(const panel of document.querySelectorAll("[data-system-panel]"))panel.hidden=panel.dataset.systemPanel!==id;
+  if(id==="journal"){document.getElementById("module-journal").open=true;}drawCenter();
 }
 function openSystem(id,scroll=false){
   if(typeof ProfileShell!=="undefined")ProfileShell.openSettings();
+  const focus=document.getElementById("focus-mode");if(focus?.getAttribute("aria-pressed")==="true")focus.click();
   const root=document.getElementById("system-core");root.open=true;selectSystemTab(id);
-  if(scroll)root.scrollIntoView({block:"start"});
+  root.scrollIntoView({block:"start"});
 }
 function initSystemCenter(){
   for(const button of document.querySelectorAll("[data-system-tab]"))button.addEventListener("click",()=>selectSystemTab(button.dataset.systemTab));
@@ -121,13 +150,17 @@ function initSystemCenter(){
   document.getElementById("update-notice").addEventListener("click",()=>openSystem("version"));
   let deferredHash=false;const handleHash=()=>{if(!["#system-update","#system-core"].includes(location.hash))return;const news=document.getElementById("whats-new-dialog");if(news.open){if(!deferredHash){deferredHash=true;news.addEventListener("close",()=>{deferredHash=false;handleHash();},{once:true});}return;}if(location.hash==="#system-update")openSystem("version",true);else openSystem("overview");};
   window.addEventListener("hashchange",handleHash);handleHash();
-  document.getElementById("system-core").addEventListener("toggle",refreshSystemOverview);
+  document.getElementById("system-core").addEventListener("toggle",()=>{refreshSystemOverview();drawCenter();});
+  document.getElementById("system-refresh-metrics").addEventListener("click",drawCenter);
+  if(typeof PerformanceCore!=="undefined")PerformanceCore.subscribe(scheduleCenter);
+  document.addEventListener?.("module-policy-change",scheduleCenter);
+  document.addEventListener?.("visibilitychange",()=>{if(!document.hidden)scheduleCenter();});
   document.getElementById("system-runtime").addEventListener("toggle",drawRuntime);
   const meta=INSTALLED_RELEASE;
   systemField("passport-digest",meta.moduleDigest||"—");
   systemField("passport-build-checks",meta.buildChecks?.join(" · ")||"Не указаны");
   if(location.hash!=="#system-update")selectSystemTab("overview");refreshSystemOverview();
 }
-return Object.freeze({VERSION,createRegistry,boot,runtimeSnapshot,runtimeHealth,showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter,openSystem});
+return Object.freeze({VERSION,createRegistry,boot,runtimeSnapshot,runtimeHealth,refreshCenterAccess,showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter,openSystem});
 })();
 const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=SystemCore;
