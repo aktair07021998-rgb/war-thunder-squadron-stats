@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
-NAMES = ("performance.js","network.js","access.js","owner.js","staff.js","activity.js","data.js","integrity.js","export.js","modules.js","release.js","journal.js","history.js","features.js","system.js","profile.js","appearance.js","workspace.js","notifications.js")
+NAMES = ("performance.js","network.js","cache.js","access.js","owner.js","staff.js","activity.js","data.js","integrity.js","export.js","modules.js","release.js","journal.js","history.js","features.js","system.js","profile.js","appearance.js","workspace.js","notifications.js")
 BEGIN = "/* BEGIN BUNDLED MODULES */"
 END = "/* END BUNDLED MODULES */"
 CHECKS = ["Метаданные версии", "Синхронизация модулей", "Синтаксис JS", "HTML и ID", "PWA и иконки"]
