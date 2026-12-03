@@ -105,3 +105,6 @@ Account, preferences and developer have their own dialogs with back/close contro
 
 ## v1.9.2 — Header alignment
 Explicit centered SVG, symmetric bell path and independent unread badge placement. No database changes.
+
+## v1.9.3 — Appearance stage 2
+Theme, six accessible accent choices, type scale, spacing and radius, live preview/reset, separate device class preferences per account. Custom avatar is locally cropped to 128px JPEG, never uploaded. No schema change. No roster or permission changes.

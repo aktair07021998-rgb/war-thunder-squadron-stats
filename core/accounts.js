@@ -32,6 +32,11 @@ const AccountsCore=(()=>{
   function saveUrl(url=new URL(location.href)){return mergePrefs({url:pick(url)});}
   function getModules(){const p=preferences();if(p.modules&&typeof p.modules==="object")return JSON.stringify(p.modules);if(!session){try{return localStorage.getItem("3bepb-modules-v1");}catch{}}return null;}
   function setModules(modules){return mergePrefs({modules});}
+  function getAppearance(device){return ["phone","pc"].includes(device)?preferences().appearance?.[device]||null:null;}
+  function setAppearance(device,value){if(!["phone","pc"].includes(device))return false;return mergePrefs({appearance:{...preferences().appearance,[device]:value}});}
+  function getAvatar(){return session&&!previewRole()?read(scope()+":avatar"):null;}
+  function setAvatar(value){if(!session||previewRole())return false;if(value!==null&&(typeof value!=="string"||value.length>100000||!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value)))return false;return write(scope()+":avatar",value);}
+
   function ready(){return /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(config.url)&&/^sb_publishable_[A-Za-z0-9_-]+$/.test(config.key);}
   function authError(status,code,signup=false){
     if(status===429)return "Слишком много попыток. Попробуйте позже (429).";
@@ -93,6 +98,6 @@ const AccountsCore=(()=>{
     document.addEventListener("click",e=>{if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const a=e.target.closest?.("a[href]");if(!a||a.target&&a.target!=="_self")return;const u=new URL(a.href);if(u.origin===location.origin&&u.pathname===location.pathname&&u.search!==location.search)saveUrl(u);});
     saveUrl();
   }
-  return Object.freeze({profileName:()=>previewRole()?"Предпросмотр":session?.nick||null,isCurrentActor:id=>!!session&&session.id===id,normalizeNick,validateCredentials,checkConnection,alias,authError,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,rpc,previewRole,setPreview,switchPreview,init});
+  return Object.freeze({getAppearance,setAppearance,getAvatar,setAvatar,profileName:()=>previewRole()?"Предпросмотр":session?.nick||null,isCurrentActor:id=>!!session&&session.id===id,normalizeNick,validateCredentials,checkConnection,alias,authError,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,rpc,previewRole,setPreview,switchPreview,init});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=AccountsCore;
