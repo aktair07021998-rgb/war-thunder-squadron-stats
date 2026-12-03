@@ -40,7 +40,7 @@ function drawRuntime(){const summary=document.getElementById("system-runtime-sum
  const h=runtimeHealth();summary.textContent=(h.state==="error"?"Критический сбой":h.state==="limited"?"Ограниченный режим":h.state==="running"?"Системы готовы":"Запуск систем")+" · "+h.ready+" / "+h.total+" · Ошибок: "+h.errors;
  if(!document.getElementById("system-runtime").open)return;
  list.replaceChildren();for(const s of runtimeSnapshot()){const li=node("li");li.dataset.state=s.state==="error"?"error":s.state==="limited"||s.state==="blocked"?"warning":s.state==="running"?"ok":"info";li.append(node("strong",(registryLabels[s.id]||s.id)+(s.version?" v"+s.version:"")),node("small",stateLabels[s.state]+(s.durationMs===null?"":" · "+s.durationMs+" мс")+(s.reason==="compatibility"?" · несовместимость":s.reason==="dependency"?" · зависимость": "")));list.append(li);}}
-function safeStartupFailure(){try{AccessCore.lockGuest();}catch{}try{StaffCore.disable();}catch{}try{const status=document.getElementById("message");if(status)status.textContent="Не удалось безопасно запустить приложение. Перезагрузите страницу; проверьте обновления.";showSystemState();}catch{}}
+function safeStartupFailure(){try{AccessCore.lockGuest();}catch{}try{StaffCore.disable();}catch{}try{const status=document.getElementById("message");if(status){status.textContent="Не удалось безопасно запустить приложение. ";const retry=node("button","Перезагрузить");retry.type="button";retry.addEventListener("click",()=>location.reload());const update=node("button","Обновления");update.type="button";update.addEventListener("click",()=>{const dialog=document.getElementById("settings-dialog");if(!dialog.open)dialog.showModal();document.getElementById("system-core").open=true;selectSystemTab("version");});status.append(retry,update);}showSystemState();}catch{}}
 function boot({loadReport,checkRelease,mode}){
  if(bootJob)return bootJob;
  runtime=createRegistry({onChange:lifecycleChanged});
@@ -49,7 +49,7 @@ function boot({loadReport,checkRelease,mode}){
  add("compat",()=>{}, {required:true,compatible:()=>INSTALLED_RELEASE.core===VERSION&&INSTALLED_RELEASE.performanceCore===PerformanceCore.VERSION&&INSTALLED_RELEASE.journalCore===JournalCore.VERSION});
  add("performance",()=>PerformanceCore.init(),{version:"1.0.0",depends:["compat"]});
  add("journal",()=>JournalCore.startCapture(),{version:"2.0.0",depends:["compat","performance"]});
- add("release",()=>{ReleaseCore.initWhatsNew();checkRelease();},{depends:["compat"]});
+ add("release",()=>{try{ReleaseCore.initWhatsNew();}finally{checkRelease();}});
  add("accounts",()=>pm("startup.accounts",()=>AccountsCore.init()),{required:true,depends:["compat"]});
  add("access",()=>pa("startup.access",()=>AccessCore.init()),{required:true,depends:["accounts"],onFailure:()=>AccessCore.lockGuest()});
  add("owner",()=>OwnerCore.init(),{depends:["access"]});
