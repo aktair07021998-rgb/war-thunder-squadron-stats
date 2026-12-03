@@ -39,6 +39,7 @@ function selectSystemTab(id){
   for(const panel of document.querySelectorAll("[data-system-panel]"))panel.hidden=panel.dataset.systemPanel!==id;
 }
 function openSystem(id,scroll=false){
+  if(typeof ProfileShell!=="undefined")ProfileShell.openSettings();
   const root=document.getElementById("system-core");root.open=true;selectSystemTab(id);
   if(scroll)root.scrollIntoView({block:"start"});
 }
@@ -52,8 +53,8 @@ function initSystemCenter(){
   const meta=INSTALLED_RELEASE;
   systemField("passport-digest",meta.moduleDigest||"—");
   systemField("passport-build-checks",meta.buildChecks?.join(" · ")||"Не указаны");
-  selectSystemTab("overview");refreshSystemOverview();
+  if(location.hash!=="#system-update")selectSystemTab("overview");refreshSystemOverview();
 }
-return Object.freeze({showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter});
+return Object.freeze({showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter,openSystem});
 })();
 const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=SystemCore;

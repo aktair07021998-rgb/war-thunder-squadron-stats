@@ -464,14 +464,23 @@ html:not([data-role="owner"]) #system-core .update-panel{padding:.3rem 0;}
 .staff-audit-admin summary{color:var(--muted);cursor:pointer;min-height:32px;}
 .staff-audit-admin button{color:var(--bad);display:block;}.staff-audit-admin p{font-size:.8rem;color:var(--muted);}
 @media(max-width:350px){.staff-audit-selects,.staff-audit-route{grid-template-columns:1fr;}}
+.app-header{display:flex;align-items:center;justify-content:space-between;gap:.65rem;min-height:52px;border-bottom:1px solid var(--line);padding-bottom:.6rem;}.app-header h1{margin:0;min-width:0;overflow-wrap:anywhere;}.app-header-actions{display:flex;align-items:center;gap:.6rem;flex:none;}
+.app-header-actions #profile-launch,.app-header-actions #staff-inbox-launch{box-sizing:border-box;display:grid;place-items:center;position:relative;inset:auto;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;margin:0;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--text);cursor:pointer;}.app-header-actions svg{width:24px;height:24px;}.app-header-actions #staff-inbox-launch[hidden]{display:none!important;}.app-header-actions #staff-inbox-badge{position:absolute;top:-5px;right:-5px;min-width:18px;box-sizing:border-box;padding:2px 4px;border-radius:20px;font-size:.68rem;line-height:1.15;}.app-header-actions #staff-inbox-launch:not([data-unread="true"]) #staff-inbox-badge{display:none;}
+#profile-avatar{display:grid;place-items:center;font-weight:650;font-size:1.05rem;width:100%;height:100%;}.profile-dialog{width:min(27rem,calc(100% - 1rem));}.profile-identity{display:grid;gap:.2rem;padding:.4rem 0 .8rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere;}.profile-identity strong{font-size:1.1rem;}.profile-identity small,.profile-version{color:var(--muted);font-size:.8rem;}.profile-menu{display:grid;margin:.5rem 0;}.profile-menu button{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:.7rem;min-height:46px;background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--line);border-radius:0;padding:.6rem .25rem;font:inherit;}.profile-menu button[hidden]{display:none!important;}.profile-menu button span{color:var(--muted);font-size:1.25rem;}.profile-version{display:block;text-align:center;padding:.7rem 0 .15rem;}#profile-dialog #account-panel{margin:.5rem 0;border:0;padding:.2rem 0;}#settings-dialog #system-core{margin:0;border:0;padding:0;}#settings-dialog #system-summary{display:none;}#profile-dialog #account-logout{min-height:44px;color:var(--bad);margin:.5rem 0;}@media(max-width:350px){.app-header h1{font-size:1.2rem;}.app-header-actions{gap:.35rem;}}
 </style>
 </head>
 <body>
   <main>
-    <header>
+    <header class="app-header">
       <h1>Состав .3BEPb.</h1>
-
+      <div class="app-header-actions">
+        <button class="staff-launch staff-inbox-launch" id="staff-inbox-launch" hidden type="button" aria-haspopup="dialog" aria-label="Уведомления офицеров"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg><strong id="staff-inbox-badge" aria-live="polite">0</strong></button>
+        <button id="profile-launch" type="button" aria-haspopup="dialog" aria-label="Профиль и настройки"><span id="profile-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></span></button>
+      </div>
     </header>
+    <dialog id="profile-dialog" class="staff-dialog profile-dialog" aria-labelledby="profile-title"><div class="staff-dialog-head"><h2 id="profile-title">Профиль</h2><button id="profile-close" type="button" aria-label="Закрыть профиль">✕</button></div><div class="staff-dialog-body">
+    <div class="profile-identity"><strong id="profile-name">Гость</strong><small id="profile-role">Гость</small></div>
+    <nav class="profile-menu" aria-label="Меню профиля"><button id="profile-menu-account" type="button" aria-pressed="false">Аккаунт <span aria-hidden="true">›</span></button><button id="profile-menu-settings" type="button">Настройки приложения <span aria-hidden="true">›</span></button><button id="profile-menu-updates" type="button">Обновление приложения <span aria-hidden="true">›</span></button><button id="profile-menu-history" type="button">Что нового <span aria-hidden="true">›</span></button><button id="profile-menu-developer" type="button" hidden>Режим разработчика <span aria-hidden="true">›</span></button></nav>
     <details class="players-section" id="account-panel"><summary id="account-summary">👤 Войти / Создать аккаунт</summary>
       <p><strong id="access-level">Гость · уровень 0</strong></p><p id="access-note" role="status">Войдите в аккаунт для расширенных функций.</p>
       <p id="account-status" role="status" aria-live="polite"></p>
@@ -496,9 +505,10 @@ html:not([data-role="owner"]) #system-core .update-panel{padding:.3rem 0;}
       <p class="activity-disclosure"><small>Для работы приложения фиксируются время посещения и названия открытых разделов зарегистрированных пользователей. История посещений доступна владельцу за последние 30 дней. Пароли, тексты и действия вне приложения не записываются.</small></p>
       <button id="account-logout" type="button" hidden>Выйти</button>
     </details>
+    <small class="profile-version" id="profile-version">.3BEPb.</small></div></dialog>
     
     <p id="officer-preview-info" hidden class="officer-preview-info" role="status">Тестовый вид офицера · служебные данные условные, изменения не сохраняются на сервере.</p>
-    <button class="staff-launch staff-inbox-launch" id="staff-inbox-launch" hidden type="button" aria-haspopup="dialog"><span>🔔 Уведомления офицеров</span><strong id="staff-inbox-badge" aria-live="polite">0</strong></button>
+
     <button class="staff-launch staff-home" id="staff-center" hidden type="button" aria-haspopup="dialog">
       <span class="staff-home-top"><span><strong id="staff-center-summary">Офицерский центр</strong><small>Личные дела, отметки и работа офицеров</small></span><span class="staff-home-arrow" aria-hidden="true">›</span></span>
       <span id="staff-home-notifications" class="staff-home-meta developer-only"></span>
@@ -549,6 +559,7 @@ html:not([data-role="owner"]) #system-core .update-panel{padding:.3rem 0;}
       <nav class="quick-nav" aria-label="Дополнительные ссылки"><a class="developer-only" id="source" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md">📋 Состав на GitHub</a><a id="phone-view" href="?layout=compact">📱 Телефон</a><a id="pc-view" href="?">🖥️ ПК</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F.md">📘 Инструкция</a><a class="developer-only" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.md">📝 Обновления</a><a href="#itogi">📊 Итоги ↓</a><button type="button" id="install-app">📲 Установить</button></nav><p id="install-help" hidden role="status"></p>
     <details class="legend"><summary>🧭 Обозначения и управление</summary><section class="legend-group"><h3>🔗 Управление</h3><ul><li>🔗 <b>Ник</b> — профиль на официальном сайте War Thunder.</li><li>↕️ <b>Заголовок столбца</b> — смена сортировки.</li><li>📱 <b>Телефон / ПК</b> — поиск, фильтры, краткий и подробный виды.</li><li>📊 <b>Итоги</b> — переход к средним.</li><li>👥 <b>Состав участников</b> — нажмите на заголовок, чтобы открыть список.</li><li>▾ <b>Стрелка карточки</b> — раскрыть замеры в HTML.</li><li>🎖️ <b>Сортировка по званиям</b> — группировка в HTML.</li></ul></section><section class="legend-group"><h3>🚦 Статус участника</h3><ul><li>🆕 Новый ник в текущем месяце.</li><li>🟢 Планка СБ выполнена.</li><li>🔴 Планка СБ не выполнена.</li><li>❗ Предупреждение.</li><li>❗❗ На рассмотрении.</li></ul></section><section class="legend-group"><h3>📈 Статистика</h3><ul><li>🟠 <b>РБ</b> — реалистичные бои.</li><li>🔵 <b>СБ</b> — симуляторные бои.</li><li>📌 <b>Планка СБ</b> — среднее предыдущего периода.</li><li>🟢 Зелёное число — преимущество СБ.</li><li>🔴 Красное число — преимущество РБ.</li><li>⚪ Серый ноль — боёв нет; <b>—</b> нет данных.</li><li><b>Жирное число</b> — прирост счётчика.</li><li>🔹 Бирюзовые числа — средние по составу.</li></ul></section><section class="legend-group"><h3>🎖️ Звания</h3><ul><li>🟡 Командир · 🟣 Зам. ком. · 🔵 Офицер</li><li>🟢 Сержант · ⚪ Рядовой</li></ul></section></details>
     </details>
+    <dialog id="settings-dialog" class="staff-dialog profile-dialog" aria-labelledby="settings-title"><div class="staff-dialog-head"><h2 id="settings-title">Настройки приложения</h2><button id="settings-close" type="button" aria-label="Закрыть настройки">✕</button></div><div class="staff-dialog-body">
     <details class="players-section system-core" id="system-core"><summary id="system-summary">⚙️ О приложении</summary>
 <div class="system-dashboard" aria-label="Обзор состояния"><p class="simple-system" id="simple-system-version">Версия приложения: —</p>
   <p id="core-health" class="developer-only" role="status">Проверяем состояние…</p>
@@ -580,7 +591,7 @@ html:not([data-role="owner"]) #system-core .update-panel{padding:.3rem 0;}
     <details class="core-part developer-only"><summary>Описание установленной версии</summary><div id="installed-release"></div></details>
   </section>
 </div>
-    </details>
+    </details></div></dialog>
     <footer class="system-info"><span class="developer-only"><span id="release-mode">Система</span> <strong>v1.8.19</strong></span><span class="footer-build developer-only">Интерфейс: <span id="footer-release-date">03.12.2026</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a class="developer-only" href="#system-core" id="system-open-link">Настройки и система</a></footer>
     <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
   </main>
@@ -1940,7 +1951,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
     window.addEventListener("online",showSystemState);window.addEventListener("offline",showSystemState);
     if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("controllerchange",showSystemState);
     document.getElementById("passport-mode").textContent=appMode?"Приложение · ручное обновление":"Сайт · актуальная публикация";
-    ReleaseCore.initWhatsNew();AccountsCore.init();AccessCore.init().then(()=>{OwnerCore.init();initSystemCenter();initModules();initJournal();renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();ActivityCore.init();StaffCore.init().then(start);});
+    ReleaseCore.initWhatsNew();AccountsCore.init();AccessCore.init().then(()=>{OwnerCore.init();ProfileShell.init();initSystemCenter();initModules();initJournal();renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();ActivityCore.init();StaffCore.init().then(start);});
   </script>
 </body>
 </html>
