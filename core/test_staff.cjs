@@ -43,3 +43,23 @@ assert.match(h,/id="staff-editor" hidden/);assert.match(code,/discardEditor\(tru
  button(dossier,"Комментировать").handlers.click();assert.equal(editor.hidden,false);listeners.offline();assert.equal(dialog.open,false);assert.equal(editor.children.length,0);assert.equal(writes.length,1);
  console.log("Focused editor interaction: cancel retains/discards draft correctly, empty note blocked, valid note saves once, offline closes private form");
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+(async()=>{
+ const nodes=new Map(),writes=[],listeners={},accounts=[{user_id:"u",nick:"Tester",person_id:null,grants:[],custom_grants:null,owner:false},{user_id:"v",nick:"Officer",person_id:"q",grants:["read","note"],custom_grants:null,owner:false}];
+ const personnel=[{id:"p",nick:"ActualPlayer",rank:"Рядовой",active:true},{id:"q",nick:"Officer",rank:"Офицер",active:true}];const getElementById=id=>{if(!nodes.has(id))nodes.set(id,makeNode("div"));return nodes.get(id)};
+ let realRole="owner",discard=false;const ordinary=[{user_id:"u",nickname:"Tester",role:"member",permissions:["statistics"]},{user_id:"v",nickname:"Officer",role:"member",permissions:["statistics"]}];
+ const ctx=vm.createContext({document:{getElementById,dispatchEvent(){},addEventListener(){}},window:{addEventListener(k,f){listeners[k]=f},confirm(){return discard}},setInterval(){},Event:function(){},node:makeNode,AccessCore:{getRole:()=>realRole,can:p=>realRole==="owner"&&p==="manage-accounts",labels:{statistics:"Статистика"},normalizeGrants:v=>Array.isArray(v)?v:null},AccountsCore:{previewRole:()=>null,rpc:async(n,args)=>{if(n==="staff_my_access")return {owner:true,grants:["read","audit"]};if(n==="staff_list")return personnel;if(n==="staff_expiry")return [];if(n==="staff_owner_data")return JSON.parse(JSON.stringify({accounts,personnel}));if(n==="squadron_list_accounts")return ordinary;if(n==="staff_confirm"){writes.push([n,args]);accounts[0].person_id=args.p_person;return {}; }if(n==="staff_set_grants"||n==="squadron_set_permissions"||n==="staff_unlink"){writes.push([n,args]);return {};}throw Error(n);}}});
+ const find=(root,predicate)=>{if(predicate(root))return root;for(const child of root.children||[]){if(typeof child==="object"){const v=find(child,predicate);if(v)return v;}}};
+ const btn=(root,text)=>find(root,n=>n.tag==="button"&&n.textContent===text);
+ const root=getElementById("staff-owner-body");vm.runInContext(fs.readFileSync("core/owner.js","utf8"),ctx);vm.runInContext(code,ctx);await vm.runInContext("StaffCore.init()",ctx);
+ await getElementById("staff-owner").handlers.click();await new Promise(r=>setImmediate(r));assert.equal(getElementById("staff-owner-dialog").open,true);assert(btn(root,"Подтвердить"));assert(btn(root,"Управлять"));
+ await btn(root,"Подтвердить").handlers.click();assert.equal(getElementById("staff-owner-title").textContent,"Подтвердить личность");await btn(root,"Подтвердить").handlers.click();assert.equal(writes.length,0);
+ const form=find(root,n=>n.className==="staff-form");find(form,n=>n.tag==="select").value="p";find(form,n=>n.tag==="input"&&n.maxLength===12).value="ABCDEF123456";find(form,n=>n.tag==="input"&&n.type==="checkbox").checked=true;form.handlers.change();
+ await btn(root,"Назад").handlers.click();assert.equal(getElementById("staff-owner-title").textContent,"Подтвердить личность");
+ await btn(root,"Подтвердить").handlers.click();assert.equal(writes.length,1);assert.equal(writes[0][0],"staff_confirm");assert.equal(writes[0][1].p_person,"p");
+ await btn(root,"Управлять").handlers.click();assert(btn(root,"Офицерские права"));assert(btn(root,"Обычные функции"));
+ await btn(root,"Обычные функции").handlers.click();await btn(root,"Сохранить").handlers.click();assert.equal(writes.at(-1)[0],"squadron_set_permissions");
+ await btn(root,"Управлять").handlers.click();await btn(root,"Офицерские права").handlers.click();const mode=find(root,n=>n.tag==="select");mode.value="none";await btn(root,"Сохранить").handlers.click();assert.equal(writes.at(-1)[0],"staff_set_grants");assert.equal(writes.at(-1)[1].p_grants.length,0);
+ await btn(root,"Состав полка").handlers.click();assert(btn(root,"Изменить"));listeners.offline();assert.equal(getElementById("staff-owner-dialog").open,false);assert.equal(root.children.length,0);
+ console.log("Owner workspace: identity confirmation requires explicit checks, independent account/staff rights, roster navigation, private data cleared");
+})().catch(e=>{console.error(e);process.exitCode=1;});
