@@ -46,3 +46,6 @@ Four compact tabs; explicit selection and search, direct Delo button, quick acti
 
 ## v1.8.3 Officer Dialogs
 Native modal dialogs for staff center and owner verification; direct table action opens dossier, closes without changing roster filters or layout. Server grants unchanged. Private modal content cleared on close/revocation. Safari 16.7/modern desktop browser manual checks pending.
+
+## v1.8.4 Focused editor
+Single modal with separate editor view; cancel unsaved drafts, save through existing RPCs, filter dossier history. No new SQL. UI changes only.
