@@ -2467,8 +2467,9 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
         }
         const url = new URL(location.href);
         url.search = query.toString();
-        history.replaceState(null, "", url);AccountsCore.saveUrl(url);
-        updateViewNav(); filterLabel(); draw();
+        if(url.href!==location.href){history.replaceState(null,"",url);AccountsCore.saveUrl(url);updateViewNav();}
+        filterLabel();draw();
+        if(table?.tHead)Array.from(table.tHead.rows[0].cells).forEach((th,i)=>{th.querySelector("a").href=viewLink(report.headings[i].order);});
       }
       document.getElementById("staff-filter").addEventListener("change",()=>{playersSection.open=true;draw();});
       function invalidateRoster(){RenderCore.invalidate();table=null;draw();}
