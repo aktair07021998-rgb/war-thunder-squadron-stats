@@ -399,6 +399,13 @@ body:has(.staff-dialog[open]){overflow:hidden;}
 .staff-home-meta:empty{display:none;}
 #staff-owner.staff-secondary-launch{appearance:none;-webkit-appearance:none;border:1px solid var(--line);border-radius:.55rem;background:var(--panel);color:var(--text);font:inherit;padding:.65rem .8rem;}
 #staff-center:focus-visible,#staff-owner:focus-visible{outline:2px solid var(--accent-text);outline-offset:3px;}
+#staff-inbox-launch{display:flex;align-items:center;justify-content:space-between;gap:.5rem;position:sticky;top:.35rem;z-index:5;appearance:none;-webkit-appearance:none;border:1px solid var(--line);border-radius:.55rem;background:var(--panel);color:var(--text);padding:.65rem .8rem;font:inherit;}
+#staff-inbox-launch[hidden],main.focus-mode>#staff-inbox-launch{display:none!important;}
+#staff-inbox-badge{min-width:1.55rem;padding:.15rem .4rem;border-radius:.4rem;background:var(--band);text-align:center;}
+#staff-inbox-launch[data-unread="true"] #staff-inbox-badge{background:var(--accent);color:white;}
+.staff-notice-new{border-left:3px solid var(--accent);}
+.staff-notice-actions{display:flex;gap:.4rem;flex-wrap:wrap;}
+.staff-notice-actions button{min-height:40px;}
 </style>
 </head>
 <body>
@@ -430,6 +437,7 @@ body:has(.staff-dialog[open]){overflow:hidden;}
       <button id="account-logout" type="button" hidden>Выйти</button>
     </details>
     
+    <button class="staff-launch staff-inbox-launch" id="staff-inbox-launch" hidden type="button" aria-haspopup="dialog"><span>🔔 Уведомления офицеров</span><strong id="staff-inbox-badge" aria-live="polite">0</strong></button>
     <button class="staff-launch staff-home" id="staff-center" hidden type="button" aria-haspopup="dialog">
       <span class="staff-home-top"><span><strong id="staff-center-summary">Офицерский центр</strong><small>Личные дела, отметки и работа офицеров</small></span><span class="staff-home-arrow" aria-hidden="true">›</span></span>
       <span id="staff-home-notifications" class="staff-home-meta"></span>

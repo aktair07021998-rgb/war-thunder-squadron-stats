@@ -58,3 +58,6 @@ Shared latest 500 records via existing protected staff_records, mine/category/ni
 
 ## v1.8.7 Officer Home
 Profile/registration remains first. Prominent compact officer launcher directly after profile, owner controls below. Personal section order deferred; no SQL changes.
+
+## v1.8.8 Officer Inbox
+Apply 003 after 002. Recipient rows created atomically from authorized staff audit events; no backfill, no own-event broadcast, identity and grants targeted only. Existing expiry notices retained. Per-account read state, up to 100 notices per request. In-app polling, no push.
