@@ -8,7 +8,7 @@
     "PWA и иконки"
   ],
   "core": "2.1.0",
-  "moduleDigest": "4511450f17fe95aec66bc0eddee8dcfc8d00aec4cd24be581a7e69749500e0ef",
+  "moduleDigest": "247cbdf3927628774ead946bb5e7cd01c07f5f6efd841625c7987168e4b4be6f",
   "schema": 1,
   "sha256": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -23,14 +23,14 @@
     "core/journal.js": "39fc95e04696b2b75e97a1ca9dabefb69d5a1764b33e64bbca62e0aeb1b297f7",
     "core/modules.js": "623d7419b3fe0a24c933c9986abc3ada14300afce685b328e7cfc001000e4840",
     "core/owner.js": "df0d9bf99a3ce01ba4b3f05c6144f833aa197c47bd843e5d4972fa7ba1d14fcc",
-    "core/release.js": "be34ca868c90faa9c4da585ca1612e86ff8593810e161143daf8b6f19798492e",
-    "core/staff.js": "5e687a62e50357a638144a692bf490ee343e21b8e42c3293dbf6cfb54dbec7f7",
+    "core/release.js": "3b18ff4fd5d841000cb5514b66116f63a8a7c6b9f91677aeb12dd696a905504a",
+    "core/staff.js": "311c43a086ef5e9834d8255bd7f96e8c2ca79027d3181ec693dd5d72123ca3fd",
     "core/system.js": "43fbb736f6845dc7fe15871132f6223ca526cb52ff5aebdec2084f2d2b100501",
     "icon-192.png": "a25f1001c738c814afef0f771759d11326c9ae28915aa176d37c64caa422518a",
     "icon-512.png": "f8344b517cbef4ac22db413f3fd97ac44c4b7cd35abb5c109d2acda6bcf8ab2d",
     "icon-maskable.png": "a35cdf2515c51d57b422be39cfc5cafe92defcdfbde2d7bb49d32e91bab0230f",
     "icon.svg": "93b3e55145f54a556c218ef4007db87366540572d36eba2096eb8c009d4cc0ee",
-    "index.html": "6f122e76c0984fdd35f6af964c42a496340767bd9611e34faf3c2249fb7a849d",
+    "index.html": "1e9d58658d1c9df3786499622bdf7ff8115bc80b63a2725492c71facba2d942e",
     "manifest.webmanifest": "a37d0822ab06b03d00668a7da55b36a56d1e339196d980fff1842967de9079cc",
     "sw.js": "1d1559c38149959ca0acf153f99a5e8ad412eeda2487cbfaa9d9dab7a315eeba",
     "version.json": "c3256a1d32708b5475b818a42fd9a6d0b1a8de92091520a120b9aad66b3bf078"
