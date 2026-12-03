@@ -81,3 +81,18 @@ Early history restored from gh-pages commits v1.0.0–1.3.1. The rolled-back exp
 
 ## v1.8.14 Registration Help
 Client-side validation, inline feedback and manual auth connectivity check. Preserve password input only on failed attempts, no storage changes or SQL migration. Existing nickname policy unchanged.
+
+## v1.8.15 Officer Inbox 1.1
+Apply 006 after 003. Full record/decision text and original reply context from scoped inbox; no new recipient or grants policy. Inline reply uses existing staff_add comment permission and parent record; read acknowledgement independent. Older backend gracefully shows metadata only.
+
+## v1.8.16 Officer Journal Clear
+Apply 007. Owner-only server-side global audit view cutoff with confirmation. Existing immutable events, dossiers, officer action feed and inbox remain intact. New events appear normally.
+
+## v1.8.17 Officer Journal UI
+Date-grouped cards, event categories, author/player search, own events via session actor comparison, full text matched by event ID with existing actions RPC, direct dossier links and separate owner clear controls. No new SQL.
+
+## v1.8.18 Officer Journal UI polish
+Compact mobile-first cards, short event labels, local time, two-column identity layout, grouped days and owner controls above the list. No migration or behavior changes.
+
+## v1.8.19 Self-action policy
+Apply 008. Verified linked person may create own leave and comment on existing records; only own leave may be closed by its author. Other self actions forbidden in UI and existing RPCs. Existing grants still required. Owner with a linked identity is subject to same rules; unlinked owner has no known own roster identity.
