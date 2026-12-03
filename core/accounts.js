@@ -1,7 +1,7 @@
 // Account System 0.1. No passwords are saved in the browser or repository.
 // Only the public project URL and publishable key belong here.
 const AccountsCore=(()=>{
-  function measuredAccountFetch(kind,...args){let p;try{p=typeof PerformanceCore==="undefined"?null:PerformanceCore;}catch{}return p?p.measureAsync(kind,()=>fetch(...args),r=>r.ok):fetch(...args);}
+  function measuredAccountFetch(kind,url,options,guard,priority=0){if(typeof NetworkCore!=="undefined")return NetworkCore.request(url,options,{kind:kind==="network.rpc"?(priority===3?"activity":"rpc"):"account",metric:kind,priority,timeoutMs:8000,guard});let p;try{p=typeof PerformanceCore==="undefined"?null:PerformanceCore;}catch{}return p?p.measureAsync(kind,()=>fetch(url,options),r=>r.ok):fetch(url,options);}
 
   const config=Object.freeze({url:"https://wkstujxvlncxnoldapfm.supabase.co",key:"sb_publishable_-Arule2ERWic1R_TrBvWUw_owJsZaD1"}); // Public client configuration, not a server secret.
   const sessionKey="3bepb-account-session-v1", prefix="3bepb-preferences-v1:";
@@ -68,7 +68,7 @@ const AccountsCore=(()=>{
     refreshJob=(async()=>{try{const d=await request("token?grant_type=refresh_token",{refresh_token:previous.refresh});if(session!==previous)return;const next=fromResponse(d,previous.nick);if(next.id!==previous.id)throw Error("Некорректная сессия.");store(next);}catch(e){if(session===previous&&(e.status===400||e.status===401||e.status===403)){remove(sessionKey);session=null;reloadClean();}}finally{refreshJob=null;}})();return refreshJob;
   }
   function hasSession(){return !!session;}
-  async function verifySession(){if(!session||!ready()||!navigator.onLine)return false;await refresh();const s=session;if(!s||s.expires<=Date.now())return false;const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),8000);try{const r=await measuredAccountFetch("network.account",config.url+"/auth/v1/user",{headers:{apikey:config.key,Authorization:"Bearer "+s.access},cache:"no-store",signal:controller.signal});if(!r.ok)return false;const u=await r.json();return session===s&&u.id===s.id&&u.email?.toLowerCase()===alias(s.nick);}catch{return false;}finally{clearTimeout(timer);}}
+  async function verifySession(){if(!session||!ready()||!navigator.onLine)return false;await refresh();const s=session;if(!s||s.expires<=Date.now())return false;const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),8000);try{const r=await measuredAccountFetch("network.account",config.url+"/auth/v1/user",{headers:{apikey:config.key,Authorization:"Bearer "+s.access},cache:"no-store",signal:controller.signal},()=>session===s&&s.expires>Date.now()&&navigator.onLine);if(!r.ok)return false;const u=await r.json();return session===s&&u.id===s.id&&u.email?.toLowerCase()===alias(s.nick);}catch{return false;}finally{clearTimeout(timer);}}
   async function rpc(name,args={}){
     const staff=["staff_my_access","staff_challenge","staff_owner_data","staff_confirm","staff_unlink","staff_set_grants","staff_roster_update","staff_list","staff_records","staff_actions","staff_add","staff_close","staff_expiry","staff_ack","staff_audit","staff_audit_clear","staff_inbox","staff_inbox_read"];
     const activity=["app_activity_ping","app_activity_report"];
@@ -78,8 +78,8 @@ const AccountsCore=(()=>{
     else if(activity.includes(name)){if(previewRole()||typeof AccessCore==="undefined"||AccessCore.getRole()==="guest"||(name==="app_activity_report"&&AccessCore.getRole()!=="owner"))throw Error("Операция недоступна.");}
     else if(name!=="squadron_my_access"&&typeof AccessCore!=="undefined"&&!AccessCore.can("manage-accounts"))throw Error("Административные операции недоступны в этом режиме.");
     const s=session;if(!s||s.expires<=Date.now()||!ready()||!navigator.onLine)throw Error("Требуется действующая сессия.");
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
-    try{const r=await measuredAccountFetch("network.rpc",config.url+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:config.key,Authorization:"Bearer "+s.access,"Content-Type":"application/json"},body:JSON.stringify(args),cache:"no-store",signal:controller.signal});
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);const effectiveRole=typeof AccessCore==="undefined"?null:AccessCore.getRole();
+    try{const r=await measuredAccountFetch("network.rpc",config.url+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:config.key,Authorization:"Bearer "+s.access,"Content-Type":"application/json"},body:JSON.stringify(args),cache:"no-store",signal:controller.signal},()=>session===s&&s.expires>Date.now()&&navigator.onLine&&(typeof AccessCore==="undefined"||AccessCore.getRole()===effectiveRole),name==="squadron_my_access"||name==="staff_my_access"?0:name==="app_activity_ping"?3:1);
       if(!r.ok||session!==s){const e=Error(r.status===401||r.status===403?"Недостаточно полномочий.":"Серверная операция недоступна.");e.status=r.status;throw e;}
       return await r.json();
     }finally{clearTimeout(timer);}
