@@ -15,3 +15,5 @@ function makeNode(tag,text){return {tag,textContent:text||"",children:[],value:"
  if(read){assert(getElementById("staff-center-summary").textContent.includes("1"));getElementById("staff-filter").value="note";assert.equal(vm.runInContext('StaffCore.matches("Exact")',ctx),true);assert.equal(vm.runInContext('StaffCore.matches("exact")',ctx),false);}
  const root=makeNode("div");ctx.root=root;vm.runInContext('StaffCore.decorate(root,"Exact")',ctx);assert.equal(root.children.length,read?1:0);
 }console.log("Officer UI: guest/preview never request private data, unverified user no officer UI, exact roster matches and notification count");})().catch(e=>{console.error(e);process.exitCode=1;});
+
+assert.match(h,/id="staff-cases"/);assert.match(h,/id="staff-search"/);assert.match(h,/id="staff-person"><option value="">Выберите участника/);assert.match(code,/\+ Заметка/);assert.match(code,/Запись сохранена в личном деле/);assert.match(code,/actionName\(x.action\)/);console.log("Compact officer UI: clear tabs, explicit player selection, quick actions and localized audit");

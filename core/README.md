@@ -40,3 +40,6 @@ Access Control 1.1 reads server grants; owner-only panel lists accounts and save
 
 ## Officer Core 1.0 candidate
 Private RPCs from migration 002. Identity confirmation uses a live code and explicit roster selection. Staff rights are independent of nickname and old account permissions. No production publish until migration and security tests. Roster administration is manual. Role preview does not load real private staff data.
+
+## v1.8.1 Officer Interface 1.1
+Four compact tabs; explicit selection and search, direct Delo button, quick action groups, preset durations, localized audit labels. No server migration or changes to staff permissions. Existing roster defaults and main app untouched.
