@@ -9,16 +9,17 @@ function fixture(store,pathname="/war-thunder-squadron-stats/",appMode=false){
  vm.runInContext(code,ctx);vm.runInContext("ReleaseCore.initWhatsNew()",ctx);return {ctx,getElementById,dialog:getElementById("whats-new-dialog"),intro:getElementById("whats-new-intro"),content:getElementById("whats-new-content")};
 }
 const key="3bepb-whats-new-v1:web",current=meta.version;
+const countAfter=v=>meta.history.filter(x=>x.version.split(".").map(Number).reduce((a,b)=>a*1000+b,0)>v.split(".").map(Number).reduce((a,b)=>a*1000+b,0)).length;
 let s=new Map([[key,JSON.stringify({seen:"1.8.10"})]]),x=fixture(s);
-assert(x.dialog.open);assert(x.intro.textContent.includes("v1.8.10"));assert.equal(x.content.children.length,3);assert.equal(x.content.children[0].children[0].textContent,"v1.8.13 — Что нового");
+assert(x.dialog.open);assert(x.intro.textContent.includes("v1.8.10"));assert.equal(x.content.children.length,countAfter("1.8.10"));assert.equal(x.content.children[0].children[0].textContent,"v"+current+" — "+meta.history.at(-1).title);
 assert.equal(JSON.parse(s.get(key)).seen,"1.8.10");x=fixture(s);assert(x.dialog.open);
 x.getElementById("whats-new-close").handlers.click();assert.equal(JSON.parse(s.get(key)).seen,current);x=fixture(s);assert(!x.dialog.open);
 x.getElementById("whats-new-history").handlers.click();assert(x.dialog.open);assert.equal(x.content.children.length,meta.history.length);x.dialog.close();assert.equal(JSON.parse(s.get(key)).seen,current);
 const fresh=new Map();assert(!fixture(fresh).dialog.open);assert.equal(JSON.parse(fresh.get(key)).seen,current);
-const old=new Map([["3bepb-tech-journal-v1",JSON.stringify([{message:"Запуск v1.7.8"}])]]);x=fixture(old);assert(x.dialog.open);assert.match(x.intro.textContent,/приблизительно/);assert.equal(x.content.children.length,14);
+const old=new Map([["3bepb-tech-journal-v1",JSON.stringify([{message:"Запуск v1.7.8"}])]]);x=fixture(old);assert(x.dialog.open);assert.match(x.intro.textContent,/приблизительно/);assert.equal(x.content.children.length,countAfter("1.7.8"));
 const unknown=new Map([["3bepb-report:main:Состав полка.md","cached"]]);x=fixture(unknown);assert(x.dialog.open);assert.match(x.intro.textContent,/определить не удалось/);assert.equal(x.content.children.length,meta.history.length);
 const channels=new Map([[key,JSON.stringify({seen:current})],["3bepb-whats-new-v1:app",JSON.stringify({seen:"1.8.9"})],["3bepb-whats-new-v1:preview",JSON.stringify({seen:"1.8.12"})]]);
-assert(!fixture(channels).dialog.open);assert.equal(fixture(channels,"/war-thunder-squadron-stats/",true).content.children.length,4);assert.equal(fixture(channels,"/war-thunder-squadron-stats/account-test/index.html").content.children.length,1);
+assert(!fixture(channels).dialog.open);assert.equal(fixture(channels,"/war-thunder-squadron-stats/",true).content.children.length,countAfter("1.8.9"));assert.equal(fixture(channels,"/war-thunder-squadron-stats/account-test/index.html").content.children.length,countAfter("1.8.12"));
 assert(!fixture(new Map([[key,JSON.stringify({seen:"9.0.0"})]])).dialog.open);
 console.log("What's new: skipped versions, numerical ordering, acknowledgement, fresh install, legacy uncertainty, channel isolation, manual history and rollback");
 
