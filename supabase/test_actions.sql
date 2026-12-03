@@ -31,6 +31,6 @@ do $$begin begin perform public.staff_actions();raise exception 'ordinary read';
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
 select public.staff_set_grants('00000000-0000-0000-0000-000000000002','{}');
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
-do $begin begin perform public.staff_actions();raise exception 'revoked reader';exception when insufficient_privilege then null;end;end$;
+do $$begin begin perform public.staff_actions();raise exception 'revoked reader';exception when insufficient_privilege then null;end;end$$;
 rollback;
 \echo Shared staff events: all authorized readers see add/comment/close, admin audit excluded.
