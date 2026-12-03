@@ -56,6 +56,10 @@ jobs:
             docker exec -i officer-test-db psql -X -v ON_ERROR_STOP=1 -U postgres < supabase/004_app_activity.sql
             docker exec -i officer-test-db psql -X -v ON_ERROR_STOP=1 -U postgres < supabase/test_activity.sql
           fi
+          if [ -f supabase/005_staff_actions.sql ]; then
+            docker exec -i officer-test-db psql -X -v ON_ERROR_STOP=1 -U postgres < supabase/005_staff_actions.sql
+            docker exec -i officer-test-db psql -X -v ON_ERROR_STOP=1 -U postgres < supabase/test_actions.sql
+          fi
       - name: One-time deployed officer access smoke test
         if: github.ref_name == 'accounts-development' && github.event.head_commit.message == 'Verify deployed officer access boundaries'
         run: node core/test_staff_live.cjs

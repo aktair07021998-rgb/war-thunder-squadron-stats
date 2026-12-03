@@ -19,6 +19,9 @@ const StaffCore=(()=>{
  {id:"demo-note",person_id:"demo-1",nick:demoPeople[0].nick,kind:"note",body:"Пример служебной заметки.",author:"Тестовый офицер",created_at:ago(30),starts_at:ago(30),status:"open",mine:false},
  {id:"demo-warning",person_id:"demo-2",nick:demoPeople[1].nick,kind:"warning",body:"Пример предупреждения.",author:"Я (тест)",created_at:ago(20),starts_at:ago(20),status:"open",mine:true},
  {id:"demo-leave",person_id:"demo-3",nick:demoPeople[2].nick,kind:"leave",body:"Пример отпуска на неделю.",author:"Тестовый офицер",created_at:ago(10),starts_at:ago(10),ends_at:new Date(Date.now()+7*86400000).toISOString(),status:"open",mine:false}];
+ const demoEvents=demoRows.map((r,i)=>({...r,event_id:i+1,record_id:r.id,action:"add:"+r.kind}));
+ const demoBan={id:"demo-ban",person_id:"demo-1",nick:demoPeople[0].nick,kind:"ban",body:"Пример бана в Discord.",author:"Тестовый офицер 02",created_at:ago(50),starts_at:ago(50),platform:"Discord",status:"revoked",mine:false};demoRows.push(demoBan);demoEvents.push({...demoBan,event_id:4,record_id:demoBan.id,action:"add:ban"},{...demoBan,event_id:5,record_id:demoBan.id,action:"close:revoked",author:"Тестовый командир",created_at:ago(5),body:"Наказание снято после рассмотрения."});
+ const demoComment={id:"demo-comment",person_id:"demo-1",nick:demoPeople[0].nick,kind:"comment",body:"Пример комментария к наказанию.",author:"Тестовый офицер 03",created_at:ago(7),starts_at:ago(7),parent_id:demoBan.id,status:"open",mine:false};demoRows.push(demoComment);demoEvents.push({...demoComment,event_id:6,record_id:demoComment.id,action:"add:comment",parent_kind:"ban",parent_author:demoBan.author});
  const demoInbox=[{id:"demo-msg",action:"add:leave",kind:"leave",author:"Тестовый офицер",nick:demoPeople[2].nick,person_id:"demo-3",created_at:ago(10),read_at:null}];
  const demoStatus=r=>r.status==="open"&&r.ends_at&&Date.parse(r.ends_at)<=Date.now()?"expired":r.status==="open"&&Date.parse(r.starts_at)>Date.now()?"scheduled":r.status;
  const demoActive=r=>["open","scheduled"].includes(demoStatus(r))&&["warning","ban","mute","review","leave","exemption","promote","demote","exclude","tag"].includes(r.kind);
@@ -27,12 +30,13 @@ const StaffCore=(()=>{
  if(n==="my_access")return {owner:false,grants:[...demoGrants],link:{nick:"Тестовый офицер",rank:"Офицер",active:true}};
  if(n==="list")return demoPeople.map(p=>({...p,marks:[...new Set(demoRows.filter(r=>r.person_id===p.id&&(demoActive(r)||r.kind==="note")).map(r=>r.kind))]}));
  if(n==="records")return copy(demoRows.filter(r=>(!a.p_person||r.person_id===a.p_person)&&(!a.p_active||demoActive(r))).slice().reverse().map(r=>({...r,effective_status:demoStatus(r)})));
+ if(n==="actions")return copy(demoEvents.slice().sort((x,y)=>Date.parse(y.created_at)-Date.parse(x.created_at)||y.event_id-x.event_id));
  if(n==="audit"&&a.p_person)return [];
  if(n==="expiry")return [];
  if(n==="inbox")return {unread:demoInbox.filter(x=>!x.read_at).length,items:copy(demoInbox.filter(x=>!a.p_unread||!x.read_at))};
  if(n==="inbox_read"){for(const x of demoInbox)if(a.p_ids.includes(x.id))x.read_at=new Date().toISOString();return {marked:1};}
- if(n==="add"){const p=demoPeople.find(x=>x.id===a.p_person);if(!p||!demoGrants.includes(required[a.p_kind])||!a.p_body?.trim())throw Error("Действие недоступно.");const id="demo-new-"+(++demoSeq);demoRows.push({id,person_id:p.id,nick:p.nick,kind:a.p_kind,body:a.p_body,author:"Я (тест)",created_at:new Date().toISOString(),starts_at:a.p_starts||new Date().toISOString(),ends_at:a.p_ends,platform:a.p_platform,target_rank:a.p_target_rank,parent_id:a.p_parent,status:"open",mine:true});return {id};}
- if(n==="close"){const r=demoRows.find(x=>x.id===a.p_record);if(!r||r.status!=="open"||!a.p_reason?.trim())throw Error("Действие недоступно.");const ok=(["warning","ban","mute"].includes(r.kind)&&r.mine&&a.p_status==="revoked")||(["promote","demote","exclude"].includes(r.kind)&&r.mine&&a.p_status==="withdrawn")||(["review","leave","tag"].includes(r.kind)&&a.p_status==="closed");if(!ok)throw Error("Недостаточно полномочий.");r.status=a.p_status;return {id:r.id};}
+ if(n==="add"){const p=demoPeople.find(x=>x.id===a.p_person);if(!p||!demoGrants.includes(required[a.p_kind])||!a.p_body?.trim())throw Error("Действие недоступно.");const id="demo-new-"+(++demoSeq);demoRows.push({id,person_id:p.id,nick:p.nick,kind:a.p_kind,body:a.p_body,author:"Я (тест)",created_at:new Date().toISOString(),starts_at:a.p_starts||new Date().toISOString(),ends_at:a.p_ends,platform:a.p_platform,target_rank:a.p_target_rank,parent_id:a.p_parent,status:"open",mine:true});const r=demoRows.at(-1),parent=demoRows.find(x=>x.id===r.parent_id);demoEvents.push({...r,event_id:100+demoSeq,record_id:id,action:"add:"+r.kind,parent_kind:parent?.kind,parent_author:parent?.author});return {id};}
+ if(n==="close"){const r=demoRows.find(x=>x.id===a.p_record);if(!r||r.status!=="open"||!a.p_reason?.trim())throw Error("Действие недоступно.");const ok=(["warning","ban","mute"].includes(r.kind)&&r.mine&&a.p_status==="revoked")||(["promote","demote","exclude"].includes(r.kind)&&r.mine&&a.p_status==="withdrawn")||(["review","leave","tag"].includes(r.kind)&&a.p_status==="closed");if(!ok)throw Error("Недостаточно полномочий.");r.status=a.p_status;demoEvents.push({...r,event_id:100+(++demoSeq),record_id:r.id,action:"close:"+a.p_status,body:a.p_reason,author:"Я (тест)",mine:true,created_at:new Date().toISOString()});return {id:r.id};}
  throw Error("Действие недоступно в тестовом виде.");
  }
  const rpc=(n,a={})=>demo()?demoRpc(n,a):AccountsCore.rpc("staff_"+n,a);
@@ -56,7 +60,7 @@ const StaffCore=(()=>{
  }
 
  function resetCase(){selected=null;$("staff-person").value="";$("staff-search").value="";$("staff-player-results").replaceChildren();$("staff-picker").hidden=false;$("staff-back").hidden=true;$("staff-dossier").replaceChildren(el("p","Выберите участника из списка или нажмите «Дело» рядом с его ником в таблице."));}
- function openWindow(id,trigger){const d=$(id);if(d.open)return true;if(typeof d.showModal!=="function"){showStatus("Браузер не поддерживает всплывающие окна. Обновите браузер.");return false;}if(id==="staff-dialog"){windowEpoch++;returnFocus=trigger||document.activeElement;}else{ownerEpoch++;ownerReturn=trigger||document.activeElement;}d.showModal();return true;}
+ function openWindow(id,trigger){const d=$(id);if(d.open)return true;if(typeof d.showModal!=="function"){showStatus("Браузер не поддерживает всплывающие окна. Обновите браузер.");return false;}if(id==="staff-dialog"){windowEpoch++;returnFocus=trigger||document.activeElement;}else{ownerEpoch++;ownerReturn=trigger||document.activeElement;}d.showModal();const body=d.querySelector?.(".staff-dialog-body");if(body)body.scrollTop=0;return true;}
  function stillOpen(e){return $("staff-dialog").open&&e===windowEpoch&&can("read");}
  function homeSummary(notifications=[],inbox=null){const n=notifications.length+(inbox?.unread||0);$("staff-center-summary").textContent="Офицерский центр";$("staff-home-notifications").textContent=notifications.length?"Новые уведомления: "+n:n?"Новые уведомления: "+n:"";$("staff-inbox-badge").textContent=n>99?"99+":String(n);$("staff-inbox-launch").setAttribute("data-unread",String(n>0));}
  async function getInbox(unread=false){try{return await rpc("inbox",{p_unread:unread});}catch(e){if(e.status===401||e.status===403)throw e;return null;}}
@@ -89,18 +93,31 @@ const StaffCore=(()=>{
  async function active(){if(!switchTab("active"))return;const g=generation,e=windowEpoch,r=await rpc("records",{p_active:true});if(g!==generation||!stillOpen(e)||tab!=="active")return;const root=$("staff-overview");root.replaceChildren(el("h3","Действующие и запланированные статусы"));renderFeedList(root,r,"Нет записей по выбранным условиям.",true);}
  const feedCategories={notes:["note","comment"],discipline:["warning","ban","mute"],absence:["leave","exemption"],career:["promote","demote","exclude","rank"],review:["review","tag"]};
  let feedFilter="",feedMine="all",feedSearch="",feedLimit=30;
- function renderFeedList(root,rows,empty,activeOnly=false){
+ function eventVerb(r){
+ const added={note:"оставил заметку",comment:"оставил комментарий",warning:"выдал предупреждение",ban:"назначил бан",mute:"назначил мут",review:"вынес на рассмотрение",leave:"оформил отсутствие",exemption:"освободил от активности",promote:"предложил повысить",demote:"предложил понизить",exclude:"предложил исключить",tag:"поставил отметку"};
+ if(r.action?.startsWith("add:"))return added[r.kind]||"добавил запись";
+ const closed={"close:revoked":"снял наказание","close:approved":"одобрил рекомендацию","close:rejected":"отклонил рекомендацию","close:withdrawn":"отозвал рекомендацию","close:closed":"закрыл запись"};
+ return closed[r.action]||"изменил запись";
+ }
+ function eventCard(r){const d=el("div");d.className="staff-event";
+ d.append(el("small",fmt(r.created_at)),el("h4",r.author+" — "+eventVerb(r)),el("strong","Игрок: "+r.nick));
+ if(r.action?.startsWith("close:"))d.append(el("small",kinds[r.kind]||r.kind));
+ if(r.parent_kind)d.append(el("small","К записи: "+(kinds[r.parent_kind]||r.parent_kind)+(r.parent_author?" · "+r.parent_author:"")));
+ if(r.platform)d.append(el("small",r.platform));if(r.target_rank)d.append(el("small","Звание: "+r.target_rank));
+ if(r.body)d.append(el("p",r.body));if(r.ends_at&&r.action?.startsWith("add:"))d.append(el("small","До "+fmt(r.ends_at)));
+ return d;}
+ function renderFeedList(root,rows,empty,activeOnly=false,events=false){
  const filters=el("div"),search=inp("search"),scope=select([["all","Все офицеры"],["mine","Только мои записи"]]),category=select([["","Все записи"],["notes","Заметки и комментарии"],["discipline","Наказания"],["absence","Отсутствие"],["career","Кадровые решения"],["review","Рассмотрение и отметки"]]),list=el("div"),count=el("p");filters.className="staff-feed-filters";count.className="staff-feed-meta";search.placeholder="Ник игрока или автора";search.value=feedSearch;scope.value=feedMine;category.value=feedFilter;filters.append(field("Поиск",search),field("Автор",scope),field("Тип записи",category));
- function draw(){if(!can("read")||!$("staff-dialog").open)return;list.replaceChildren();const q=feedSearch.trim().toLocaleLowerCase("ru");const shown=rows.filter(r=>(feedMine!=="mine"||r.mine)&&(!feedFilter||feedCategories[feedFilter]?.includes(r.kind))&&(!q||(r.nick+" "+r.author).toLocaleLowerCase("ru").includes(q)));count.textContent="Показано "+Math.min(feedLimit,shown.length)+" из "+shown.length+(activeOnly?"":" · последние 500 записей сервера");for(const r of shown.slice(0,feedLimit)){const d=record(r);d.append(button("Личное дело",async()=>{if(!can("read"))return;await dossier(r.person_id);}));list.append(d);}if(!shown.length)list.append(el("p",empty));if(shown.length>feedLimit)list.append(button("Показать ещё",async()=>{feedLimit+=30;draw();}));}
- search.addEventListener("input",()=>{feedSearch=search.value;feedLimit=30;draw();});scope.addEventListener("change",()=>{feedMine=scope.value;feedLimit=30;draw();});category.addEventListener("change",()=>{feedFilter=category.value;feedLimit=30;draw();});root.append(filters,count,list);draw();
+ function draw(){if(!can("read")||!$("staff-dialog").open)return;list.replaceChildren();const q=feedSearch.trim().toLocaleLowerCase("ru");const shown=rows.filter(r=>(feedMine!=="mine"||r.mine)&&(!feedFilter||feedCategories[feedFilter]?.includes(r.kind))&&(!q||(r.nick+" "+r.author).toLocaleLowerCase("ru").includes(q)));count.textContent="Показано "+Math.min(feedLimit,shown.length)+" из "+shown.length+(activeOnly?"":" · последние 500 записей сервера");for(const r of shown.slice(0,feedLimit)){const d=events?eventCard(r):record(r);d.append(button("Личное дело",async()=>{if(!can("read"))return;await dossier(r.person_id);}));list.append(d);}if(!shown.length)list.append(el("p",empty));if(shown.length>feedLimit)list.append(button("Показать ещё",async()=>{feedLimit+=30;draw();}));}
+ search.addEventListener("input",()=>{feedSearch=search.value;feedLimit=30;draw();});scope.addEventListener("change",()=>{feedMine=scope.value;feedLimit=30;draw();});category.addEventListener("change",()=>{feedFilter=category.value;feedLimit=30;draw();});const options=detail("Поиск и фильтры");options.className="staff-feed-options";options.open=!!(feedSearch||feedFilter||feedMine==="mine");options.append(filters);root.append(options,count,list);draw();
  }
  async function feed(){
  if(!switchTab("feed"))return;const g=generation,e=windowEpoch,root=$("staff-overview");root.replaceChildren(el("p","Загружаем записи…"));
- const r=await rpc("records",{});if(g!==generation||!stillOpen(e)||tab!=="feed")return;
+ let r,events=true;try{r=await rpc("actions");}catch(err){if(err.status!==404)throw err;events=false;r=await rpc("records",{});}if(g!==generation||!stillOpen(e)||tab!=="feed")return;
  root.replaceChildren(el("h3","Работа офицеров"));const summary=el("div");summary.className="staff-feed-summary";
  const tiles=[["На рассмотрении",["review","promote","demote","exclude"]],["С наказаниями",["warning","ban","mute"]],["Отсутствие / освобождение",["leave","exemption"]],["С отметками",["tag"]]];
  for(const [label,keys] of tiles){const n=people.filter(p=>p.active&&p.marks.some(k=>keys.includes(k))).length;const d=el("div");d.append(el("strong",String(n)),el("span",label));summary.append(d);}
- root.append(summary,el("h4","Последние записи"));renderFeedList(root,r,"Пока нет записей по выбранным условиям.");
+ const overview=detail("Сводка по составу");overview.append(summary);root.append(overview,el("h4","Действия офицеров"));if(!events)root.append(el("p","Полная история действий пока не подключена. Показаны исходные записи."));renderFeedList(root,r,"Пока нет действий по выбранным условиям.",false,events);
  }
  function noticeTitle(x){if(x.action==="confirm")return "Личность подтверждена";if(x.action==="grants")return "Ваши офицерские права изменены";if(x.action==="roster")return "Изменена запись состава";if(x.action.startsWith("add:"))return "Добавлено: "+(kinds[x.kind]||kinds[x.action.slice(4)]||"Запись");if(x.action.startsWith("close:"))return (kinds[x.kind]||"Запись")+" — "+(states[x.action.slice(6)]||"Статус изменён");return "Служебное изменение";}
  async function expiry(){
