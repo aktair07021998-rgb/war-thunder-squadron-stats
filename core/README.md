@@ -67,3 +67,6 @@ Owner-only technical presentation; simple update view for guest/member, only all
 
 ## v1.8.10 App activity
 Migration 004 after 001/002. Owner-only report, authenticated account-level section telemetry with visible disclosure. No guest identity, search queries, contents, target IDs or IP. Recent means last heartbeat within 3 min. 30 day report retention; housekeeping on future pings. Client visits are indicative, not a security audit. Last sign-in from Auth. No server secrets.
+
+## v1.8.11 Officer Preview
+Owner-only officer preview, effective member role, exact default officer grants from 002, local in-memory fixture and mock writes. Real staff, activity and owner RPC blocked; public roster stays real, simulated dossiers are labeled. No new SQL.

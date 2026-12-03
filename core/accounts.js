@@ -13,8 +13,8 @@ const AccountsCore=(()=>{
   function validSession(s){return !!(s&&typeof s.id==="string"&&/^[0-9a-f-]{36}$/i.test(s.id)&&nickPattern.test(s.nick)&&typeof s.access==="string"&&typeof s.refresh==="string"&&Number.isFinite(s.expires));}
   let session=read(sessionKey);if(!validSession(session))session=null;
   const previewKey=sessionKey+":role-preview";
-  function previewRole(){try{const p=sessionStorage.getItem(previewKey);return session&&["guest","member"].includes(p)?p:null;}catch{return null;}}
-  function setPreview(role){try{if(role===null)sessionStorage.removeItem(previewKey);else if(session&&["guest","member"].includes(role))sessionStorage.setItem(previewKey,role);else return false;return true;}catch{return false;}}
+  function previewRole(){try{const p=sessionStorage.getItem(previewKey);return session&&["guest","member","officer"].includes(p)?p:null;}catch{return null;}}
+  function setPreview(role){try{if(role===null)sessionStorage.removeItem(previewKey);else if(session&&["guest","member","officer"].includes(role))sessionStorage.setItem(previewKey,role);else return false;return true;}catch{return false;}}
   function scope(){const p=previewRole();return prefix+(session?session.id:"guest")+(p?":preview:"+p:"");}
   function switchPreview(role){if(!setPreview(role))return false;reloadClean();return true;}
   function preferences(){const x=read(scope());return x&&typeof x==="object"&&!Array.isArray(x)?x:{};}

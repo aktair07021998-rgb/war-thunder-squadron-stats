@@ -421,6 +421,7 @@ html:not([data-role="owner"]) #system-core .update-panel{padding:.3rem 0;}
 .activity-summary{font-size:.9rem;margin:.35rem 0 .7rem;}
 .activity-event{border-bottom:1px solid var(--line);padding:.45rem 0;overflow-wrap:anywhere;}
 .activity-event small{color:var(--muted);display:block;}
+#officer-preview-info[hidden],main.focus-mode>#officer-preview-info{display:none!important;}.officer-preview-info{font-size:.8rem;color:var(--muted);padding:.5rem .65rem;border:1px dashed var(--line);border-radius:.5rem;margin:.5rem 0;}
 </style>
 </head>
 <body>
@@ -444,7 +445,7 @@ html:not([data-role="owner"]) #system-core .update-panel{padding:.3rem 0;}
       <details class="core-part" id="role-preview-bar" hidden>
         <summary>🛠 Разработчик</summary>
         <div class="role-preview-controls"><label for="role-preview-select">Вид</label>
-        <select id="role-preview-select"><option value="owner">Владелец</option><option value="guest">Гость</option><option value="member">Пользователь</option></select>
+        <select id="role-preview-select"><option value="owner">Владелец</option><option value="guest">Гость</option><option value="member">Пользователь</option><option value="officer">Офицер</option></select>
         <button id="role-preview-exit" type="button" hidden>Вернуть свой вид</button></div>
         <small id="role-preview-note" role="status" hidden></small>
       </details>
@@ -453,6 +454,7 @@ html:not([data-role="owner"]) #system-core .update-panel{padding:.3rem 0;}
       <button id="account-logout" type="button" hidden>Выйти</button>
     </details>
     
+    <p id="officer-preview-info" hidden class="officer-preview-info" role="status">Тестовый вид офицера · служебные данные условные, изменения не сохраняются на сервере.</p>
     <button class="staff-launch staff-inbox-launch" id="staff-inbox-launch" hidden type="button" aria-haspopup="dialog"><span>🔔 Уведомления офицеров</span><strong id="staff-inbox-badge" aria-live="polite">0</strong></button>
     <button class="staff-launch staff-home" id="staff-center" hidden type="button" aria-haspopup="dialog">
       <span class="staff-home-top"><span><strong id="staff-center-summary">Офицерский центр</strong><small>Личные дела, отметки и работа офицеров</small></span><span class="staff-home-arrow" aria-hidden="true">›</span></span>

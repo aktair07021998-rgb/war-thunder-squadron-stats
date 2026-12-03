@@ -84,3 +84,15 @@ assert.match(h,/id="staff-feed"/);assert.match(code,/Только мои зап�
 assert(h.indexOf('id="account-panel"')<h.indexOf('id="staff-center" hidden'));assert(h.indexOf('id="staff-center" hidden')<h.indexOf('id="staff-owner" hidden'));assert(h.indexOf('id="staff-owner" hidden')<h.indexOf('id="players-section"'));assert.match(h,/main\.focus-mode>#staff-center/);console.log("Home order: profile first, officer center second, owner controls third, roster below");
 
 assert.match(h,/id="staff-inbox-launch" hidden/);assert.match(code,/p_ids:ids/);assert.match(code,/},30000\)/);console.log("Officer inbox: private launcher, unread count and scoped read actions");
+
+(async()=>{
+ const nodes=new Map(),calls=[];const getElementById=id=>{if(!nodes.has(id))nodes.set(id,makeNode("div"));return nodes.get(id)};
+ let real="owner",role="member";const ctx=vm.createContext({document:{getElementById,dispatchEvent(){},addEventListener(){}},window:{addEventListener(){},confirm:()=>true},setInterval(){},Event:function(){},node:makeNode,AccessCore:{getRole:()=>role,getRealRole:()=>real},AccountsCore:{previewRole:()=>"officer",rpc:async(n)=>{calls.push(n);throw Error("Real RPC forbidden in demo");}}});
+ const find=(r,p)=>{if(p(r))return r;for(const c of r.children||[])if(typeof c==="object"){const v=find(c,p);if(v)return v;}};
+ vm.runInContext(code,ctx);await vm.runInContext("StaffCore.init()",ctx);
+ assert.equal(getElementById("staff-center").hidden,false);assert.equal(getElementById("staff-owner").hidden,true);assert.equal(getElementById("staff-audit").hidden,true);assert.equal(getElementById("staff-inbox-badge").textContent,"1");
+ ctx.root=makeNode("div");vm.runInContext('StaffCore.decorate(root,"ActualPublicRosterNick")',ctx);await ctx.root.children[0].handlers.click();const dossier=getElementById("staff-dossier"),editor=getElementById("staff-editor");
+ find(dossier,x=>x.tag==="button"&&x.textContent==="+ Заметка").handlers.click();find(editor,x=>x.tag==="textarea").value="Local-only note";await find(editor,x=>x.tag==="button"&&x.textContent==="Сохранить").handlers.click();assert(find(dossier,x=>x.textContent==="Local-only note"));assert.equal(calls.length,0);
+ getElementById("staff-dialog-close").handlers.click();getElementById("staff-inbox-launch").handlers.click();await new Promise(r=>setImmediate(r));const overview=getElementById("staff-overview");await find(overview,x=>x.tag==="button"&&x.textContent==="Прочитано").handlers.click();assert.equal(getElementById("staff-inbox-badge").textContent,"0");assert.equal(calls.length,0);
+ console.log("Officer preview: local records, independent demo notices, ordinary staff grants, zero live RPC");
+})().catch(e=>{console.error(e);process.exitCode=1;});
