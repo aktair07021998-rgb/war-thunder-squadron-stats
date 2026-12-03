@@ -24,9 +24,13 @@ select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002'
 do $$declare a jsonb:=public.staff_actions();begin
  if jsonb_array_length(a)<>3 then raise exception 'missing events or private admin event leaked';end if;
  if not exists(select 1 from jsonb_array_elements(a) x where x->>'action'='close:revoked' and x->>'body'='removed by owner' and x->>'nick'='SHAMAN313' and (x->>'mine')::boolean=false) then raise exception 'missing close attribution';end if;
- if not exists(select 1 from jsonb_array_elements(a) x where x->>'action'='add:comment' and x->>'parent_kind'='ban' and (x->>'mine')::boolean=true and x->>'author'='__ЧИЖ__') then raise exception 'comment attribution missing';end if;
+ if not exists(select 1 from jsonb_array_elements(a) x where x->>'action'='add:comment' and x->>'parent_kind'='ban' and (x->>'mine')::boolean=true and x->>'author'='officer_test') then raise exception 'comment attribution missing';end if;
 end$$;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
 do $$begin begin perform public.staff_actions();raise exception 'ordinary read';exception when insufficient_privilege then null;end;end$$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+select public.staff_set_grants('00000000-0000-0000-0000-000000000002','{}');
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+do $begin begin perform public.staff_actions();raise exception 'revoked reader';exception when insufficient_privilege then null;end;end$;
 rollback;
 \echo Shared staff events: all authorized readers see add/comment/close, admin audit excluded.
