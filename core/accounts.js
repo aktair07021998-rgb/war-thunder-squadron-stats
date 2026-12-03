@@ -12,7 +12,11 @@ const AccountsCore=(()=>{
   function remove(k){try{localStorage.removeItem(k);}catch{}}
   function validSession(s){return !!(s&&typeof s.id==="string"&&/^[0-9a-f-]{36}$/i.test(s.id)&&nickPattern.test(s.nick)&&typeof s.access==="string"&&typeof s.refresh==="string"&&Number.isFinite(s.expires));}
   let session=read(sessionKey);if(!validSession(session))session=null;
-  function scope(){return prefix+(session?session.id:"guest");}
+  const previewKey=sessionKey+":role-preview";
+  function previewRole(){try{const p=sessionStorage.getItem(previewKey);return session&&["guest","member"].includes(p)?p:null;}catch{return null;}}
+  function setPreview(role){try{if(role===null)sessionStorage.removeItem(previewKey);else if(session&&["guest","member"].includes(role))sessionStorage.setItem(previewKey,role);else return false;return true;}catch{return false;}}
+  function scope(){const p=previewRole();return prefix+(session?session.id:"guest")+(p?":preview:"+p:"");}
+  function switchPreview(role){if(!setPreview(role))return false;reloadClean();return true;}
   function preferences(){const x=read(scope());return x&&typeof x==="object"&&!Array.isArray(x)?x:{};}
   function mergePrefs(p){return write(scope(),{...preferences(),...p});}
   function pick(url){const out={};for(const k of keys){const v=url.searchParams.get(k);if(v!==null&&v.length<=200)out[k]=v;}return out;}
@@ -35,7 +39,7 @@ const AccountsCore=(()=>{
   function fromResponse(d,nick){const next={id:d.user?.id,nick,access:d.access_token,refresh:d.refresh_token,expires:Date.now()+Number(d.expires_in)*1000};if(!validSession(next)||d.user?.email?.toLowerCase()!==alias(nick))throw Error("Сервер не выдал сессию. Проверьте конфигурацию регистрации.");return next;}
   function store(s){if(!write(sessionKey,s))throw Error("Хранилище недоступно: вход не сохранён.");session=s;}
   function reloadClean(){const u=new URL(location.href);for(const k of keys)u.searchParams.delete(k);u.hash="";location.replace(u.href);}
-  async function authenticate(raw,password,signup){const nick=normalizeNick(raw);if(typeof password!=="string"||password.length<10||password.length>72)throw Error("Пароль должен содержать 10–72 символа.");const d=await request(signup?"signup":"token?grant_type=password",{email:alias(nick),password});store(fromResponse(d,nick));reloadClean();}
+  async function authenticate(raw,password,signup){if(previewRole())throw Error("Вернитесь в режим владельца для смены аккаунта.");const nick=normalizeNick(raw);if(typeof password!=="string"||password.length<10||password.length>72)throw Error("Пароль должен содержать 10–72 символа.");const d=await request(signup?"signup":"token?grant_type=password",{email:alias(nick),password});store(fromResponse(d,nick));reloadClean();}
   let refreshJob=null;
   async function refresh(){if(!session||!ready()||session.expires>Date.now()+120000)return;if(refreshJob)return refreshJob;
     const previous=session;
@@ -45,6 +49,7 @@ const AccountsCore=(()=>{
   async function verifySession(){if(!session||!ready()||!navigator.onLine)return false;await refresh();const s=session;if(!s||s.expires<=Date.now())return false;const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),8000);try{const r=await fetch(config.url+"/auth/v1/user",{headers:{apikey:config.key,Authorization:"Bearer "+s.access},cache:"no-store",signal:controller.signal});if(!r.ok)return false;const u=await r.json();return session===s&&u.id===s.id&&u.email?.toLowerCase()===alias(s.nick);}catch{return false;}finally{clearTimeout(timer);}}
   async function rpc(name,args={}){
     if(!["squadron_my_access","squadron_list_accounts","squadron_set_permissions"].includes(name))throw Error("Неизвестная операция.");
+    if(name!=="squadron_my_access"&&typeof AccessCore!=="undefined"&&!AccessCore.can("manage-accounts"))throw Error("Административные операции недоступны в этом режиме.");
     const s=session;if(!s||s.expires<=Date.now()||!ready()||!navigator.onLine)throw Error("Требуется действующая сессия.");
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
     try{const r=await fetch(config.url+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:config.key,Authorization:"Bearer "+s.access,"Content-Type":"application/json"},body:JSON.stringify(args),cache:"no-store",signal:controller.signal});
@@ -52,7 +57,7 @@ const AccountsCore=(()=>{
       return await r.json();
     }finally{clearTimeout(timer);}
   }
-  async function logout(){const s=session;if(s&&ready()){try{await request("logout?scope=local",{},s.access);}catch{}}remove(sessionKey);session=null;reloadClean();}
+  async function logout(){setPreview(null);const s=session;if(s&&ready()){try{await request("logout?scope=local",{},s.access);}catch{}}remove(sessionKey);session=null;reloadClean();}
   function init(){
     const form=document.getElementById("account-form"), status=document.getElementById("account-status"), out=document.getElementById("account-logout"), nick=document.getElementById("account-nick"), password=document.getElementById("account-password"), register=document.getElementById("account-register"), login=document.getElementById("account-login");
     form.hidden=!!session;out.hidden=!session;
@@ -66,6 +71,6 @@ const AccountsCore=(()=>{
     document.addEventListener("click",e=>{if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const a=e.target.closest?.("a[href]");if(!a||a.target&&a.target!=="_self")return;const u=new URL(a.href);if(u.origin===location.origin&&u.pathname===location.pathname&&u.search!==location.search)saveUrl(u);});
     saveUrl();
   }
-  return Object.freeze({normalizeNick,alias,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,rpc,init});
+  return Object.freeze({normalizeNick,alias,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,rpc,previewRole,setPreview,switchPreview,init});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=AccountsCore;
