@@ -7,7 +7,7 @@ const StaffCore=(()=>{
  const required={note:"note",comment:"comment",warning:"discipline",ban:"discipline",mute:"discipline",review:"review",leave:"leave",exemption:"exemption",promote:"career",demote:"career",exclude:"career",tag:"tag"};
  const marks={note:"📝",warning:"⚠",ban:"⛔",mute:"🔇",review:"📋",leave:"📅",exemption:"🛡",promote:"↑",demote:"↓",exclude:"×",tag:"•"};
  const states={open:"Активно / открыто",scheduled:"Запланировано",expired:"Срок истёк",revoked:"Снято",approved:"Одобрено",rejected:"Отклонено",withdrawn:"Отозвано",closed:"Закрыто"};
- let access={grants:[]},people=[],generation=0,selected=null,tab="cases",windowEpoch=0,ownerEpoch=0,returnFocus=null,ownerReturn=null,editorEpoch=0,editorOpen=false,editorBusy=false,editorDirty=false,editorReturn=null,ownerData=null,ownerPage="accounts",ownerFilter="all",ownerSearch="",ownerDirty=false,ownerBusy=false,ownerRevision=0,inboxUnreadOnly=true,quickRows=[],quickCount=0,quickAvailable=false,noticeTarget=null;
+ let access={grants:[]},people=[],generation=0,selected=null,tab="cases",windowEpoch=0,ownerEpoch=0,returnFocus=null,ownerReturn=null,editorEpoch=0,editorOpen=false,editorBusy=false,editorDirty=false,editorReturn=null,ownerData=null,ownerPage="accounts",ownerFilter="all",ownerSearch="",ownerDirty=false,ownerBusy=false,ownerRevision=0,inboxUnreadOnly=true,quickRows=[],quickCount=0,quickAvailable=false,noticeTarget=null,noticeLoad=0;
  const demo=()=>AccountsCore.previewRole()==="officer"&&AccessCore.getRealRole?.()==="owner"&&AccessCore.getRole()==="member";
  const permitted=()=>demo()||(AccessCore.getRole()!=="guest"&&!AccountsCore.previewRole());
  const can=g=>permitted()&&access.grants.includes(g);
@@ -129,8 +129,8 @@ const StaffCore=(()=>{
  function openQuick(){if(!can("read"))return;const d=$("staff-quick-dialog");if(d.open){closeQuick();return;}const rect=$("staff-inbox-launch").getBoundingClientRect?.();if(rect&&d.style){const w=window.innerWidth||360,h=window.innerHeight||640;d.style.setProperty("--quick-top",Math.max(8,Math.min(rect.bottom+8,h*.28))+"px");d.style.setProperty("--quick-right",Math.max(8,w-( $("profile-launch").getBoundingClientRect?.()?.right||rect.right))+"px");}drawQuick();d.showModal();$("staff-inbox-launch").setAttribute("aria-expanded","true");}
  function focusNotice(d,kind,id){if(noticeTarget?.kind===kind&&String(noticeTarget.id)===String(id)){d.className+=" staff-notice-target";noticeTarget=null;return true;}return false;}
  async function expiry(){
- if(!switchTab("expiry"))return;const g=generation,e=windowEpoch,root=$("staff-overview");root.replaceChildren(el("p","Загружаем уведомления…"));
- const [r,inbox]=await Promise.all([rpc("expiry"),getInbox(inboxUnreadOnly)]);if(g!==generation||!stillOpen(e)||tab!=="expiry")return;homeSummary(r,inbox);
+ if(!switchTab("expiry"))return;const load=++noticeLoad,e=windowEpoch,root=$("staff-overview");root.replaceChildren(el("p","Загружаем уведомления…"));
+ const [r,inbox]=await Promise.all([rpc("expiry"),getInbox(inboxUnreadOnly)]);if(load!==noticeLoad||!stillOpen(e)||tab!=="expiry")return;homeSummary(r,inbox);
  root.replaceChildren(el("h3","Уведомления"));let focused=null;const view=select([["new","Непрочитанные"],["all","Все последние"]]);view.value=inboxUnreadOnly?"new":"all";view.addEventListener("change",()=>{inboxUnreadOnly=view.value==="new";safe(expiry);});root.append(field("Показать",view));
  if(!inbox)root.append(el("p","Общие уведомления пока недоступны. Истечение наказаний работает."));
  const items=inbox?.items||[],ids=items.filter(x=>!x.read_at).map(x=>x.id);

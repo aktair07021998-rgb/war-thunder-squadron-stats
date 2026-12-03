@@ -33,6 +33,14 @@ jobs:
           node core/test_appearance.cjs
           node core/test_workspace.cjs
           node core/test_notifications.cjs
+      - name: Browser integration and manual PWA upgrade (isolated)
+        run: |
+          git fetch origin gh-pages
+          git show 'FETCH_HEAD:index.html' > /tmp/old-shell.html
+          git show 'FETCH_HEAD:version.json' > /tmp/old-release.json
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.51.1
+          npx playwright install chromium
+          node core/test_browser.cjs /tmp/real-report.md /tmp/old-shell.html /tmp/old-release.json
       - name: One-time live authentication smoke test
         if: github.ref_name == 'accounts-development' && (github.event.head_commit.message == 'Connect test authentication service' || github.event.head_commit.message == 'Prepare owner permissions and verify unique nicknames' || github.event.head_commit.message == 'Improve login diagnostics and verify multiple sessions')
         run: node core/test_auth_live.cjs
