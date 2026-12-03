@@ -31,8 +31,8 @@ const AccessCore=(()=>{
     const profileSettings=document.getElementById("profile-settings");
     profileSettings.hidden=!member||!can("module-settings");
     if(profileSettings.hidden){profileSettings.open=false;document.getElementById("profile-modules").open=false;document.getElementById("module-list").replaceChildren();}
-    document.getElementById("owner-panel").hidden=!can("manage-accounts");
-    if(!can("manage-accounts")){document.getElementById("owner-users").replaceChildren();document.getElementById("owner-status").textContent="";}
+    document.getElementById("staff-owner").hidden=!can("manage-accounts");
+    if(!can("manage-accounts")){const d=document.getElementById("staff-owner-dialog");if(d.open)d.close?.();document.getElementById("staff-owner-body").replaceChildren();document.getElementById("staff-owner-status").textContent="";}
   }
   async function check(){if(checking)return checking;checking=(async()=>{try{if(!await AccountsCore.verifySession())return normalizeAccess(null);return normalizeAccess(await AccountsCore.rpc("squadron_my_access"));}catch{return normalizeAccess(null);}})();try{return await checking;}finally{checking=null;}}
   async function init(){real=await check();

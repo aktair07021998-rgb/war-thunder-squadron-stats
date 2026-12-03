@@ -360,6 +360,21 @@ body:has(.staff-dialog[open]){overflow:hidden;}
 .staff-record-actions button{font-size:.8rem;}
 .staff-record-filter{display:grid;gap:.3rem;margin:.5rem 0;}
 .staff-record-filter select{width:100%;max-width:100%;}
+.owner-list-row{display:flex;align-items:center;justify-content:space-between;gap:.55rem;border-bottom:1px solid var(--line);padding:.65rem 0;}
+.owner-list-row>div{min-width:0;flex:1;overflow-wrap:anywhere;}
+.owner-list-row strong,.owner-list-row small{display:block;}
+.owner-list-row small{color:var(--muted);}
+.owner-list-row button{min-height:40px;flex:none;}
+.owner-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin:.5rem 0;}
+.owner-controls button{min-height:42px;}
+.owner-controls button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-text);}
+.owner-checks[hidden]{display:none!important;}.owner-checks{display:grid;gap:.25rem;margin:.5rem 0;}
+.owner-checks label{display:flex;align-items:center;gap:.55rem;padding:.45rem 0;border-bottom:1px solid var(--line);}
+.owner-checks input{width:1.15rem;height:1.15rem;flex:none;}
+.owner-caption{color:var(--muted);font-size:.85rem;}
+.owner-verified{color:var(--good)!important;}
+.owner-danger{color:var(--bad);border-color:var(--bad);}
+#staff-owner-refresh[hidden]{display:none!important;}
 </style>
 </head>
 <body>
@@ -390,12 +405,8 @@ body:has(.staff-dialog[open]){overflow:hidden;}
       <details class="core-part" id="staff-identity" hidden><summary>Подтверждение участника</summary><p id="staff-identity-state"></p><button id="staff-code" type="button">Получить код подтверждения</button><p id="staff-code-result" role="status"></p></details>
       <button id="account-logout" type="button" hidden>Выйти</button>
     </details>
-    <details class="players-section" id="owner-panel" hidden><summary>👑 Управление пользователями</summary>
-      <p>Права назначаются сервером для конкретного аккаунта. Изменение не затрагивает звание War Thunder.</p>
-      <button id="owner-refresh" type="button">Обновить список</button>
-      <p id="owner-status" role="status" aria-live="polite"></p><div id="owner-users"></div>
-    </details>
-    <button class="staff-launch" id="staff-owner" hidden type="button">Подтверждение и права</button>
+    
+    <button class="staff-launch" id="staff-owner" hidden type="button">👑 Управление пользователями</button>
     <button class="staff-launch" id="staff-center" hidden type="button"><span id="staff-center-summary">Офицерский центр</span></button>
     <p id="report-meta" hidden></p>
     <a id="update-notice" href="#system-update" hidden></a>
@@ -477,7 +488,7 @@ body:has(.staff-dialog[open]){overflow:hidden;}
     <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
   </main>
   <dialog id="staff-dialog" class="staff-dialog" aria-labelledby="staff-dialog-title"><div class="staff-dialog-head"><h2 id="staff-dialog-title">Офицерский центр</h2><button id="staff-dialog-close" type="button" aria-label="Закрыть окно">✕</button></div><div class="staff-dialog-body"><div id="staff-editor" hidden></div><div id="staff-workspace"><nav class="staff-tabs" aria-label="Офицерский центр"><button id="staff-cases" type="button" aria-pressed="true">Личные дела</button><button id="staff-active" type="button" aria-pressed="false">Наказания и статусы</button><button id="staff-expiry" type="button" aria-pressed="false">Уведомления</button><button id="staff-audit" type="button" aria-pressed="false" hidden>Журнал</button></nav><div id="staff-case-panel"><button id="staff-back" type="button" hidden>← К списку участников</button><div id="staff-picker"><label class="staff-search">Найти участника <input id="staff-search" type="search" placeholder="Никнейм" autocomplete="off"></label><label class="staff-search">Участник <select id="staff-person"><option value="">Выберите участника</option></select></label></div><div id="staff-dossier"><p>Выберите участника из списка или нажмите «Дело» рядом с его ником в таблице.</p></div></div><div id="staff-overview" hidden></div><p id="staff-status" role="status" aria-live="polite"></p><button id="staff-refresh" type="button" class="staff-secondary">Обновить данные</button></div></div></dialog>
-  <dialog id="staff-owner-dialog" class="staff-dialog" aria-labelledby="staff-owner-title"><div class="staff-dialog-head"><h2 id="staff-owner-title">Подтверждение и права</h2><button id="staff-owner-close" type="button" aria-label="Закрыть окно">✕</button></div><div class="staff-dialog-body"><button id="staff-owner-refresh" type="button">Обновить</button><div id="staff-owner-body"></div><p id="staff-owner-status" role="status"></p></div></dialog>
+  <dialog id="staff-owner-dialog" class="staff-dialog" aria-labelledby="staff-owner-title"><div class="staff-dialog-head"><h2 id="staff-owner-title">Управление пользователями</h2><button id="staff-owner-close" type="button" aria-label="Закрыть окно">✕</button></div><div class="staff-dialog-body"><div id="staff-owner-body"></div><p id="staff-owner-status" role="status" aria-live="polite"></p><button id="staff-owner-refresh" type="button" class="staff-secondary">Обновить список</button></div></dialog>
   <script>
     "use strict";
     const repository = "aktair07021998-rgb/war-thunder-squadron-stats";

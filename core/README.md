@@ -49,3 +49,6 @@ Native modal dialogs for staff center and owner verification; direct table actio
 
 ## v1.8.4 Focused editor
 Single modal with separate editor view; cancel unsaved drafts, save through existing RPCs, filter dossier history. No new SQL. UI changes only.
+
+## v1.8.5 Owner Workspace
+One owner launcher, account and roster search, confirmation and rights as focused forms. Ordinary account permissions use existing squadron RPCs, staff privileges remain separate. No migration. Owner data cleared on close.
