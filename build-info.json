@@ -1,5 +1,5 @@
 {
-  "build": "20261203-176-profile-modules",
+  "build": "20261203-177-developer-profile",
   "checks": [
     "Метаданные версии",
     "Синхронизация модулей",
@@ -8,11 +8,11 @@
     "PWA и иконки"
   ],
   "core": "2.1.0",
-  "moduleDigest": "9ae80c745346f53d4e0b1c099ff134caa57207c8b907ba987b0d38bbfa97cd44",
+  "moduleDigest": "7c190988ee468bfbf83a111a22226a2486baac8018155d47636141ad0c3e0c8d",
   "schema": 1,
   "sha256": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "core/access.js": "efc1da595f2c949314d235d09ce49f76948eb4584c520eb6482627e1f4e45c02",
+    "core/access.js": "221c769fe3ff59e0e4b84da8017baf327af6603f951b16b150df6beeb90fba93",
     "core/accounts.js": "478fe7f0cef93255c4c4c8bbd29db9660420ab5d6995419bc53ecc721b6ce376",
     "core/build.py": "4717c8a10e87f8c1b7b269af0209f5e7b131910ebe208ef4ba3b1c3170103655",
     "core/data.js": "b3d136c47dcc0619a9f09f13d40dd065a88466f9731aed0ff17af6eb1f7fbd60",
@@ -23,16 +23,16 @@
     "core/journal.js": "39fc95e04696b2b75e97a1ca9dabefb69d5a1764b33e64bbca62e0aeb1b297f7",
     "core/modules.js": "623d7419b3fe0a24c933c9986abc3ada14300afce685b328e7cfc001000e4840",
     "core/owner.js": "841183347da10aad4a63586ba993b19b6d5c1083461ae19ac9fae24946383033",
-    "core/release.js": "13ef0b959de29dfcc51ab8f269a89683ac64d17249410a278bee8b91af549b92",
+    "core/release.js": "18917d779d7eeb547acbc80af0b1e7e25effbc804dc0444b2a78e789e8d4cc5c",
     "core/system.js": "43fbb736f6845dc7fe15871132f6223ca526cb52ff5aebdec2084f2d2b100501",
     "icon-192.png": "a25f1001c738c814afef0f771759d11326c9ae28915aa176d37c64caa422518a",
     "icon-512.png": "f8344b517cbef4ac22db413f3fd97ac44c4b7cd35abb5c109d2acda6bcf8ab2d",
     "icon-maskable.png": "a35cdf2515c51d57b422be39cfc5cafe92defcdfbde2d7bb49d32e91bab0230f",
     "icon.svg": "93b3e55145f54a556c218ef4007db87366540572d36eba2096eb8c009d4cc0ee",
-    "index.html": "96f629f43a44ac95f256bb36ecd9c172e8eb194056244928c5c5f153c48cfda3",
+    "index.html": "12390b18aa3db670eff13971edc066e8d61c352695db217ce072fd51cdc0190f",
     "manifest.webmanifest": "a37d0822ab06b03d00668a7da55b36a56d1e339196d980fff1842967de9079cc",
     "sw.js": "1d1559c38149959ca0acf153f99a5e8ad412eeda2487cbfaa9d9dab7a315eeba",
-    "version.json": "bf9568f8f3e1428063428377442423790f728fdaa0f60df7408d6ca576c76d1c"
+    "version.json": "57143f69dec49a92d938dc8be61f2696c46b67200a8a942e6c3511461a66db8a"
   },
-  "version": "1.7.6"
+  "version": "1.7.7"
 }
