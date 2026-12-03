@@ -1,5 +1,103 @@
 const SystemCore=(()=>{
+
+// System Core 3.0.0: deterministic, dependency-aware startup orchestration.
+const VERSION="3.0.0";
+function createRegistry({onChange=()=>{},clock=()=>typeof performance!=="undefined"?performance.now():null}={}){
+ const entries=new Map(),states=new Map();let sealed=false,job=null;
+ const validId=id=>typeof id==="string"&&/^[a-z][a-z0-9-]{0,39}$/.test(id);
+ const safeClock=()=>{try{const t=clock();return typeof t==="number"&&Number.isFinite(t)?t:null;}catch{return null;}};
+ const emit=(id,state,extra={})=>{const prev=states.get(id);const next={...prev,...extra,state};states.set(id,next);try{onChange({...next,depends:[...next.depends]});}catch{}return next;};
+ function register(def){if(sealed)throw Error("Registry sealed");if(!def||!validId(def.id)||entries.has(def.id)||typeof def.start!=="function")throw Error("Invalid or duplicate system");
+  const deps=Array.isArray(def.depends)?[...new Set(def.depends)]:[];if(deps.some(d=>!validId(d)||d===def.id))throw Error("Invalid dependency");
+  const version=typeof def.version==="string"&&/^\d+\.\d+\.\d+$/.test(def.version)?def.version:null;
+  entries.set(def.id,{...def,depends:deps,version,required:!!def.required});states.set(def.id,{id:def.id,version,required:!!def.required,depends:deps,state:"waiting",durationMs:null,reason:null});}
+ function order(){const sorted=[],visiting=new Set(),done=new Set();function visit(id){if(done.has(id))return;if(visiting.has(id))throw Error("Dependency cycle");const d=entries.get(id);if(!d)throw Error("Missing dependency");visiting.add(id);for(const dep of d.depends)visit(dep);visiting.delete(id);done.add(id);sorted.push(id);}for(const id of entries.keys())visit(id);return sorted;}
+ function snapshot(){return [...states.values()].map(s=>({...s,depends:[...s.depends]}));}
+ function health(){const a=snapshot(),critical=a.some(s=>s.required&&["error","blocked"].includes(s.state)),limited=a.some(s=>["error","blocked","limited"].includes(s.state));return {state:critical?"error":limited?"limited":a.length&&a.every(s=>["running","paused","disabled"].includes(s.state))?"running":"waiting",ready:a.filter(s=>["running","limited"].includes(s.state)).length,total:a.length,errors:a.filter(s=>s.state==="error").length,blocked:a.filter(s=>s.state==="blocked").length,safeMode:critical||limited};}
+ async function execute(id){const d=entries.get(id),s=states.get(id);if(s.state!=="waiting")return;
+  if(d.depends.some(dep=>!["running","limited"].includes(states.get(dep).state))){emit(id,"blocked",{reason:"dependency"});return;}
+  if(typeof d.compatible==="function"){let ok=false;try{ok=d.compatible()===true;}catch{}if(!ok){emit(id,"error",{reason:"compatibility"});return;}}
+  if(typeof d.enabled==="function"){let ok=false;try{ok=d.enabled()===true;}catch{}if(!ok){emit(id,d.required?"error":"disabled",{reason:"disabled"});return;}}
+  const begin=safeClock();emit(id,"starting");try{const result=await d.start();const end=safeClock();const durationMs=begin===null||end===null?null:Math.max(0,Math.round((end-begin)*1000)/1000);
+   if(result==="error")throw Error("System reported failure");emit(id,result==="limited"?"limited":"running",{durationMs,reason:result==="limited"?"degraded":null});
+  }catch{const end=safeClock();emit(id,"error",{reason:"startup",durationMs:begin===null||end===null?null:Math.max(0,Math.round((end-begin)*1000)/1000)});try{await d.onFailure?.();}catch{}}
+ }
+ function startAll(){if(job)return job;const ids=order();sealed=true;job=Promise.resolve().then(async()=>{for(const id of ids)await execute(id);return health();});return job;}
+ async function pause(id){const d=entries.get(id),s=states.get(id);if(!d||d.required||typeof d.stop!=="function"||!["running","limited"].includes(s.state)||[...entries.values()].some(x=>x.depends.includes(id)&&["running","limited","starting"].includes(states.get(x.id).state)))return false;try{await d.stop();emit(id,"paused");return true;}catch{emit(id,"error",{reason:"stop"});return false;}}
+ return Object.freeze({register,startAll,snapshot,health,pause});
+}
+let runtime=null,bootJob=null,interfaceToken=null;
+const registryLabels={compat:"Совместимость",performance:"Performance Core",journal:"Journal Core",release:"Обновления",accounts:"Аккаунты",access:"Доступ",owner:"Владелец",appearance:"Оформление",profile:"Профиль",system:"System Core",modules:"Модули",workspace:"Рабочее пространство",notice:"Уведомления",journalui:"Интерфейс журнала",activity:"Активность",staff:"Офицерский центр",report:"Отчёт и состав",restore:"Восстановление разделов"};
+const stateLabels={waiting:"Ожидает",starting:"Запуск",running:"Работает",limited:"Ограничен",disabled:"Отключён",paused:"Приостановлен",blocked:"Заблокирован",error:"Ошибка"};
+function lifecycleChanged(s){try{if(["error","blocked","limited"].includes(s.state))JournalCore.record(s.state==="error"?"system.lifecycle_error":s.state==="blocked"?"system.lifecycle_blocked":"system.lifecycle_limited",s.state==="error"?"error":"warning",s.durationMs);
+ if(s.id==="owner"&&s.state==="starting")interfaceToken=PerformanceCore.begin("startup.interface");
+ if(s.id==="activity"&&s.state!=="starting"&&interfaceToken){PerformanceCore.end(interfaceToken);interfaceToken=null;}
+ }catch{}}
+function runtimeSnapshot(){return runtime?runtime.snapshot():[];}
+function runtimeHealth(){return runtime?runtime.health():{state:"waiting",ready:0,total:0,errors:0,blocked:0,safeMode:false};}
+function drawRuntime(){const summary=document.getElementById("system-runtime-summary"),list=document.getElementById("system-runtime-list");if(!summary||!list)return;
+ if(typeof AccessCore==="undefined"||AccessCore.getRole()!=="owner"){summary.textContent="";list.replaceChildren();return;}
+ const h=runtimeHealth();summary.textContent=(h.state==="error"?"Критический сбой":h.state==="limited"?"Ограниченный режим":h.state==="running"?"Системы готовы":"Запуск систем")+" · "+h.ready+" / "+h.total+" · Ошибок: "+h.errors;
+ if(!document.getElementById("system-core").open||centerTab!=="cores"||!document.getElementById("system-runtime").open)return;
+ list.replaceChildren();for(const s of runtimeSnapshot()){const li=node("li");li.dataset.state=s.state==="error"?"error":s.state==="limited"||s.state==="blocked"?"warning":s.state==="running"?"ok":"info";li.append(node("strong",(registryLabels[s.id]||s.id)+(s.version?" v"+s.version:"")),node("small",stateLabels[s.state]+(s.durationMs===null?"":" · "+s.durationMs+" мс")+(s.reason==="compatibility"?" · несовместимость":s.reason==="dependency"?" · зависимость": "")));list.append(li);}}
+function safeStartupFailure(){try{AccessCore.lockGuest();}catch{}try{StaffCore.disable();}catch{}try{const status=document.getElementById("message");if(status){status.textContent="Не удалось безопасно запустить приложение. ";const retry=node("button","Перезагрузить");retry.type="button";retry.addEventListener("click",()=>location.reload());const update=node("button","Обновления");update.type="button";update.addEventListener("click",()=>{openSystem("version",true);});status.append(retry,update);}showSystemState();}catch{}}
+function boot({loadReport,checkRelease,mode}){
+ if(bootJob)return bootJob;
+ runtime=createRegistry({onChange:lifecycleChanged});
+ const add=(id,start,opts={})=>runtime.register({id,start,...opts});
+ const pm=(name,fn)=>PerformanceCore.measure(name,fn),pa=(name,fn)=>PerformanceCore.measureAsync(name,fn);
+ add("compat",()=>{}, {required:true,compatible:()=>INSTALLED_RELEASE.core===VERSION&&INSTALLED_RELEASE.performanceCore===PerformanceCore.VERSION&&INSTALLED_RELEASE.journalCore===JournalCore.VERSION&&INSTALLED_RELEASE.moduleCore===ModuleCore.VERSION});
+ add("performance",()=>PerformanceCore.init(),{version:"1.0.0",depends:["compat"]});
+ add("journal",()=>JournalCore.startCapture(),{version:"2.0.0",depends:["compat","performance"]});
+ add("release",()=>{try{ReleaseCore.initWhatsNew();}finally{checkRelease();}});
+ add("accounts",()=>pm("startup.accounts",()=>AccountsCore.init()),{required:true,depends:["compat"]});
+ add("access",()=>pa("startup.access",()=>AccessCore.init()),{required:true,depends:["accounts"],onFailure:()=>AccessCore.lockGuest()});
+ add("owner",()=>OwnerCore.init(),{depends:["access"]});
+ add("appearance",()=>AppearanceCore.init(),{depends:["access"]});
+ add("profile",()=>ProfileShell.init(),{required:true,depends:["access"]});
+ add("system",()=>{initSystemCenter();renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();},{version:VERSION,required:true,depends:["profile"]});
+ add("modules",()=>initModules(),{version:ModuleCore.VERSION,required:true,depends:["system","access"]});
+ add("workspace",()=>WorkspaceCore.init(),{depends:["modules","appearance"]});
+ add("notice",()=>NoticeCore.init(),{depends:["appearance","access"]});
+ add("journalui",()=>initJournal(),{depends:["system","journal"]});
+ add("activity",()=>ActivityCore.init(),{depends:["access"]});
+ add("staff",()=>pa("startup.staff",()=>StaffCore.init()),{depends:["access","modules"],onFailure:()=>StaffCore.disable()});
+ add("report",async()=>{await pa("startup.report",loadReport);return systemState.sourceType==="failed"?"error":systemState.sourceType==="cache"||systemState.audit?.warnings?"limited":undefined;},{required:true,depends:["access","modules"]});
+ add("restore",()=>pm("startup.workspace",()=>WorkspaceCore.restore()),{depends:["workspace","report"]});
+ // Best-effort early capture; it makes no authorization decisions.
+ try{JournalCore.startCapture();}catch{}try{PerformanceCore.init();}catch{}
+ const token=PerformanceCore.begin("startup.bootstrap");
+ bootJob=(async()=>{let h;try{h=await runtime.startAll();if(h.state==="error"){if(runtimeSnapshot().some(s=>s.required&&s.id!=="report"&&["error","blocked"].includes(s.state)))safeStartupFailure();}else PerformanceCore.navigationReady();return h;}
+ catch{safeStartupFailure();return {state:"error",safeMode:true};}
+ finally{const failed=!h||h.state==="error";PerformanceCore.end(token,failed?"error":"ok");PerformanceCore.saveStartup(INSTALLED_RELEASE.build,mode,["online","cache","failed"].includes(systemState.sourceType)?systemState.sourceType:"unknown");try{drawRuntime();drawCenter();}catch{}}})();return bootJob;
+}
 function systemField(id,text){document.getElementById(id).textContent=text;}
+
+let centerTab="overview",centerTimer=null;
+const operationLabels={"startup.navigation":"Готовность приложения","startup.bootstrap":"Запуск систем","startup.accounts":"Аккаунты","startup.access":"Доступ","startup.interface":"Интерфейс","startup.staff":"Офицерский центр","startup.report":"Подготовка отчёта","startup.workspace":"Восстановление разделов","report.fetch":"Запрос отчёта","report.body":"Получение отчёта","report.parse":"Разбор отчёта","report.audit":"Проверка данных","report.render":"Построение состава","report.features":"Дополнительные разделы","report.cache":"Чтение кеша","network.account":"Запрос аккаунтов","network.rpc":"Серверный запрос","release.check":"Проверка версии","release.install":"Установка обновления","roster.draw":"Перерисовка состава"};
+const fmtMs=n=>typeof n==="number"&&Number.isFinite(n)?Number(n.toFixed(2)).toLocaleString("ru-RU")+" мс":"—";
+const ownerView=()=>typeof AccessCore!=="undefined"&&AccessCore.getRole()==="owner";
+function drawCenter(){
+ const root=document.getElementById("system-core");if(!root?.open||!ownerView())return;
+ const h=runtimeHealth(),p=typeof PerformanceCore!=="undefined"?PerformanceCore.snapshot():{operations:{},longTasks:null},tasks=ModuleCore.taskSnapshot(),op=p.operations;
+ const state=h.state==="error"?"Ошибка":h.state==="limited"?"Ограничен":h.state==="running"?"Готов":"Запуск";
+ systemField("system-run-state",state);document.getElementById("system-run-state").dataset.state=h.state==="error"?"error":h.state==="limited"?"warning":h.state==="running"?"ok":"info";
+ systemField("system-ready-count",h.ready+" / "+h.total);systemField("system-start-ms",fmtMs(op["startup.navigation"]?.lastMs));systemField("system-task-count",tasks.filter(x=>x.state==="running").length+" / "+tasks.length);
+ systemField("system-error-count",String(h.errors+tasks.reduce((n,t)=>n+t.errors,0))+" · запуск / модули");
+ if(centerTab==="cores"){
+  const list=document.getElementById("system-core-versions");list.replaceChildren();for(const id of ["system","modules","journal","performance"]){const s=runtimeSnapshot().find(x=>x.id===id);const li=node("li");li.dataset.state=s?.state==="running"?"ok":s?.state==="error"?"error":"info";li.append(node("strong",registryLabels[id]+" v"+(s?.version||"—")),node("small",(stateLabels[s?.state]||"Ожидает")+" · "+fmtMs(s?.durationMs)));list.append(li);}
+  const taskList=document.getElementById("system-task-list");taskList.replaceChildren();for(const t of tasks){const li=node("li");li.dataset.state=t.state==="running"?"ok":t.state==="error"?"error":"info";li.append(node("strong",moduleDefinitions.find(m=>m.id===t.id)?.name||t.id),node("small",(stateLabels[t.state]||t.state)+" · запусков: "+t.starts+" · ошибок: "+t.errors));taskList.append(li);}drawRuntime();
+ }else if(centerTab==="speed"){
+  systemField("system-longtasks",p.longTasks?String(p.longTasks.count):"Недоступно");
+  const measured=Object.entries(op).filter(([k])=>["report.fetch","network.account","network.rpc","release.check","release.install"].includes(k));systemField("system-request-count",measured.length?String(measured.reduce((n,[,v])=>n+v.count,0)):"—");
+  const body=document.getElementById("system-speed-rows");body.replaceChildren();for(const [id,m] of Object.entries(op)){const tr=node("tr");for(const v of [operationLabels[id]||id,fmtMs(m.lastMs),fmtMs(m.medianMs),fmtMs(m.p95Ms),String(m.samples),String(m.errors)])tr.append(node("td",v));body.append(tr);}
+  if(!Object.keys(op).length){const tr=node("tr"),td=node("td","Нет измерений");td.colSpan=6;tr.append(td);body.append(tr);}
+  const history=document.getElementById("system-speed-history");history.replaceChildren();for(const e of (typeof PerformanceCore!=="undefined"?PerformanceCore.history():[]).slice(-5).reverse()){const li=node("li");li.append(node("strong",fmtMs(e.operations["startup.navigation"]?.lastMs)+" · "+(e.mode==="app"?"PWA":"Сайт")+" · "+e.source),node("small",new Date(e.at).toLocaleString("ru-RU")+" · "+e.build));history.append(li);}if(!history.children.length)history.append(node("li","Нет сохранённых запусков."));
+ }else if(centerTab==="journal"){document.getElementById("system-journal-disabled").hidden=moduleEnabled("journal");try{JournalCore.refreshAccess();}catch{}}
+}
+function scheduleCenter(){if(centerTimer!==null||!document.getElementById("system-core")?.open||!ownerView()||typeof setTimeout!=="function")return;centerTimer=setTimeout(()=>{centerTimer=null;drawCenter();},500);}
+function refreshCenterAccess(){if(!ownerView()){for(const id of ["system-core-versions","system-task-list","system-runtime-list","system-speed-rows","system-speed-history"])document.getElementById(id)?.replaceChildren();for(const id of ["system-run-state","system-ready-count","system-start-ms","system-task-count","system-error-count","system-longtasks","system-request-count"])systemField(id,"—");}selectSystemTab(ownerView()?centerTab:"version");}
+
     function showSystemState(){
       const state=systemState,audit=state.audit;
       systemField("core-source",state.source||"Проверяется…");systemField("passport-source",state.source||"—");
@@ -29,19 +127,22 @@ function refreshSystemOverview(){
   systemField("system-data-source",systemState.source||"—");
   let local="Недоступно";
   try{const item=localStorage.getItem("3bepb-report:"+branch+":"+path);local=item?"Есть сохранённая копия":"Нет сохранённой копии";}catch{}
-  systemField("system-local",local);
+  systemField("system-local",local);drawRuntime();scheduleCenter();
 }
 function selectSystemTab(id){
-  const valid=["overview","data","version"];
+  const valid=["overview","cores","speed","journal","data","version"];
   if(!valid.includes(id))id="overview";
   if(typeof AccessCore!=="undefined"&&AccessCore.getRole()!=="owner")id="version";
+  centerTab=id;
   for(const button of document.querySelectorAll("[data-system-tab]"))button.setAttribute("aria-pressed",String(button.dataset.systemTab===id));
   for(const panel of document.querySelectorAll("[data-system-panel]"))panel.hidden=panel.dataset.systemPanel!==id;
+  if(id==="journal"){document.getElementById("module-journal").open=true;}drawCenter();
 }
 function openSystem(id,scroll=false){
   if(typeof ProfileShell!=="undefined")ProfileShell.openSettings();
+  const focus=document.getElementById("focus-mode");if(focus?.getAttribute("aria-pressed")==="true")focus.click();
   const root=document.getElementById("system-core");root.open=true;selectSystemTab(id);
-  if(scroll)root.scrollIntoView({block:"start"});
+  root.scrollIntoView({block:"start"});
 }
 function initSystemCenter(){
   for(const button of document.querySelectorAll("[data-system-tab]"))button.addEventListener("click",()=>selectSystemTab(button.dataset.systemTab));
@@ -49,12 +150,18 @@ function initSystemCenter(){
   document.getElementById("update-notice").addEventListener("click",()=>openSystem("version"));
   let deferredHash=false;const handleHash=()=>{if(!["#system-update","#system-core"].includes(location.hash))return;const news=document.getElementById("whats-new-dialog");if(news.open){if(!deferredHash){deferredHash=true;news.addEventListener("close",()=>{deferredHash=false;handleHash();},{once:true});}return;}if(location.hash==="#system-update")openSystem("version",true);else openSystem("overview");};
   window.addEventListener("hashchange",handleHash);handleHash();
-  document.getElementById("system-core").addEventListener("toggle",refreshSystemOverview);
+  document.getElementById("system-core").addEventListener("toggle",()=>{refreshSystemOverview();drawCenter();});
+  document.getElementById("system-refresh-metrics").addEventListener("click",drawCenter);
+  if(typeof PerformanceCore!=="undefined")PerformanceCore.subscribe(scheduleCenter);
+  document.addEventListener?.("module-policy-change",scheduleCenter);
+  document.addEventListener?.("module-task-change",scheduleCenter);
+  document.addEventListener?.("visibilitychange",()=>{if(!document.hidden)scheduleCenter();});
+  document.getElementById("system-runtime").addEventListener("toggle",drawRuntime);
   const meta=INSTALLED_RELEASE;
   systemField("passport-digest",meta.moduleDigest||"—");
   systemField("passport-build-checks",meta.buildChecks?.join(" · ")||"Не указаны");
   if(location.hash!=="#system-update")selectSystemTab("overview");refreshSystemOverview();
 }
-return Object.freeze({showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter,openSystem});
+return Object.freeze({VERSION,createRegistry,boot,runtimeSnapshot,runtimeHealth,refreshCenterAccess,showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter,openSystem});
 })();
 const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=SystemCore;
