@@ -93,7 +93,7 @@ function drawCenter(){
   const body=document.getElementById("system-speed-rows");body.replaceChildren();for(const [id,m] of Object.entries(op)){const tr=node("tr");for(const v of [operationLabels[id]||id,fmtMs(m.lastMs),fmtMs(m.medianMs),fmtMs(m.p95Ms),String(m.samples),String(m.errors)])tr.append(node("td",v));body.append(tr);}
   if(!Object.keys(op).length){const tr=node("tr"),td=node("td","Нет измерений");td.colSpan=6;tr.append(td);body.append(tr);}
   const history=document.getElementById("system-speed-history");history.replaceChildren();for(const e of (typeof PerformanceCore!=="undefined"?PerformanceCore.history():[]).slice(-5).reverse()){const li=node("li");li.append(node("strong",fmtMs(e.operations["startup.navigation"]?.lastMs)+" · "+(e.mode==="app"?"PWA":"Сайт")+" · "+e.source),node("small",new Date(e.at).toLocaleString("ru-RU")+" · "+e.build));history.append(li);}if(!history.children.length)history.append(node("li","Нет сохранённых запусков."));
- }else if(centerTab==="journal"){try{JournalCore.refreshAccess();}catch{}}
+ }else if(centerTab==="journal"){document.getElementById("system-journal-disabled").hidden=moduleEnabled("journal");try{JournalCore.refreshAccess();}catch{}}
 }
 function scheduleCenter(){if(centerTimer!==null||!document.getElementById("system-core")?.open||!ownerView()||typeof setTimeout!=="function")return;centerTimer=setTimeout(()=>{centerTimer=null;drawCenter();},500);}
 function refreshCenterAccess(){if(!ownerView()){for(const id of ["system-core-versions","system-task-list","system-runtime-list","system-speed-rows","system-speed-history"])document.getElementById(id)?.replaceChildren();for(const id of ["system-run-state","system-ready-count","system-start-ms","system-task-count","system-error-count","system-longtasks","system-request-count"])systemField(id,"—");}selectSystemTab(ownerView()?centerTab:"version");}
@@ -154,6 +154,7 @@ function initSystemCenter(){
   document.getElementById("system-refresh-metrics").addEventListener("click",drawCenter);
   if(typeof PerformanceCore!=="undefined")PerformanceCore.subscribe(scheduleCenter);
   document.addEventListener?.("module-policy-change",scheduleCenter);
+  document.addEventListener?.("module-task-change",scheduleCenter);
   document.addEventListener?.("visibilitychange",()=>{if(!document.hidden)scheduleCenter();});
   document.getElementById("system-runtime").addEventListener("toggle",drawRuntime);
   const meta=INSTALLED_RELEASE;
