@@ -1,5 +1,5 @@
 {
-  "build": "20261203-1811-officer-preview",
+  "build": "20261203-1811-stable",
   "checks": [
     "Метаданные версии",
     "Синхронизация модулей",
@@ -24,17 +24,17 @@
     "core/journal.js": "8b290f7862cc48253f97f41c6dc00e99f7db37eae793c79b1aec5d89677114d9",
     "core/modules.js": "01e5acef15001a03649159df6af5da63e00ef754e6e153fcc8bddc27040724ee",
     "core/owner.js": "df0d9bf99a3ce01ba4b3f05c6144f833aa197c47bd843e5d4972fa7ba1d14fcc",
-    "core/release.js": "9cbba1b6b9f394a6bba4456d021b0e01513c91d219c690d098412700b53ce628",
+    "core/release.js": "63a16f56931aaeb4be4863bd21762b4d2c2b4fe944deb9bbcc8edae98e66133c",
     "core/staff.js": "bef3fe3c54459ef93523bf2673be205802bafc0b82f202c55b15afb4db5438fa",
     "core/system.js": "c04432efb9921a3fc99bf5279c453395517d33b7d0f0c4b1e9168c0cea2ba27c",
     "icon-192.png": "a25f1001c738c814afef0f771759d11326c9ae28915aa176d37c64caa422518a",
     "icon-512.png": "f8344b517cbef4ac22db413f3fd97ac44c4b7cd35abb5c109d2acda6bcf8ab2d",
     "icon-maskable.png": "a35cdf2515c51d57b422be39cfc5cafe92defcdfbde2d7bb49d32e91bab0230f",
     "icon.svg": "93b3e55145f54a556c218ef4007db87366540572d36eba2096eb8c009d4cc0ee",
-    "index.html": "1f16b90c604527728e5ebd86ea05eef55b309d67b420ff97a6fcfdc1f10226e2",
+    "index.html": "027bde119b3447a1c6ff955517c68182342fb85a74fc039e1f664f571b279385",
     "manifest.webmanifest": "a37d0822ab06b03d00668a7da55b36a56d1e339196d980fff1842967de9079cc",
     "sw.js": "1d1559c38149959ca0acf153f99a5e8ad412eeda2487cbfaa9d9dab7a315eeba",
-    "version.json": "079a4eeff8f0de4e331567495e6d0b0aaac392f3b2d03c7962503030f92d4662"
+    "version.json": "90066c8e54c0ffcd5a71fcd1542501a6a7591ca013f2b549a43dd85cf7e983b9"
   },
   "version": "1.8.11"
 }
