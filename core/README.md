@@ -114,3 +114,6 @@ Direct palette button between officer inbox and profile. Centered SVG, 44px targ
 
 ## v1.9.5 — Workspace stage 3
 Two appearance tabs, reorder roster/analytics/history/help as groups without breaking filters; roster always visible, permission gates intact. Optional last-section restore after report load. Workspace settings per account and device, existing module controls moved to appearance without duplicating IDs. No database changes.
+
+## v1.9.6 — Notifications stage 4
+Local per-account/device notification settings, two original Web Audio tones, foreground toast, optional unread badge, existing authorized staff refresh only. Initial baseline is silent; repeated event IDs are deduplicated. No push, no schema change, no server read-state mutation. Toasts do not overlay modal dialogs.
