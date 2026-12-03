@@ -871,6 +871,7 @@ const PerformanceCore=(()=>{
   function saveStartup(build,mode,source){if(historySaved)return false;const item=cleanEntry({build,mode,source,at:new Date().toISOString(),operations:snapshot().operations});if(!item)return false;try{const next=[...history(),item].slice(-HISTORY);localStorage.setItem(KEY,JSON.stringify(next));historySaved=true;return true;}catch{return false;}}
   return Object.freeze({VERSION,init,stop,record,begin,end,measure,measureAsync,snapshot,navigationReady,history,saveStartup});
 })();
+
 // Access Control 1.1 candidate: server-derived roles and feature grants.
 const AccessCore=(()=>{
   const publicPermissions=Object.freeze(["data","integrity","roster","system","updates","accounts","access","ratios"]);
