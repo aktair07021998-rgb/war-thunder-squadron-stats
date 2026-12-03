@@ -65,3 +65,18 @@ assert.match(h,/id="staff-editor" hidden/);assert.match(code,/discardEditor\(tru
 })().catch(e=>{console.error(e);process.exitCode=1;});
 
 assert.match(h,/id="staff-feed"/);assert.match(code,/Только мои записи/);assert.match(code,/feedMine!=="mine"\|\|r.mine/);console.log("Officer daily feed: explicit filters, server authorship, separate audit permission");
+
+(async()=>{
+ const nodes=new Map(),calls=[],listeners={};const getElementById=id=>{if(!nodes.has(id))nodes.set(id,makeNode("div"));return nodes.get(id)};
+ const people=[{id:"p",nick:"Player",rank:"Рядовой",active:true,marks:["warning"]},{id:"q",nick:"Second",rank:"Офицер",active:true,marks:["leave"]}];
+ const rows=[{id:"r",person_id:"p",nick:"Player",author:"Officer1",kind:"note",body:"My record",mine:true,status:"open"},{id:"s",person_id:"q",nick:"Second",author:"Officer2",kind:"note",body:"Other record",mine:false,status:"open"}];
+ const ctx=vm.createContext({document:{getElementById,dispatchEvent(){},addEventListener(){}},window:{addEventListener(k,f){listeners[k]=f}},setInterval(){},Event:function(){},node:makeNode,AccessCore:{getRole:()=>"member"},AccountsCore:{previewRole:()=>null,rpc:async(n,args)=>{calls.push(n);if(n==="staff_my_access")return {owner:false,grants:["read","note"]};if(n==="staff_list")return people;if(n==="staff_expiry")return [];if(n==="staff_records")return args.p_person?rows.filter(r=>r.person_id===args.p_person):rows;if(n==="staff_audit"&&args.p_person)return [];throw Error(n);}}});
+ const find=(root,predicate)=>{if(predicate(root))return root;for(const child of root.children||[]){if(typeof child==="object"){const v=find(child,predicate);if(v)return v;}}};
+ vm.runInContext(code,ctx);await vm.runInContext("StaffCore.init()",ctx);
+ getElementById("staff-center").handlers.click();await new Promise(r=>setImmediate(r));const root=getElementById("staff-overview");
+ assert(find(root,n=>n.textContent==="My record"));assert(find(root,n=>n.textContent==="Other record"));assert(getElementById("staff-audit").hidden);assert(!calls.includes("staff_audit"));
+ const scope=find(root,n=>n.tag==="select"&&n.children.some(o=>o.value==="mine"));scope.value="mine";scope.handlers.change();assert(find(root,n=>n.textContent==="My record"));assert(!find(root,n=>n.textContent==="Other record"));
+ const open=find(root,n=>n.tag==="button"&&n.textContent==="Личное дело");await open.handlers.click();assert.equal(getElementById("staff-picker").hidden,true);assert(find(getElementById("staff-dossier"),n=>n.textContent==="Player"));
+ listeners.offline();assert.equal(getElementById("staff-dialog").open,false);assert.equal(root.children.length,0);
+ console.log("Shared feed interaction: all/mine filtering, direct dossier navigation, separate audit right and offline cleanup");
+})().catch(e=>{console.error(e);process.exitCode=1;});
