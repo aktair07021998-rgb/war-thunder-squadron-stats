@@ -375,6 +375,20 @@ body:has(.staff-dialog[open]){overflow:hidden;}
 .owner-verified{color:var(--good)!important;}
 .owner-danger{color:var(--bad);border-color:var(--bad);}
 #staff-owner-refresh[hidden]{display:none!important;}
+.staff-dialog button:not(.staff-save){-webkit-appearance:none;appearance:none;color:var(--text);border:1px solid var(--line);border-radius:.5rem;background:var(--control);}
+.staff-dialog button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-text);}
+.staff-dialog input,.staff-dialog textarea,.staff-dialog select{font-size:1rem;}
+.staff-feed-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin:.5rem 0;}
+.staff-feed-summary>div{border:1px solid var(--line);border-radius:.5rem;padding:.65rem;}
+.staff-feed-summary strong{display:block;font-size:1.15rem;}
+.staff-feed-filters{display:grid;gap:.35rem;margin:.7rem 0;}
+.staff-feed-filters label{display:grid;gap:.2rem;}
+.staff-feed-filters select,.staff-feed-filters input{width:100%;min-width:0;box-sizing:border-box;}
+.staff-feed-meta{color:var(--muted);font-size:.82rem;}
+.staff-player-result{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.45rem 0;border-bottom:1px solid var(--line);}
+.staff-player-result>div{min-width:0;overflow-wrap:anywhere;flex:1;}
+.staff-player-result small{display:block;color:var(--muted);}
+.staff-player-result button{min-height:40px;}
 </style>
 </head>
 <body>
@@ -487,7 +501,7 @@ body:has(.staff-dialog[open]){overflow:hidden;}
     <footer class="system-info"><span><span id="release-mode">Система</span> <strong>v1.8.5</strong></span><span class="footer-build">Интерфейс: <span id="footer-release-date">03.12.2026</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a href="#system-core" id="system-open-link">Настройки и система</a></footer>
     <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
   </main>
-  <dialog id="staff-dialog" class="staff-dialog" aria-labelledby="staff-dialog-title"><div class="staff-dialog-head"><h2 id="staff-dialog-title">Офицерский центр</h2><button id="staff-dialog-close" type="button" aria-label="Закрыть окно">✕</button></div><div class="staff-dialog-body"><div id="staff-editor" hidden></div><div id="staff-workspace"><nav class="staff-tabs" aria-label="Офицерский центр"><button id="staff-cases" type="button" aria-pressed="true">Личные дела</button><button id="staff-active" type="button" aria-pressed="false">Наказания и статусы</button><button id="staff-expiry" type="button" aria-pressed="false">Уведомления</button><button id="staff-audit" type="button" aria-pressed="false" hidden>Журнал</button></nav><div id="staff-case-panel"><button id="staff-back" type="button" hidden>← К списку участников</button><div id="staff-picker"><label class="staff-search">Найти участника <input id="staff-search" type="search" placeholder="Никнейм" autocomplete="off"></label><label class="staff-search">Участник <select id="staff-person"><option value="">Выберите участника</option></select></label></div><div id="staff-dossier"><p>Выберите участника из списка или нажмите «Дело» рядом с его ником в таблице.</p></div></div><div id="staff-overview" hidden></div><p id="staff-status" role="status" aria-live="polite"></p><button id="staff-refresh" type="button" class="staff-secondary">Обновить данные</button></div></div></dialog>
+  <dialog id="staff-dialog" class="staff-dialog" aria-labelledby="staff-dialog-title"><div class="staff-dialog-head"><h2 id="staff-dialog-title">Офицерский центр</h2><button id="staff-dialog-close" type="button" aria-label="Закрыть окно">✕</button></div><div class="staff-dialog-body"><div id="staff-editor" hidden></div><div id="staff-workspace"><nav class="staff-tabs" aria-label="Офицерский центр"><button id="staff-feed" type="button" aria-pressed="false">Последние записи</button><button id="staff-cases" type="button" aria-pressed="true">Личные дела</button><button id="staff-active" type="button" aria-pressed="false">Действующие статусы</button><button id="staff-expiry" type="button" aria-pressed="false">Уведомления</button><button id="staff-audit" type="button" aria-pressed="false" hidden>Журнал</button></nav><div id="staff-case-panel"><button id="staff-back" type="button" hidden>← К списку участников</button><div id="staff-picker"><label class="staff-search">Найти участника <input id="staff-search" type="search" placeholder="Никнейм" autocomplete="off"></label><label class="staff-search">Участник <select id="staff-person"><option value="">Выберите участника</option></select></label><div id="staff-player-results"></div></div><div id="staff-dossier"><p>Выберите участника из списка или нажмите «Дело» рядом с его ником в таблице.</p></div></div><div id="staff-overview" hidden></div><p id="staff-status" role="status" aria-live="polite"></p><button id="staff-refresh" type="button" class="staff-secondary">Обновить данные</button></div></div></dialog>
   <dialog id="staff-owner-dialog" class="staff-dialog" aria-labelledby="staff-owner-title"><div class="staff-dialog-head"><h2 id="staff-owner-title">Управление пользователями</h2><button id="staff-owner-close" type="button" aria-label="Закрыть окно">✕</button></div><div class="staff-dialog-body"><div id="staff-owner-body"></div><p id="staff-owner-status" role="status" aria-live="polite"></p><button id="staff-owner-refresh" type="button" class="staff-secondary">Обновить список</button></div></dialog>
   <script>
     "use strict";

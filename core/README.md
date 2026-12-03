@@ -52,3 +52,6 @@ Single modal with separate editor view; cancel unsaved drafts, save through exis
 
 ## v1.8.5 Owner Workspace
 One owner launcher, account and roster search, confirmation and rights as focused forms. Ordinary account permissions use existing squadron RPCs, staff privileges remain separate. No migration. Owner data cleared on close.
+
+## v1.8.6 Officer daily workspace
+Shared latest 500 records via existing protected staff_records, mine/category/nick filters, active-person summary, direct dossier links. No SQL changes. Audit remains separately protected. Mobile CSS refinements.

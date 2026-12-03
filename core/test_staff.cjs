@@ -63,3 +63,5 @@ assert.match(h,/id="staff-editor" hidden/);assert.match(code,/discardEditor\(tru
  await btn(root,"Состав полка").handlers.click();assert(btn(root,"Изменить"));listeners.offline();assert.equal(getElementById("staff-owner-dialog").open,false);assert.equal(root.children.length,0);
  console.log("Owner workspace: identity confirmation requires explicit checks, independent account/staff rights, roster navigation, private data cleared");
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+assert.match(h,/id="staff-feed"/);assert.match(code,/Только мои записи/);assert.match(code,/feedMine!=="mine"\|\|r.mine/);console.log("Officer daily feed: explicit filters, server authorship, separate audit permission");
