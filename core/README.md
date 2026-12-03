@@ -81,3 +81,6 @@ Early history restored from gh-pages commits v1.0.0–1.3.1. The rolled-back exp
 
 ## v1.8.14 Registration Help
 Client-side validation, inline feedback and manual auth connectivity check. Preserve password input only on failed attempts, no storage changes or SQL migration. Existing nickname policy unchanged.
+
+## v1.8.15 Officer Inbox 1.1
+Apply 006 after 003. Full record/decision text and original reply context from scoped inbox; no new recipient or grants policy. Inline reply uses existing staff_add comment permission and parent record; read acknowledgement independent. Older backend gracefully shows metadata only.
