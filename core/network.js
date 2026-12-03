@@ -3,11 +3,11 @@ const NetworkCore=(()=>{
  const VERSION="1.0.0",ROOT="aktair07021998-rgb/war-thunder-squadron-stats";
  const err=(code)=>Object.assign(Error(code),{name:code==="cancelled"||code==="timeout"?"AbortError":"NetworkError",code});
  const defaultClock=()=>typeof performance!=="undefined"?performance.now():Date.now();
- function createManager({fetcher=(...a)=>fetch(...a),clock=defaultClock,limit=4,maxPending=64,observe=()=>{},event=()=>{},online=()=>typeof navigator==="undefined"||navigator.onLine!==false}={}){
+ function createManager({fetcher=(...a)=>fetch(...a),clock=defaultClock,limit=4,maxPending=64,observe=()=>{},event=()=>{},change=()=>{},online=()=>typeof navigator==="undefined"||navigator.onLine!==false}={}){
   const queue=[],jobs=new Set(),flights=new Map(),sources={};let active=0,noncritical=0,seq=0;
   const stats={submitted:0,attempts:0,joined:0,completed:0,failed:0,cancelled:0,timeouts:0,retries:0,rejected:0,peakActive:0,peakQueued:0};
   const notify=(name,ms,status="ok")=>{try{observe(name,Math.max(0,ms),status);}catch{}};
-  const signalEvent=code=>{try{event(code);}catch{}};
+  const signalEvent=code=>{try{event(code);}catch{}};const changed=()=>{try{change();}catch{}};
   function publicKey(url,opts,kind){
    if(!["report","history"].includes(kind)||String(opts.method||"GET").toUpperCase()!=="GET"||opts.body!=null||opts.credentials!=="omit")return null;
    try{const u=new URL(url),h=new Headers(opts.headers||{});if([...h.keys()].some(k=>k!=="accept")||u.username||u.password||u.hash)return null;
@@ -24,7 +24,7 @@ const NetworkCore=(()=>{
    if(j.running){active--;if(j.priority!==0)noncritical--;}
    if(error){if(error.code==="timeout"){stats.timeouts++;signalEvent("network.timeout");}else if(error.code!=="cancelled"&&error.code!=="stale"){stats.failed++;signalEvent("network.failure");}}
    else{stats.completed++;if(!value.ok)stats.failed++;}
-   for(const c of j.consumers){c.signal?.removeEventListener("abort",c.abort);error?c.reject(error):c.resolve(value);}j.consumers.clear();pump();
+   for(const c of j.consumers){c.signal?.removeEventListener("abort",c.abort);error?c.reject(error):c.resolve(value);}j.consumers.clear();pump();changed();
   }
   function abortJob(j,code){if(j.done)return;j.reason=code;j.controller.abort();finish(j,null,err(code));}
   function subscribe(j,signal){return new Promise((resolve,reject)=>{
@@ -67,17 +67,17 @@ const NetworkCore=(()=>{
    stats.submitted++;const kind=["report","history","release","account","rpc","activity"].includes(policy.kind)?policy.kind:"account";
    if(opts.signal?.aborted){stats.cancelled++;return Promise.reject(err("cancelled"));}
    const key=publicKey(url,opts,kind);const existing=key&&flights.get(key);
-   if(existing&&!existing.done&&existing.consumers.size<32){stats.joined++;return subscribe(existing,opts.signal);}
-   if(jobs.size>=maxPending){stats.rejected++;return Promise.reject(err("queue-full"));}
+   if(existing&&!existing.done&&existing.consumers.size<32){stats.joined++;changed();return subscribe(existing,opts.signal);}
+   if(jobs.size>=maxPending){stats.rejected++;changed();return Promise.reject(err("queue-full"));}
    const priority=Number.isInteger(policy.priority)&&policy.priority>=0&&policy.priority<=3?policy.priority:1;
    const timeout=Math.min(30000,Math.max(1,Number(policy.timeoutMs)||8000));
    const j={url,opts:{...opts},kind,key,priority,metric:policy.metric,bodyMetric:policy.bodyMetric,guard:typeof policy.guard==="function"?policy.guard:null,retry:!!key&&kind==="history"&&policy.retry===true,queued:clock(),seq:seq++,controller:new AbortController(),consumers:new Set(),done:false,running:false,timer:null};
-   jobs.add(j);if(key)flights.set(key,j);queue.push(j);stats.peakQueued=Math.max(stats.peakQueued,queue.length);j.timer=setTimeout(()=>abortJob(j,"timeout"),timeout);const p=subscribe(j,opts.signal);pump();return p;
+   jobs.add(j);if(key)flights.set(key,j);queue.push(j);stats.peakQueued=Math.max(stats.peakQueued,queue.length);j.timer=setTimeout(()=>abortJob(j,"timeout"),timeout);const p=subscribe(j,opts.signal);pump();changed();return p;
   }
   function snapshot(){return {...stats,active,queued:queue.length,sources:Object.fromEntries(Object.entries(sources).map(([k,v])=>[k,{...v}]))};}
   return Object.freeze({request,snapshot});
  }
- const manager=createManager({observe:(n,ms,s)=>{try{PerformanceCore.record(n,ms,s);}catch{}},event:code=>{try{JournalCore.record(code,code==="network.retry"?"warning":"error");}catch{}}});
+ const manager=createManager({change:()=>{try{document.dispatchEvent(new Event("network-change"));}catch{}},observe:(n,ms,s)=>{try{PerformanceCore.record(n,ms,s);}catch{}},event:code=>{try{JournalCore.record(code,code==="network.retry"?"warning":"error");}catch{}}});
  return Object.freeze({VERSION,createManager,init:()=>{},request:manager.request,snapshot:manager.snapshot});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=NetworkCore;
