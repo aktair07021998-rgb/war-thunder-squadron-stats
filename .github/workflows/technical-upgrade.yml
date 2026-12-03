@@ -1,0 +1,37 @@
+name: Technical Upgrade 1.0 - candidate checks
+on:
+  push:
+    branches: [technical-upgrade-1.0]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref_name == 'technical-upgrade-1.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Pinned baseline and fixed report
+        run: |
+          git fetch origin 7e0e3de069b1f7000317f3c62dced4c79fea0a99
+          git show '7e0e3de069b1f7000317f3c62dced4c79fea0a99:Состав полка.md' > /tmp/real-report.md
+          git worktree add --detach /tmp/baseline c1adf4fb53d8455cfb17caa89a74e5ed80db50c8
+      - name: Verify deterministic builds and syntax
+        run: |
+          (cd /tmp/baseline && python3 core/build.py --check)
+          python3 core/build.py --check
+      - name: Offline regression suite
+        run: |
+          (cd /tmp/baseline && node core/test_system.cjs /tmp/real-report.md)
+          node core/test_system.cjs /tmp/real-report.md
+          for test in core/test_*.cjs; do
+            case "$test" in *live.cjs|*browser.cjs|*test_system.cjs) continue;; esac
+            node "$test"
+          done
+      - name: CPU microbenchmarks (same runner and report)
+        run: |
+          node core/bench_performance.cjs /tmp/baseline /tmp/real-report.md | tee /tmp/baseline.json
+          node core/bench_performance.cjs . /tmp/real-report.md | tee /tmp/candidate.json
