@@ -1,5 +1,5 @@
 {
-  "build": "20261203-186-officer-daily",
+  "build": "20261203-187-officer-home",
   "checks": [
     "Метаданные версии",
     "Синхронизация модулей",
@@ -8,7 +8,7 @@
     "PWA и иконки"
   ],
   "core": "2.1.0",
-  "moduleDigest": "247cbdf3927628774ead946bb5e7cd01c07f5f6efd841625c7987168e4b4be6f",
+  "moduleDigest": "751a58cafa12241821ec7edbedb928fa4a9d54711616cca57431bdba5cb19378",
   "schema": 1,
   "sha256": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -23,17 +23,17 @@
     "core/journal.js": "39fc95e04696b2b75e97a1ca9dabefb69d5a1764b33e64bbca62e0aeb1b297f7",
     "core/modules.js": "623d7419b3fe0a24c933c9986abc3ada14300afce685b328e7cfc001000e4840",
     "core/owner.js": "df0d9bf99a3ce01ba4b3f05c6144f833aa197c47bd843e5d4972fa7ba1d14fcc",
-    "core/release.js": "3b18ff4fd5d841000cb5514b66116f63a8a7c6b9f91677aeb12dd696a905504a",
-    "core/staff.js": "311c43a086ef5e9834d8255bd7f96e8c2ca79027d3181ec693dd5d72123ca3fd",
+    "core/release.js": "f987e1564f0475a5b445b1d0e88defef44abb7232d87b44239255d26c1f14d75",
+    "core/staff.js": "7414c45951e59672681484407dc25e4c56ea231d637afb8718a57ddab6bf254c",
     "core/system.js": "43fbb736f6845dc7fe15871132f6223ca526cb52ff5aebdec2084f2d2b100501",
     "icon-192.png": "a25f1001c738c814afef0f771759d11326c9ae28915aa176d37c64caa422518a",
     "icon-512.png": "f8344b517cbef4ac22db413f3fd97ac44c4b7cd35abb5c109d2acda6bcf8ab2d",
     "icon-maskable.png": "a35cdf2515c51d57b422be39cfc5cafe92defcdfbde2d7bb49d32e91bab0230f",
     "icon.svg": "93b3e55145f54a556c218ef4007db87366540572d36eba2096eb8c009d4cc0ee",
-    "index.html": "1e9d58658d1c9df3786499622bdf7ff8115bc80b63a2725492c71facba2d942e",
+    "index.html": "d90e1d7264a828dc0d3311bef13ddd2aac7b885d0548bcfc17221b397a1f2eec",
     "manifest.webmanifest": "a37d0822ab06b03d00668a7da55b36a56d1e339196d980fff1842967de9079cc",
     "sw.js": "1d1559c38149959ca0acf153f99a5e8ad412eeda2487cbfaa9d9dab7a315eeba",
-    "version.json": "c3256a1d32708b5475b818a42fd9a6d0b1a8de92091520a120b9aad66b3bf078"
+    "version.json": "e008fc7fd039d632848c9d1ebd62a500590b758d77699a3d9c19cf2bc1a1245e"
   },
-  "version": "1.8.6"
+  "version": "1.8.7"
 }
