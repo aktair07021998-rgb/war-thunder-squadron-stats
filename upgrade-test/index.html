@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Состав полка .3BEPb.</title>
+  
+  <link rel="icon" href="./legacy-assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./legacy-assets/icon-192.png">
+  <meta name="theme-color" content="#09090b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f8fa; --panel: #fff; --band: #edf2f7; --text: #202831;
+      --muted: #526171; --line: #cbd4df; --link: #095eaa; --good: #176d41; --bad: #ab3234;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0e151d; --panel: #161f2a; --band: #202e3d; --text: #e6edf3;
+        --muted: #b4c0cf; --line: #3b4a5b; --link: #8ac5ff; --good: #84dca1; --bad: #ffa2a3;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.45 Inter, system-ui, sans-serif; }
+    main { max-width: 90rem; margin: auto; padding: clamp(.65rem, 2vw, 1.75rem); }
+    main.compact { max-width: 24rem; }
+    h1 { margin: 0; font-size: clamp(1.45rem, 3vw, 2.1rem); }
+    header, .player-heading, .average { display: flex; justify-content: space-between; align-items: baseline; gap: .35rem .8rem; flex-wrap: wrap; }
+    header { margin-bottom: .85rem; }
+    a { color: var(--link); }
+    a:focus-visible, select:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    header a, .rank, summary { color: var(--muted); font-size: .88rem; }
+    .sort { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .6rem; margin: 0 0 .8rem; }
+    [hidden] { display: none !important; }
+    select { font: inherit; max-width: 100%; padding: .3rem .45rem; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: .35rem; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; background: var(--panel); }
+    td, th { padding: .42rem .38rem; border: 1px solid var(--line); text-align: right; vertical-align: middle; overflow-wrap: anywhere; }
+    thead, .average { background: var(--band); }
+    .wide { font-size: .91rem; }
+    .wide th:first-child { width: 18%; } .wide th:nth-child(2) { width: 11%; } .wide th:nth-child(8) { width: 13%; }
+    .wide td:first-child, .wide td:nth-child(2), .wide th:first-child, .wide th:nth-child(2) { text-align: left; }
+    .green { color: var(--good); font-weight: 650; } .red { color: var(--bad); font-weight: 650; }
+    .average { margin: 0; padding: .45rem .6rem; border: 1px solid var(--line); font-size: .9rem; }
+    article { margin: .55rem 0; padding: .55rem .65rem; border: 1px solid var(--line); border-radius: .45rem; background: var(--panel); }
+    .player-heading { margin-bottom: .33rem; }
+    .player-heading h2 { font-size: 1rem; margin: 0; overflow-wrap: anywhere; }
+    .small { font-size: .88rem; }
+    .small th:first-child { width: 15%; text-align: left; } .small th:last-child { width: 32%; }
+    .small th, .small td { border-width: 1px 0 0; padding: .3rem .15rem; }
+    .small .date { display: block; color: var(--muted); font-size: .79rem; }
+    .small thead { color: var(--muted); background: var(--panel); }
+    dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin: .25rem 0 0; font-size: .88rem; }
+    dt, dd { margin: 0; padding: .18rem .15rem; overflow-wrap: anywhere; } dd { text-align: right; }
+    details { margin-top: .35rem; } summary { cursor: pointer; }
+    @media (min-width: 52rem) { .sort { font-size: .92rem; } }
+  
+    .rank-command { color: #B8860B; font-weight: 650; }
+    .rank-deputy { color: #A855F7; font-weight: 650; }
+    .rank-officer { color: #3984D8; font-weight: 650; }
+    .rank-sergeant { color: #299C65; font-weight: 650; }
+    @media (prefers-color-scheme: dark) {
+      .rank-command { color: #E5B83B; }
+      .rank-deputy { color: #B780E8; }
+      .rank-officer { color: #539BF5; }
+      .rank-sergeant { color: #36AD70; }
+    }
+
+  
+    .filters { display: flex; flex-wrap: wrap; align-items: end; gap: .55rem .8rem; margin-bottom: .85rem; }
+    .filters label { display: grid; gap: .2rem; font-size: .88rem; }
+    .filters .check { display: flex; align-items: center; gap: .35rem; }
+    .filters input[type=search], .filters button { font: inherit; max-width: 100%; padding: .35rem .45rem; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: .35rem; }
+    .filters input[type=search] { width: 100%; }
+    .filters .search { flex: 1 1 12rem; }
+    .filters button { cursor: pointer; }
+    #found { color: var(--muted); font-size: .88rem; }
+
+  
+    /* Visual grouping, zero contrast and fixed headings; no data changes. */
+    :root { --zero: #697786; --group-line: #8c9aaa; --group-current: #eaf2fb; --group-result: #e8f3ec; --summary: #dce8f4; }
+    @media (prefers-color-scheme: dark) {
+      :root { --zero: #82909e; --group-line: #62758a; --group-current: #243347; --group-result: #23392e; --summary: #263449; }
+    }
+    .zero { color: var(--zero); font-weight: 400; }
+    .wide { border-collapse: separate; border-spacing: 0; }
+    .wide td, .wide th { border-width: 0 1px 1px 0; }
+    .wide tr > :first-child { border-left: 1px solid var(--line); }
+    .wide thead tr:first-child > * { border-top: 1px solid var(--line); }
+    .wide tr > :nth-child(3), .wide tr > :nth-child(5), .wide tr > :nth-child(7),
+    .small tr > :nth-child(2), .small tr > :nth-child(3), .small tr > :nth-child(4) { border-left: 2px solid var(--group-line); }
+    .wide thead th { position: sticky; top: 0; z-index: 3; background: var(--band); }
+    .wide thead th:nth-child(5), .wide thead th:nth-child(6), .small thead th:nth-child(3) { background: var(--group-current); }
+    .wide thead th:nth-child(7), .wide thead th:nth-child(8), .small thead th:nth-child(4) { background: var(--group-result); }
+    .wide tbody td:first-child { position: sticky; left: 0; z-index: 1; background: var(--panel); }
+    .wide thead th:first-child { left: 0; z-index: 4; }
+    .wide .summary-row > td, .wide .summary-row > td:first-child { background: var(--summary); font-weight: 650; }
+    .wide .summary-row > td { border-top: 2px solid var(--group-line); }
+    .average { background: var(--summary); border: 1px solid var(--group-line); border-radius: .35rem; font-weight: 650; }
+    .small th, .small td { padding-left: .25rem; padding-right: .25rem; }
+    .average-card { margin: .55rem 0 0; }
+    .average-card h2 { font-size: .95rem; margin: 0 0 .45rem; }
+    .average-card .small { background: var(--panel); }
+
+      .mode-rb { color: #a56827; font-weight: 650; } .mode-sb { color: #247e87; font-weight: 650; }
+    @media (prefers-color-scheme: dark) { .mode-rb { color: #D29956; } .mode-sb { color: #56B6C2; } }
+    #report-meta { color: var(--muted); font-size: .88rem; margin: 0 0 .65rem; }
+    .legend { margin: 0 0 .85rem; } .legend ul { margin: .4rem 0; padding-left: 1.3rem; font-size: .88rem; }
+      .mean-value { color: #247e87; } @media (prefers-color-scheme: dark) { .mean-value { color: #56B6C2; } }
+    #itogi { scroll-margin-top: 4rem; }
+      .density { border: 0; padding: 0; margin: .5rem 0 .75rem; display: flex; gap: .45rem; }
+    .density legend { font-size: .85rem; color: var(--muted); margin-bottom: .2rem; }
+    .density label { padding: .3rem .6rem; border: 1px solid var(--line); border-radius: .35rem; background: var(--panel); cursor: pointer; }
+    .density label:has(input:checked) { border-color: var(--link); }
+    .short-card { display: grid; grid-template-columns: minmax(0,1fr) minmax(3rem,auto) minmax(3rem,auto); gap: .5rem; align-items: center; padding: .55rem .65rem; margin: .3rem 0; }
+    .short-identity { min-width: 0; overflow-wrap: anywhere; }
+    .short-identity h2 { font-size: .95rem; margin: 0; }
+    .short-stat { text-align: right; display: grid; gap: .1rem; font-variant-numeric: tabular-nums; }
+    .short-stat small { font-size: .75rem; } .short-stat strong { font-size: 1.05rem; }
+    .quick-nav { margin: .3rem 0 .65rem; }
+    .legend strong { display: block; margin-top: .5rem; font-size: .88rem; }
+      header .quick-nav { display:flex; flex-wrap:wrap; gap:.3rem .8rem; width:100%; margin:0; }
+    header .quick-nav a { color:var(--link); }
+    .filter-options { display:flex; flex-wrap:wrap; align-items:end; gap:.55rem .8rem; flex-basis:100%; }
+    .filters #found { flex-basis:100%; }
+    .short-card { grid-template-columns:minmax(0,1fr) minmax(2.5rem,auto) minmax(2.5rem,auto) auto; }
+    .expand-player { border:0; background:transparent; color:var(--link); font:inherit; font-size:1.2rem; cursor:pointer; padding:.25rem; }
+    .player-extra { grid-column:1/-1; min-width:0; padding-top:.35rem; border-top:1px solid var(--line); }
+    .wide tbody tr.stripe > td { background:var(--band); }
+    .wide tbody tr.rank-divider > th { text-align:left; background:var(--summary); font-size:.85rem; }
+    .rank-group { font-size:.9rem; margin:.9rem 0 .25rem; padding:.3rem .4rem; border-bottom:1px solid var(--line); color:var(--muted); }
+    #back-top { position:fixed; bottom:1rem; right:1rem; z-index:5; border:1px solid var(--line); border-radius:50%; width:2.6rem; height:2.6rem; background:var(--panel); color:var(--link); font:inherit; cursor:pointer; box-shadow:0 2px 6px #0002; }
+      .players-section { margin: .75rem 0; border-top: 1px solid var(--line); }
+    .players-section > summary { color: var(--text); font-weight: 650; font-size: 1rem; padding: .65rem .2rem; }
+    .players-section > #view { margin-top: .35rem; }
+      .analytics-list { margin:.25rem 0 .85rem; padding-left:1.35rem; font-size:.92rem; } .analytics-list li { padding:.22rem 0; }
+      .legend,.players-section { border:1px solid var(--line); border-radius:.55rem; background:var(--panel); margin:.6rem 0; padding:0 .65rem; }
+    .legend > summary,.players-section > summary { color:var(--text); font-weight:650; font-size:1rem; padding:.7rem 0; }
+    .legend[open]>summary,.players-section[open]>summary { border-bottom:1px solid var(--line); }
+    .legend-group { padding:.35rem 0; border-bottom:1px solid var(--line); }
+    .legend-group:last-child { border-bottom:0; }
+    .legend-group h3 { font-size:.9rem; margin:.4rem 0; color:var(--text); }
+    .legend-group ul { list-style:none; padding:0; } .legend-group li { padding:.18rem 0; }
+    .legend-group li b { font-weight:650; }
+    .analytics-list { list-style:none; padding:0; margin:.6rem 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.4rem; }
+    .analytics-list .analytic-metric { background:var(--band); border-radius:.35rem; padding:.5rem .6rem; display:flex; flex-direction:column; gap:.2rem; }
+    .metric-label { font-size:.8rem; color:var(--muted); } .metric-number { font-size:1.05rem; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+    .analytics-list .analytic-note,.analytics-list .history-item { grid-column:1/-1; padding:.4rem .1rem; } .analytic-note { color:var(--muted); font-size:.8rem; }
+    .history-item:not(:last-child) { border-bottom:1px solid var(--line); }
+    #players-section > #view { margin-bottom:.65rem; }
+    header .quick-nav a { padding:.15rem .25rem; }
+      :root { --chart-rb:#b77932; --chart-sb:#3196a0; --chart-good:#26834e; --chart-neutral:#798897; --chart-unknown:#b0bbc7; }
+    @media(prefers-color-scheme:dark) { :root { --chart-rb:#d29956; --chart-sb:#56b6c2; --chart-good:#3fb950; --chart-neutral:#82909e; --chart-unknown:#526171; } }
+    .analytics-list .analytics-visual { grid-column:1/-1; background:var(--band); border:1px solid var(--line); border-radius:.5rem; padding:.75rem; }
+    .analytics-visual h3,.analytics-visual h4 { font-size:.95rem; margin:0 0 .65rem; }
+    .analytics-visual h4 { font-size:.85rem; margin:.9rem 0 .4rem; }
+    .donut-layout { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:1rem; }
+    .battle-donut { width:clamp(7.5rem,27vw,10rem); aspect-ratio:1; border-radius:50%; background:conic-gradient(var(--chart-rb) 0 var(--rb-share),var(--chart-sb) var(--rb-share) 100%); display:grid; place-items:center; flex:none; }
+    .donut-center { width:70%; aspect-ratio:1; border-radius:50%; background:var(--band); display:flex; flex-direction:column; justify-content:center; align-items:center; }
+    .donut-center strong { font-size:1.35rem; } .donut-center small { color:var(--muted); }
+    .donut-legend { flex:1 1 7rem; display:grid; gap:.6rem; }
+    .donut-key { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:.15rem .4rem; }
+    .donut-key small { grid-column:2/-1; color:var(--muted); }
+    .chart-dot { width:.65rem; height:.65rem; border-radius:50%; }
+    .chart-dot.rb,.activity-fill.rb { background:var(--chart-rb); }
+    .chart-dot.sb,.activity-fill.sb { background:var(--chart-sb); }
+    .activity-bar { margin:.55rem 0; } .activity-label { display:flex; justify-content:space-between; gap:.35rem; font-size:.82rem; }
+    .activity-track { height:.5rem; margin-top:.3rem; background:var(--panel); border-radius:1rem; overflow:hidden; }
+    .activity-fill { display:block; height:100%; border-radius:1rem; }
+    .activity-fill.good { background:var(--chart-good); } .activity-fill.neutral { background:var(--chart-neutral); } .activity-fill.unknown { background:var(--chart-unknown); }
+    .analytics-visual > small { color:var(--muted); font-size:.76rem; }
+    .analytics-list.timeline { display:block; padding:.1rem 0 .1rem .5rem; }
+    .timeline .history-item { position:relative; margin-left:.45rem; border-left:2px solid var(--line); border-bottom:0; padding:.65rem .5rem .65rem 1rem; }
+    .timeline .history-item::before { content:""; position:absolute; left:-.38rem; top:1rem; width:.65rem; height:.65rem; border:2px solid var(--panel); border-radius:50%; background:var(--chart-good); }
+    .timeline .history-item.trial::before { background:var(--chart-rb); } .timeline .history-item.partial::before { background:var(--chart-neutral); }
+    .timeline .analytic-note { margin-top:.5rem; }
+      .search-form { display:flex; align-items:flex-end; gap:.4rem; flex:1 1 17rem; min-width:0; max-width:100%; margin:0; }
+    .search-form .search { flex:1 1 0; min-width:0; }
+    .search-form input { min-width:0; font-size:16px !important; }
+    .filters #search-submit { flex:none; white-space:nowrap; border-color:var(--link); color:var(--link); font-weight:650; min-height:2.4rem; }
+    .search-empty { padding:.85rem; background:var(--band); border-radius:.4rem; }
+    #view article,#view tbody tr,#view .search-empty { scroll-margin-top:1rem; }
+    main,.players-section,.filters,.sort,.density,#view { min-width:0; max-width:100%; }
+    .density { flex-wrap:wrap; }
+    @media(max-width:35rem) { .search-form { flex-basis:100%; } .filters #filter-toggle { max-width:100%; } .quick-nav a { overflow-wrap:anywhere; } }
+      .player-ratio { display:flex; height:5px; background:var(--line); border-radius:5px; overflow:hidden; margin-top:.4rem; }
+    .short-card>.player-ratio { grid-column:1/-1; margin:0; } .player-ratio .rb { background:var(--chart-rb); } .player-ratio .sb { background:var(--chart-sb); }
+    #focus-mode,.metric-action,.report-copy { font:inherit; border:1px solid var(--line); background:var(--panel); color:var(--link); border-radius:.4rem; padding:.4rem .65rem; cursor:pointer; }
+    #focus-mode { margin:0 0 .65rem; } .metric-action { font-size:.75rem; align-self:flex-start; margin-top:.2rem; }
+    main.focus-mode>header,main.focus-mode>#report-meta,main.focus-mode>.legend,main.focus-mode>details:not(#players-section) { display:none; }
+    main.focus-mode #focus-mode { position:sticky; top:.2rem; z-index:6; }
+    .report-copy { width:100%; } .analytics-visual textarea { width:100%; min-height:10rem; font:inherit; } .analytics-visual p[role=status] { font-size:.8rem;margin:.25rem 0 0; }
+      .leaders-layout { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr)); gap:1rem; }
+    .leader-group { min-width:0; } .leader-heading { display:flex; align-items:baseline; justify-content:space-between; gap:.3rem; margin:.4rem 0; }
+    .leader-heading h4 { margin:0; } .leader-heading small { color:var(--muted); font-size:.75rem; }
+    .leaders-table { font-size:.82rem; table-layout:fixed; background:transparent; }
+    .leaders-table th,.leaders-table td { border:0; border-bottom:1px solid var(--line); padding:.38rem .2rem; }
+    .leaders-table th { color:var(--muted); font-size:.72rem; background:var(--band); font-weight:500; }
+    .leaders-table th:first-child { width:9%; } .leaders-table th:nth-child(2) { width:51%; }
+    .leaders-table th:nth-child(3),.leaders-table th:nth-child(4) { width:20%; }
+    .leaders-table td:nth-child(2),.leaders-table th:nth-child(2) { text-align:left; overflow-wrap:anywhere; }
+    .leaders-panel > small { display:block; margin-top:.7rem; }
+  
+    /* Tactical Crimson: visual overrides only. */
+    :root {
+      --section: #f7f7f8; --control:#fff; --accent:#b91c1c; --accent-text:#a71919;
+      --section-table:#a6530b; --section-stats:#087d70; --section-monitor:#b91c1c; --section-history:#6941b5;
+      --rb-tint:#fff0d9; --sb-tint:#dcf4ef;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:#09090b; --section:#151517; --panel:#1c1c1f; --band:#27272a; --control:#242427;
+        --text:#fafafa; --muted:#b5b5bc; --line:#424248; --link:#f4f4f5;
+        --good:#4ade80; --bad:#ff6464; --zero:#96969e; --group-line:#63636b;
+        --group-current:#30251a; --group-result:#102d2a; --summary:#292725;
+        --chart-rb:#ffb547; --chart-sb:#2dd4bf; --chart-good:#4ade80; --chart-neutral:#96969e; --chart-unknown:#55555e;
+        --accent:#b91c1c; --accent-text:#ff7777;
+        --section-table:#ffb547; --section-stats:#2dd4bf; --section-monitor:#ff6464; --section-history:#a78bfa;
+        --rb-tint:#30251a; --sb-tint:#102d2a;
+      }
+      .mode-rb { color:var(--chart-rb); }
+      .mode-sb,.mean-value { color:var(--chart-sb); }
+      .rank-officer { color:#60a5fa; }
+      .rank-sergeant { color:#4ade80; }
+      .rank-deputy { color:#c4a0f4; }
+      .rank-command { color:#fbbf24; }
+      header h1 { color:var(--accent-text); }
+    }
+    header { border-bottom:2px solid var(--accent); padding-bottom:.65rem; }
+    header .quick-nav a { color:var(--text); text-decoration-color:var(--muted); text-underline-offset:.18em; }
+    #players-section,.legend,.players-section { background:var(--section); }
+    .legend { --section-accent:var(--muted); }
+    #players-section { --section-accent:var(--section-table); }
+    .players-section:has(>#analytics-0) { --section-accent:var(--section-stats); }
+    .players-section:has(>#analytics-1) { --section-accent:var(--section-monitor); }
+    .players-section:has(>#analytics-2) { --section-accent:var(--section-history); }
+    .legend,.players-section { border-inline-start:4px solid var(--section-accent,var(--line)); }
+    .legend>summary::marker,.players-section>summary::marker { color:var(--section-accent,var(--text)); }
+    #view article { background:var(--panel); }
+    #view .short-identity h2 a,#view .player-heading h2 a,.wide td:first-child a,.leaders-table td:nth-child(2) a {
+      color:var(--text); text-decoration-color:var(--muted); text-underline-offset:.15em;
+    }
+    .short-card .short-stat { border-radius:.35rem; padding:.22rem .32rem; min-width:0; }
+    .short-card .short-stat:has(.mode-rb) { background:var(--rb-tint); }
+    .short-card .short-stat:has(.mode-sb) { background:var(--sb-tint); }
+    .short-stat strong { line-height:1.3; }
+    #view>p.average { border-inline-start:3px solid var(--section-table); }
+    #view>p.average>strong { color:var(--section-table); }
+    .filters #search-submit,.report-copy,#focus-mode[aria-pressed="true"] { background:var(--accent); color:#fff; border-color:var(--accent); }
+    #focus-mode[aria-pressed="false"],.metric-action { color:var(--accent-text); background:var(--control); }
+    .filters input[type=search],.filters #filter-toggle,select,.density label { background:var(--control); }
+    .density label:has(input:checked) { border-color:var(--accent-text); }
+    input[type=radio],input[type=checkbox] { accent-color:var(--accent); }
+    .expand-player,#back-top { color:var(--muted); }
+    .analytics-list .analytic-metric:has(.mode-rb) { background:var(--rb-tint); }
+    .analytics-list .analytic-metric:has(.mode-sb) { background:var(--sb-tint); }
+    a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible { outline:2px solid var(--accent-text); outline-offset:2px; }
+    @media(max-width:24rem) { .short-card .short-stat { padding:.2rem .15rem; } }
+
+      .export-tools { margin:.4rem 0 .7rem; border:1px solid var(--line); border-radius:.4rem; padding:.35rem .6rem; background:var(--panel); }
+    .export-tools summary { color:var(--text); font-weight:600; } .export-actions { display:flex; flex-wrap:wrap; gap:.4rem; margin:.5rem 0; }
+    .export-actions button,#install-app { font:inherit; font-size:.85rem; padding:.35rem .55rem; background:var(--control); color:var(--text); border:1px solid var(--line); border-radius:.35rem; cursor:pointer; }
+    .export-actions button:disabled { opacity:.5; cursor:default; } .export-tools small,#install-help { color:var(--muted); font-size:.8rem; }
+    #install-app { color:var(--accent-text); } .system-info { display:flex; flex-wrap:wrap; gap:.3rem 1rem; border-top:1px solid var(--line); margin-top:1rem; padding:.65rem 0; color:var(--muted); font-size:.75rem; }
+    .system-info strong { color:var(--accent-text); } #offline-state { color:var(--accent-text); } main.focus-mode>.system-info { display:none; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Состав полка .3BEPb.</h1>
+      <nav class="quick-nav" aria-label="Навигация"><a id="source" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md">📋 Состав</a><a id="phone-view" href="?layout=compact">📱 Телефон</a><a id="pc-view" href="?">🖥️ ПК</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F.md">📘 Инструкция</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.md">📝 Обновления</a><a href="#itogi">📊 Итоги ↓</a><button type="button" id="install-app">📲 Установить</button></nav><p id="install-help" hidden role="status"></p>
+    </header>
+    <section style="border:1px solid #b91c1c;padding:12px;border-radius:8px;margin:12px 0"><h2 style="margin:0 0 8px">Тест обновления · v1.0.0</h2><p>Исторический интерфейс. Проверка не меняет основное приложение.</p><button type="button" id="lab-check">Проверить обновления</button> <button type="button" id="lab-upgrade" hidden>Обновить</button><p id="lab-status" role="status">Нажмите «Проверить обновления».</p></section>
+    <p id="report-meta" hidden></p>
+
+    <details class="legend"><summary>🧭 Обозначения и управление</summary><section class="legend-group"><h3>🔗 Управление</h3><ul><li>🔗 <b>Ник</b> — профиль на официальном сайте War Thunder.</li><li>↕️ <b>Заголовок столбца</b> — смена сортировки.</li><li>📱 <b>Телефон / ПК</b> — поиск, фильтры, краткий и подробный виды.</li><li>📊 <b>Итоги</b> — переход к средним.</li><li>👥 <b>Таблица игроков</b> — свёрнута; страницы сортировки открыты.</li><li>▾ <b>Стрелка карточки</b> — раскрыть замеры в HTML.</li><li>🎖️ <b>Сортировка по званиям</b> — группировка в HTML.</li></ul></section><section class="legend-group"><h3>🚦 Статус игрока</h3><ul><li>🆕 Новый ник в текущем месяце.</li><li>🟢 Планка СБ выполнена.</li><li>🔴 Планка СБ не выполнена.</li><li>❗ Предупреждение.</li><li>❗❗ На рассмотрении.</li></ul></section><section class="legend-group"><h3>📈 Статистика</h3><ul><li>🟠 <b>РБ</b> — реалистичные бои.</li><li>🔵 <b>СБ</b> — симуляторные бои.</li><li>📌 <b>Планка СБ</b> — среднее предыдущего периода.</li><li>🟢 Зелёное число — преимущество СБ.</li><li>🔴 Красное число — преимущество РБ.</li><li>⚪ Серый ноль — боёв нет; <b>—</b> нет данных.</li><li><b>Жирное число</b> — прирост счётчика.</li><li>🔹 Бирюзовые числа — средние по полку.</li></ul></section><section class="legend-group"><h3>🎖️ Звания</h3><ul><li>🟡 Командир · 🟣 Зам. ком. · 🔵 Офицер</li><li>🟢 Сержант · ⚪ Рядовой</li></ul></section></details>
+    <noscript>Для просмотра состава откройте таблицу на GitHub.</noscript>
+    <p id="message" role="status">Загружаем состав…</p>
+    <div class="filters" id="filters" hidden>
+      <form class="search-form" id="search-form" role="search"><label class="search" for="search">Поиск игрока <input id="search" type="search" placeholder="Введите никнейм…" autocomplete="off" enterkeyhint="search"></label><button id="search-submit" type="submit">🔍 Найти</button></form>
+      <button id="filter-toggle" type="button" aria-expanded="false" aria-controls="filter-options">Фильтры</button>
+      <div id="filter-options" class="filter-options" hidden>
+      <label>Звание <select id="rank-filter"><option value="">Все звания</option><option>Командир</option><option>Заместитель</option><option>Офицер</option><option>Сержант</option><option>Рядовой</option></select></label>
+      <label>Активность <select id="activity-filter"></select></label>
+      <label class="check"><input id="new-only" type="checkbox"> Только новые игроки</label>
+      <button id="reset-filters" type="button">Сбросить</button>
+      </div>
+      <span id="found" role="status" aria-live="polite"></span>
+    </div>
+    <details class="export-tools" id="export-tools" hidden><summary>📥 Экспорт CSV</summary><div class="export-actions"><button type="button" id="csv-all">Весь состав</button><button type="button" id="csv-filtered">Выбранные игроки</button></div><small id="csv-count"></small></details>
+    <button id="focus-mode" type="button" aria-pressed="false" hidden>⛶ Только таблица</button>
+    <label class="sort" id="sort-bar" hidden>Сортировка <select id="sort"></select></label>
+    <fieldset id="density" class="density" hidden><legend>Вид списка</legend><label><input type="radio" name="density" value="short"> Кратко</label><label><input type="radio" name="density" value="full"> Подробно</label></fieldset>
+    <details id="players-section" class="players-section"><summary>👥 Таблица игроков</summary>
+      <div id="view"></div>
+    </details>
+    <details class="players-section"><summary>📊 Общая статистика полка</summary><ul id="analytics-0" class="analytics-list"><li>Нет данных.</li></ul></details>
+    <details class="players-section"><summary>🚦 Мониторинг активности</summary><ul id="analytics-1" class="analytics-list"><li>Нет данных.</li></ul></details>
+    <details class="players-section"><summary>🕘 История замеров</summary><ul id="analytics-2" class="analytics-list"><li>Нет данных.</li></ul></details>
+    <footer class="system-info"><span>Система <strong>v1.0.0</strong></span><span>Интерфейс: 02.12.2026</span><span id="system-snapshot"></span><span id="offline-state" role="status"></span></footer>
+    <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
+  </main>
+  <script>
+    "use strict";
+    const repository = "aktair07021998-rgb/war-thunder-squadron-stats";
+    const query = new URLSearchParams(location.search);
+    const analytics = query.get("view") === "analytics";
+    const compact = query.get("layout") === "compact";
+    if (compact) document.querySelector("main").classList.add("compact");
+    const branch = analytics ? "experiment-analytics" : "main";
+    const legacy = { rank: "звание", rb: "рб-за-месяц", sb: "сб-за-месяц", "from-rb": "рб-первый-замер",
+                     "from-sb": "сб-первый-замер", "to-rb": "рб-второй-замер", "to-sb": "сб-второй-замер" };
+    const previousKey = legacy[query.get("sort")];
+    const requested = query.get("order") || (typeof previousKey === "string" ?
+      previousKey + (query.get("dir") === "asc" ? "-возрастание" : "-убывание") : "");
+    const order = /^[а-яё-]+-(возрастание|убывание)$/.test(requested) ? requested : "";
+    const path = order ? "Рабочие файлы/Сортировка/" + order + ".md" : "Состав полка.md";
+    const encoded = path.split("/").map(encodeURIComponent).join("/");
+    document.getElementById("source").href = "https://github.com/" + repository + "/blob/" + branch + "/" + encoded;
+
+    function updateViewNav() {
+      for (const [id, mode] of [["phone-view","compact"],["pc-view",""]]) {
+        const url = new URL(location.href); url.hash = "";
+        if (mode) url.searchParams.set("layout",mode); else url.searchParams.delete("layout");
+        document.getElementById(id).href = url.href;
+      }
+    }
+    updateViewNav();
+    const backTop = document.getElementById("back-top");
+    function checkScroll() { backTop.hidden = window.scrollY < 600; }
+    window.addEventListener("scroll",checkScroll,{passive:true});
+    backTop.addEventListener("click",()=>window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
+    checkScroll();
+
+    function viewLink(ordering) {
+      const url = new URL(location.pathname, location.origin);
+      if (compact) url.searchParams.set("layout", "compact");
+      if (analytics) url.searchParams.set("view", "analytics");
+      if (ordering) url.searchParams.set("order", ordering);
+      url.searchParams.set("show", "1");
+      for (const key of ["q", "rank-filter", "new-only", "density", "activity", "focus"]) if (query.get(key)) url.searchParams.set(key, query.get(key));
+      return url.href;
+    }
+
+    function node(tag, text) {
+      const el = document.createElement(tag);
+      if (text !== undefined) el.textContent = text;
+      return el;
+    }
+
+    function decode(text) {
+      const entities = { amp: "&", lt: "<", gt: ">", quot: '"', nbsp: " " };
+      return text.replace(/&(amp|lt|gt|quot|nbsp|#\d+|#x[\da-f]+);/gi, (whole, key) => {
+        if (key[0] !== "#") return entities[key.toLowerCase()] ?? whole;
+        const code = key[1].toLowerCase() === "x" ? parseInt(key.slice(2), 16) : Number(key.slice(1));
+        return code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+      });
+    }
+
+    // Читаем заголовки, порядок и значения из той же готовой таблицы, которую открывает GitHub.
+    function readReport(markdown) {
+      const lines = markdown.split(/\r?\n/).filter(line => line.startsWith("| "));
+      const split = line => line.trim().slice(1, -1).split("|").map(cell => cell.trim());
+      const headings = split(lines[0]).map(cell => {
+        const match = /^\[([^\]]+)\]\(<([^>]+)>(?: "([^"]+)")?\)$/.exec(cell);
+        if (!match) throw Error("Нет ссылки сортировки");
+        const name = decode(match[1].replace(/\$\\color\{#[0-9A-Fa-f]{6}\}\\text\{(РБ|СБ)\}\$/g, "$1").replace(/<br\s*\/?>/gi, " ")).replace(/\s+/g, " ").trim();
+        const label = match[3] || name.replace(/\s*[↓↑]$/, "");
+        const filename = match[2].split("/").pop().split(".md")[0];
+        return { name, label, order: filename, field: filename.replace(/-(убывание|возрастание)$/, "") };
+      });
+      const rows = lines.slice(2).map(split);
+      if (headings.length < 8 || rows.length < 2 || rows.some(row => row.length !== headings.length)) throw Error("Неполная таблица");
+      const meta = markdown.split(/\r?\n/).find(line => line.startsWith("**Отчётный период:**") || / · Игроков: \d+ · Замер /.test(line)) || "";
+      const sections = ["Общая статистика полка","Мониторинг активности","История замеров"].map(title => {
+        const marker = markdown.match(new RegExp("<summary>[^<]*" + title + "</summary>"));
+        if (!marker) return [];
+        const start = marker.index;
+        const end = markdown.indexOf("</details>", start);
+        if (end < 0) return [];
+        return markdown.slice(start + marker[0].length, end).split(/\r?\n/).filter(line => line.startsWith("- ")).map(line => line.slice(2));
+      });
+      return { headings, target: rows[0], players: rows.slice(1, -1), average: rows.at(-1), meta: meta.replace(/\*\*/g, ""), sections };
+    }
+
+    function value(raw) {
+      const content = document.createDocumentFragment();
+      const mean = /^\$\\color\{#3196A0\}\\text\{([\d\s,]+)\}\$/.exec(raw);
+      if (mean) { const span = node("strong", mean[1]); span.className = "mean-value"; content.append(span); return content; }
+      const rankMath = /^\$\\color\{#[0-9A-Fa-f]{6}\}\\text\{([^}]+)\}\$/.exec(raw);
+      const rankText = rankMath ? rankMath[1] : raw;
+      const rankClasses = {"Командир":"rank-command","Заместитель командира":"rank-deputy","Заместитель":"rank-deputy","Зам. ком.":"rank-deputy","Офицер":"rank-officer","Сержант":"rank-sergeant"};
+      if (Object.hasOwn(rankClasses, rankText)) {
+        const rankSpan = node("span", rankText);
+        rankSpan.className = rankClasses[rankText];
+        content.append(rankSpan);
+        return content;
+      }
+
+      const player = /^(.*?)\[([^\]]+)\]\((https:\/\/warthunder\.com\/ru\/community\/userinfo\/\?nick=[^)]*)\)$/.exec(raw);
+      if (player) {
+        const link = node("a", decode(player[2]));
+        link.href = player[3];
+        content.append(player[1], link);
+        return content;
+      }
+      const text = raw.replace(/^\*\*(.*)\*\*$/, "$1");
+      if (text === "0" || text === "$\\color{gray}0$") { const zero = node("span", "0"); zero.className = "zero"; content.append(zero); return content; }
+      // Оба варианта формулы берутся из отчёта: итог СБ и знаковая разница в аналитике.
+      const color = /\$\\color\{(red|green)\}(?:\{([+-]?\d+)\}|([+-]?\d+))\$/g;
+      let start = 0;
+      for (const match of text.matchAll(color)) {
+        const number = node("span", match[2] ?? match[3]);
+        number.className = match[1];
+        content.append(decode(text.slice(start, match.index)), number);
+        start = match.index + match[0].length;
+      }
+      content.append(decode(text.slice(start)));
+      if (/^\*\*.*\*\*$/.test(raw)) { const strong = node("strong"); strong.append(content); content.append(strong); }
+      return content;
+    }
+
+    function cell(row, tag, raw) {
+      const result = node(tag);
+      result.append(value(raw));
+      row.append(result);
+      return result;
+    }
+
+    function benchmark(row) {
+      const p = node("p");
+      p.className = "average";
+      const numbers = node("strong");
+      if (row[6]) numbers.append("РБ\u00a0", value(row[6]), " · СБ\u00a0");
+      numbers.append(value(row[7]));
+      p.append(value(row[0]), numbers);
+      return p;
+    }
+
+    function averageCard(row, headings) {
+      const article = node("article"); article.className = "average average-card"; article.id = "itogi";
+      article.append(node("h2", row[0].replace(/^\*\*(.*)\*\*$/, "$1")));
+      const table = node("table"); table.className = "small";
+      const head = table.createTHead().insertRow();
+      const dates = headings.slice(2, 6).map(h => h.label.replace(/ (?:РБ|СБ)$/, ""));
+      for (const title of ["Режим", dates[0] === dates[1] ? dates[0] : "Первый замер", dates[2] === dates[3] ? dates[2] : "Второй замер", "За месяц"]) cell(head, "th", title).scope = "col";
+      const body = table.createTBody();
+      for (const [i, mode] of ["РБ", "СБ"].entries()) {
+        const tr = body.insertRow(); cell(tr, "th", mode).scope = "row";
+        for (const j of [2+i, 4+i, 6+i]) cell(tr, "td", row[j]);
+      }
+      article.append(table); return article;
+    }
+
+    function shortCard(cells, headings, expanded) {
+      const article = node("article"); article.className = "short-card";
+      const identity = node("div"); identity.className = "short-identity";
+      const nick = node("h2"); nick.append(value(cells[0]));
+      const rank = node("div"); rank.className = "rank"; rank.append(value(cells[1]));
+      identity.append(nick, rank); article.append(identity);
+      for (const [index, mode] of [[6,"РБ"],[7,"СБ"]]) {
+        const item = node("div"); item.className = "short-stat";
+        const caption = node("small", mode); caption.className = mode === "РБ" ? "mode-rb" : "mode-sb";
+        const number = node("strong"); number.append(value(cells[index]));
+        item.append(caption, number); article.append(item);
+      }
+      const toggle = node("button", "⌄"); toggle.type = "button"; toggle.className = "expand-player";
+      toggle.setAttribute("aria-label","Показать замеры игрока");
+      toggle.setAttribute("aria-expanded","false");
+      const key = cells[0]; const panel = node("div"); panel.className = "player-extra"; panel.hidden = true;
+      function setOpen(open) {
+        panel.hidden = !open; toggle.textContent = open ? "⌃" : "⌄";
+        toggle.setAttribute("aria-expanded",String(open)); toggle.setAttribute("aria-label",open?"Скрыть замеры игрока":"Показать замеры игрока");
+        if (open) { expanded.add(key); if (!panel.hasChildNodes()) { const full = card(cells, headings); full.firstElementChild.remove(); full.querySelector(".player-ratio")?.remove(); panel.append(...full.children); } }
+        else expanded.delete(key);
+      }
+      toggle.addEventListener("click",()=>setOpen(panel.hidden));
+      article.append(toggle); const ratio=playerBar(cells); if(ratio)article.append(ratio); article.append(panel); setOpen(expanded.has(key));
+      return article;
+    }
+
+    function card(cells, headings) {
+      const article = node("article");
+      const heading = node("div");
+      heading.className = "player-heading";
+      const nick = node("h2"); nick.append(value(cells[0]));
+      const rank = node("span"); rank.className = "rank"; rank.append(value(cells[1]));
+      heading.append(nick, rank);
+      const table = node("table"); table.className = "small";
+      const head = table.createTHead().insertRow();
+      const dates = headings.slice(2, 6).map(h => h.label.replace(/ (?:РБ|СБ)$/, ""));
+      const sameDates = [dates[0] === dates[1], dates[2] === dates[3]];
+      const first = sameDates[0] ? dates[0] : "Первый замер";
+      const second = sameDates[1] ? dates[2] : "Второй замер";
+      for (const title of ["Режим", first, second, "За месяц"]) cell(head, "th", title).scope = "col";
+      const body = table.createTBody();
+      for (const [i, mode] of ["РБ", "СБ"].entries()) {
+        const row = body.insertRow();
+        const modeCell = cell(row, "th", mode); modeCell.scope = "row"; modeCell.className = mode === "РБ" ? "mode-rb" : "mode-sb";
+        for (const [period, index] of [2 + i, 4 + i].entries()) {
+          const td = cell(row, "td", cells[index]);
+          if (!sameDates[period]) {
+            const date = node("small", dates[index - 2]); date.className = "date";
+            td.prepend(date);
+          }
+        }
+        cell(row, "td", cells[6 + i]);
+      }
+      article.append(heading, table); const ratio=playerBar(cells); if(ratio)article.append(ratio);
+      if (headings.length > 8) {
+        const more = node("details");
+        more.append(node("summary", "Показатели активности"));
+        const list = node("dl");
+        for (let i = 8; i < headings.length; i++) {
+          const field = node("dd"); field.append(value(cells[i]));
+          list.append(node("dt", headings[i].label), field);
+        }
+        more.append(list); article.append(more);
+      }
+      return article;
+    }
+
+    function rankGroup(row) {
+      const rank = value(row[1]).textContent;
+      return /^(Командир|Заместитель|Зам\. ком\.)/.test(rank) ? "Командование" : ({"Офицер":"Офицеры","Сержант":"Сержанты","Рядовой":"Рядовые"}[rank] || rank);
+    }
+    const groupRanks = /^звание-/.test(order);
+
+    function battleNumber(raw) {
+      const t=raw.replace(/^\*\*|\*\*$/g,"").replace(/^\$\\color\{(?:red|green|gray)\}|\$/g,"").replace(/[{}\s]/g,"");
+      return /^\d+$/.test(t)?Number(t):null;
+    }
+    const activityLabels={"":"Все игроки",active:"✅ Активные",idle:"⚪ Без боёв",sb:"🔵 Преимущественно СБ",rb:"🟠 Преимущественно РБ",noSB:"🚫 Без СБ",new:"🆕 Новые",unknown:"❔ Нет полного сравнения",warning:"❗ Предупреждения",review:"❗❗ На рассмотрении"};
+    const activityKeys={"Активные":"active","Без боёв":"idle","Преимущественно СБ":"sb","Преимущественно РБ":"rb","Без боёв в СБ":"noSB","Нет полного сравнения":"unknown","Предупреждения":"warning","На рассмотрении":"review"};
+    function activityMatch(row,key) {
+      const a=battleNumber(row[6]),b=battleNumber(row[7]),known=a!==null&&b!==null, prefix=row[0].split("[")[0];
+      switch(key) {
+        case "active":return known&&a+b>0;case "idle":return known&&a+b===0;
+        case "sb":return known&&b>a;case "rb":return known&&a>b;case "noSB":return known&&b===0;
+        case "new":return prefix.includes("🆕");case "unknown":return !known;
+        case "warning":return prefix.includes("❗")&&!prefix.includes("❗❗");case "review":return prefix.includes("❗❗");
+        default:return true;
+      }
+    }
+    function playerBar(row,part="both") {
+      const a=battleNumber(row[6]),b=battleNumber(row[7]);if(a===null||b===null)return null;
+      const bar=node("div");bar.className="player-ratio";bar.setAttribute("role","img");bar.setAttribute("aria-label","РБ: "+a+", СБ: "+b);
+      if(a+b>0)for(const [n,c] of [[a,"rb"],[b,"sb"]]) {
+        if(part!=="both"&&part!==c)continue;
+        const span=node("span");span.className=c;span.style.width=100*n/(a+b)+"%";if(part==="sb")span.style.marginLeft="auto";bar.append(span);
+      }
+      return bar;
+    }
+    function contribution(rows,index) {
+      const known=rows.map(row=>({row,n:battleNumber(row[index])})).filter(entry=>entry.n!==null);
+      const total=known.reduce((sum,entry)=>sum+entry.n,0);
+      const nick=row=>decode((row[0].match(/\[([^\]]+)\]/)||[])[1]||row[0]);
+      const leaders=known.filter(entry=>entry.n>0).sort((a,b)=>b.n-a.n||nick(a.row).localeCompare(nick(b.row),"ru")|| (nick(a.row)<nick(b.row)?-1:nick(a.row)>nick(b.row)?1:0)).slice(0,10);
+      return {total,leaders:leaders.map(entry=>({...entry,nick:nick(entry.row),percent:100*entry.n/total}))};
+    }
+    function contributionPanel(rows) {
+      const li=node("li");li.className="analytics-visual leaders-panel";
+      li.append(node("h3","Топ-10 по активности"));
+      const layout=node("div");layout.className="leaders-layout";
+      for(const [index,label,cls] of [[6,"🟠 РБ","rb"],[7,"🔵 СБ","sb"]]) {
+        const {total,leaders}=contribution(rows,index);
+        const group=node("section");group.className="leader-group";
+        const heading=node("div");heading.className="leader-heading";
+        heading.append(node("h4",label),node("small","Всего: "+total.toLocaleString("ru-RU")));group.append(heading);
+        if(!leaders.length)group.append(node("p","Нет известных боёв за период."));
+        else {
+          const table=node("table");table.className="leaders-table";
+          const head=table.createTHead().insertRow();
+          for(const label of ["№","Игрок","Бои","Доля"]) {const th=node("th",label);th.scope="col";head.append(th);}
+          const body=table.createTBody();
+          leaders.forEach((entry,i)=>{
+            const tr=body.insertRow();tr.append(node("td",String(i+1)));
+            const player=node("td");const link=value(entry.row[0]).querySelector("a");if(link)player.append(link);else player.textContent=entry.nick;tr.append(player);
+            tr.append(node("td",entry.n.toLocaleString("ru-RU")));
+            const share=node("td",entry.percent.toLocaleString("ru-RU",{minimumFractionDigits:1,maximumFractionDigits:1})+"%");share.className="mode-"+cls;tr.append(share);
+          });
+          group.append(table);
+        }
+        layout.append(group);
+      }
+      li.append(layout,node("small","Доля от всех известных боёв соответствующего режима за период. Все звания; при равенстве — по нику."));return li;
+    }
+    function wideTable(report) {
+      const table = node("table"); table.className = "wide";
+      const head = table.createTHead().insertRow();
+      for (const heading of report.headings) {
+        const th = node("th"); th.scope = "col";
+        const a = node("a"); a.title = heading.label; a.href = viewLink(heading.order);
+        const mode = heading.name.match(/^(.*?)(РБ|СБ)(\s*[↓↑])?$/);
+        if (mode) { const span = node("span", mode[2]); span.className = mode[2] === "РБ" ? "mode-rb" : "mode-sb"; a.append(mode[1], span, mode[3] || ""); }
+        else a.textContent = heading.name;
+        th.append(a); head.append(th);
+      }
+      const body = table.createTBody();
+      let lastGroup = null; let playerIndex = 0;
+      for (const record of [report.target, ...report.players, report.average]) {
+        const isPlayer = record !== report.target && record !== report.average;
+        if (isPlayer && groupRanks) {
+          const group = rankGroup(record);
+          if (group !== lastGroup) { const divider = body.insertRow(); divider.className = "rank-divider"; const th = node("th",group); th.colSpan = report.headings.length; divider.append(th); lastGroup = group; }
+        }
+        const row = body.insertRow();
+        if (isPlayer && playerIndex++ % 2) row.classList.add("stripe");
+        if (record === report.target || record === report.average) row.className = "summary-row";
+        if (record === report.average) row.id = "itogi";
+        for (const [index,datum] of record.entries()) { const td=cell(row,"td",datum); if(isPlayer&&(index===6||index===7)){const ratio=playerBar(record,index===6?"rb":"sb");if(ratio)td.append(ratio);} }
+      }
+      return table;
+    }
+
+    function analyticsValues(lines) {
+      const result = {};
+      for (const line of lines) for (const part of line.split(" · ")) {
+        const m = part.match(/\*\*([^*]+)\*\*:\s*([\d\s]+(?:[,.]\d+)?%?)\s*$/);
+        if (m) result[m[1]] = Number(m[2].replace(/[\s%]/g,"").replace(",","."));
+      }
+      return result;
+    }
+
+    function analyticsVisual(lines,i) {
+      const v=analyticsValues(lines);
+      const li=node("li"); li.className="analytics-visual";
+      if(i===0) {
+        const rb=v["РБ"], sb=v["СБ"];
+        if(!Number.isFinite(rb)||!Number.isFinite(sb)||rb<0||sb<0||rb+sb===0)return null;
+        const total=rb+sb, percent=100*rb/total;
+        li.append(node("h3","Соотношение боёв"));
+        const layout=node("div"); layout.className="donut-layout";
+        const donut=node("div"); donut.className="battle-donut";
+        donut.style.setProperty("--rb-share",percent+"%");
+        donut.setAttribute("role","img");
+        donut.setAttribute("aria-label","РБ: "+rb+"; СБ: "+sb);
+        const center=node("div"); center.className="donut-center"; center.append(node("strong",total.toLocaleString("ru-RU")),node("small","боёв")); donut.append(center);
+        const legend=node("div"); legend.className="donut-legend";
+        for(const [label,n,c] of [["РБ",rb,"rb"],["СБ",sb,"sb"]]) {
+          const line=node("div"); line.className="donut-key";
+          const dot=node("span");dot.className="chart-dot "+c;
+          line.append(dot,node("span",label),node("strong",(100*n/total).toLocaleString("ru-RU",{maximumFractionDigits:1})+"%"),node("small",n.toLocaleString("ru-RU")+" боёв"));
+          legend.append(line);
+        }
+        layout.append(donut,legend);li.append(layout);return li;
+      }
+      if(i===1) {
+        const active=v["Активные"], idle=v["Без боёв"], unknown=v["Нет полного сравнения"];
+        if(![active,idle,unknown].every(n=>Number.isFinite(n)&&n>=0)||active+idle+unknown===0)return null;
+        li.append(node("h3","Активность за интервал"));
+        const total=active+idle+unknown;
+        function bar(label,n,den,cls) {
+          const row=node("div"); row.className="activity-bar";
+          const head=node("div");head.className="activity-label";
+          head.append(node("span",label),node("strong",n+" / "+den));
+          const track=node("div");track.className="activity-track";
+          track.setAttribute("role","img");track.setAttribute("aria-label",label+": "+n+" из "+den);
+          const fill=node("span");fill.className="activity-fill "+cls;fill.style.width=(100*n/den)+"%";track.append(fill);row.append(head,track);return row;
+        }
+        li.append(bar("Активные",active,total,"good"),bar("Без боёв",idle,total,"neutral"),bar("Нет полного сравнения",unknown,total,"unknown"));
+        const comparable=active+idle;
+        if(comparable>0) {
+          const heading=node("h4","Среди сопоставимых игроков");li.append(heading);
+          for(const [key,cls] of [["Преимущественно СБ","sb"],["Преимущественно РБ","rb"],["Без боёв в СБ","neutral"]]) {
+            if(Number.isFinite(v[key])&&v[key]>=0&&v[key]<=comparable)li.append(bar(key,v[key],comparable,cls));
+          }
+          li.append(node("small","Категории могут пересекаться. Ноль боёв за короткий интервал не является предупреждением."));
+        }
+        return li;
+      }
+      return null;
+    }
+
+    function renderAnalytics(lines,i) {
+      const list = document.getElementById("analytics-"+i);
+      if (!list || !lines.length) return;
+      const items = [];
+      for (const line of lines) {
+        if (i===2 || !line.includes("**") || line.startsWith("ℹ️")) {
+          const li=node("li"); li.className=line.startsWith("ℹ️")?"analytic-note":"history-item";
+          if(i===2 && !line.startsWith("ℹ️")) li.classList.add(line.includes("тестовый")?"trial":line.includes("частичный")?"partial":"regular");
+          const parts=line.split(/\*\*([^*]+)\*\*/g);
+          parts.forEach((s,j)=>li.append(j%2?node("strong",s):document.createTextNode(s)));
+          items.push(li); continue;
+        }
+        for(const part of line.split(" · ")) {
+          const m=part.match(/^(.*?)\*\*([^*]+)\*\*:\s*(.*)$/);
+          const li=node("li"); li.className="analytic-metric";
+          if(!m){li.textContent=part.replace(/\*\*/g,"");items.push(li);continue;}
+          const label=node("span",m[1]+m[2]); label.className="metric-label";
+          const number=node("strong",m[3]); number.className="metric-number";
+          if(m[1].includes("🟠"))number.classList.add("mode-rb");
+          if(m[1].includes("🔵"))number.classList.add("mode-sb");
+          if(m[1].includes("✅"))number.classList.add("green");
+          if(m[1].includes("❗") && /^\d+$/.test(m[3]) && Number(m[3])>0)number.classList.add("red");
+          if(m[3]==="0" || m[3].startsWith("—"))number.classList.add("zero");
+          li.append(label,number); if(i===1&&activityKeys[m[2]]){const button=node("button","Показать игроков →");button.type="button";button.className="metric-action";button.dataset.activity=activityKeys[m[2]];li.append(button);} items.push(li);
+        }
+      }
+      const visual=analyticsVisual(lines,i);
+      if(visual) items.unshift(visual);
+      list.classList.toggle("timeline",i===2);
+      list.replaceChildren(...items);
+    }
+
+    function csvText(report,rows) {
+      function quote(value) {
+        let s=String(value??"");
+        if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;
+        return '"'+s.replace(/"/g,'""')+'"';
+      }
+      const fields=["НИК","ЗВАНИЕ",...report.headings.slice(2,6).map(h=>h.label),"ИТОГ РБ","ИТОГ СБ"];
+      const data=rows.map(row=>{
+        const nick=decode((row[0].match(/\[([^\]]+)\]/)||[])[1]||row[0]);
+        const rank=row[1].replace(/^\$\\color\{#[0-9a-f]{6}\}\\text\{([^}]+)\}\$/i,"$1");
+        return [nick,rank,...row.slice(2,8).map(battleNumber)];
+      });
+      return "\uFEFF"+[fields,...data].map(row=>row.map(quote).join(";")).join("\r\n")+"\r\n";
+    }
+    function downloadCSV(report,rows,kind) {
+      const file=new Blob([csvText(report,rows)],{type:"text/csv;charset=utf-8"});
+      const url=URL.createObjectURL(file),a=node("a");
+      a.href=url;a.download="3BEPb-"+kind+"-"+new Date().toISOString().slice(0,10)+".csv";
+      document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }
+    function render(report) {
+      report.sections.forEach(renderAnalytics);
+      document.getElementById("system-snapshot").textContent="Последний замер: "+report.headings[4].label.replace(/ РБ$/,"");
+      const meta = document.getElementById("report-meta"); meta.textContent = report.meta; meta.hidden = !report.meta;
+      const select = document.getElementById("sort");
+      select.add(new Option("По алфавиту", ""));
+      for (const [field, desc, asc] of [
+        ["звание","🎖️ Звание: от командира","🎖️ Звание: от рядового"],
+        ["рб-за-месяц","🟠 РБ: больше → меньше","🟠 РБ: меньше → больше"],
+        ["сб-за-месяц","🔵 СБ: больше → меньше","🔵 СБ: меньше → больше"]
+      ]) {
+        select.add(new Option(desc,field+"-убывание"));
+        select.add(new Option(asc,field+"-возрастание"));
+      }
+      if(order && !Array.from(select.options).some(option=>option.value===order)) {
+        const previous = new Option("По столбцу таблицы",order);
+        previous.disabled = true;
+        select.add(previous);
+      }
+      select.value = order;
+      select.addEventListener("change", () => location.assign(viewLink(select.value)));
+      const bar = document.getElementById("sort-bar");
+      const view = document.getElementById("view");
+      const playersSection = document.getElementById("players-section");
+      playersSection.open = !!order || query.get("show") === "1" || !!query.get("q") || !!query.get("rank-filter") || query.get("new-only") === "1" || !!query.get("activity") || query.get("focus")==="1" || location.hash === "#itogi";
+      for (const link of document.querySelectorAll('a[href="#itogi"]')) link.addEventListener("click", () => { playersSection.open = true; });
+      window.addEventListener("hashchange", () => { if (location.hash === "#itogi") { playersSection.open = true; document.getElementById("itogi")?.scrollIntoView(); } });
+      const small = matchMedia(analytics ? "(max-width: 74rem)" : "(max-width: 51rem)");
+      const search = document.getElementById("search");
+      const rankFilter = document.getElementById("rank-filter");
+      const newOnly = document.getElementById("new-only");
+      const reset = document.getElementById("reset-filters");
+      const activity=document.getElementById("activity-filter");
+      for(const [key,label] of Object.entries(activityLabels))activity.add(new Option(label+" ("+report.players.filter(row=>activityMatch(row,key)).length+")",key));
+      activity.value=Object.hasOwn(activityLabels,query.get("activity")||"")?query.get("activity")||"":"";
+      const focus=document.getElementById("focus-mode"), main=document.querySelector("main");
+      function setFocus(on){main.classList.toggle("focus-mode",on);focus.textContent=on?"↩ Вернуть обычный вид":"⛶ Только таблица";focus.setAttribute("aria-pressed",String(on));if(on)playersSection.open=true;}
+      focus.hidden=false;setFocus(query.get("focus")==="1");
+      focus.addEventListener("click",()=>{const on=!main.classList.contains("focus-mode");setFocus(on);if(on)query.set("focus","1");else query.delete("focus");const u=new URL(location.href);u.search=query.toString();history.replaceState(null,"",u);updateViewNav();});
+      const stats=document.getElementById("analytics-0");
+      stats.append(contributionPanel(report.players));
+      const reportItem=node("li");reportItem.className="analytics-visual";
+      const copy=node("button","📋 Скопировать отчёт");copy.type="button";copy.className="report-copy";
+      const feedback=node("p");feedback.setAttribute("role","status");
+      const reportText=["📊 Отчёт полка .3BEPb.",report.meta,"Период: "+report.headings[2].label.replace(/ РБ$/,"")+" → "+report.headings[4].label.replace(/ РБ$/,""),"",...report.sections[0].map(l=>l.replace(/\*\*/g,"")),"","🚦 Активность",...report.sections[1].map(l=>l.replace(/\*\*/g,""))].join("\n");
+      copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(reportText);feedback.textContent="Отчёт скопирован.";}catch{let field=reportItem.querySelector("textarea");if(!field){field=node("textarea");field.readOnly=true;field.value=reportText;reportItem.append(field);}field.focus();field.select();feedback.textContent="Автокопирование недоступно. Скопируйте выделенный текст.";}});reportItem.append(copy,feedback);stats.append(reportItem);
+      
+      search.value = query.get("q") || "";
+      rankFilter.value = query.get("rank-filter") || "";
+      newOnly.checked = query.get("new-only") === "1";
+      document.getElementById("filters").hidden = false;
+      const filterToggle = document.getElementById("filter-toggle"), filterOptions = document.getElementById("filter-options");
+      function showFilters(open) { filterOptions.hidden = !open; filterToggle.setAttribute("aria-expanded",String(open)); }
+      function filterLabel() { const n = Number(!!rankFilter.value)+Number(newOnly.checked)+Number(!!activity.value); filterToggle.textContent = n ? "Фильтры ("+n+")" : "Фильтры"; }
+      showFilters(!!rankFilter.value || newOnly.checked || !!activity.value); filterLabel();
+      filterToggle.addEventListener("click",()=>showFilters(filterOptions.hidden));
+      const expanded = new Set();
+      function filteredPlayers() {
+        const needle = search.value.trim().toLocaleLowerCase("ru");
+        return report.players.filter(row => {
+          const nick = value(row[0]).querySelector("a")?.textContent || "";
+          const rank = (value(row[1]).textContent || "").replace(/^(Заместитель командира|Зам\. ком\.)$/, "Заместитель");
+          const isNew = row[0].startsWith("🆕 ");
+          return nick.toLocaleLowerCase("ru").includes(needle) &&
+            (!rankFilter.value || rank === rankFilter.value) && (!newOnly.checked || isNew) && activityMatch(row,activity.value);
+        });
+      }
+      function changeFilters() {
+        playersSection.open = true;
+        for (const [key, val] of [["q", search.value], ["rank-filter", rankFilter.value], ["new-only", newOnly.checked ? "1" : ""], ["activity",activity.value]]) {
+          if (val) query.set(key, val); else query.delete(key);
+        }
+        const url = new URL(location.href);
+        url.search = query.toString();
+        history.replaceState(null, "", url);
+        updateViewNav(); filterLabel(); draw();
+      }
+      search.addEventListener("input", changeFilters);
+      document.getElementById("search-form").addEventListener("submit", event => {
+        event.preventDefault();
+        changeFilters();
+        search.blur();
+        requestAnimationFrame(() => {
+          const result = view.querySelector(".search-empty, article:not(.average-card), tbody tr:not(.summary-row):not(.rank-divider)") || view;
+          result.scrollIntoView({block:"start",behavior:"auto"});
+        });
+      });
+      rankFilter.addEventListener("change", changeFilters);
+      newOnly.addEventListener("change", changeFilters);
+      activity.addEventListener("change",changeFilters);
+      for(const target of document.querySelectorAll("#analytics-1 [data-activity]"))target.addEventListener("click",()=>{search.value="";rankFilter.value="";newOnly.checked=false;activity.value=target.dataset.activity;showFilters(true);changeFilters();playersSection.scrollIntoView({block:"start"});});
+      reset.addEventListener("click", () => { search.value = ""; rankFilter.value = ""; newOnly.checked = false; activity.value=""; changeFilters(); });
+      document.getElementById("export-tools").hidden=false;
+      document.getElementById("csv-all").addEventListener("click",()=>downloadCSV(report,report.players,"all"));
+      document.getElementById("csv-filtered").addEventListener("click",()=>downloadCSV(report,filteredPlayers(),"filtered"));
+      const density = document.getElementById("density");
+      let displayMode = query.get("density") === "full" ? "full" : "short";
+      for (const radio of density.querySelectorAll("input")) {
+        radio.checked = radio.value === displayMode;
+        radio.addEventListener("change", () => { if (!radio.checked) return; playersSection.open = true; displayMode = radio.value; query.set("density", displayMode); const url = new URL(location.href); url.search = query.toString(); history.replaceState(null, "", url); updateViewNav(); draw(); });
+      }
+      function draw() {
+        const players = filteredPlayers();
+        document.getElementById("csv-count").textContent="Выбрано: "+players.length+" из "+report.players.length;
+        document.getElementById("csv-filtered").disabled=!players.length;
+        document.getElementById("found").textContent = `Найдено: ${players.length} из ${report.players.length}`;
+        const cards = compact || small.matches;
+        bar.hidden = false;
+        density.hidden = !cards;
+        if (!players.length) {
+          const empty = node("p","Игроки не найдены. Проверьте ник или сбросьте фильтры.");
+          empty.className = "search-empty"; empty.setAttribute("role","status"); view.replaceChildren(empty); return;
+        }
+        if (cards) {
+          const items = []; let lastGroup = null;
+          for (const row of players) {
+            if (groupRanks) { const group = rankGroup(row); if (group !== lastGroup) { const heading = node("h2",group); heading.className = "rank-group"; items.push(heading); lastGroup = group; } }
+            items.push(displayMode === "short" ? shortCard(row,report.headings,expanded) : card(row,report.headings));
+          }
+          view.replaceChildren(benchmark(report.target), ...items, averageCard(report.average, report.headings));
+        } else {
+          view.replaceChildren(wideTable({...report, players}));
+        }
+      }
+      small.addEventListener("change", draw);
+      draw();
+      if (location.hash === "#itogi") document.getElementById("itogi")?.scrollIntoView();
+    }
+
+    async function start() {
+      const status = document.getElementById("message");
+      const raw = "https://raw.githubusercontent.com/" + repository + "/refs/heads/" + branch + "/" + encoded;
+      const api = "https://api.github.com/repos/" + repository + "/contents/" + encoded + "?ref=" + branch;
+      for (const url of [raw, api]) {
+        try {
+          const headers = url === api ? {Accept: "application/vnd.github.raw+json"} : {};
+          const response = await fetch(url, {headers, cache: "no-cache"});
+          if (!response.ok) continue;
+          const markdown=await response.text();
+          const report=readReport(markdown);
+          render(report); status.remove();
+          try { localStorage.setItem("3bepb-upgrade-lab-report:"+branch+":"+path,JSON.stringify({markdown,saved:new Date().toISOString()})); } catch {}
+          return;
+        } catch { /* При недоступности первого источника открываем тот же файл через API. */ }
+      }
+      try {
+        const saved=JSON.parse(localStorage.getItem("3bepb-upgrade-lab-report:"+branch+":"+path)||"null");
+        if(saved?.markdown){render(readReport(saved.markdown));status.textContent="Офлайн-копия: "+new Date(saved.saved).toLocaleString("ru-RU")+". Данные могут быть устаревшими.";document.getElementById("offline-state").textContent="Офлайн-копия";return;}
+      } catch {}
+      status.textContent = "Не удалось загрузить состав. Откройте таблицу на GitHub по ссылке выше.";
+    }
+    let installPrompt=null;
+    const installButton=document.getElementById("install-app"),installHelp=document.getElementById("install-help");
+    installButton.hidden=true;
+    window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;});
+    window.addEventListener("appinstalled",()=>{installPrompt=null;installButton.hidden=true;});
+    installButton.addEventListener("click",async()=>{
+      if(installPrompt){const prompt=installPrompt;installPrompt=null;await prompt.prompt();await prompt.userChoice;return;}
+      installHelp.hidden=!installHelp.hidden;
+      installHelp.textContent=/iPhone|iPad|iPod/.test(navigator.userAgent)?"Safari: «Поделиться» → «На экран Домой».":"Откройте меню браузера и выберите «Установить приложение» или «Добавить на главный экран», если доступно.";
+    });
+    // Isolated browser test: no service worker.
+    start();
+  </script>
+<script>
+(()=>{const check=document.getElementById("lab-check"),install=document.getElementById("lab-upgrade"),status=document.getElementById("lab-status");let target=null;
+check.addEventListener("click",async()=>{check.disabled=true;install.hidden=true;target=null;status.textContent="Проверяем…";try{const r=await fetch("./version.json?_="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error();const v=await r.json();if(v.version!=="1.8.13"||!Array.isArray(v.history))throw Error();target=v.version;install.textContent="Обновить до v"+target;install.hidden=false;status.textContent="Доступно обновление v"+target;}catch{status.textContent="Не удалось проверить версию. Повторите попытку.";}finally{check.disabled=false;}});
+install.addEventListener("click",()=>{if(!target)return;try{localStorage.setItem("3bepb-upgrade-lab-whats-new-v1:web",JSON.stringify({seen:"1.0.0"}));}catch{status.textContent="Хранилище браузера недоступно. Разрешите локальное хранение данных.";return;}location.assign("./latest.html?v="+target);});
+})();
+</script>
+</body>
+</html>
