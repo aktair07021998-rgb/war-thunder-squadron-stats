@@ -37,3 +37,6 @@ Access Control 1.1 reads server grants; owner-only panel lists accounts and save
 
 ## Стабильный выпуск v1.7.8
 Выпуск одобрен владельцем 03.12.2026. Сохранены все изменения v1.7.5–1.7.8. Резерв: backup-app-v1.7.4-20261203. Финальная сборка обновляет метаданные; миграция базы не требуется. Проверки CI автоматические; установка PWA и полная проверка переключений в браузере остаются ручными.
+
+## Officer Core 1.0 candidate
+Private RPCs from migration 002. Identity confirmation uses a live code and explicit roster selection. Staff rights are independent of nickname and old account permissions. No production publish until migration and security tests. Roster administration is manual. Role preview does not load real private staff data.

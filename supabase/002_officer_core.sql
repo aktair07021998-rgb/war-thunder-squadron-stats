@@ -233,8 +233,8 @@ begin
  if p_person is null then insert into squadron_staff.personnel(nick,rank,active) values(p_nick,p_rank,p_active) returning id into i;else
  select * into p from squadron_staff.personnel where id=p_person for update;if not found then raise exception 'unknown person' using errcode='22023';end if;
  update squadron_staff.personnel set nick=p_nick,rank=p_rank,active=p_active where id=p_person; i:=p_person;
- -- Any rank or active-status change requires explicit review of overrides; default follows current rank.
- if p.rank<>p_rank or p.active<>p_active then update squadron_staff.links set custom_grants=null where person_id=i;end if;
+ -- Fail closed on rank/status change; owner explicitly reviews and restores rights.
+ if p.rank<>p_rank or p.active<>p_active then update squadron_staff.links set custom_grants='{}'::text[] where person_id=i;end if;
  if p.rank<>p_rank then insert into squadron_staff.records(person_id,kind,body,actor,author,target_rank,status) values(i,'rank',p.rank||' → '||p_rank||': '||p_reason,auth.uid(),squadron_staff.author(auth.uid()),p_rank,'closed');end if;
  end if;
  insert into squadron_staff.aliases(nick,person_id) values(p_nick,i) on conflict(nick) do nothing;
@@ -247,10 +247,10 @@ begin
  perform squadron_staff.require('read');
  return (select coalesce(jsonb_agg(jsonb_build_object('id',p.id,'nick',p.nick,'rank',p.rank,'active',p.active,'marks',coalesce((select jsonb_agg(distinct r.kind) from squadron_staff.records r where r.person_id=p.id and r.status='open' and r.starts_at<=now() and (r.ends_at is null or r.ends_at>now())), '[]')) order by p.nick),'[]') from squadron_staff.personnel p);
 end;$$;
-create or replace function public.staff_records(p_person uuid default null) returns jsonb language plpgsql stable security definer set search_path='' as $$
+create or replace function public.staff_records(p_person uuid default null,p_active boolean default false) returns jsonb language plpgsql stable security definer set search_path='' as $$
 begin
  perform squadron_staff.require('read');
- return (select coalesce(jsonb_agg(to_jsonb(q) order by q.created_at desc),'[]') from (select r.*,p.nick,case when r.status='open' and r.ends_at<=now() then 'expired' when r.status='open' and r.starts_at>now() then 'scheduled' else r.status end as effective_status,exists(select 1 from squadron_staff.read_expiry e where e.user_id=auth.uid() and e.record_id=r.id) as expiry_read,(r.actor=auth.uid()) as mine from squadron_staff.records r join squadron_staff.personnel p on p.id=r.person_id where p_person is null or r.person_id=p_person order by r.created_at desc limit 500) q);
+ return (select coalesce(jsonb_agg(to_jsonb(q) order by q.created_at desc),'[]') from (select r.*,p.nick,case when r.status='open' and r.ends_at<=now() then 'expired' when r.status='open' and r.starts_at>now() then 'scheduled' else r.status end as effective_status,exists(select 1 from squadron_staff.read_expiry e where e.user_id=auth.uid() and e.record_id=r.id) as expiry_read,(r.actor=auth.uid()) as mine from squadron_staff.records r join squadron_staff.personnel p on p.id=r.person_id where (p_person is null or r.person_id=p_person) and (not p_active or (r.status='open' and r.kind in ('warning','ban','mute','review','leave','exemption','promote','demote','exclude') and (r.ends_at is null or r.ends_at>now()))) order by r.created_at desc limit (case when p_active then null else 500 end)) q);
 end;$$;
 create or replace function public.staff_add(p_person uuid,p_kind text,p_body text,p_starts timestamptz default null,p_ends timestamptz default null,p_platform text default null,p_target_rank text default null,p_parent uuid default null) returns jsonb language plpgsql security definer set search_path='' as $$
 declare g text; i uuid; s timestamptz:=coalesce(p_starts,now());
@@ -324,8 +324,8 @@ revoke all on function public.staff_roster_update(uuid,text,text,boolean,text) f
 grant execute on function public.staff_roster_update(uuid,text,text,boolean,text) to authenticated;
 revoke all on function public.staff_list() from public, anon, authenticated;
 grant execute on function public.staff_list() to authenticated;
-revoke all on function public.staff_records(uuid) from public, anon, authenticated;
-grant execute on function public.staff_records(uuid) to authenticated;
+revoke all on function public.staff_records(uuid,boolean) from public, anon, authenticated;
+grant execute on function public.staff_records(uuid,boolean) to authenticated;
 revoke all on function public.staff_add(uuid,text,text,timestamptz,timestamptz,text,text,uuid) from public, anon, authenticated;
 grant execute on function public.staff_add(uuid,text,text,timestamptz,timestamptz,text,text,uuid) to authenticated;
 revoke all on function public.staff_close(uuid,text,text) from public, anon, authenticated;

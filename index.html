@@ -320,6 +320,12 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
 #profile-settings[hidden]{display:none!important;}
 #profile-settings{margin:.65rem 0;}
 #profile-modules{margin:.45rem 0 0;}
+#staff-center[hidden],#staff-owner[hidden],#staff-identity[hidden],#staff-filter-wrap[hidden],#staff-audit[hidden]{display:none!important;}
+.staff-record{border:1px solid var(--line);border-radius:.4rem;padding:.6rem;margin:.5rem 0;overflow-wrap:anywhere;}
+.staff-record p{white-space:pre-wrap;margin:.3rem 0;}
+.staff-form{display:grid;gap:.45rem;margin:.5rem 0;}
+.staff-form input,.staff-form select,.staff-form textarea{max-width:100%;font:inherit;}
+.staff-mark{font-size:.75rem;margin-left:.25rem;padding:.15rem .35rem;vertical-align:middle;}
 </style>
 </head>
 <body>
@@ -347,6 +353,7 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
         <button id="role-preview-exit" type="button" hidden>Вернуть свой вид</button></div>
         <small id="role-preview-note" role="status" hidden></small>
       </details>
+      <details class="core-part" id="staff-identity" hidden><summary>Подтверждение участника</summary><p id="staff-identity-state"></p><button id="staff-code" type="button">Получить код для Discord</button><p id="staff-code-result" role="status"></p></details>
       <button id="account-logout" type="button" hidden>Выйти</button>
     </details>
     <details class="players-section" id="owner-panel" hidden><summary>👑 Управление пользователями</summary>
@@ -354,6 +361,8 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
       <button id="owner-refresh" type="button">Обновить список</button>
       <p id="owner-status" role="status" aria-live="polite"></p><div id="owner-users"></div>
     </details>
+    <details class="players-section" id="staff-owner" hidden><summary>Подтверждение аккаунтов и офицерские права</summary><button id="staff-owner-refresh" type="button">Обновить</button><div id="staff-owner-body"></div><p id="staff-owner-status" role="status"></p></details>
+    <details class="players-section" id="staff-center" hidden><summary>Офицерский центр</summary><div class="journal-actions"><button id="staff-refresh" type="button">Обновить</button><button id="staff-active" type="button">Действующие записи</button><button id="staff-expiry" type="button">Уведомления</button><button id="staff-audit" type="button" hidden>Журнал</button></div><p id="staff-status" role="status"></p><div id="staff-overview"></div><label>Участник <select id="staff-person"></select></label><div id="staff-dossier"></div></details>
     <p id="report-meta" hidden></p>
     <a id="update-notice" href="#system-update" hidden></a>
 
@@ -366,6 +375,7 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
       <div id="filter-options" class="filter-options" hidden>
       <label>Звание <select id="rank-filter"><option value="">Все звания</option><option>Командир</option><option>Заместитель</option><option>Офицер</option><option>Сержант</option><option>Рядовой</option></select></label>
       <label>Активность <select id="activity-filter"></select></label>
+      <label id="staff-filter-wrap" hidden>Служебная отметка <select id="staff-filter"><option value="">Все</option><option value="note">Заметки</option><option value="warning">Предупреждения</option><option value="ban">Бан</option><option value="mute">Мут</option><option value="review">Рассмотрение</option><option value="leave">Отсутствие</option><option value="exemption">Освобождение</option><option value="career">Рекомендации</option><option value="tag">Отметки</option></select></label>
       <label class="check"><input id="new-only" type="checkbox"> Только новые участники</label>
       <button id="reset-filters" type="button">Сбросить</button>
       </div>
@@ -1028,7 +1038,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
     function shortCard(cells, headings, expanded) {
       const article = node("article"); article.className = "short-card";
       const identity = node("div"); identity.className = "short-identity";
-      const nick = node("h2"); nick.append(value(cells[0]));
+      const nick = node("h2"); nick.append(value(cells[0])); StaffCore.decorate(nick,value(cells[0]).querySelector("a")?.textContent);
       const rank = node("div"); rank.className = "rank"; rank.append(value(cells[1]));
       identity.append(nick, rank); article.append(identity);
       for (const [index, mode] of [[6,"РБ"],[7,"СБ"]]) {
@@ -1056,7 +1066,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
       const article = node("article");
       const heading = node("div");
       heading.className = "player-heading";
-      const nick = node("h2"); nick.append(value(cells[0]));
+      const nick = node("h2"); nick.append(value(cells[0])); StaffCore.decorate(nick,value(cells[0]).querySelector("a")?.textContent);
       const rank = node("span"); rank.className = "rank"; rank.append(value(cells[1]));
       heading.append(nick, rank);
       const table = node("table"); table.className = "small";
@@ -1165,7 +1175,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
         if (isPlayer && playerIndex++ % 2) row.classList.add("stripe");
         if (record === report.target || record === report.average) row.className = "summary-row";
         if (record === report.average) row.id = "itogi";
-        for (const [index,datum] of record.entries()) { const td=cell(row,"td",datum); if(isPlayer&&(index===6||index===7)){const ratio=playerBar(record,index===6?"rb":"sb");if(ratio)td.append(ratio);} }
+        for (const [index,datum] of record.entries()) { const td=cell(row,"td",datum); if(isPlayer&&index===0)StaffCore.decorate(td,value(datum).querySelector("a")?.textContent); if(isPlayer&&(index===6||index===7)){const ratio=playerBar(record,index===6?"rb":"sb");if(ratio)td.append(ratio);} }
       }
       return table;
     }
@@ -1322,7 +1332,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
           const rank = (value(row[1]).textContent || "").replace(/^(Заместитель командира|Зам\. ком\.)$/, "Заместитель");
           const isNew = row[0].startsWith("🆕 ");
           return nick.toLocaleLowerCase("ru").includes(needle) &&
-            (!rankFilter.value || rank === rankFilter.value) && (!newOnly.checked || isNew) && activityMatch(row,activity.value);
+            (!rankFilter.value || rank === rankFilter.value) && (!newOnly.checked || isNew) && activityMatch(row,activity.value) && StaffCore.matches(nick);
         });
       }
       function changeFilters() {
@@ -1335,6 +1345,8 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
         history.replaceState(null, "", url);AccountsCore.saveUrl(url);
         updateViewNav(); filterLabel(); draw();
       }
+      document.getElementById("staff-filter").addEventListener("change",()=>{playersSection.open=true;draw();});
+      document.addEventListener("staff-refresh-view",draw);
       search.addEventListener("input", changeFilters);
       document.getElementById("search-form").addEventListener("submit", event => {
         event.preventDefault();
@@ -1349,7 +1361,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
       newOnly.addEventListener("change", changeFilters);
       activity.addEventListener("change",changeFilters);
       for(const target of document.querySelectorAll("#analytics-1 [data-activity]"))target.addEventListener("click",()=>{search.value="";rankFilter.value="";newOnly.checked=false;activity.value=target.dataset.activity;showFilters(true);changeFilters();playersSection.scrollIntoView({block:"start"});});
-      reset.addEventListener("click", () => { search.value = ""; rankFilter.value = ""; newOnly.checked = false; activity.value=""; changeFilters(); });
+      reset.addEventListener("click", () => { document.getElementById("staff-filter").value="";search.value = ""; rankFilter.value = ""; newOnly.checked = false; activity.value=""; changeFilters(); });
       document.getElementById("export-tools").hidden=!AccessCore.can("csv");
       document.getElementById("csv-all").addEventListener("click",()=>{if(AccessCore.can("csv"))downloadCSV(report,report.players,"all");});
       document.getElementById("csv-filtered").addEventListener("click",()=>{if(AccessCore.can("csv"))downloadCSV(report,filteredPlayers(),"filtered");});
@@ -1505,7 +1517,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
     window.addEventListener("online",showSystemState);window.addEventListener("offline",showSystemState);
     if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("controllerchange",showSystemState);
     document.getElementById("passport-mode").textContent=appMode?"Приложение · ручное обновление":"Сайт · актуальная публикация";
-    AccountsCore.init();AccessCore.init().then(()=>{OwnerCore.init();initSystemCenter();initModules();initJournal();renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();start();});
+    AccountsCore.init();AccessCore.init().then(()=>{OwnerCore.init();initSystemCenter();initModules();initJournal();renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();StaffCore.init().then(start);});
   </script>
 </body>
 </html>
