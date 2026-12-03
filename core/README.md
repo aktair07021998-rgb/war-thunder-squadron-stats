@@ -131,3 +131,6 @@ Read-only diagnostics in owner system center. Measured startup phases, explicit 
 
 ## v1.9.10 — Performance Journal 1.0 / System Core 2.2.1
 Owner-local bounded history (30 launches, latest 40 saved events; 100 live events), per-version comparable median startup latency, current foreground duration and aggregate HTTP counters. Save at report completion, once per visible minute, on hide/pagehide or manual action. Explicit fixed-category serialization; no credentials, player content or new requests. Web/PWA, device class, report source and row count are separate comparison cohorts. No synthetic measurements or claims of controlled benchmark. Production not changed.
+
+## v1.9.11 — Compact main-page system center
+Single collapsible system section immediately after Help, including when workspace groups are reordered. Existing profile shortcuts navigate to the section; no duplicate modal. Owner diagnostics and performance history remain gated; public updates remain accessible. Summary comparison uses comparable medians, with detailed information collapsed. No database or collection changes.
