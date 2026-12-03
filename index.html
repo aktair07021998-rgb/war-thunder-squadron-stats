@@ -375,7 +375,7 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
     <button id="focus-mode" type="button" aria-pressed="false" hidden>⛶ Только таблица</button>
     <label class="sort" id="sort-bar" hidden>Сортировка <select id="sort"></select></label>
     <fieldset id="density" class="density" hidden><legend>Вид списка</legend><label><input type="radio" name="density" value="short"> Кратко</label><label><input type="radio" name="density" value="full"> Подробно</label></fieldset>
-    <details id="players-section" class="players-section" open><summary>👥 Состав участников</summary>
+    <details id="players-section" class="players-section"><summary>👥 Состав участников</summary>
       <div id="view"></div>
     </details>
     <details class="players-section member-section" id="member-analytics"><summary>📊 Аналитика и участники</summary>
@@ -1277,7 +1277,8 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
       const bar = document.getElementById("sort-bar");
       const view = document.getElementById("view");
       const playersSection = document.getElementById("players-section");
-      playersSection.open = true;
+      // Always start with the roster collapsed, for every effective role.
+      playersSection.open = false;
       for (const link of document.querySelectorAll('a[href="#itogi"]')) link.addEventListener("click", () => { playersSection.open = true; });
       window.addEventListener("hashchange", () => { if (location.hash === "#itogi") { playersSection.open = true; document.getElementById("itogi")?.scrollIntoView(); } });
       const small = matchMedia(analytics ? "(max-width: 74rem)" : "(max-width: 51rem)");
@@ -1290,7 +1291,9 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
       activity.value=Object.hasOwn(activityLabels,query.get("activity")||"")?query.get("activity")||"":"";
       const focus=document.getElementById("focus-mode"), main=document.querySelector("main");
       function setFocus(on){main.classList.toggle("focus-mode",on);focus.textContent=on?"↩ Вернуть обычный вид":"⛶ Только таблица";focus.setAttribute("aria-pressed",String(on));if(on)playersSection.open=true;}
-      focus.hidden=false;setFocus(AccessCore.can("personal-profile")&&query.get("focus")==="1");
+      // Focus mode is an explicit action, never restored on launch.
+      if(query.has("focus")){query.delete("focus");const u=new URL(location.href);u.searchParams.delete("focus");history.replaceState(null,"",u);AccountsCore.saveUrl(u);updateViewNav();}
+      focus.hidden=false;setFocus(false);
       focus.addEventListener("click",()=>{const on=!main.classList.contains("focus-mode");setFocus(on);if(on)query.set("focus","1");else query.delete("focus");const u=new URL(location.href);u.search=query.toString();history.replaceState(null,"",u);AccountsCore.saveUrl(u);updateViewNav();});
       if(AccessCore.can("statistics")){
       const stats=document.getElementById("analytics-0");
