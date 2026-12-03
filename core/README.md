@@ -84,3 +84,6 @@ Client-side validation, inline feedback and manual auth connectivity check. Pres
 
 ## v1.8.15 Officer Inbox 1.1
 Apply 006 after 003. Full record/decision text and original reply context from scoped inbox; no new recipient or grants policy. Inline reply uses existing staff_add comment permission and parent record; read acknowledgement independent. Older backend gracefully shows metadata only.
+
+## v1.8.16 Officer Journal Clear
+Apply 007. Owner-only server-side global audit view cutoff with confirmation. Existing immutable events, dossiers, officer action feed and inbox remain intact. New events appear normally.
