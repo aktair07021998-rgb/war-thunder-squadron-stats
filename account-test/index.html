@@ -9,7 +9,7 @@
   <link rel="icon" href="./icon-192.png?v=1.1.3" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png?v=1.1.3">
   <meta name="theme-color" content="#09090b">
-  <meta name="app-version" content="1.8.1">
+  <meta name="app-version" content="1.8.2">
   <script>
   (()=>{const u=new URL(location.href);if(!u.searchParams.has("mode")&&(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)){u.searchParams.set("mode","app");location.replace(u.href);}})();
   </script>
@@ -342,7 +342,7 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
 <body>
   <main>
     <header>
-      <h1>Состав .3BEPb.</h1><p role="status">Тестовая версия · v1.8.1</p>
+      <h1>Состав .3BEPb.</h1><p role="status">Тестовая версия · v1.8.2</p>
 
     </header>
     <details class="players-section" id="account-panel"><summary id="account-summary">👤 Войти / Создать аккаунт</summary>
@@ -350,7 +350,7 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
       <p id="account-status" role="status" aria-live="polite"></p>
       <form id="account-form" style="display:grid;gap:.55rem;max-width:28rem">
         <label>Ник <input id="account-nick" name="username" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_\\-]+"></label>
-        <label>Пароль <input id="account-password" name="password" type="password" autocomplete="current-password" required minlength="10" maxlength="72"></label>
+        <label>Пароль <input id="account-password" name="password" type="password" autocomplete="current-password" required minlength="10" maxlength="72"></label><label class="check"><input id="account-show-password" type="checkbox"> Показать пароль</label>
         <div class="journal-actions"><button id="account-login" type="submit">Войти</button><button id="account-register" type="submit">Создать аккаунт</button></div>
         <small>Без почты и SMS. Используйте отдельный пароль, не пароль War Thunder. Восстановление пароля пока недоступно.</small>
       </form>
@@ -445,12 +445,12 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
         <div class="update-actions"><button type="button" id="update-check">↻ Проверить обновления</button><button type="button" id="update-apply" hidden>Обновить</button></div>
         <p id="update-status" role="status" aria-live="polite"></p><details id="update-description" hidden><summary>Что нового в доступной версии</summary><div id="update-changes"></div></details>
       </section></div>
-    <details class="core-part" open><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.8.1</dd><dt>Ядро</dt><dd id="passport-core">v2.1.0</dd><dt>Сборка</dt><dd id="passport-build">20261203-181-officer-ui</dd><dt>Дата выпуска</dt><dd id="passport-date">03.12.2026</dd><dt>Формат данных</dt><dd id="passport-format">Markdown / CSV</dd><dt>Отпечаток модулей</dt><dd id="passport-digest">—</dd><dt>Проверки сборки</dt><dd id="passport-build-checks">—</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
+    <details class="core-part" open><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.8.2</dd><dt>Ядро</dt><dd id="passport-core">v2.1.0</dd><dt>Сборка</dt><dd id="passport-build">20261203-182-auth-diagnostics</dd><dt>Дата выпуска</dt><dd id="passport-date">03.12.2026</dd><dt>Формат данных</dt><dd id="passport-format">Markdown / CSV</dd><dt>Отпечаток модулей</dt><dd id="passport-digest">—</dd><dt>Проверки сборки</dt><dd id="passport-build-checks">—</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
     <details class="core-part"><summary>Описание установленной версии</summary><div id="installed-release"></div></details>
   </section>
 </div>
     </details>
-    <footer class="system-info"><span><span id="release-mode">Система</span> <strong>v1.8.1</strong></span><span class="footer-build">Интерфейс: <span id="footer-release-date">03.12.2026</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a href="#system-core" id="system-open-link">Настройки и система</a></footer>
+    <footer class="system-info"><span><span id="release-mode">Система</span> <strong>v1.8.2</strong></span><span class="footer-build">Интерфейс: <span id="footer-release-date">03.12.2026</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a href="#system-core" id="system-open-link">Настройки и система</a></footer>
     <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
   </main>
   <script>
@@ -490,10 +490,19 @@ const AccountsCore=(()=>{
   function getModules(){const p=preferences();if(p.modules&&typeof p.modules==="object")return JSON.stringify(p.modules);if(!session){try{return localStorage.getItem("3bepb-modules-v1");}catch{}}return null;}
   function setModules(modules){return mergePrefs({modules});}
   function ready(){return /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(config.url)&&/^sb_publishable_[A-Za-z0-9_-]+$/.test(config.key);}
+  function authError(status,code,signup=false){
+    if(status===429)return "Слишком много попыток. Попробуйте позже (429).";
+    if(signup&&["user_already_exists","email_exists"].includes(code))return "Этот ник уже зарегистрирован. Нажмите «Войти».";
+    if(code==="invalid_credentials")return "Сервер отклонил ник или пароль. Проверьте раскладку и пароль (invalid_credentials).";
+    if(code==="email_not_confirmed")return "Аккаунт не подтверждён сервером (email_not_confirmed).";
+    if(code==="user_banned")return "Аккаунт заблокирован сервером (user_banned).";
+    if(status>=500)return "Сервер аккаунтов временно недоступен ("+status+").";
+    return "Не удалось выполнить операцию ("+status+(code&&/^[a-z0-9_]{1,60}$/i.test(code)?": "+code:"")+").";
+  }
   async function request(path,body,access){
     if(!ready())throw Error("Сервер аккаунтов пока не подключён.");
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);let r;try{r=await fetch(config.url+"/auth/v1/"+path,{method:"POST",headers:{"Content-Type":"application/json","apikey":config.key,...(access?{Authorization:"Bearer "+access}:{})},body:JSON.stringify(body),cache:"no-store",signal:controller.signal});}finally{clearTimeout(timer);}
-    const data=await r.json().catch(()=>({}));if(!r.ok){const code=data.error_code||data.code;const duplicate=path==="signup"&&(code==="user_already_exists"||code==="email_exists"||/already registered|already exists/i.test(String(data.msg||data.message||"")));const e=Error(duplicate?"Этот никнейм уже зарегистрирован. Войдите в существующий аккаунт.":r.status===429?"Слишком много попыток. Попробуйте позже.":"Не удалось выполнить операцию. Проверьте ник, пароль или попробуйте позже.");e.status=r.status;throw e;}return data;
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);let r;try{r=await fetch(config.url+"/auth/v1/"+path,{method:"POST",headers:{"Content-Type":"application/json","apikey":config.key,...(access?{Authorization:"Bearer "+access}:{})},body:JSON.stringify(body),cache:"no-store",signal:controller.signal});}catch(e){throw Error(e.name==="AbortError"?"Сервер не ответил за 8 секунд. Проверьте соединение.":"Нет соединения с сервером аккаунтов. Проверьте сеть, VPN или блокировщик.");}finally{clearTimeout(timer);}
+    const data=await r.json().catch(()=>({}));if(!r.ok){const code=data.error_code||data.code;const duplicate=path==="signup"&&(code==="user_already_exists"||code==="email_exists"||/already registered|already exists/i.test(String(data.msg||data.message||"")));const e=Error(duplicate?"Этот никнейм уже зарегистрирован. Войдите в существующий аккаунт.":authError(r.status,code,path==="signup"));e.status=r.status;throw e;}return data;
   }
   function fromResponse(d,nick){const next={id:d.user?.id,nick,access:d.access_token,refresh:d.refresh_token,expires:Date.now()+Number(d.expires_in)*1000};if(!validSession(next)||d.user?.email?.toLowerCase()!==alias(nick))throw Error("Сервер не выдал сессию. Проверьте конфигурацию регистрации.");return next;}
   function store(s){if(!write(sessionKey,s))throw Error("Хранилище недоступно: вход не сохранён.");session=s;}
@@ -524,15 +533,16 @@ const AccountsCore=(()=>{
     form.hidden=!!session;out.hidden=!session;
     status.textContent=session?"Локальный профиль: "+session.nick:"Гостевой режим · настройки сохраняются на этом устройстве.";
     if(!ready()){login.disabled=true;register.disabled=true;status.textContent+=" Сервер аккаунтов ещё не подключён.";}
+    const show=document.getElementById("account-show-password");show?.addEventListener("change",()=>{password.type=show.checked?"text":"password";});
     let busy=false;
-    form.addEventListener("submit",async e=>{e.preventDefault();if(busy)return;busy=true;login.disabled=register.disabled=true;try{await authenticate(nick.value,password.value,e.submitter===register);}catch(err){status.textContent=err.message;}finally{password.value="";busy=false;login.disabled=register.disabled=!ready();}});
+    form.addEventListener("submit",async e=>{e.preventDefault();if(busy)return;busy=true;login.disabled=register.disabled=true;status.textContent="Проверяем данные…";try{await authenticate(nick.value,password.value,e.submitter===register);}catch(err){status.textContent=err.message;}finally{password.type="password";if(show)show.checked=false;password.value="";busy=false;login.disabled=register.disabled=!ready();}});
     out.addEventListener("click",async()=>{out.disabled=true;await logout();});
     // Session verification and refresh are coordinated by AccessCore.
     window.addEventListener("storage",e=>{if(e.key===sessionKey){const next=read(sessionKey);if((validSession(next)?next.id:null)!==(session?.id||null))reloadClean();else if(validSession(next))session=next;}});
     document.addEventListener("click",e=>{if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const a=e.target.closest?.("a[href]");if(!a||a.target&&a.target!=="_self")return;const u=new URL(a.href);if(u.origin===location.origin&&u.pathname===location.pathname&&u.search!==location.search)saveUrl(u);});
     saveUrl();
   }
-  return Object.freeze({normalizeNick,alias,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,rpc,previewRole,setPreview,switchPreview,init});
+  return Object.freeze({normalizeNick,alias,authError,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,rpc,previewRole,setPreview,switchPreview,init});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=AccountsCore;
     /* END ACCOUNT CORE */
@@ -913,7 +923,7 @@ const {initModules,moduleEnabled,parseModulePreferences,moduleDefinitions}=Modul
 
 const ReleaseCore=(()=>{
 
-const INSTALLED_RELEASE=Object.freeze({"version":"1.8.1","core":"2.1.0","date":"2026-12-03","build":"20261203-181-officer-ui","dataFormat":"Markdown / CSV","changes":["Офицерский центр разделён на личные дела, наказания и статусы, уведомления и журнал.","Поиск участника и кнопка «Дело» в таблице. Быстрые действия и отдельная кнопка добавления заметки.","Понятные сроки наказаний, локальные ошибки, русские подписи в журнале."],"details":[{"title":"Account System 0.1","body":"Регистрация и вход по нику и паролю через Supabase; повторная регистрация с тем же ником, включая другой регистр букв, отклоняется. Настройки сохраняются на устройстве. Восстановление пароля и облачная синхронизация пока отсутствуют."},{"title":"Access Control 1.1","body":"Гость, пользователь и владелец. Сервер проверяет сессию и индивидуальные полномочия. Публичные файлы GitHub остаются общедоступными."},{"title":"Compact Interface 1.0","body":"Состав свёрнут по умолчанию для всех ролей. Аналитика и история объединены в сворачиваемые разделы; справка и система вынесены отдельно."},{"title":"Owner Control 1.0","body":"Владелец назначен сервером по UUID. Панель управления аккаунтами выдаёт и отзывает индивидуальные разрешения через защищённые RPC. Серверные запреты проверены; владелец подтвердил работу панели в тестовой версии."},{"title":"Role Preview 1.0","body":"Только серверно подтверждённый владелец видит переключатель ролей. Предпросмотр меняет эффективные разрешения и интерфейс, не реальные права; вход и выход в предпросмотре заблокированы. Настройки отделены от настоящего профиля. Режим хранится в текущей вкладке."},{"title":"Profile Settings 1.0","body":"Модули в сворачиваемых настройках профиля доступны пользователю с разрешением module-settings и владельцу. Гостю и пользователю без разрешения раздел скрыт; личные настройки и обязательные модули сохранены."},{"title":"Developer Profile 1.0","body":"Переключатель ролей находится в Мой профиль → Разработчик, свёрнут по умолчанию. В предпросмотре раздел раскрыт внутри профиля, заголовок профиля отмечен «тест»; настоящие полномочия не изменяются."},{"title":"Collapsed Roster 1.0","body":"При загрузке состав всегда закрыт независимо от роли и прежнего состояния. Режим «Только таблица» не восстанавливается автоматически. Поиск, фильтры, переход к итогам и явное включение режима раскрывают состав."},{"title":"Squadron Management Core 1.0 — кандидат","body":"Требуется миграция 002. Офицерские данные закрыты, без автопривязки по нику. Ранг берётся из доверенного служебного состава; изменения подтверждает владелец. Уведомления внутри приложения. Внешние баны не применяются."},{"title":"Officer Interface 1.1","body":"Упрощённое управление личными делами. Серверные полномочия и миграция 002 не меняются."}],"moduleDigest":"067dccff4029ff317b2b0c5e7411dda0f21944193f0b1d0d756b8baf8f1dc5f7","buildChecks":["Метаданные версии","Синхронизация модулей","Синтаксис JS","HTML и ID","PWA и иконки"]});
+const INSTALLED_RELEASE=Object.freeze({"version":"1.8.2","core":"2.1.0","date":"2026-12-03","build":"20261203-182-auth-diagnostics","dataFormat":"Markdown / CSV","changes":["Понятные ошибки входа: неверные данные, ограничение попыток, соединение.","Показ пароля при вводе; проверка нескольких отдельных сессий."],"details":[{"title":"Account System 0.1","body":"Регистрация и вход по нику и паролю через Supabase; повторная регистрация с тем же ником, включая другой регистр букв, отклоняется. Настройки сохраняются на устройстве. Восстановление пароля и облачная синхронизация пока отсутствуют."},{"title":"Access Control 1.1","body":"Гость, пользователь и владелец. Сервер проверяет сессию и индивидуальные полномочия. Публичные файлы GitHub остаются общедоступными."},{"title":"Compact Interface 1.0","body":"Состав свёрнут по умолчанию для всех ролей. Аналитика и история объединены в сворачиваемые разделы; справка и система вынесены отдельно."},{"title":"Owner Control 1.0","body":"Владелец назначен сервером по UUID. Панель управления аккаунтами выдаёт и отзывает индивидуальные разрешения через защищённые RPC. Серверные запреты проверены; владелец подтвердил работу панели в тестовой версии."},{"title":"Role Preview 1.0","body":"Только серверно подтверждённый владелец видит переключатель ролей. Предпросмотр меняет эффективные разрешения и интерфейс, не реальные права; вход и выход в предпросмотре заблокированы. Настройки отделены от настоящего профиля. Режим хранится в текущей вкладке."},{"title":"Profile Settings 1.0","body":"Модули в сворачиваемых настройках профиля доступны пользователю с разрешением module-settings и владельцу. Гостю и пользователю без разрешения раздел скрыт; личные настройки и обязательные модули сохранены."},{"title":"Developer Profile 1.0","body":"Переключатель ролей находится в Мой профиль → Разработчик, свёрнут по умолчанию. В предпросмотре раздел раскрыт внутри профиля, заголовок профиля отмечен «тест»; настоящие полномочия не изменяются."},{"title":"Collapsed Roster 1.0","body":"При загрузке состав всегда закрыт независимо от роли и прежнего состояния. Режим «Только таблица» не восстанавливается автоматически. Поиск, фильтры, переход к итогам и явное включение режима раскрывают состав."},{"title":"Squadron Management Core 1.0 — кандидат","body":"Требуется миграция 002. Офицерские данные закрыты, без автопривязки по нику. Ранг берётся из доверенного служебного состава; изменения подтверждает владелец. Уведомления внутри приложения. Внешние баны не применяются."},{"title":"Officer Interface 1.1","body":"Упрощённое управление личными делами. Серверные полномочия и миграция 002 не меняются."},{"title":"Account Diagnostics 1.0","body":"Понятные ошибки авторизации без вывода секретов. Проверка двух отдельных сессий. Серверные роли и данные не изменены."}],"moduleDigest":"c81775cef590e412330a8019c2d7cb15401e4f58b78df864799333f7e8f32810","buildChecks":["Метаданные версии","Синхронизация модулей","Синтаксис JS","HTML и ID","PWA и иконки"]});
     function renderReleaseDescription(container,info){container.replaceChildren();container.append(node("strong","v"+info.version+(info.date?" · "+info.date:"")));const details=Array.isArray(info.details)?info.details:[];if(details.length){for(const item of details){if(typeof item?.title!=="string"||typeof item?.body!=="string")continue;const div=node("div");div.className="release-entry";div.append(node("strong",item.title),node("p",item.body));container.append(div);}}else if(Array.isArray(info.changes)){const ul=node("ul");for(const item of info.changes)if(typeof item==="string")ul.append(node("li",item));container.append(ul);}}
     
 return Object.freeze({INSTALLED_RELEASE,renderReleaseDescription});
