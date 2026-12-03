@@ -68,8 +68,9 @@ const NetworkCore=(()=>{
    if(opts.signal?.aborted){stats.cancelled++;return Promise.reject(err("cancelled"));}
    const key=publicKey(url,opts,kind);const existing=key&&flights.get(key);
    if(existing&&!existing.done&&existing.consumers.size<32){stats.joined++;changed();return subscribe(existing,opts.signal);}
-   if(jobs.size>=maxPending){stats.rejected++;changed();return Promise.reject(err("queue-full"));}
    const priority=Number.isInteger(policy.priority)&&policy.priority>=0&&policy.priority<=3?policy.priority:1;
+   // Reserve admission capacity for authorization even during a normal-priority flood.
+   if(jobs.size>=maxPending||(priority!==0&&[...jobs].filter(j=>j.priority!==0).length>=Math.max(1,maxPending-1))){stats.rejected++;changed();return Promise.reject(err("queue-full"));}
    const timeout=Math.min(30000,Math.max(1,Number(policy.timeoutMs)||8000));
    const j={url,opts:{...opts},kind,key,priority,metric:policy.metric,bodyMetric:policy.bodyMetric,guard:typeof policy.guard==="function"?policy.guard:null,retry:!!key&&kind==="history"&&policy.retry===true,queued:clock(),seq:seq++,controller:new AbortController(),consumers:new Set(),done:false,running:false,timer:null};
    jobs.add(j);if(key)flights.set(key,j);queue.push(j);stats.peakQueued=Math.max(stats.peakQueued,queue.length);j.timer=setTimeout(()=>abortJob(j,"timeout"),timeout);const p=subscribe(j,opts.signal);pump();changed();return p;
