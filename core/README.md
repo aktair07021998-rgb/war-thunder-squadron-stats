@@ -78,3 +78,6 @@ Owner-only officer preview, effective member role, exact default officer grants 
 Append one ordered entry to version.json history on each new version. Build checks current entry and strict numeric ordering. Embedded history works offline. Acknowledgement per local web/app/preview channel; no account or database changes. Legacy journal approximation explicitly labeled; new visitors no automatic notice. Acknowledgement only on close, manual full history in updates. No PWA worker changes.
 
 Early history restored from gh-pages commits v1.0.0–1.3.1. The rolled-back experiment is explicitly identified. Intermediate candidate notes are included where documented.
+
+## v1.8.14 Registration Help
+Client-side validation, inline feedback and manual auth connectivity check. Preserve password input only on failed attempts, no storage changes or SQL migration. Existing nickname policy unchanged.

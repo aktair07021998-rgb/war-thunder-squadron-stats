@@ -6,6 +6,8 @@ const AccountsCore=(()=>{
   const keys=["layout","order","sort","dir","q","rank-filter","new-only","density","activity","focus","show"];
   const nickPattern=/^[a-z0-9_-]{3,24}$/i;
   function normalizeNick(raw){const n=String(raw).trim().toLowerCase();if(!nickPattern.test(n))throw Error("Ник: 3–24 символа (латиница, цифры, _ и -).");return n;}
+  function validateCredentials(raw,password){let nick="",nickError="",passwordError="";try{nick=normalizeNick(raw);}catch{nickError="Ник: 3–24 символа латиницей, цифры, _ или -. Без пробелов и кириллицы. Например: Osobo_Opasny.";}if(typeof password!=="string"||password.length<10||password.length>72)passwordError="Пароль должен содержать 10–72 символа.";return {nick,nickError,passwordError};}
+  async function checkConnection(){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);try{const r=await fetch(config.url+"/auth/v1/settings",{headers:{apikey:config.key},cache:"no-store",signal:controller.signal});if(!r.ok)return "Сервер ответил с ошибкой HTTP "+r.status+".";const d=await r.json();return d.disable_signup?"Сервер доступен, но регистрация отключена.":d.external?.email===false?"Сервер доступен, но вход по паролю отключён.":"Сервер аккаунтов доступен. Проверьте ник и пароль.";}catch{return "Нет ответа от сервера аккаунтов. Проверьте интернет, VPN или блокировщик.";}finally{clearTimeout(timer);}}
   function alias(raw){return normalizeNick(raw)+"@accounts.example.com";}
   function read(k){try{return JSON.parse(localStorage.getItem(k)||"null");}catch{return null;}}
   function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{return false;}}
@@ -77,14 +79,19 @@ const AccountsCore=(()=>{
     status.textContent=session?"Локальный профиль: "+session.nick:"Гостевой режим · настройки сохраняются на этом устройстве.";
     if(!ready()){login.disabled=true;register.disabled=true;status.textContent+=" Сервер аккаунтов ещё не подключён.";}
     const show=document.getElementById("account-show-password");show?.addEventListener("change",()=>{password.type=show.checked?"text":"password";});
+    const feedback=document.getElementById("account-feedback"),connection=document.getElementById("account-connection"),connectionStatus=document.getElementById("account-connection-status");
+    function fieldError(el,message){el.setAttribute("aria-invalid",message?"true":"false");document.getElementById(el.id+"-error").textContent=message;}
+    nick.addEventListener("input",()=>{fieldError(nick,validateCredentials(nick.value,password.value).nickError);feedback.textContent="";});
+    password.addEventListener("input",()=>{fieldError(password,validateCredentials(nick.value,password.value).passwordError);feedback.textContent="";});
+    connection.addEventListener("click",async()=>{if(connection.disabled)return;connection.disabled=true;connectionStatus.textContent="Проверяем соединение…";try{connectionStatus.textContent=await checkConnection();}finally{connection.disabled=false;}});
     let busy=false;
-    form.addEventListener("submit",async e=>{e.preventDefault();if(busy)return;busy=true;login.disabled=register.disabled=true;status.textContent="Проверяем данные…";try{await authenticate(nick.value,password.value,e.submitter===register);}catch(err){status.textContent=err.message;}finally{password.type="password";if(show)show.checked=false;password.value="";busy=false;login.disabled=register.disabled=!ready();}});
+    form.addEventListener("submit",async e=>{e.preventDefault();if(busy||previewRole())return;const v=validateCredentials(nick.value,password.value);fieldError(nick,v.nickError);fieldError(password,v.passwordError);if(v.nickError||v.passwordError){feedback.textContent="Исправьте отмеченные поля."; (v.nickError?nick:password).focus();return;}busy=true;login.disabled=register.disabled=true;feedback.textContent=e.submitter===register?"Создаём аккаунт…":"Выполняем вход…";let success=false;try{await authenticate(v.nick,password.value,e.submitter===register);success=true;}catch(err){feedback.textContent=(e.submitter===register?"Регистрация: ":"Вход: ")+err.message;}finally{password.type="password";if(show)show.checked=false;if(success)password.value="";busy=false;login.disabled=register.disabled=!ready();}});
     out.addEventListener("click",async()=>{out.disabled=true;await logout();});
     // Session verification and refresh are coordinated by AccessCore.
     window.addEventListener("storage",e=>{if(e.key===sessionKey){const next=read(sessionKey);if((validSession(next)?next.id:null)!==(session?.id||null))reloadClean();else if(validSession(next))session=next;}});
     document.addEventListener("click",e=>{if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const a=e.target.closest?.("a[href]");if(!a||a.target&&a.target!=="_self")return;const u=new URL(a.href);if(u.origin===location.origin&&u.pathname===location.pathname&&u.search!==location.search)saveUrl(u);});
     saveUrl();
   }
-  return Object.freeze({normalizeNick,alias,authError,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,rpc,previewRole,setPreview,switchPreview,init});
+  return Object.freeze({normalizeNick,validateCredentials,checkConnection,alias,authError,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,rpc,previewRole,setPreview,switchPreview,init});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=AccountsCore;
