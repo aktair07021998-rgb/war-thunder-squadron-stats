@@ -19,8 +19,10 @@ function initWhatsNew(){
  $("whats-new-title").textContent=auto?"Что нового":"История обновлений";
  intro.textContent=auto?(unknown?"Предыдущую версию определить не удалось. Показаны доступные изменения до v"+version+".":(approx?"По журналу устройства: ":"Обновление с ")+"v"+from+" до v"+version+(approx?". Предыдущая версия определена приблизительно.":".")+(notesBetween(INSTALLED_RELEASE,from).length&&compare(from,INSTALLED_RELEASE.history[0].version)<0?" История более ранних версий неполная.":"")):"Все доступные изменения до v"+version+".";
  renderVersionNotes(content,INSTALLED_RELEASE,from);d.showModal();opened=true;const body=d.querySelector?.(".staff-dialog-body");if(body)body.scrollTop=0;}
- $("whats-new-close").addEventListener("click",()=>d.close());
- d.addEventListener("close",()=>{if(!opened)return;opened=false;if(automatic){const prior=state();if(!versionOK(prior?.seen)||compare(prior.seen,version)<0)write({seen:version});}automatic=false;content.replaceChildren();});
+ function acknowledge(){if(!opened||!automatic)return;const prior=state();if(!versionOK(prior?.seen)||compare(prior.seen,version)<0)write({seen:version});}
+ $("whats-new-close").addEventListener("click",()=>{acknowledge();d.close();});
+ d.addEventListener("cancel",acknowledge);
+ d.addEventListener("close",()=>{if(!opened)return;acknowledge();opened=false;automatic=false;content.replaceChildren();});
  $("whats-new-history").addEventListener("click",()=>open(null,false));
  let saved=state();
  if(!saved){

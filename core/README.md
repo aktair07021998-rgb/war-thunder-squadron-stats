@@ -123,3 +123,5 @@ Bell opens bounded unread-only modal with latest 5 events, exact notification na
 
 ## v1.9.8 — Release audit
 Guard cumulative release notes against hash-opened settings; use per-request sequence for inbox loads; hide unavailable workspace groups; ignore stale avatar image errors. Browser regression uses Chromium on isolated localhost and mocked account/staff endpoints, with real read-only report and prior production shell for manual update. No database changes.
+
+Release audit follow-up: browser close events are asynchronous; acknowledge release notes before closing, and test immediate reload.
