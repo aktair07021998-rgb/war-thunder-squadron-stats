@@ -117,3 +117,6 @@ Two appearance tabs, reorder roster/analytics/history/help as groups without bre
 
 ## v1.9.6 — Notifications stage 4
 Local per-account/device notification settings, two original Web Audio tones, foreground toast, optional unread badge, existing authorized staff refresh only. Initial baseline is silent; repeated event IDs are deduplicated. No push, no schema change, no server read-state mutation. Toasts do not overlay modal dialogs.
+
+## v1.9.7 — Quick inbox
+Bell opens bounded unread-only modal with latest 5 events, exact notification navigation, all-notices and case feed shortcuts. Main staff launcher compact. Existing read acknowledgements and server permissions unchanged; no SQL migration.
