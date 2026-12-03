@@ -134,3 +134,6 @@ Owner-local bounded history (30 launches, latest 40 saved events; 100 live event
 
 ## v1.9.11 — Compact main-page system center
 Single collapsible system section immediately after Help, including when workspace groups are reordered. Existing profile shortcuts navigate to the section; no duplicate modal. Owner diagnostics and performance history remain gated; public updates remain accessible. Summary comparison uses comparable medians, with detailed information collapsed. No database or collection changes.
+
+## v1.9.12 — Preview update fix
+Account-test treats legacy mode=app links as network mode; no worker registration, cache-busting reload on update. Production manual shell path unchanged. Browser regression covers preview update.

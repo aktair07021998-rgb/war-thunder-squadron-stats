@@ -811,7 +811,8 @@ const AccountsCore=(()=>{
 if(typeof module!=="undefined"&&module.exports)module.exports=AccountsCore;
     /* END ACCOUNT CORE */
     const query = AccountsCore.restoreUrl();
-    const appMode = query.get("mode")==="app";
+    const previewMode = /\/account-test(?:\/|$)/.test(location.pathname);
+    const appMode = !previewMode && query.get("mode")==="app";
     document.getElementById("release-mode").textContent=appMode?"Приложение":"Сайт";
     const analytics = query.get("view") === "analytics";
     const compact = query.get("layout") === "compact";
@@ -2182,7 +2183,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=PerformanceJournal
     }
     let installPrompt=null;
     const installButton=document.getElementById("install-app"),installHelp=document.getElementById("install-help");
-    if(appMode||matchMedia("(display-mode: standalone)").matches||navigator.standalone)installButton.hidden=true;
+    if(previewMode||appMode||matchMedia("(display-mode: standalone)").matches||navigator.standalone)installButton.hidden=true;
     window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;});
     window.addEventListener("appinstalled",()=>{installPrompt=null;installButton.hidden=true;});
     installButton.addEventListener("click",async()=>{
@@ -2243,7 +2244,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=PerformanceJournal
     async function applyUpdate() {
       if(!availableVersion||applyingUpdate||checkingUpdate)return;
       const target=availableVersion;
-      if(!appMode){const url=new URL(location.href);url.searchParams.set("mode","web");url.searchParams.set("v",target);location.replace(url.href);return;}
+      if(!appMode){const url=new URL(location.href);url.searchParams.set("mode","web");url.searchParams.set("v",target);if(previewMode)url.searchParams.set("_",Date.now());location.replace(url.href);return;}
       applyingUpdate=true;updateCheck.disabled=true;updateApply.disabled=true;
       setUpdateStatus("Загружаем и проверяем v"+target+"…");
       try {
@@ -2263,7 +2264,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=PerformanceJournal
     updateCheck.addEventListener("click",()=>checkUpdates(true));
     updateApply.addEventListener("click",applyUpdate);
     let workerRegistration=null;
-    if("serviceWorker" in navigator)workerRegistration=navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>null);
+    if(!previewMode&&"serviceWorker" in navigator)workerRegistration=navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>null);
     document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkUpdates();});
     window.addEventListener("online",()=>checkUpdates());
     checkUpdates();
@@ -2271,7 +2272,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=PerformanceJournal
     document.getElementById("core-recheck").addEventListener("click",()=>location.reload());
     window.addEventListener("online",showSystemState);window.addEventListener("offline",showSystemState);
     if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("controllerchange",showSystemState);
-    document.getElementById("passport-mode").textContent=appMode?"Приложение · ручное обновление":"Сайт · актуальная публикация";
+    document.getElementById("passport-mode").textContent=previewMode?"Тестовая версия · обновление через сеть":appMode?"Приложение · ручное обновление":"Сайт · актуальная публикация";
     DiagnosticCore.run("release-ui",()=>ReleaseCore.initWhatsNew());DiagnosticCore.run("accounts",()=>AccountsCore.init());DiagnosticCore.run("access",()=>AccessCore.init()).then(()=>{DiagnosticCore.run("owner",()=>OwnerCore.init());DiagnosticCore.run("appearance",()=>AppearanceCore.init());DiagnosticCore.run("profile",()=>ProfileShell.init());DiagnosticCore.run("system",()=>initSystemCenter());DiagnosticCore.run("modules",()=>initModules());DiagnosticCore.run("workspace",()=>WorkspaceCore.init());DiagnosticCore.run("notice",()=>NoticeCore.init());DiagnosticCore.run("journal",()=>initJournal());renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();DiagnosticCore.run("activity",()=>ActivityCore.init());DiagnosticCore.run("staff",()=>StaffCore.init()).then(()=>DiagnosticCore.run("report",start)).then(()=>DiagnosticCore.run("restore",()=>WorkspaceCore.restore()));});
   </script>
 </body>
