@@ -1,5 +1,5 @@
 {
-  "build": "20261203-177-developer-profile",
+  "build": "20261203-178-collapsed-roster",
   "checks": [
     "Метаданные версии",
     "Синхронизация модулей",
@@ -23,16 +23,16 @@
     "core/journal.js": "39fc95e04696b2b75e97a1ca9dabefb69d5a1764b33e64bbca62e0aeb1b297f7",
     "core/modules.js": "623d7419b3fe0a24c933c9986abc3ada14300afce685b328e7cfc001000e4840",
     "core/owner.js": "841183347da10aad4a63586ba993b19b6d5c1083461ae19ac9fae24946383033",
-    "core/release.js": "18917d779d7eeb547acbc80af0b1e7e25effbc804dc0444b2a78e789e8d4cc5c",
+    "core/release.js": "7386252aa76436f214766c01ca88ffe7d29fcdb3099dced4ce096131e572fdec",
     "core/system.js": "43fbb736f6845dc7fe15871132f6223ca526cb52ff5aebdec2084f2d2b100501",
     "icon-192.png": "a25f1001c738c814afef0f771759d11326c9ae28915aa176d37c64caa422518a",
     "icon-512.png": "f8344b517cbef4ac22db413f3fd97ac44c4b7cd35abb5c109d2acda6bcf8ab2d",
     "icon-maskable.png": "a35cdf2515c51d57b422be39cfc5cafe92defcdfbde2d7bb49d32e91bab0230f",
     "icon.svg": "93b3e55145f54a556c218ef4007db87366540572d36eba2096eb8c009d4cc0ee",
-    "index.html": "12390b18aa3db670eff13971edc066e8d61c352695db217ce072fd51cdc0190f",
+    "index.html": "d2c1e9b81af57ff63fee5a795a93b52426fe9559ed48d1626bca6844ae361c4e",
     "manifest.webmanifest": "a37d0822ab06b03d00668a7da55b36a56d1e339196d980fff1842967de9079cc",
     "sw.js": "1d1559c38149959ca0acf153f99a5e8ad412eeda2487cbfaa9d9dab7a315eeba",
-    "version.json": "57143f69dec49a92d938dc8be61f2696c46b67200a8a942e6c3511461a66db8a"
+    "version.json": "e4c358bc14d844dc2023210ca64233d37d2a1dcc44857d0dbcf87ea8a1df78cd"
   },
-  "version": "1.7.7"
+  "version": "1.7.8"
 }
