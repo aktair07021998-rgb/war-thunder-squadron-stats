@@ -337,6 +337,20 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
 .staff-record .core-part{margin:.4rem 0;}
 .staff-feedback{font-size:.8rem;white-space:pre-wrap;}
 .staff-actions{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0;}
+.staff-launch{display:block;width:100%;margin:.4rem 0;text-align:left;padding:.65rem .8rem;}
+.staff-launch[hidden],#staff-picker[hidden],#staff-back[hidden]{display:none!important;}
+.staff-dialog{box-sizing:border-box;width:min(42rem,calc(100% - 2rem));max-width:calc(100% - 2rem);max-height:calc(100% - 2rem);max-height:calc(100dvh - 2rem);padding:0;border:1px solid var(--line);border-radius:.8rem;background:var(--panel);color:var(--text);overflow:hidden;}
+.staff-dialog[open]{display:flex;flex-direction:column;}
+.staff-dialog::backdrop{background:rgba(0,0,0,.62);}
+.staff-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.7rem 1rem;border-bottom:1px solid var(--line);flex:none;}
+.staff-dialog-head h2{margin:0;font-size:1.05rem;}
+.staff-dialog-head button{min-width:42px;min-height:42px;}
+.staff-dialog-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:.8rem 1rem;overflow-wrap:anywhere;}
+.staff-dialog-body .staff-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+.staff-dialog-body .staff-actions button{min-height:42px;}
+.staff-dialog-body .staff-form{background:var(--band);border-radius:.5rem;padding:.65rem;}
+body:has(.staff-dialog[open]){overflow:hidden;}
+@media(max-width:600px){.staff-dialog{width:calc(100% - .8rem);max-width:calc(100% - .8rem);max-height:calc(100% - .8rem);max-height:calc(100dvh - .8rem);border-radius:.65rem;}.staff-dialog-body{padding:.65rem;}.staff-dialog-head{padding:.5rem .65rem;}}
 </style>
 </head>
 <body>
@@ -372,8 +386,8 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
       <button id="owner-refresh" type="button">Обновить список</button>
       <p id="owner-status" role="status" aria-live="polite"></p><div id="owner-users"></div>
     </details>
-    <details class="players-section" id="staff-owner" hidden><summary>Подтверждение и права</summary><button id="staff-owner-refresh" type="button">Обновить</button><div id="staff-owner-body"></div><p id="staff-owner-status" role="status"></p></details>
-    <details class="players-section" id="staff-center" hidden><summary id="staff-center-summary">Офицерский центр</summary><nav class="staff-tabs" aria-label="Офицерский центр"><button id="staff-cases" type="button" aria-pressed="true">Личные дела</button><button id="staff-active" type="button" aria-pressed="false">Наказания и статусы</button><button id="staff-expiry" type="button" aria-pressed="false">Уведомления</button><button id="staff-audit" type="button" aria-pressed="false" hidden>Журнал</button></nav><div id="staff-case-panel"><label class="staff-search">Найти участника <input id="staff-search" type="search" placeholder="Никнейм" autocomplete="off"></label><label class="staff-search">Участник <select id="staff-person"><option value="">Выберите участника</option></select></label><div id="staff-dossier"><p>Выберите участника из списка или нажмите «Дело» рядом с его ником в таблице.</p></div></div><div id="staff-overview" hidden></div><p id="staff-status" role="status" aria-live="polite"></p><button id="staff-refresh" type="button" class="staff-secondary">Обновить данные</button></details>
+    <button class="staff-launch" id="staff-owner" hidden type="button">Подтверждение и права</button>
+    <button class="staff-launch" id="staff-center" hidden type="button"><span id="staff-center-summary">Офицерский центр</span></button>
     <p id="report-meta" hidden></p>
     <a id="update-notice" href="#system-update" hidden></a>
 
@@ -453,6 +467,8 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
     <footer class="system-info"><span><span id="release-mode">Система</span> <strong>v1.8.2</strong></span><span class="footer-build">Интерфейс: <span id="footer-release-date">03.12.2026</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a href="#system-core" id="system-open-link">Настройки и система</a></footer>
     <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
   </main>
+  <dialog id="staff-dialog" class="staff-dialog" aria-labelledby="staff-dialog-title"><div class="staff-dialog-head"><h2 id="staff-dialog-title">Офицерский центр</h2><button id="staff-dialog-close" type="button" aria-label="Закрыть окно">✕</button></div><div class="staff-dialog-body"><nav class="staff-tabs" aria-label="Офицерский центр"><button id="staff-cases" type="button" aria-pressed="true">Личные дела</button><button id="staff-active" type="button" aria-pressed="false">Наказания и статусы</button><button id="staff-expiry" type="button" aria-pressed="false">Уведомления</button><button id="staff-audit" type="button" aria-pressed="false" hidden>Журнал</button></nav><div id="staff-case-panel"><button id="staff-back" type="button" hidden>← К списку участников</button><div id="staff-picker"><label class="staff-search">Найти участника <input id="staff-search" type="search" placeholder="Никнейм" autocomplete="off"></label><label class="staff-search">Участник <select id="staff-person"><option value="">Выберите участника</option></select></label></div><div id="staff-dossier"><p>Выберите участника из списка или нажмите «Дело» рядом с его ником в таблице.</p></div></div><div id="staff-overview" hidden></div><p id="staff-status" role="status" aria-live="polite"></p><button id="staff-refresh" type="button" class="staff-secondary">Обновить данные</button></div></dialog>
+  <dialog id="staff-owner-dialog" class="staff-dialog" aria-labelledby="staff-owner-title"><div class="staff-dialog-head"><h2 id="staff-owner-title">Подтверждение и права</h2><button id="staff-owner-close" type="button" aria-label="Закрыть окно">✕</button></div><div class="staff-dialog-body"><button id="staff-owner-refresh" type="button">Обновить</button><div id="staff-owner-body"></div><p id="staff-owner-status" role="status"></p></div></dialog>
   <script>
     "use strict";
     const repository = "aktair07021998-rgb/war-thunder-squadron-stats";

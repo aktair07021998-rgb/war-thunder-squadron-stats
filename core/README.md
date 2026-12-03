@@ -43,3 +43,6 @@ Private RPCs from migration 002. Identity confirmation uses a live code and expl
 
 ## v1.8.1 Officer Interface 1.1
 Four compact tabs; explicit selection and search, direct Delo button, quick action groups, preset durations, localized audit labels. No server migration or changes to staff permissions. Existing roster defaults and main app untouched.
+
+## v1.8.3 Officer Dialogs
+Native modal dialogs for staff center and owner verification; direct table action opens dossier, closes without changing roster filters or layout. Server grants unchanged. Private modal content cleared on close/revocation. Safari 16.7/modern desktop browser manual checks pending.
