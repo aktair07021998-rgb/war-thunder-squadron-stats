@@ -73,3 +73,6 @@ Owner-only officer preview, effective member role, exact default officer grants 
 
 ## v1.8.12 Shared officer actions
 005 read-only RPC exposes record add/close history to staff read grant; excludes identity, grants and roster administration. Actor, target, reason and parent comment context. Existing audit/history reused; no backfill or write changes. Preview mock events only.
+
+## v1.8.13 What's new
+Append one ordered entry to version.json history on each new version. Build checks current entry and strict numeric ordering. Embedded history works offline. Acknowledgement per local web/app/preview channel; no account or database changes. Legacy journal approximation explicitly labeled; new visitors no automatic notice. Acknowledgement only on close, manual full history in updates. No PWA worker changes.

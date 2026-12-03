@@ -432,6 +432,14 @@ html:not([data-role="owner"]) #system-core .update-panel{padding:.3rem 0;}
 .staff-feed-options summary{font-size:.85rem;color:var(--muted);cursor:pointer;}
 .staff-feed-options .staff-feed-filters{margin:.4rem 0;}
 #staff-workspace>.staff-tabs{position:sticky;top:0;background:var(--panel);z-index:2;padding:.25rem 0;}
+.whats-new-dialog .staff-dialog-body{padding:.75rem 1rem;}
+#whats-new-intro{font-size:.9rem;color:var(--muted);margin:0 0 .75rem;}
+.whats-new-entry{padding:.65rem 0;border-top:1px solid var(--line);}
+.whats-new-entry h3{margin:0 0 .35rem;font-size:1rem;}
+.whats-new-entry ul{margin:.25rem 0;padding-left:1.2rem;font-size:.9rem;}
+.whats-new-entry li+li{margin-top:.3rem;}
+.whats-new-footer{flex:none;padding:.6rem .8rem;border-top:1px solid var(--line);}
+#whats-new-dialog #whats-new-close{width:100%;min-height:44px;background:var(--accent);border-color:var(--accent);color:white;font:inherit;}
 </style>
 </head>
 <body>
@@ -540,7 +548,7 @@ html:not([data-role="owner"]) #system-core .update-panel{padding:.3rem 0;}
   <section id="system-panel-version" data-system-panel="version" hidden>
     <div id="system-update"><section class="update-panel" aria-label="Обновление приложения">
         <div class="update-version">Последняя доступная: <strong id="update-latest">—</strong></div>
-        <div class="update-actions"><button type="button" id="update-check">↻ Проверить обновления</button><button type="button" id="update-apply" hidden>Обновить</button></div>
+        <div class="update-actions"><button type="button" id="update-check">↻ Проверить обновления</button><button type="button" id="update-apply" hidden>Обновить</button><button type="button" id="whats-new-history">История обновлений</button></div>
         <p id="update-status" role="status" aria-live="polite"></p><details id="update-description" hidden><summary>Что нового в доступной версии</summary><div id="update-changes"></div></details>
       </section></div>
     <details class="core-part developer-only" open><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.8.12</dd><dt>Ядро</dt><dd id="passport-core">v2.1.0</dd><dt>Сборка</dt><dd id="passport-build">20261203-1812-shared-actions</dd><dt>Дата выпуска</dt><dd id="passport-date">03.12.2026</dd><dt>Формат данных</dt><dd id="passport-format">Markdown / CSV</dd><dt>Отпечаток модулей</dt><dd id="passport-digest">—</dd><dt>Проверки сборки</dt><dd id="passport-build-checks">—</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
@@ -551,6 +559,7 @@ html:not([data-role="owner"]) #system-core .update-panel{padding:.3rem 0;}
     <footer class="system-info"><span class="developer-only"><span id="release-mode">Система</span> <strong>v1.8.12</strong></span><span class="footer-build developer-only">Интерфейс: <span id="footer-release-date">03.12.2026</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a class="developer-only" href="#system-core" id="system-open-link">Настройки и система</a></footer>
     <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
   </main>
+  <dialog id="whats-new-dialog" class="staff-dialog whats-new-dialog" aria-labelledby="whats-new-title"><div class="staff-dialog-head"><h2 id="whats-new-title">Что нового</h2></div><div class="staff-dialog-body"><p id="whats-new-intro"></p><div id="whats-new-content"></div></div><div class="whats-new-footer"><button type="button" id="whats-new-close">Понятно</button></div></dialog>
   <dialog id="activity-dialog" class="staff-dialog" aria-labelledby="activity-title"><div class="staff-dialog-head"><h2 id="activity-title">Активность приложения</h2><button id="activity-close" type="button" aria-label="Закрыть">✕</button></div><div class="staff-dialog-body"><div id="activity-content"></div><p id="activity-status" role="status"></p><button id="activity-refresh" type="button">Обновить</button></div></dialog>
   <dialog id="staff-dialog" class="staff-dialog" aria-labelledby="staff-dialog-title"><div class="staff-dialog-head"><h2 id="staff-dialog-title">Офицерский центр</h2><button id="staff-dialog-close" type="button" aria-label="Закрыть окно">✕</button></div><div class="staff-dialog-body"><div id="staff-editor" hidden></div><div id="staff-workspace"><nav class="staff-tabs" aria-label="Офицерский центр"><button id="staff-feed" type="button" aria-pressed="false">Действия офицеров</button><button id="staff-cases" type="button" aria-pressed="true">Личные дела</button><button id="staff-active" type="button" aria-pressed="false">Действующие статусы</button><button id="staff-expiry" type="button" aria-pressed="false">Уведомления</button><button id="staff-audit" type="button" aria-pressed="false" hidden>Журнал</button></nav><div id="staff-case-panel"><button id="staff-back" type="button" hidden>← К списку участников</button><div id="staff-picker"><label class="staff-search">Найти участника <input id="staff-search" type="search" placeholder="Никнейм" autocomplete="off"></label><label class="staff-search">Участник <select id="staff-person"><option value="">Выберите участника</option></select></label><div id="staff-player-results"></div></div><div id="staff-dossier"><p>Выберите участника из списка или нажмите «Дело» рядом с его ником в таблице.</p></div></div><div id="staff-overview" hidden></div><p id="staff-status" role="status" aria-live="polite"></p><button id="staff-refresh" type="button" class="staff-secondary">Обновить данные</button></div></div></dialog>
   <dialog id="staff-owner-dialog" class="staff-dialog" aria-labelledby="staff-owner-title"><div class="staff-dialog-head"><h2 id="staff-owner-title">Управление пользователями</h2><button id="staff-owner-close" type="button" aria-label="Закрыть окно">✕</button></div><div class="staff-dialog-body"><div id="staff-owner-body"></div><p id="staff-owner-status" role="status" aria-live="polite"></p><button id="staff-owner-refresh" type="button" class="staff-secondary">Обновить список</button></div></dialog>
@@ -1797,7 +1806,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
         availableVersion=comparison>0?info.version:null;
         updateApply.hidden=!availableVersion;updateNotice.hidden=!availableVersion;
         document.getElementById("update-description").hidden=!availableVersion;
-        renderReleaseDescription(updateChanges,info);
+        if(availableVersion&&Array.isArray(info.history))ReleaseCore.renderVersionNotes(updateChanges,info,APP_VERSION);else renderReleaseDescription(updateChanges,info);
         if(availableVersion) {
           updateApply.textContent=appMode?"⬇ Обновить до v"+availableVersion:"↻ Открыть последнюю версию сайта";
           updateNotice.textContent="↑ Доступна версия v"+availableVersion+" — перейти к обновлению";
@@ -1851,7 +1860,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
     window.addEventListener("online",showSystemState);window.addEventListener("offline",showSystemState);
     if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("controllerchange",showSystemState);
     document.getElementById("passport-mode").textContent=appMode?"Приложение · ручное обновление":"Сайт · актуальная публикация";
-    AccountsCore.init();AccessCore.init().then(()=>{OwnerCore.init();initSystemCenter();initModules();initJournal();renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();ActivityCore.init();StaffCore.init().then(start);});
+    ReleaseCore.initWhatsNew();AccountsCore.init();AccessCore.init().then(()=>{OwnerCore.init();initSystemCenter();initModules();initJournal();renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();ActivityCore.init();StaffCore.init().then(start);});
   </script>
 </body>
 </html>
