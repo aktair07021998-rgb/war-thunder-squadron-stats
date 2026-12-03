@@ -24,17 +24,17 @@
     "core/journal.js": "8b290f7862cc48253f97f41c6dc00e99f7db37eae793c79b1aec5d89677114d9",
     "core/modules.js": "01e5acef15001a03649159df6af5da63e00ef754e6e153fcc8bddc27040724ee",
     "core/owner.js": "df0d9bf99a3ce01ba4b3f05c6144f833aa197c47bd843e5d4972fa7ba1d14fcc",
-    "core/release.js": "6afd70f824d0b5e2e275bbe5b18298cad09a68e7b8401022c87856c227b984e9",
+    "core/release.js": "b33ccf9c6092db3bbfdc9dc7e61ea6d196eceef00fc00e1d6a08fae1ebde8c05",
     "core/staff.js": "64962ab7b7d4aa9211c76b4c3b2415ef178dc4a2acc4637beb1c20d7b53f1bc0",
     "core/system.js": "c04432efb9921a3fc99bf5279c453395517d33b7d0f0c4b1e9168c0cea2ba27c",
     "icon-192.png": "a25f1001c738c814afef0f771759d11326c9ae28915aa176d37c64caa422518a",
     "icon-512.png": "f8344b517cbef4ac22db413f3fd97ac44c4b7cd35abb5c109d2acda6bcf8ab2d",
     "icon-maskable.png": "a35cdf2515c51d57b422be39cfc5cafe92defcdfbde2d7bb49d32e91bab0230f",
     "icon.svg": "93b3e55145f54a556c218ef4007db87366540572d36eba2096eb8c009d4cc0ee",
-    "index.html": "3b586aff16ded0df19e5d3e93e263f11d1ec92c0363f14b74b71861cd5d56ed1",
+    "index.html": "834361e5907d5828cbec55573419b9e224d8f90c3ff7ec3e06eae71e2acbe822",
     "manifest.webmanifest": "a37d0822ab06b03d00668a7da55b36a56d1e339196d980fff1842967de9079cc",
     "sw.js": "1d1559c38149959ca0acf153f99a5e8ad412eeda2487cbfaa9d9dab7a315eeba",
-    "version.json": "18511274530bd9bad21fb2a182c18b2a36c7217672b1a429ef894d80041af955"
+    "version.json": "a778f1da221cb0bb760b908aa5d8b85dec6b2858f1d3671489eff86353c50394"
   },
   "version": "1.8.13"
 }
