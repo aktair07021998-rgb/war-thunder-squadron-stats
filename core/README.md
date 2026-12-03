@@ -90,3 +90,6 @@ Apply 007. Owner-only server-side global audit view cutoff with confirmation. Ex
 
 ## v1.8.17 Officer Journal UI
 Date-grouped cards, event categories, author/player search, own events via session actor comparison, full text matched by event ID with existing actions RPC, direct dossier links and separate owner clear controls. No new SQL.
+
+## v1.8.18 Officer Journal UI polish
+Compact mobile-first cards, short event labels, local time, two-column identity layout, grouped days and owner controls above the list. No migration or behavior changes.
