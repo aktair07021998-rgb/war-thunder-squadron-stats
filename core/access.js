@@ -7,22 +7,39 @@ const AccessCore=(()=>{
   function allows(role,permission){return Object.hasOwn(policies,role)&&policies[role].includes(permission);}
   function normalizeGrants(value){if(!Array.isArray(value)||value.some(p=>!Object.hasOwn(labels,p)))return null;return memberPermissions.filter(p=>value.includes(p));}
   function normalizeAccess(value){if(!value||!["member","owner"].includes(value.role))return {role:"guest",grants:[]};const grants=normalizeGrants(value.permissions);if(!grants)return {role:"guest",grants:[]};return {role:value.role,grants:value.role==="owner"?[...memberPermissions]:grants};}
-  let state={role:"guest",grants:[]},checking=null;
+  let real={role:"guest",grants:[]},state=real,checking=null;
+  function effective(actual,preview){if(actual.role!=="owner"||!["guest","member"].includes(preview))return actual;return {role:preview,grants:preview==="member"?[...memberPermissions]:[]};}
+  function preview(){return real.role==="owner"?(AccountsCore.previewRole?.()||null):null;}
+  function selectPreview(role){if(real.role!=="owner"||!Object.hasOwn(policies,role))return false;return AccountsCore.switchPreview(role==="owner"?null:role);}
+  function syncState(){state=effective(real,preview());}
   function can(permission){if(!allows(state.role,permission))return false;if(state.role==="member"&&memberPermissions.includes(permission))return state.grants.includes(permission);return true;}
   function apply(){const role=state.role,member=role!=="guest";document.documentElement.dataset.access=member?"member":"guest";
     document.getElementById("account-summary").textContent=member?"👤 Мой профиль":"👤 Войти / Создать аккаунт";document.getElementById("system-summary").textContent=member?"⚙️ Настройки и система":"⚙️ О приложении";
     document.getElementById("access-level").textContent=role==="owner"?"Владелец · уровень 2":member?"Пользователь · уровень 1":"Гость · уровень 0";
     document.getElementById("access-note").textContent=role==="owner"?"Доступна панель управления пользователями.":member?"Функции определяются персональными полномочиями.":AccountsCore.hasSession()?"Сессия или права не подтверждены сервером. Пока доступны функции гостя.":"Войдите в аккаунт для расширенных функций.";
+    const p=preview(),bar=document.getElementById("role-preview-bar");
+    bar.hidden=real.role!=="owner";
+    document.getElementById("role-preview-select").value=p||"owner";
+    document.getElementById("role-preview-note").textContent=p?"Предпросмотр: "+(p==="guest"?"Гость":"Пользователь")+". Реальный аккаунт владельца остаётся активным.":"Режим владельца. Выберите роль для проверки интерфейса.";
+    document.getElementById("role-preview-exit").hidden=!p;
+    const form=document.getElementById("account-form"),out=document.getElementById("account-logout");
+    if(p){form.hidden=p!=="guest";out.hidden=true;for(const id of ["account-nick","account-password","account-login","account-register"])document.getElementById(id).disabled=true;
+      document.getElementById("account-status").textContent=p==="guest"?"Гостевой интерфейс · вход отключён в предпросмотре.":"Демонстрационный профиль пользователя · реальная сессия сохранена.";
+      document.getElementById("access-note").textContent=p==="guest"?"Войдите в аккаунт для расширенных функций.":"Функции стандартного зарегистрированного пользователя.";}
     document.getElementById("owner-panel").hidden=!can("manage-accounts");
     if(!can("manage-accounts")){document.getElementById("owner-users").replaceChildren();document.getElementById("owner-status").textContent="";}
   }
   async function check(){if(checking)return checking;checking=(async()=>{try{if(!await AccountsCore.verifySession())return normalizeAccess(null);return normalizeAccess(await AccountsCore.rpc("squadron_my_access"));}catch{return normalizeAccess(null);}})();try{return await checking;}finally{checking=null;}}
-  async function init(){state=await check();apply();
-    const update=next=>{if(JSON.stringify(next)===JSON.stringify(state))return;state=next;apply();if(typeof ModuleCore!=="undefined")ModuleCore.refreshAccess();if(typeof selectSystemTab==="function")selectSystemTab("overview");if(next.role!=="guest")location.reload();};
+  async function init(){real=await check();
+    if(real.role!=="owner"&&AccountsCore.previewRole?.()){AccountsCore.switchPreview(null);return;}
+    syncState();apply();
+    document.getElementById("role-preview-select").addEventListener("change",e=>{if(!selectPreview(e.target.value))e.target.value=preview()||"owner";});
+    document.getElementById("role-preview-exit").addEventListener("click",()=>selectPreview("owner"));
+    const update=next=>{if(JSON.stringify(next)===JSON.stringify(real))return;real=next;if(real.role!=="owner"&&AccountsCore.previewRole?.()){AccountsCore.switchPreview(null);return;}syncState();apply();if(typeof ModuleCore!=="undefined")ModuleCore.refreshAccess();if(typeof selectSystemTab==="function")selectSystemTab("overview");if(next.role!=="guest")location.reload();};
     const revisit=async()=>update(await check());
     window.addEventListener("online",revisit);window.addEventListener("offline",()=>update(normalizeAccess(null)));
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)revisit();});setInterval(()=>{if(!document.hidden&&AccountsCore.hasSession())revisit();},60000);
   }
-  return Object.freeze({policies,allows,normalizeAccess,normalizeGrants,labels,can,init,getRole:()=>state.role});
+  return Object.freeze({policies,allows,normalizeAccess,normalizeGrants,labels,can,init,effective,selectPreview,getRole:()=>state.role,getRealRole:()=>real.role});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=AccessCore;
