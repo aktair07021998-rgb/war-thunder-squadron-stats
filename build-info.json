@@ -1,5 +1,5 @@
 {
-  "build": "20261203-technical-upgrade-stage6",
+  "build": "20261203-technical-upgrade-1.10.0",
   "checks": [
     "Метаданные версии",
     "Синхронизация модулей",
@@ -28,7 +28,7 @@
     "core/owner.js": "df0d9bf99a3ce01ba4b3f05c6144f833aa197c47bd843e5d4972fa7ba1d14fcc",
     "core/performance.js": "eaa0dd30fbd3891a98f4fdbe811c7fd17dca88b3d1fa47e7a1fbe4a382f40717",
     "core/profile.js": "a796572566716adebb0234ff50d6ceb5fb2f0164e189f921eb2cd03559447ca4",
-    "core/release.js": "fbc2e7d81a084dda8caf2137d742da14225fea9cf43fef7fb74f6bc666b0dcab",
+    "core/release.js": "1352d8bdff72f599b5307070d532a3a6f21c12138f3519d5d4407d97a3aed17d",
     "core/staff.js": "b27cddc5fff85c04bf3b776dc9589bc2988168c40cdaea6106bdb51db9c8eadd",
     "core/system.js": "6237c33e66e0b3e28ac88aff711f9f1de5f98725b00f9d9765ae03c8dbc29441",
     "core/workspace.js": "a0dccbfd6aef1d4e377ae3cbfc2d68607f2a96e7a77280e1ca7bab967d50e91e",
@@ -36,10 +36,10 @@
     "icon-512.png": "f8344b517cbef4ac22db413f3fd97ac44c4b7cd35abb5c109d2acda6bcf8ab2d",
     "icon-maskable.png": "a35cdf2515c51d57b422be39cfc5cafe92defcdfbde2d7bb49d32e91bab0230f",
     "icon.svg": "93b3e55145f54a556c218ef4007db87366540572d36eba2096eb8c009d4cc0ee",
-    "index.html": "40846799f56693742fb30cefeefddd13430930a3007a5f87e5e3f0d9d11fe0dc",
+    "index.html": "621026ad4d79603f65cf69ea658571b9ef6e7915110752d8e09207ed5e084495",
     "manifest.webmanifest": "a37d0822ab06b03d00668a7da55b36a56d1e339196d980fff1842967de9079cc",
     "sw.js": "1d1559c38149959ca0acf153f99a5e8ad412eeda2487cbfaa9d9dab7a315eeba",
-    "version.json": "d1d58bfd616ed724ee49abd92a8953fc214227d29ac52b51eadcf49a4a2c8334"
+    "version.json": "83e81ca537547424cc620a98afb9f6716500b6b6d5aa9ff47522e42798b20f81"
   },
-  "version": "1.9.8"
+  "version": "1.10.0"
 }
