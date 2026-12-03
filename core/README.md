@@ -99,3 +99,6 @@ Apply 008. Verified linked person may create own leave and comment on existing r
 
 ## v1.9.0 — Interface stage 1
 Header profile launcher and existing officer inbox; native profile/settings dialogs reuse the original IDs, access policies and update controls. Local avatar initial only, custom avatar and appearance controls are later stages. No server migration.
+
+## v1.9.1 — Separate profile dialogs
+Account, preferences and developer have their own dialogs with back/close controls; system/update uses existing dialog. No duplicated controls, no new permissions or database migration.
