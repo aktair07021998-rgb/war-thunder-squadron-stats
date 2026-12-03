@@ -312,9 +312,11 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
     html:not([data-access="member"]) .system-info .footer-build {display:none;}
     #owner-panel[hidden]{display:none!important;} #owner-users fieldset{border:0;padding:0;margin:.5rem 0;} #owner-users .core-part{margin:.5rem 0;}
 #role-preview-bar[hidden]{display:none!important;}
-#role-preview-bar{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;padding:.55rem;margin:.5rem 0;}
+#role-preview-bar{margin:.5rem 0;}
+.role-preview-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:.45rem 0;}
 #role-preview-bar select,#role-preview-bar button{font:inherit;color:var(--text);background:var(--control);border:1px solid var(--line);border-radius:.35rem;padding:.35rem;max-width:100%;}
-#role-preview-note{flex-basis:100%;color:var(--muted);}
+#role-preview-note{color:var(--muted);font-size:.8rem;}
+#role-preview-note[hidden]{display:none!important;}
 #profile-settings[hidden]{display:none!important;}
 #profile-settings{margin:.65rem 0;}
 #profile-modules{margin:.45rem 0 0;}
@@ -326,12 +328,6 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
       <h1>Состав .3BEPb.</h1>
 
     </header>
-    <section id="role-preview-bar" hidden aria-label="Предпросмотр ролей владельцем">
-      <label for="role-preview-select">🛠 Режим разработчика</label>
-      <select id="role-preview-select"><option value="owner">Владелец (реальный вид)</option><option value="guest">Гость</option><option value="member">Пользователь</option></select>
-      <button id="role-preview-exit" type="button" hidden>Вернуться к владельцу</button>
-      <small id="role-preview-note" role="status"></small>
-    </section>
     <details class="players-section" id="account-panel"><summary id="account-summary">👤 Войти / Создать аккаунт</summary>
       <p><strong id="access-level">Гость · уровень 0</strong></p><p id="access-note" role="status">Войдите в аккаунт для расширенных функций.</p>
       <p id="account-status" role="status" aria-live="polite"></p>
@@ -343,6 +339,13 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
       </form>
       <details class="core-part member-section" id="profile-settings" hidden><summary>⚙️ Настройки профиля</summary>
         <details class="core-part" id="profile-modules"><summary>Модули</summary><p id="module-count"></p><div id="module-list"></div><button type="button" id="module-reset">Включить все</button><p id="module-feedback" role="status"></p><small>Необязательные функции скрываются; проверки данных всегда выполняются. Настройки локальны.</small></details>
+      </details>
+      <details class="core-part" id="role-preview-bar" hidden>
+        <summary>🛠 Разработчик</summary>
+        <div class="role-preview-controls"><label for="role-preview-select">Вид</label>
+        <select id="role-preview-select"><option value="owner">Владелец</option><option value="guest">Гость</option><option value="member">Пользователь</option></select>
+        <button id="role-preview-exit" type="button" hidden>Вернуть свой вид</button></div>
+        <small id="role-preview-note" role="status" hidden></small>
       </details>
       <button id="account-logout" type="button" hidden>Выйти</button>
     </details>

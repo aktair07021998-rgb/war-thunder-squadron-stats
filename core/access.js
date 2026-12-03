@@ -19,8 +19,10 @@ const AccessCore=(()=>{
     document.getElementById("access-note").textContent=role==="owner"?"Доступна панель управления пользователями.":member?"Функции определяются персональными полномочиями.":AccountsCore.hasSession()?"Сессия или права не подтверждены сервером. Пока доступны функции гостя.":"Войдите в аккаунт для расширенных функций.";
     const p=preview(),bar=document.getElementById("role-preview-bar");
     bar.hidden=real.role!=="owner";
+    if(bar.hidden)bar.open=false;
+    if(p){bar.open=true;document.getElementById("account-summary").textContent+= " · тест";}
     document.getElementById("role-preview-select").value=p||"owner";
-    document.getElementById("role-preview-note").textContent=p?"Предпросмотр: "+(p==="guest"?"Гость":"Пользователь")+". Реальный аккаунт владельца остаётся активным.":"Режим владельца. Выберите роль для проверки интерфейса.";
+    const note=document.getElementById("role-preview-note");note.hidden=!p;note.textContent=p?"Предпросмотр · права не изменены.":"";
     document.getElementById("role-preview-exit").hidden=!p;
     const form=document.getElementById("account-form"),out=document.getElementById("account-logout");
     if(p){form.hidden=p!=="guest";out.hidden=true;for(const id of ["account-nick","account-password","account-login","account-register"])document.getElementById(id).disabled=true;
