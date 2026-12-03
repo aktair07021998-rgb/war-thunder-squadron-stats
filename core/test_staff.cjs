@@ -2,7 +2,7 @@ const assert=require("node:assert/strict"),vm=require("node:vm"),fs=require("nod
 const code=fs.readFileSync("core/staff.js","utf8");
 const h=fs.readFileSync("index.html","utf8");
 for(const id of ["staff-center","staff-owner","staff-identity","staff-filter-wrap"])assert.match(h,new RegExp('id="'+id+'" hidden'));assert.match(h,/<dialog id="staff-dialog"/);assert.match(h,/<dialog id="staff-owner-dialog"/);
-function makeNode(tag,text){return {tag,textContent:text||"",children:[],value:"",hidden:false,open:false,handlers:{},isConnected:true,showModal(){this.open=true},close(){this.open=false;this.handlers.close?.()},focus(){},append(...x){this.children.push(...x)},replaceChildren(...x){this.children=x},addEventListener(k,f){this.handlers[k]=f},setAttribute(){}};}
+function makeNode(tag,text){return {tag,textContent:text||"",children:[],value:"",hidden:false,open:false,handlers:{},isConnected:true,showModal(){this.open=true},close(){this.open=false;this.handlers.close?.()},focus(){},get options(){return this.children},append(...x){this.children.push(...x);if(this.tag==="select"&&!this.value&&this.children.length)this.value=this.children[0].value;},replaceChildren(...x){this.children=x;if(this.tag==="select")this.value=x[0]?.value||"";},addEventListener(k,f){this.handlers[k]=f},setAttribute(){}};}
 (async()=>{for(const scenario of [{role:"guest",grants:[]},{role:"member",preview:"guest",grants:["read"]},{role:"member",grants:[]},{role:"member",grants:["read"]},{role:"owner",grants:["read","audit"],owner:true}]){
  const nodes=new Map(),calls=[];const getElementById=id=>{if(!nodes.has(id))nodes.set(id,makeNode("div"));return nodes.get(id)};
  const ctx=vm.createContext({document:{getElementById,dispatchEvent(){},addEventListener(){}},window:{addEventListener(){}},setInterval(){},Event:function(){},node:makeNode,AccessCore:{getRole:()=>scenario.role},AccountsCore:{previewRole:()=>scenario.preview||null,rpc:async(n)=>{calls.push(n);if(n==="staff_my_access")return {owner:!!scenario.owner,grants:scenario.grants};if(n==="staff_list")return [{id:"p",nick:"Exact",rank:"Офицер",active:true,marks:["note"]}];if(n==="staff_expiry")return [{id:"n"}];if(n==="staff_records"||n==="staff_audit")return [];throw Error("unexpected RPC");}}});
@@ -21,3 +21,25 @@ assert.match(h,/id="staff-cases"/);assert.match(h,/id="staff-search"/);assert.ma
 console.log("Modal officer UI: native dialogs, no inline dossiers, close and private content reset");
 
 assert.match(h,/id="staff-editor" hidden/);assert.match(code,/discardEditor\(true\)/);assert.match(code,/Закрыть форму без сохранения/);console.log("Focused editor: separate view, draft cancellation and record filtering");
+
+(async()=>{
+ const nodes=new Map(),calls=[],writes=[],listeners={},rows=[];
+ const getElementById=id=>{if(!nodes.has(id))nodes.set(id,makeNode("div"));return nodes.get(id)};
+ let grants=["read","note","comment","discipline","revoke-any"],allowDiscard=false;
+ const person={id:"p",nick:"Exact",rank:"Офицер",active:true,marks:[]};
+ const ctx=vm.createContext({document:{getElementById,dispatchEvent(){},addEventListener(){}},window:{addEventListener(k,f){listeners[k]=f},confirm(){return allowDiscard}},setInterval(){},Event:function(){},node:makeNode,AccessCore:{getRole:()=>"owner"},AccountsCore:{previewRole:()=>null,rpc:async(n,args)=>{calls.push(n);if(n==="staff_my_access")return {owner:true,grants};if(n==="staff_list")return [person];if(n==="staff_expiry"||n==="staff_audit")return [];if(n==="staff_records")return [...rows];if(n==="staff_add"){writes.push(args);rows.push({id:"r",person_id:"p",nick:"Exact",author:"owner",kind:"note",body:args.p_body,status:"open",created_at:"2026-12-03T12:00:00Z"});return {id:"r"};}throw Error(n);}}});
+ const find=(root,predicate)=>{if(predicate(root))return root;for(const child of root.children||[]){if(typeof child==="object"){const v=find(child,predicate);if(v)return v;}}};
+ const button=(root,text)=>find(root,n=>n.tag==="button"&&n.textContent===text);
+ const editor=getElementById("staff-editor"),workspace=getElementById("staff-workspace"),dossier=getElementById("staff-dossier"),dialog=getElementById("staff-dialog");
+ vm.runInContext(code,ctx);await vm.runInContext("StaffCore.init()",ctx);
+ ctx.root=makeNode("div");vm.runInContext('StaffCore.decorate(root,"Exact")',ctx);await ctx.root.children[0].handlers.click();
+ button(dossier,"+ Заметка").handlers.click();
+ assert.equal(editor.hidden,false);assert.equal(workspace.hidden,true);assert.equal(writes.length,0);
+ const draft=find(editor,n=>n.tag==="textarea");draft.value="Черновик";find(editor,n=>n.className==="staff-form").handlers.input();
+ button(editor,"Отмена").handlers.click();assert.equal(editor.hidden,false);
+ allowDiscard=true;button(editor,"Отмена").handlers.click();assert.equal(editor.hidden,true);assert.equal(workspace.hidden,false);assert.equal(writes.length,0);
+ button(dossier,"+ Заметка").handlers.click();await button(editor,"Сохранить").handlers.click();assert.equal(writes.length,0);assert.equal(editor.hidden,false);
+ find(editor,n=>n.tag==="textarea").value="Тестовая запись";await button(editor,"Сохранить").handlers.click();assert.equal(writes.length,1);assert.equal(writes[0].p_kind,"note");assert.equal(writes[0].p_person,"p");assert.equal(writes[0].p_body,"Тестовая запись");assert.equal(editor.hidden,true);assert.equal(workspace.hidden,false);assert(find(dossier,n=>n.textContent==="Тестовая запись"));
+ button(dossier,"Комментировать").handlers.click();assert.equal(editor.hidden,false);listeners.offline();assert.equal(dialog.open,false);assert.equal(editor.children.length,0);assert.equal(writes.length,1);
+ console.log("Focused editor interaction: cancel retains/discards draft correctly, empty note blocked, valid note saves once, offline closes private form");
+})().catch(e=>{console.error(e);process.exitCode=1;});
