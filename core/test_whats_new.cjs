@@ -21,3 +21,5 @@ const channels=new Map([[key,JSON.stringify({seen:current})],["3bepb-whats-new-v
 assert(!fixture(channels).dialog.open);assert.equal(fixture(channels,"/war-thunder-squadron-stats/",true).content.children.length,4);assert.equal(fixture(channels,"/war-thunder-squadron-stats/account-test/index.html").content.children.length,1);
 assert(!fixture(new Map([[key,JSON.stringify({seen:"9.0.0"})]])).dialog.open);
 console.log("What's new: skipped versions, numerical ordering, acknowledgement, fresh install, legacy uncertainty, channel isolation, manual history and rollback");
+
+const earliest=new Map([[key,JSON.stringify({seen:"1.0.0"})]]);const early=fixture(earliest);assert(early.dialog.open);assert.equal(early.content.children.length,meta.history.length-1);assert.equal(early.content.children.at(-1).children[0].textContent,"v1.1.0 — Ручные обновления");early.getElementById("whats-new-close").handlers.click();assert(!fixture(earliest).dialog.open);console.log("Earliest historical version to current: all recorded intervening releases");
