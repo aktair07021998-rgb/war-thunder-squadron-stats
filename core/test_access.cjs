@@ -15,4 +15,4 @@ assert.match(html,/<dialog id="developer-dialog"[\s\S]*?id="role-preview-bar" hi
 
 assert.match(html,/const playersSection = document.getElementById\("players-section"\);\s*\/\/ Always start[^\n]*\n\s*playersSection.open = false;/);assert.match(html,/focus.hidden=false;setFocus\(false\);/);assert.match(html,/function changeFilters\(\) \{\s*playersSection.open = true;/);assert.match(html,/if\(on\)playersSection.open=true/);assert.doesNotMatch(html,/setFocus\(AccessCore.can/);console.log("Roster: collapsed for every role on launch, explicit actions may expand");
 
-assert.match(html,/html:not\(\[data-role="owner"\]\) \.developer-only/);assert.match(html,/class="core-part developer-only" open><summary>Паспорт системы/);console.log("Role-specific interface: technical panels owner-only, functional module settings preserved");
+assert.match(html,/html:not\(\[data-role="owner"\]\) \.developer-only/);assert.match(html,/class="core-part developer-only"><summary>Паспорт системы/);console.log("Role-specific interface: technical panels owner-only, functional module settings preserved");
