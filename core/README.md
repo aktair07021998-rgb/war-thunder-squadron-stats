@@ -128,3 +128,6 @@ Release audit follow-up: browser close events are asynchronous; acknowledge rele
 
 ## v1.9.9 — System Core 2.2 / Diagnostic Core 1.0
 Read-only diagnostics in owner system center. Measured startup phases, explicit dependency descriptions, per-source HTTP counts/latency/failures (headers response, not body parse), last 40 sanitized failures, local self-check and copyable report. Session only; no URLs, credentials, response bodies, or server writes. No change to scheduling, authority or database. Completion of a phase is not a full health assertion. Browser and unit tests extended.
+
+## v1.9.10 — Performance Journal 1.0 / System Core 2.2.1
+Owner-local bounded history (30 launches, latest 40 saved events; 100 live events), per-version comparable median startup latency, current foreground duration and aggregate HTTP counters. Save at report completion, once per visible minute, on hide/pagehide or manual action. Explicit fixed-category serialization; no credentials, player content or new requests. Web/PWA, device class, report source and row count are separate comparison cohorts. No synthetic measurements or claims of controlled benchmark. Production not changed.

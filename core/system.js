@@ -31,14 +31,16 @@ function refreshSystemOverview(){
   try{const item=localStorage.getItem("3bepb-report:"+branch+":"+path);local=item?"Есть сохранённая копия":"Нет сохранённой копии";}catch{}
   systemField("system-local",local);
   if(typeof DiagnosticCore!=="undefined")DiagnosticCore.renderIfOpen();
+  if(typeof PerformanceJournal!=="undefined")PerformanceJournal.renderIfOpen();
 }
 function selectSystemTab(id){
-  const valid=["overview","cores","network","data","version"];
+  const valid=["overview","cores","network","performance","data","version"];
   if(!valid.includes(id))id="overview";
   if(typeof AccessCore!=="undefined"&&AccessCore.getRole()!=="owner")id="version";
   for(const button of document.querySelectorAll("[data-system-tab]"))button.setAttribute("aria-pressed",String(button.dataset.systemTab===id));
   for(const panel of document.querySelectorAll("[data-system-panel]"))panel.hidden=panel.dataset.systemPanel!==id;
   if(typeof DiagnosticCore!=="undefined")DiagnosticCore.renderIfOpen();
+  if(typeof PerformanceJournal!=="undefined")PerformanceJournal.renderIfOpen();
 }
 function openSystem(id,scroll=false){
   if(typeof ProfileShell!=="undefined")ProfileShell.openSettings();
@@ -53,6 +55,7 @@ function initSystemCenter(){
   window.addEventListener("hashchange",handleHash);handleHash();
   document.getElementById("system-core").addEventListener("toggle",refreshSystemOverview);
   if(typeof DiagnosticCore!=="undefined")DiagnosticCore.initPanel();
+  if(typeof PerformanceJournal!=="undefined")PerformanceJournal.init();
   const meta=INSTALLED_RELEASE;
   systemField("passport-digest",meta.moduleDigest||"—");
   systemField("passport-build-checks",meta.buildChecks?.join(" · ")||"Не указаны");

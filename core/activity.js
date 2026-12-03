@@ -7,7 +7,8 @@ const ActivityCore=(()=>{
  const allowed=()=>AccessCore.getRole()!=="guest"&&!AccountsCore.previewRole();
  const owner=()=>allowed()&&AccessCore.getRole()==="owner";
  const date=t=>t?new Date(t).toLocaleString("ru-RU"):"Нет данных";
- async function send(){if(busy||!allowed()||document.hidden||!navigator.onLine)return;busy=true;const section=current;try{await AccountsCore.rpc("app_activity_ping",{p_section:section});last=Date.now();}catch{}finally{busy=false;}}
+ function send(){if(busy||!allowed()||document.hidden||!navigator.onLine)return;return typeof DiagnosticCore!=="undefined"?DiagnosticCore.run("activity-ping",sendImpl):sendImpl();}
+ async function sendImpl(){busy=true;const section=current;try{await AccountsCore.rpc("app_activity_ping",{p_section:section});last=Date.now();}catch{}finally{busy=false;}}
  function visit(section){if(!Object.hasOwn(labels,section)||!allowed())return;current=section;if(pending)clearTimeout(pending);pending=setTimeout(()=>{pending=null;send();},2200);}
  function button(text,fn){const b=node("button",text);b.type="button";b.addEventListener("click",fn);return b;}
  function render(){if(!owner()||!$("activity-dialog").open||!report)return;const root=$("activity-content");root.replaceChildren();

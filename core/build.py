@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
-NAMES = ("access.js","owner.js","staff.js","activity.js","data.js","integrity.js","export.js","modules.js","release.js","journal.js","history.js","features.js","system.js","profile.js","appearance.js","workspace.js","notifications.js","diagnostics.js")
+NAMES = ("access.js","owner.js","staff.js","activity.js","data.js","integrity.js","export.js","modules.js","release.js","journal.js","history.js","features.js","system.js","profile.js","appearance.js","workspace.js","notifications.js","diagnostics.js","performance.js")
 BEGIN = "/* BEGIN BUNDLED MODULES */"
 END = "/* END BUNDLED MODULES */"
 CHECKS = ["Метаданные версии", "Синхронизация модулей", "Синтаксис JS", "HTML и ID", "PWA и иконки"]
@@ -157,7 +157,7 @@ def build():
     missing=(literal_ids|set(parser.refs))-parser.ids-{"itogi"}
     if missing:
         raise ValueError("Missing interface IDs: "+str(sorted(missing)))
-    for ident in ("system-core","system-update","system-panel-overview","profile-settings","profile-modules","system-panel-data","system-panel-version","system-panel-cores","system-panel-network","diag-core-list","diag-network-list","diag-check","diag-report","update-check","update-apply","module-list","journal-list"):
+    for ident in ("system-core","system-update","system-panel-overview","profile-settings","profile-modules","system-panel-data","system-panel-version","system-panel-cores","system-panel-network","diag-core-list","diag-network-list","diag-check","diag-report","system-panel-performance","perf-sessions","perf-events","perf-compare","perf-save","update-check","update-apply","module-list","journal-list"):
         if ident not in parser.ids:
             raise ValueError("Missing required UI: "+ident)
     validate_pwa()

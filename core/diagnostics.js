@@ -16,21 +16,21 @@ const DiagnosticCore=(()=>{
  ["staff","Staff Core","Account Core · Access Control · Supabase"],
  ["report","Data / Integrity Core","GitHub · проверка и отрисовка состава"],
  ["history","History Core","GitHub · CSV"],
- ["restore","Рабочее пространство: восстановление","Готовность отчёта"]];
+ ["restore","Рабочее пространство: восстановление","Готовность отчёта"],["staff-refresh","Обновление офицерских данных","Staff Core · Supabase"],["access-refresh","Повторная проверка доступа","Access Control · Supabase"],["activity-ping","Регистрация активности","Activity Core · Supabase"]];
  const kinds={auth:"Supabase · авторизация",rpc:"Supabase · RPC",report:"GitHub · состав",history:"GitHub · история",release:"GitHub Pages · версия",other:"Прочие"};
  function createMonitor(clock,transport,notify=()=>{}){
   const phases=Object.fromEntries(defs.map(([k])=>[k,{state:"waiting",ms:null,end:null,count:0}]));
   const network=Object.fromEntries(Object.keys(kinds).map(k=>[k,{total:0,ok:0,failed:0,pending:0,sum:0,max:0,last:null}]));
-  const errors=[];const emit=()=>{try{notify();}catch{}};
+  const errors=[],events=[];const record=(type,key,state,ms)=>{events.push({type,key,state,ms,at:Math.max(0,Math.round(clock()))});if(events.length>100)events.shift();};const emit=()=>{try{notify();}catch{}};
   function run(key,fn){if(!Object.hasOwn(phases,key))return fn();const p=phases[key],t=clock(),count=++p.count;p.state="running";p.ms=null;emit();
-   const finish=state=>{if(p.count!==count)return;p.state=state;p.end=Math.round(clock());p.ms=Math.max(0,Math.round(clock()-t));emit();};
+   const finish=state=>{if(p.count!==count)return;p.state=state;p.end=Math.round(clock());p.ms=Math.max(0,Math.round(clock()-t));record("phase",key,state,p.ms);emit();};
    try{const value=fn();if(value&&typeof value.then==="function")return Promise.resolve(value).then(v=>{finish("done");return v;},e=>{finish("error");throw e;});finish("done");return value;}catch(e){finish("error");throw e;}}
   async function fetchMeasured(key,...args){const k=Object.hasOwn(network,key)?key:"other",n=network[k],t=clock();n.total++;n.pending++;emit();
-   let failure=null;try{const r=await transport(...args);if(!r.ok)failure=Number.isInteger(r.status)&&r.status>=100&&r.status<=599?"HTTP "+r.status:"HTTP ошибка";return r;}catch(e){failure=e?.name==="AbortError"?"Отменён / тайм-аут":"Сетевая ошибка";throw e;}finally{const ms=Math.max(0,Math.round(clock()-t));n.pending--;n.last=ms;n.sum+=ms;n.max=Math.max(n.max,ms);if(failure){n.failed++;errors.push({kind:k,status:failure,ms});if(errors.length>40)errors.shift();}else n.ok++;emit();}}
-  function snapshot(){return {phases:Object.fromEntries(Object.entries(phases).map(([k,p])=>[k,{...p}])),network:Object.fromEntries(Object.entries(network).map(([k,n])=>[k,{...n}])),errors:errors.map(e=>({...e}))};}
+   let failure=null;try{const r=await transport(...args);if(!r.ok)failure=Number.isInteger(r.status)&&r.status>=100&&r.status<=599?"HTTP "+r.status:"HTTP ошибка";return r;}catch(e){failure=e?.name==="AbortError"?"Отменён / тайм-аут":"Сетевая ошибка";throw e;}finally{const ms=Math.max(0,Math.round(clock()-t));n.pending--;n.last=ms;n.sum+=ms;n.max=Math.max(n.max,ms);if(failure){n.failed++;errors.push({kind:k,status:failure,ms});if(errors.length>40)errors.shift();}else n.ok++;record("http",k,failure||"ok",ms);emit();}}
+  function snapshot(){return {phases:Object.fromEntries(Object.entries(phases).map(([k,p])=>[k,{...p}])),network:Object.fromEntries(Object.entries(network).map(([k,n])=>[k,{...n}])),errors:errors.map(e=>({...e})),events:events.map(e=>({...e}))};}
   return Object.freeze({run,fetch:fetchMeasured,snapshot});
  }
- const monitor=createMonitor(()=>performance.now(),(...args)=>fetch(...args),()=>renderIfOpen());
+ const monitor=createMonitor(()=>performance.now(),(...args)=>fetch(...args),()=>{renderIfOpen();if(typeof PerformanceJournal!=="undefined")PerformanceJournal.changed();});
  const $=id=>document.getElementById(id);let ready=false,scheduled=false,wasOwner=false;
  const allowed=()=>typeof AccessCore!=="undefined"&&AccessCore.getRole()==="owner";
  const states={waiting:"Не запускался",running:"Выполняется",done:"Завершён",error:"Ошибка"};
@@ -48,11 +48,11 @@ const DiagnosticCore=(()=>{
  function node(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;}
  function row(title,state,detail,key){const d=node("div"),h=node("div"),label=node("strong",title),s=node("span",state);d.className="diag-row";h.className="diag-row-head";s.className="diag-state";if(key)s.dataset.state=key;h.append(label,s);d.append(h,node("small",detail));return d;}
  function clearPanel(){for(const id of ["diag-core-list","diag-network-list","diag-network-errors","diag-checks"])$(id).replaceChildren();$("diag-report-text").value="";$("diag-report-text").hidden=true;$("diag-feedback").textContent="";}
- function draw(){if(!ready||!allowed()||!$("settings-dialog").open)return;const s=monitor.snapshot(),t=totals(s),st=status(s);$("diag-ready").textContent=st.reportReady===null?(st.source==="failed"?"Недоступен":"—"):st.reportReady+" мс"+(st.source==="cache"?" · кеш":"");$("diag-total").textContent=String(t.total);$("diag-failures").textContent=String(t.failed);$("diag-phases").textContent=t.done+" / "+defs.length;
+ function draw(){if(!ready||!allowed()||!$("settings-dialog").open)return;const s=monitor.snapshot(),t=totals(s),st=status(s);$("diag-ready").textContent=st.reportReady===null?(st.source==="failed"?"Недоступен":"—"):st.reportReady+" мс"+(st.source==="cache"?" · кеш":"");$("diag-total").textContent=String(t.total);$("diag-failures").textContent=String(t.failed);$("diag-phases").textContent=defs.filter(([k])=>!["staff-refresh","access-refresh","activity-ping"].includes(k)&&s.phases[k].state==="done").length+" / 16";
   if(!$("system-panel-cores").hidden){$("diag-core-list").replaceChildren(...defs.map(([k,n,dep])=>{const p=s.phases[k];return row(n,states[p.state],(p.ms===null?"":p.ms+" мс · ")+dep,p.state);}));}
   if(!$("system-panel-network").hidden){$("diag-network-list").replaceChildren(...Object.entries(s.network).filter(([k,n])=>k!=="other"||n.total).map(([k,n])=>row(kinds[k],String(n.total),"Ошибок: "+n.failed+" · В процессе: "+n.pending+" · Среднее: "+(n.ok+n.failed?Math.round(n.sum/(n.ok+n.failed))+" мс":"—")+" · Макс.: "+(n.ok+n.failed?n.max+" мс":"—"),n.failed?"error":n.pending?"running":undefined)));$("diag-network-errors").replaceChildren(...(s.errors.length?[...s.errors].reverse().map(e=>node("li",kinds[e.kind]+" · "+e.status+" · "+e.ms+" мс")):[node("li","Ошибок не зарегистрировано.") ]));}}
  function renderIfOpen(){if(!ready)return;if(!allowed()){if(wasOwner)clearPanel();wasOwner=false;return;}wasOwner=true;if(!$("settings-dialog").open||scheduled)return;scheduled=true;Promise.resolve().then(()=>{scheduled=false;try{draw();}catch{}});}
  function initPanel(){if(ready)return;ready=true;$("diag-check").addEventListener("click",()=>{if(!allowed())return;$("diag-checks").replaceChildren(...checkLocal(monitor.snapshot()).map(([k,v])=>node("li",k+": "+v)));});$("diag-report").addEventListener("click",async()=>{if(!allowed())return;const text=reportText(monitor.snapshot()),field=$("diag-report-text");field.value=text;field.hidden=false;try{await navigator.clipboard.writeText(text);if(allowed())$("diag-feedback").textContent="Отчёт скопирован.";}catch{if(allowed()){$("diag-feedback").textContent="Скопируйте текст вручную.";field.select();}}});$("settings-dialog").addEventListener("close",clearPanel);renderIfOpen();}
- return Object.freeze({createMonitor,totals,run:monitor.run,fetch:monitor.fetch,snapshot:monitor.snapshot,initPanel,renderIfOpen});
+ return Object.freeze({createMonitor,totals,status,phaseNames:Object.freeze(Object.fromEntries(defs.map(([k,n])=>[k,n]))),networkNames:Object.freeze({...kinds}),run:monitor.run,fetch:monitor.fetch,snapshot:monitor.snapshot,initPanel,renderIfOpen});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=DiagnosticCore;
