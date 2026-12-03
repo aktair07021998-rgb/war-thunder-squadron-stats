@@ -1,5 +1,5 @@
 {
-  "build": "20261203-1912-preview-update-fix",
+  "build": "20261203-1913-system-reload-comparison",
   "checks": [
     "Метаданные версии",
     "Синхронизация модулей",
@@ -8,7 +8,7 @@
     "PWA и иконки"
   ],
   "core": "2.2.1",
-  "moduleDigest": "6a673064d5ad810fb761d294d775d1bccf9998f5afb4b63d613a139b757d5e98",
+  "moduleDigest": "8750cc3119c3283823dc1ec82915976cc0e437e0df18e0935e02375ab57cb37b",
   "schema": 1,
   "sha256": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -27,9 +27,9 @@
     "core/modules.js": "b37fd754b9e776103f65a9e7aa243225cbba2a6a64dcfa097a0a23a0df1c3a62",
     "core/notifications.js": "633f2cb46b9ff44b06322096651ab1d92989da105e5a2957ff3ecf630302fcb4",
     "core/owner.js": "df0d9bf99a3ce01ba4b3f05c6144f833aa197c47bd843e5d4972fa7ba1d14fcc",
-    "core/performance.js": "4444cb58f8d8642ecd35e58a0c02ab0c16471e88fbf9bd8db9f7e2e3198b4c65",
+    "core/performance.js": "60eb28c551db3f394baebb2229eac4c60f588670068866ed489cf785e744dcfa",
     "core/profile.js": "a2b4e27788d8289c46738f94e3182ccc0bcbc185f7aeab606edd66569c0aefdf",
-    "core/release.js": "e90c5d8edfd37626dd4f53014d6494b3ae763a9f06340066712221e4078334f8",
+    "core/release.js": "b534ba8c61784b46cdf65a032f3a6f474883703e9a98a52914dbfe8b5835657f",
     "core/staff.js": "b0720c123f197bf07158f4bad3ac5d38df11fee7e155cf4f676b13d1722bc62c",
     "core/system.js": "9e1e1c1565c06d37e9bf42471db3667be7bfad4cc4bb53e3421be0df79d1c327",
     "core/workspace.js": "1aba7c19f66627c5432a7c28d9077dce6368da73fd520ed4602f97cb8638849f",
@@ -37,10 +37,10 @@
     "icon-512.png": "f8344b517cbef4ac22db413f3fd97ac44c4b7cd35abb5c109d2acda6bcf8ab2d",
     "icon-maskable.png": "a35cdf2515c51d57b422be39cfc5cafe92defcdfbde2d7bb49d32e91bab0230f",
     "icon.svg": "93b3e55145f54a556c218ef4007db87366540572d36eba2096eb8c009d4cc0ee",
-    "index.html": "89ae3c7170d932e5b111f868b96b4ec79b4d332b3c0584c5bc50cc572d8a725f",
+    "index.html": "3aa7e190363819d1e86252a31e26e9a1a718cd8a898654e2c7d0870e40b61289",
     "manifest.webmanifest": "a37d0822ab06b03d00668a7da55b36a56d1e339196d980fff1842967de9079cc",
     "sw.js": "1d1559c38149959ca0acf153f99a5e8ad412eeda2487cbfaa9d9dab7a315eeba",
-    "version.json": "07cba78d0f481f5bc2b8818f922adb876531e4bfaf33da572bf72d20e70fa0ba"
+    "version.json": "9cc15f39c595a689d2faafbc8b08ed07eb79e761d90afd8dbced791222c8f8e5"
   },
-  "version": "1.9.12"
+  "version": "1.9.13"
 }
