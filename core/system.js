@@ -32,8 +32,8 @@ function refreshSystemOverview(){
   systemField("system-local",local);
 }
 function selectSystemTab(id){
-  const valid=["overview","modules","data","version"];
-  if(!valid.includes(id)||(id==="modules"&&typeof AccessCore!=="undefined"&&!AccessCore.can("module-settings")))id="overview";
+  const valid=["overview","data","version"];
+  if(!valid.includes(id))id="overview";
   for(const button of document.querySelectorAll("[data-system-tab]"))button.setAttribute("aria-pressed",String(button.dataset.systemTab===id));
   for(const panel of document.querySelectorAll("[data-system-panel]"))panel.hidden=panel.dataset.systemPanel!==id;
 }

@@ -26,6 +26,9 @@ const AccessCore=(()=>{
     if(p){form.hidden=p!=="guest";out.hidden=true;for(const id of ["account-nick","account-password","account-login","account-register"])document.getElementById(id).disabled=true;
       document.getElementById("account-status").textContent=p==="guest"?"Гостевой интерфейс · вход отключён в предпросмотре.":"Демонстрационный профиль пользователя · реальная сессия сохранена.";
       document.getElementById("access-note").textContent=p==="guest"?"Войдите в аккаунт для расширенных функций.":"Функции стандартного зарегистрированного пользователя.";}
+    const profileSettings=document.getElementById("profile-settings");
+    profileSettings.hidden=!member||!can("module-settings");
+    if(profileSettings.hidden){profileSettings.open=false;document.getElementById("profile-modules").open=false;document.getElementById("module-list").replaceChildren();}
     document.getElementById("owner-panel").hidden=!can("manage-accounts");
     if(!can("manage-accounts")){document.getElementById("owner-users").replaceChildren();document.getElementById("owner-status").textContent="";}
   }

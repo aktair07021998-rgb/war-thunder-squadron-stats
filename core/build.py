@@ -141,7 +141,7 @@ def build():
     missing=(literal_ids|set(parser.refs))-parser.ids-{"itogi"}
     if missing:
         raise ValueError("Missing interface IDs: "+str(sorted(missing)))
-    for ident in ("system-core","system-update","system-panel-overview","system-panel-modules","system-panel-data","system-panel-version","update-check","update-apply","module-list","journal-list"):
+    for ident in ("system-core","system-update","system-panel-overview","profile-settings","profile-modules","system-panel-data","system-panel-version","update-check","update-apply","module-list","journal-list"):
         if ident not in parser.ids:
             raise ValueError("Missing required UI: "+ident)
     validate_pwa()
