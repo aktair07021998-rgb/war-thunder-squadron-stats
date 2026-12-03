@@ -2,7 +2,7 @@
   "version": "1.10.0",
   "core": "3.0.0",
   "date": "2026-12-03",
-  "build": "20261203-technical-upgrade2-stage2",
+  "build": "20261203-technical-upgrade2-stage3",
   "dataFormat": "Markdown / CSV",
   "changes": [
     "System Core 3.0: единый запуск 18 задач, контроль зависимостей, совместимость ядер и ограниченный режим при сбоях.",
@@ -591,5 +591,6 @@
   "journalCore": "2.0.0",
   "moduleCore": "2.0.0",
   "networkCore": "1.0.0",
-  "cacheCore": "1.0.0"
+  "cacheCore": "1.0.0",
+  "schedulerCore": "1.0.0"
 }

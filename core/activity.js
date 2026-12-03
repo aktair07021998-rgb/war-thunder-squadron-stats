@@ -8,7 +8,7 @@ const ActivityCore=(()=>{
  const owner=()=>allowed()&&AccessCore.getRole()==="owner";
  const date=t=>t?new Date(t).toLocaleString("ru-RU"):"Нет данных";
  async function send(){if(busy||!allowed()||document.hidden||!navigator.onLine)return;busy=true;const section=current;try{await AccountsCore.rpc("app_activity_ping",{p_section:section});last=Date.now();}catch{}finally{busy=false;}}
- function visit(section){if(!Object.hasOwn(labels,section)||!allowed())return;current=section;if(pending)clearTimeout(pending);pending=setTimeout(()=>{pending=null;send();},2200);}
+ function visit(section){if(!Object.hasOwn(labels,section)||!allowed())return;current=section;if(typeof SchedulerCore!=="undefined"){SchedulerCore.trigger("activity.visit",2200);return;}if(pending)clearTimeout(pending);pending=setTimeout(()=>{pending=null;send();},2200);}
  function button(text,fn){const b=node("button",text);b.type="button";b.addEventListener("click",fn);return b;}
  function render(){if(!owner()||!$("activity-dialog").open||!report)return;const root=$("activity-content");root.replaceChildren();
  if(chosen){const u=report.accounts.find(x=>x.id===chosen);root.append(button("← Все пользователи",()=>{chosen=null;load();}),node("h3",u?.nick||"Пользователь"),node("p","Последний вход: "+date(u?.last_login)),node("p","Последняя активность: "+date(u?.last_seen)),node("h4","Посещения разделов"));for(const e of report.events){const d=node("div");d.className="activity-event";d.append(node("strong",labels[e.section]||"Раздел"),node("small",date(e.seen_at)));root.append(d);}if(!report.events.length)root.append(node("p","Посещений пока нет."));root.append(node("small","Последние 100 посещений за 30 дней."));return;}
@@ -27,8 +27,11 @@ const ActivityCore=(()=>{
  $("activity-close").addEventListener("click",()=>$("activity-dialog").close());
  $("activity-dialog").addEventListener("close",close);$("activity-refresh").addEventListener("click",load);
  window.addEventListener("offline",()=>{if($("activity-dialog").open)$("activity-dialog").close();});
- document.addEventListener("visibilitychange",()=>{if(!document.hidden){send();if(owner()&&$("activity-dialog").open)load();}});
- setInterval(()=>{if(!document.hidden&&Date.now()-last>=55000)send();},60000);
+ if(typeof SchedulerCore!=="undefined"){
+ SchedulerCore.register("activity.heartbeat",{run:async()=>{if(Date.now()-last>=55000)await send();},interval:60000,priority:3,allowed,resume:false});
+ SchedulerCore.register("activity.visit",{run:send,priority:3,allowed,resume:true,dropOnPause:true});
+ SchedulerCore.register("activity.report",{run:load,priority:2,allowed:()=>owner()&&$("activity-dialog").open,resume:true});
+ }else{document.addEventListener("visibilitychange",()=>{if(!document.hidden){send();if(owner()&&$("activity-dialog").open)load();}});setInterval(()=>{if(!document.hidden&&Date.now()-last>=55000)send();},60000);}
  send();
  }
  return Object.freeze({init,visit});
