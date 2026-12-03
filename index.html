@@ -350,7 +350,7 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
       <p id="account-status" role="status" aria-live="polite"></p>
       <form id="account-form" style="display:grid;gap:.55rem;max-width:28rem">
         <label>Ник <input id="account-nick" name="username" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_\\-]+"></label>
-        <label>Пароль <input id="account-password" name="password" type="password" autocomplete="current-password" required minlength="10" maxlength="72"></label>
+        <label>Пароль <input id="account-password" name="password" type="password" autocomplete="current-password" required minlength="10" maxlength="72"></label><label class="check"><input id="account-show-password" type="checkbox"> Показать пароль</label>
         <div class="journal-actions"><button id="account-login" type="submit">Войти</button><button id="account-register" type="submit">Создать аккаунт</button></div>
         <small>Без почты и SMS. Используйте отдельный пароль, не пароль War Thunder. Восстановление пароля пока недоступно.</small>
       </form>

@@ -28,7 +28,7 @@ jobs:
           if [ -f core/test_access.cjs ]; then node core/test_access.cjs; fi
           if [ -f core/test_staff.cjs ]; then node core/test_staff.cjs; fi
       - name: One-time live authentication smoke test
-        if: github.ref_name == 'accounts-development' && (github.event.head_commit.message == 'Connect test authentication service' || github.event.head_commit.message == 'Prepare owner permissions and verify unique nicknames')
+        if: github.ref_name == 'accounts-development' && (github.event.head_commit.message == 'Connect test authentication service' || github.event.head_commit.message == 'Prepare owner permissions and verify unique nicknames' || github.event.head_commit.message == 'Improve login diagnostics and verify multiple sessions')
         run: node core/test_auth_live.cjs
       - name: One-time live privilege boundary test
         if: github.ref_name == 'accounts-development' && github.event.head_commit.message == 'Verify deployed account privilege boundaries'

@@ -31,6 +31,7 @@ async function request(path,body,access){
  console.log("Duplicate and mixed-case signup rejected; alternative password rejected: OK");
  const login=await request("token?grant_type=password",{email,password});assert.equal(login.user?.id,signup.user.id);assert(login.access_token&&login.refresh_token);
  console.log("Password login: OK");
+ const second=await request("token?grant_type=password",{email,password});assert.equal(second.user.id,login.user.id);assert(second.access_token&&second.refresh_token);assert.equal((await request("user",undefined,login.access_token)).id,login.user.id);assert.equal((await request("user",undefined,second.access_token)).id,login.user.id);console.log("Two separate simultaneous password sessions: OK");
  const user=await request("user",undefined,login.access_token);assert.equal(user.id,signup.user.id);
  const refreshed=await request("token?grant_type=refresh_token",{refresh_token:login.refresh_token});assert.equal(refreshed.user?.id,signup.user.id);assert(refreshed.access_token&&refreshed.refresh_token);
  console.log("Authenticated user and session refresh: OK");
