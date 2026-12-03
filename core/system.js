@@ -39,6 +39,7 @@ function selectSystemTab(id){
   for(const panel of document.querySelectorAll("[data-system-panel]"))panel.hidden=panel.dataset.systemPanel!==id;
 }
 function openSystem(id,scroll=false){
+  if(typeof ProfileShell!=="undefined")ProfileShell.openSettings();
   const root=document.getElementById("system-core");root.open=true;selectSystemTab(id);
   if(scroll)root.scrollIntoView({block:"start"});
 }
@@ -46,14 +47,14 @@ function initSystemCenter(){
   for(const button of document.querySelectorAll("[data-system-tab]"))button.addEventListener("click",()=>selectSystemTab(button.dataset.systemTab));
   document.getElementById("system-open-link").addEventListener("click",()=>openSystem("overview"));
   document.getElementById("update-notice").addEventListener("click",()=>openSystem("version"));
-  const handleHash=()=>{if(location.hash==="#system-update")openSystem("version",true);else if(location.hash==="#system-core")openSystem("overview");};
+  let deferredHash=false;const handleHash=()=>{if(!["#system-update","#system-core"].includes(location.hash))return;const news=document.getElementById("whats-new-dialog");if(news.open){if(!deferredHash){deferredHash=true;news.addEventListener("close",()=>{deferredHash=false;handleHash();},{once:true});}return;}if(location.hash==="#system-update")openSystem("version",true);else openSystem("overview");};
   window.addEventListener("hashchange",handleHash);handleHash();
   document.getElementById("system-core").addEventListener("toggle",refreshSystemOverview);
   const meta=INSTALLED_RELEASE;
   systemField("passport-digest",meta.moduleDigest||"—");
   systemField("passport-build-checks",meta.buildChecks?.join(" · ")||"Не указаны");
-  selectSystemTab("overview");refreshSystemOverview();
+  if(location.hash!=="#system-update")selectSystemTab("overview");refreshSystemOverview();
 }
-return Object.freeze({showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter});
+return Object.freeze({showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter,openSystem});
 })();
 const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=SystemCore;

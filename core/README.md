@@ -96,3 +96,32 @@ Compact mobile-first cards, short event labels, local time, two-column identity 
 
 ## v1.8.19 Self-action policy
 Apply 008. Verified linked person may create own leave and comment on existing records; only own leave may be closed by its author. Other self actions forbidden in UI and existing RPCs. Existing grants still required. Owner with a linked identity is subject to same rules; unlinked owner has no known own roster identity.
+
+## v1.9.0 — Interface stage 1
+Header profile launcher and existing officer inbox; native profile/settings dialogs reuse the original IDs, access policies and update controls. Local avatar initial only, custom avatar and appearance controls are later stages. No server migration.
+
+## v1.9.1 — Separate profile dialogs
+Account, preferences and developer have their own dialogs with back/close controls; system/update uses existing dialog. No duplicated controls, no new permissions or database migration.
+
+## v1.9.2 — Header alignment
+Explicit centered SVG, symmetric bell path and independent unread badge placement. No database changes.
+
+## v1.9.3 — Appearance stage 2
+Theme, six accessible accent choices, type scale, spacing and radius, live preview/reset, separate device class preferences per account. Custom avatar is locally cropped to 128px JPEG, never uploaded. No schema change. No roster or permission changes.
+
+## v1.9.4 — Appearance header shortcut
+Direct palette button between officer inbox and profile. Centered SVG, 44px targets, narrow-screen header sizing, close-only appearance dialog. No storage or server changes.
+
+## v1.9.5 — Workspace stage 3
+Two appearance tabs, reorder roster/analytics/history/help as groups without breaking filters; roster always visible, permission gates intact. Optional last-section restore after report load. Workspace settings per account and device, existing module controls moved to appearance without duplicating IDs. No database changes.
+
+## v1.9.6 — Notifications stage 4
+Local per-account/device notification settings, two original Web Audio tones, foreground toast, optional unread badge, existing authorized staff refresh only. Initial baseline is silent; repeated event IDs are deduplicated. No push, no schema change, no server read-state mutation. Toasts do not overlay modal dialogs.
+
+## v1.9.7 — Quick inbox
+Bell opens bounded unread-only modal with latest 5 events, exact notification navigation, all-notices and case feed shortcuts. Main staff launcher compact. Existing read acknowledgements and server permissions unchanged; no SQL migration.
+
+## v1.9.8 — Release audit
+Guard cumulative release notes against hash-opened settings; use per-request sequence for inbox loads; hide unavailable workspace groups; ignore stale avatar image errors. Browser regression uses Chromium on isolated localhost and mocked account/staff endpoints, with real read-only report and prior production shell for manual update. No database changes.
+
+Release audit follow-up: browser close events are asynchronous; acknowledge release notes before closing, and test immediate reload.
