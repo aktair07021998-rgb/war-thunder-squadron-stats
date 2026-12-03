@@ -413,6 +413,14 @@ html[data-role="member"] #access-note{display:none;}
 html:not([data-role="owner"]) #system-core .system-dashboard{padding:.25rem 0;}
 html:not([data-role="owner"]) #system-core .update-panel{padding:.3rem 0;}
 .simple-system{font-size:.85rem;color:var(--muted);}
+#activity-launch[hidden],main.focus-mode>#activity-launch{display:none!important;}.activity-disclosure{color:var(--muted);font-size:.8rem;margin:.5rem 0;}
+.activity-person{border-bottom:1px solid var(--line);padding:.6rem 0;display:grid;gap:.2rem;}
+.activity-person small{display:block;color:var(--muted);font-size:.78rem;}
+.activity-person button{justify-self:start;min-height:36px;}
+.activity-recent{color:var(--good);}
+.activity-summary{font-size:.9rem;margin:.35rem 0 .7rem;}
+.activity-event{border-bottom:1px solid var(--line);padding:.45rem 0;overflow-wrap:anywhere;}
+.activity-event small{color:var(--muted);display:block;}
 </style>
 </head>
 <body>
@@ -441,6 +449,7 @@ html:not([data-role="owner"]) #system-core .update-panel{padding:.3rem 0;}
         <small id="role-preview-note" role="status" hidden></small>
       </details>
       <details class="core-part" id="staff-identity" hidden><summary>Подтверждение участника</summary><p id="staff-identity-state"></p><button id="staff-code" type="button">Получить код подтверждения</button><p id="staff-code-result" role="status"></p></details>
+      <p class="activity-disclosure"><small>Для работы приложения фиксируются время посещения и названия открытых разделов зарегистрированных пользователей. История посещений доступна владельцу за последние 30 дней. Пароли, тексты и действия вне приложения не записываются.</small></p>
       <button id="account-logout" type="button" hidden>Выйти</button>
     </details>
     
@@ -450,6 +459,7 @@ html:not([data-role="owner"]) #system-core .update-panel{padding:.3rem 0;}
       <span id="staff-home-notifications" class="staff-home-meta developer-only"></span>
     </button>
     <button class="staff-launch staff-secondary-launch" id="staff-owner" hidden type="button" aria-haspopup="dialog">👑 Управление пользователями</button>
+    <button id="activity-launch" hidden type="button" class="staff-launch staff-secondary-launch developer-only" aria-haspopup="dialog">📋 Активность приложения</button>
     <p id="report-meta" hidden></p>
     <a id="update-notice" href="#system-update" hidden></a>
 
@@ -529,6 +539,7 @@ html:not([data-role="owner"]) #system-core .update-panel{padding:.3rem 0;}
     <footer class="system-info"><span class="developer-only"><span id="release-mode">Система</span> <strong>v1.8.9</strong></span><span class="footer-build developer-only">Интерфейс: <span id="footer-release-date">03.12.2026</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a class="developer-only" href="#system-core" id="system-open-link">Настройки и система</a></footer>
     <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
   </main>
+  <dialog id="activity-dialog" class="staff-dialog" aria-labelledby="activity-title"><div class="staff-dialog-head"><h2 id="activity-title">Активность приложения</h2><button id="activity-close" type="button" aria-label="Закрыть">✕</button></div><div class="staff-dialog-body"><div id="activity-content"></div><p id="activity-status" role="status"></p><button id="activity-refresh" type="button">Обновить</button></div></dialog>
   <dialog id="staff-dialog" class="staff-dialog" aria-labelledby="staff-dialog-title"><div class="staff-dialog-head"><h2 id="staff-dialog-title">Офицерский центр</h2><button id="staff-dialog-close" type="button" aria-label="Закрыть окно">✕</button></div><div class="staff-dialog-body"><div id="staff-editor" hidden></div><div id="staff-workspace"><nav class="staff-tabs" aria-label="Офицерский центр"><button id="staff-feed" type="button" aria-pressed="false">Последние записи</button><button id="staff-cases" type="button" aria-pressed="true">Личные дела</button><button id="staff-active" type="button" aria-pressed="false">Действующие статусы</button><button id="staff-expiry" type="button" aria-pressed="false">Уведомления</button><button id="staff-audit" type="button" aria-pressed="false" hidden>Журнал</button></nav><div id="staff-case-panel"><button id="staff-back" type="button" hidden>← К списку участников</button><div id="staff-picker"><label class="staff-search">Найти участника <input id="staff-search" type="search" placeholder="Никнейм" autocomplete="off"></label><label class="staff-search">Участник <select id="staff-person"><option value="">Выберите участника</option></select></label><div id="staff-player-results"></div></div><div id="staff-dossier"><p>Выберите участника из списка или нажмите «Дело» рядом с его ником в таблице.</p></div></div><div id="staff-overview" hidden></div><p id="staff-status" role="status" aria-live="polite"></p><button id="staff-refresh" type="button" class="staff-secondary">Обновить данные</button></div></div></dialog>
   <dialog id="staff-owner-dialog" class="staff-dialog" aria-labelledby="staff-owner-title"><div class="staff-dialog-head"><h2 id="staff-owner-title">Управление пользователями</h2><button id="staff-owner-close" type="button" aria-label="Закрыть окно">✕</button></div><div class="staff-dialog-body"><div id="staff-owner-body"></div><p id="staff-owner-status" role="status" aria-live="polite"></p><button id="staff-owner-refresh" type="button" class="staff-secondary">Обновить список</button></div></dialog>
   <script>
@@ -1747,7 +1758,7 @@ const {showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter}=S
     window.addEventListener("online",showSystemState);window.addEventListener("offline",showSystemState);
     if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("controllerchange",showSystemState);
     document.getElementById("passport-mode").textContent=appMode?"Приложение · ручное обновление":"Сайт · актуальная публикация";
-    AccountsCore.init();AccessCore.init().then(()=>{OwnerCore.init();initSystemCenter();initModules();initJournal();renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();StaffCore.init().then(start);});
+    AccountsCore.init();AccessCore.init().then(()=>{OwnerCore.init();initSystemCenter();initModules();initJournal();renderReleaseDescription(document.getElementById("installed-release"),INSTALLED_RELEASE);showSystemState();ActivityCore.init();StaffCore.init().then(start);});
   </script>
 </body>
 </html>

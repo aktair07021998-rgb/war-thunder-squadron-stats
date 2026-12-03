@@ -13,7 +13,7 @@ const AccessCore=(()=>{
   function selectPreview(role){if(real.role!=="owner"||!Object.hasOwn(policies,role))return false;return AccountsCore.switchPreview(role==="owner"?null:role);}
   function syncState(){state=effective(real,preview());}
   function can(permission){if(!allows(state.role,permission))return false;if(state.role==="member"&&memberPermissions.includes(permission))return state.grants.includes(permission);return true;}
-  function apply(){const role=state.role,member=role!=="guest";document.documentElement.dataset.access=member?"member":"guest";document.documentElement.dataset.role=role;
+  function apply(){const role=state.role,member=role!=="guest";document.documentElement.dataset.access=member?"member":"guest";document.documentElement.dataset.role=role;document.getElementById("activity-launch").hidden=role!=="owner";if(role!=="owner"){const d=document.getElementById("activity-dialog");if(d.open)d.close?.();document.getElementById("activity-content").replaceChildren();}
     document.getElementById("account-summary").textContent=member?"👤 Мой профиль":"👤 Войти / Создать аккаунт";document.getElementById("system-summary").textContent=role==="owner"?"⚙️ Настройки и система":"↻ Обновление приложения";document.getElementById("profile-modules-title").textContent=role==="owner"?"Модули":"Мои функции";
     document.getElementById("access-level").textContent=role==="owner"?"Владелец · разработчик":member?"Пользователь":"Гость";
     document.getElementById("access-note").textContent=role==="owner"?"Доступна панель управления пользователями.":member?"Функции определяются персональными полномочиями.":AccountsCore.hasSession()?"Сессия или права не подтверждены сервером. Пока доступны функции гостя.":"Войдите в аккаунт для расширенных функций.";

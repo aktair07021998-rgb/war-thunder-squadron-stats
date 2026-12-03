@@ -64,3 +64,6 @@ Apply 003 after 002. Recipient rows created atomically from authorized staff aud
 
 ## v1.8.9 Role Interface
 Owner-only technical presentation; simple update view for guest/member, only allowed optional functional modules in profile. Underlying public data, validation and staff authorization unchanged. Notifications still require migration 003. No new SQL.
+
+## v1.8.10 App activity
+Migration 004 after 001/002. Owner-only report, authenticated account-level section telemetry with visible disclosure. No guest identity, search queries, contents, target IDs or IP. Recent means last heartbeat within 3 min. 30 day report retention; housekeeping on future pings. Client visits are indicative, not a security audit. Last sign-in from Auth. No server secrets.
