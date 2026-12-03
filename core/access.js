@@ -41,7 +41,7 @@ const AccessCore=(()=>{
     syncState();apply();
     document.getElementById("role-preview-select").addEventListener("change",e=>{if(!selectPreview(e.target.value))e.target.value=preview()||"owner";});
     document.getElementById("role-preview-exit").addEventListener("click",()=>selectPreview("owner"));
-    const update=next=>{if(JSON.stringify(next)===JSON.stringify(real))return;real=next;if(real.role!=="owner"&&AccountsCore.previewRole?.()){AccountsCore.switchPreview(null);return;}syncState();apply();if(typeof ModuleCore!=="undefined")ModuleCore.refreshAccess();if(typeof selectSystemTab==="function")selectSystemTab("overview");if(next.role!=="guest")location.reload();};
+    const update=next=>{if(JSON.stringify(next)===JSON.stringify(real))return;real=next;if(real.role!=="owner"&&AccountsCore.previewRole?.()){AccountsCore.switchPreview(null);return;}syncState();apply();if(typeof JournalCore!=="undefined")JournalCore.refreshAccess();if(typeof ModuleCore!=="undefined")ModuleCore.refreshAccess();if(typeof selectSystemTab==="function")selectSystemTab("overview");if(next.role!=="guest")location.reload();};
     const revisit=async()=>update(await check());
     window.addEventListener("online",revisit);window.addEventListener("offline",()=>update(normalizeAccess(null)));
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)revisit();});setInterval(()=>{if(!document.hidden&&AccountsCore.hasSession())revisit();},60000);

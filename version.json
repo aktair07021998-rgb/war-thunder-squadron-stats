@@ -2,7 +2,7 @@
   "version": "1.9.8",
   "core": "2.1.0",
   "date": "2026-12-03",
-  "build": "20261203-technical-upgrade-stage1",
+  "build": "20261203-technical-upgrade-stage2",
   "dataFormat": "Markdown / CSV",
   "changes": [
     "Финальная проверка большого обновления интерфейса, персонализации и уведомлений.",
@@ -549,5 +549,6 @@
       ]
     }
   ],
-  "performanceCore": "1.0.0"
+  "performanceCore": "1.0.0",
+  "journalCore": "2.0.0"
 }
