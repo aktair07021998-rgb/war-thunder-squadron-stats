@@ -103,6 +103,22 @@ def build():
         raise ValueError("Invalid release description")
     if not isinstance(meta.get("details"),list) or any(not isinstance(x.get("title"),str) or not isinstance(x.get("body"),str) for x in meta["details"]):
         raise ValueError("Invalid release details")
+    history=meta.get("history")
+    if history is not None:
+        if not isinstance(history,list) or not history:
+            raise ValueError("Missing version history")
+        prior=None
+        for item in history:
+            if not isinstance(item,dict) or not isinstance(item.get("version"),str) or not VERSION.fullmatch(item["version"]):
+                raise ValueError("Invalid history version")
+            key=tuple(map(int,item["version"].split(".")))
+            if prior is not None and key<=prior:
+                raise ValueError("History versions must be unique and increasing")
+            prior=key
+            if not isinstance(item.get("title"),str) or not item["title"].strip() or not isinstance(item.get("changes"),list) or not item["changes"] or any(not isinstance(x,str) or not x.strip() for x in item["changes"]):
+                raise ValueError("Invalid history entry")
+        if history[-1]["version"]!=meta["version"]:
+            raise ValueError("Add history entry for the current version")
     sources={name:read("core/"+name) for name in NAMES}
     module_hashes={name:digest(encode(text)) for name,text in sources.items() if name!="release.js"}
     module_hashes["accounts.js"]=digest(encode(read("core/accounts.js")))
