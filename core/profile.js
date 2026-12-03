@@ -10,9 +10,9 @@ const ProfileShell=(()=>{
  function openSettings(){show("settings");}
  function init(){guestIcon=$("profile-avatar").firstElementChild.cloneNode(true);$("profile-version").textContent=".3BEPb. · v"+INSTALLED_RELEASE.version;
  $("profile-launch").addEventListener("click",menu);
- for(const id of ids){$(id+"-close").addEventListener("click",()=>close(id));if(id!=="profile")$(id+"-back").addEventListener("click",menu);}
+ for(const id of ids){$(id+"-close").addEventListener("click",()=>close(id));if(id!=="profile"&&id!=="appearance")$(id+"-back").addEventListener("click",menu);}
  $("profile-menu-account").addEventListener("click",()=>{$("account-panel").open=true;show("account");});
- $("profile-menu-appearance").addEventListener("click",()=>{if(typeof AppearanceCore!=="undefined")AppearanceCore.refresh();show("appearance");});
+ $("appearance-launch").addEventListener("click",()=>{if(typeof AppearanceCore!=="undefined")AppearanceCore.refresh();show("appearance");});
  $("profile-menu-settings").addEventListener("click",()=>{$("profile-settings").open=!$("profile-settings").hidden;$("profile-modules").open=!$("profile-settings").hidden;show("preferences");});
  $("preferences-system").addEventListener("click",()=>SystemCore.openSystem("overview"));
  $("profile-menu-updates").addEventListener("click",()=>SystemCore.openSystem("version"));

@@ -108,3 +108,6 @@ Explicit centered SVG, symmetric bell path and independent unread badge placemen
 
 ## v1.9.3 — Appearance stage 2
 Theme, six accessible accent choices, type scale, spacing and radius, live preview/reset, separate device class preferences per account. Custom avatar is locally cropped to 128px JPEG, never uploaded. No schema change. No roster or permission changes.
+
+## v1.9.4 — Appearance header shortcut
+Direct palette button between officer inbox and profile. Centered SVG, 44px targets, narrow-screen header sizing, close-only appearance dialog. No storage or server changes.
