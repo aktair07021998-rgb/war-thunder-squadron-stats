@@ -1,10 +1,11 @@
 // Cache Core 1.0.0: validated public data only; preserve legacy storage format.
 const CacheCore=(()=>{
  const VERSION="1.0.0",rules=Object.freeze({report:{key:"3bepb-report:main:Состав полка.md",field:"markdown",ttl:0,cap:524288},history:{key:"3bepb-history-v1",field:"text",ttl:300000,cap:1572864}});
- function createCache({storage,clock=()=>Date.now(),validators={}}={}){
+ function createCache({storage,clock=()=>Date.now(),validators={},reportKey=rules.report.key}={}){
+  const scopedRules={...rules,report:{...rules.report,key:reportKey}};
   const mem=new Map(),tickets=new WeakSet(),stats={hits:0,misses:0,memoryHits:0,diskHits:0,staleHits:0,invalid:0,writes:0,writeFailures:0,oversized:0,invalidations:0};let storageOK=true;
   const disk=()=>storage===undefined?localStorage:storage;
-  const rule=k=>{if(!Object.hasOwn(rules,k))throw Error("Unsupported public cache");return rules[k];};
+  const rule=k=>{if(!Object.hasOwn(scopedRules,k))throw Error("Unsupported public cache");return scopedRules[k];};
   const dateOK=s=>typeof s==="string"&&Number.isFinite(Date.parse(s))&&Date.parse(s)<=clock()+60000;
   function isFresh(k,saved){const age=clock()-Date.parse(saved);return dateOK(saved)&&age>=0&&age<rule(k).ttl;}
   function prepare(kind,raw){rule(kind);if(typeof raw!=="string"||typeof validators[kind]!=="function")throw Error("Invalid input");const value=validators[kind](raw);if(value==null)throw Error("Invalid data");const t=Object.freeze({kind,raw,value});tickets.add(t);return t;}
@@ -17,12 +18,14 @@ const CacheCore=(()=>{
    const fresh=e&&isFresh(kind,e.saved);if(!e||(freshOnly&&!fresh)){stats.misses++;return null;}
    stats.hits++;if(layer==="memory")stats.memoryHits++;else stats.diskHits++;if(!fresh)stats.staleHits++;return {value:e.value,saved:e.saved,fresh:!!fresh,layer,persisted:e.persisted};}
   function invalidate(k){rule(k);mem.delete(k);stats.invalidations++;}
-  function onStorage(key){for(const [k,r] of Object.entries(rules))if(key===null||key===r.key)invalidate(k);}
+  function onStorage(key){for(const [k,r] of Object.entries(scopedRules))if(key===null||key===r.key)invalidate(k);}
   function snapshot(){return {...stats,storageOK,estimatedBytes:[...mem.values()].reduce((n,e)=>n+e.bytes,0),budgetBytes:2097152,entries:Object.fromEntries([...mem].map(([k,e])=>[k,{saved:e.saved,fresh:isFresh(k,e.saved),bytes:e.bytes,persisted:e.persisted}]))};}
   return Object.freeze({prepare,store,get,invalidate,onStorage,isFresh,snapshot});
  }
- const c=createCache({validators:{report:raw=>{const report=PerformanceCore.measure("report.parse",()=>readReport(raw)),audit=PerformanceCore.measure("report.audit",()=>auditReport(report));if(audit.errors)throw Object.assign(Error("Report rejected"),{audit});return {report,audit};},history:raw=>parseHistory(raw)}});
+ const validators={report:raw=>{const report=PerformanceCore.measure("report.parse",()=>readReport(raw)),audit=PerformanceCore.measure("report.audit",()=>auditReport(report));if(audit.errors)throw Object.assign(Error("Report rejected"),{audit});return {report,audit};},history:raw=>parseHistory(raw)};
+ let c=createCache({validators}),configured=false;
+ function configureReport(branch,path){if(configured)throw Error("Report cache already configured");if(!["main","experiment-analytics"].includes(branch)||!(path==="Состав полка.md"||/^Рабочие файлы\/Сортировка\/[а-яё-]+-(возрастание|убывание)\.md$/.test(path)))throw Error("Invalid report source");configured=true;c=createCache({validators,reportKey:"3bepb-report:"+branch+":"+path});}
  let initialized=false;function init(){if(!initialized){initialized=true;window.addEventListener("storage",e=>c.onStorage(e.key));}}
- return Object.freeze({VERSION,createCache,init,...c});
+ return Object.freeze({VERSION,createCache,init,configureReport,...Object.fromEntries(["prepare","store","get","invalidate","onStorage","isFresh","snapshot"].map(k=>[k,(...args)=>c[k](...args)]))});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=CacheCore;
