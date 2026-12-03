@@ -9,7 +9,7 @@
   <link rel="icon" href="./icon-192.png?v=1.1.3" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png?v=1.1.3">
   <meta name="theme-color" content="#09090b">
-  <meta name="app-version" content="1.7.4">
+  <meta name="app-version" content="1.7.5">
   <script>
   (()=>{const u=new URL(location.href);if(!u.searchParams.has("mode")&&(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)){u.searchParams.set("mode","app");location.replace(u.href);}})();
   </script>
@@ -415,12 +415,12 @@ html:not([data-access="member"]) :is(#module-statistics,#module-monitor,#module-
         <div class="update-actions"><button type="button" id="update-check">↻ Проверить обновления</button><button type="button" id="update-apply" hidden>Обновить</button></div>
         <p id="update-status" role="status" aria-live="polite"></p><details id="update-description" hidden><summary>Что нового в доступной версии</summary><div id="update-changes"></div></details>
       </section></div>
-    <details class="core-part" open><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.7.4</dd><dt>Ядро</dt><dd id="passport-core">v2.1.0</dd><dt>Сборка</dt><dd id="passport-build">20261203-174</dd><dt>Дата выпуска</dt><dd id="passport-date">03.12.2026</dd><dt>Формат данных</dt><dd id="passport-format">Markdown / CSV</dd><dt>Отпечаток модулей</dt><dd id="passport-digest">—</dd><dt>Проверки сборки</dt><dd id="passport-build-checks">—</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
+    <details class="core-part" open><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.7.5</dd><dt>Ядро</dt><dd id="passport-core">v2.1.0</dd><dt>Сборка</dt><dd id="passport-build">20261203-175-role-preview</dd><dt>Дата выпуска</dt><dd id="passport-date">03.12.2026</dd><dt>Формат данных</dt><dd id="passport-format">Markdown / CSV</dd><dt>Отпечаток модулей</dt><dd id="passport-digest">—</dd><dt>Проверки сборки</dt><dd id="passport-build-checks">—</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
     <details class="core-part"><summary>Описание установленной версии</summary><div id="installed-release"></div></details>
   </section>
 </div>
     </details>
-    <footer class="system-info"><span><span id="release-mode">Система</span> <strong>v1.7.4</strong></span><span class="footer-build">Интерфейс: <span id="footer-release-date">03.12.2026</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a href="#system-core" id="system-open-link">Настройки и система</a></footer>
+    <footer class="system-info"><span><span id="release-mode">Система</span> <strong>v1.7.5</strong></span><span class="footer-build">Интерфейс: <span id="footer-release-date">03.12.2026</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a href="#system-core" id="system-open-link">Настройки и система</a></footer>
     <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
   </main>
   <script>
@@ -441,7 +441,11 @@ const AccountsCore=(()=>{
   function remove(k){try{localStorage.removeItem(k);}catch{}}
   function validSession(s){return !!(s&&typeof s.id==="string"&&/^[0-9a-f-]{36}$/i.test(s.id)&&nickPattern.test(s.nick)&&typeof s.access==="string"&&typeof s.refresh==="string"&&Number.isFinite(s.expires));}
   let session=read(sessionKey);if(!validSession(session))session=null;
-  function scope(){return prefix+(session?session.id:"guest");}
+  const previewKey=sessionKey+":role-preview";
+  function previewRole(){try{const p=sessionStorage.getItem(previewKey);return session&&["guest","member"].includes(p)?p:null;}catch{return null;}}
+  function setPreview(role){try{if(role===null)sessionStorage.removeItem(previewKey);else if(session&&["guest","member"].includes(role))sessionStorage.setItem(previewKey,role);else return false;return true;}catch{return false;}}
+  function scope(){const p=previewRole();return prefix+(session?session.id:"guest")+(p?":preview:"+p:"");}
+  function switchPreview(role){if(!setPreview(role))return false;reloadClean();return true;}
   function preferences(){const x=read(scope());return x&&typeof x==="object"&&!Array.isArray(x)?x:{};}
   function mergePrefs(p){return write(scope(),{...preferences(),...p});}
   function pick(url){const out={};for(const k of keys){const v=url.searchParams.get(k);if(v!==null&&v.length<=200)out[k]=v;}return out;}
@@ -464,7 +468,7 @@ const AccountsCore=(()=>{
   function fromResponse(d,nick){const next={id:d.user?.id,nick,access:d.access_token,refresh:d.refresh_token,expires:Date.now()+Number(d.expires_in)*1000};if(!validSession(next)||d.user?.email?.toLowerCase()!==alias(nick))throw Error("Сервер не выдал сессию. Проверьте конфигурацию регистрации.");return next;}
   function store(s){if(!write(sessionKey,s))throw Error("Хранилище недоступно: вход не сохранён.");session=s;}
   function reloadClean(){const u=new URL(location.href);for(const k of keys)u.searchParams.delete(k);u.hash="";location.replace(u.href);}
-  async function authenticate(raw,password,signup){const nick=normalizeNick(raw);if(typeof password!=="string"||password.length<10||password.length>72)throw Error("Пароль должен содержать 10–72 символа.");const d=await request(signup?"signup":"token?grant_type=password",{email:alias(nick),password});store(fromResponse(d,nick));reloadClean();}
+  async function authenticate(raw,password,signup){if(previewRole())throw Error("Вернитесь в режим владельца для смены аккаунта.");const nick=normalizeNick(raw);if(typeof password!=="string"||password.length<10||password.length>72)throw Error("Пароль должен содержать 10–72 символа.");const d=await request(signup?"signup":"token?grant_type=password",{email:alias(nick),password});store(fromResponse(d,nick));reloadClean();}
   let refreshJob=null;
   async function refresh(){if(!session||!ready()||session.expires>Date.now()+120000)return;if(refreshJob)return refreshJob;
     const previous=session;
@@ -474,6 +478,7 @@ const AccountsCore=(()=>{
   async function verifySession(){if(!session||!ready()||!navigator.onLine)return false;await refresh();const s=session;if(!s||s.expires<=Date.now())return false;const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),8000);try{const r=await fetch(config.url+"/auth/v1/user",{headers:{apikey:config.key,Authorization:"Bearer "+s.access},cache:"no-store",signal:controller.signal});if(!r.ok)return false;const u=await r.json();return session===s&&u.id===s.id&&u.email?.toLowerCase()===alias(s.nick);}catch{return false;}finally{clearTimeout(timer);}}
   async function rpc(name,args={}){
     if(!["squadron_my_access","squadron_list_accounts","squadron_set_permissions"].includes(name))throw Error("Неизвестная операция.");
+    if(name!=="squadron_my_access"&&typeof AccessCore!=="undefined"&&!AccessCore.can("manage-accounts"))throw Error("Административные операции недоступны в этом режиме.");
     const s=session;if(!s||s.expires<=Date.now()||!ready()||!navigator.onLine)throw Error("Требуется действующая сессия.");
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
     try{const r=await fetch(config.url+"/rest/v1/rpc/"+name,{method:"POST",headers:{apikey:config.key,Authorization:"Bearer "+s.access,"Content-Type":"application/json"},body:JSON.stringify(args),cache:"no-store",signal:controller.signal});
@@ -481,7 +486,7 @@ const AccountsCore=(()=>{
       return await r.json();
     }finally{clearTimeout(timer);}
   }
-  async function logout(){const s=session;if(s&&ready()){try{await request("logout?scope=local",{},s.access);}catch{}}remove(sessionKey);session=null;reloadClean();}
+  async function logout(){setPreview(null);const s=session;if(s&&ready()){try{await request("logout?scope=local",{},s.access);}catch{}}remove(sessionKey);session=null;reloadClean();}
   function init(){
     const form=document.getElementById("account-form"), status=document.getElementById("account-status"), out=document.getElementById("account-logout"), nick=document.getElementById("account-nick"), password=document.getElementById("account-password"), register=document.getElementById("account-register"), login=document.getElementById("account-login");
     form.hidden=!!session;out.hidden=!session;
@@ -495,7 +500,7 @@ const AccountsCore=(()=>{
     document.addEventListener("click",e=>{if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const a=e.target.closest?.("a[href]");if(!a||a.target&&a.target!=="_self")return;const u=new URL(a.href);if(u.origin===location.origin&&u.pathname===location.pathname&&u.search!==location.search)saveUrl(u);});
     saveUrl();
   }
-  return Object.freeze({normalizeNick,alias,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,rpc,init});
+  return Object.freeze({normalizeNick,alias,pick,restoreUrl,saveUrl,getModules,setModules,hasSession,verifySession,rpc,previewRole,setPreview,switchPreview,init});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=AccountsCore;
     /* END ACCOUNT CORE */
@@ -557,23 +562,40 @@ const AccessCore=(()=>{
   function allows(role,permission){return Object.hasOwn(policies,role)&&policies[role].includes(permission);}
   function normalizeGrants(value){if(!Array.isArray(value)||value.some(p=>!Object.hasOwn(labels,p)))return null;return memberPermissions.filter(p=>value.includes(p));}
   function normalizeAccess(value){if(!value||!["member","owner"].includes(value.role))return {role:"guest",grants:[]};const grants=normalizeGrants(value.permissions);if(!grants)return {role:"guest",grants:[]};return {role:value.role,grants:value.role==="owner"?[...memberPermissions]:grants};}
-  let state={role:"guest",grants:[]},checking=null;
+  let real={role:"guest",grants:[]},state=real,checking=null;
+  function effective(actual,preview){if(actual.role!=="owner"||!["guest","member"].includes(preview))return actual;return {role:preview,grants:preview==="member"?[...memberPermissions]:[]};}
+  function preview(){return real.role==="owner"?(AccountsCore.previewRole?.()||null):null;}
+  function selectPreview(role){if(real.role!=="owner"||!Object.hasOwn(policies,role))return false;return AccountsCore.switchPreview(role==="owner"?null:role);}
+  function syncState(){state=effective(real,preview());}
   function can(permission){if(!allows(state.role,permission))return false;if(state.role==="member"&&memberPermissions.includes(permission))return state.grants.includes(permission);return true;}
   function apply(){const role=state.role,member=role!=="guest";document.documentElement.dataset.access=member?"member":"guest";
     document.getElementById("account-summary").textContent=member?"👤 Мой профиль":"👤 Войти / Создать аккаунт";document.getElementById("system-summary").textContent=member?"⚙️ Настройки и система":"⚙️ О приложении";
     document.getElementById("access-level").textContent=role==="owner"?"Владелец · уровень 2":member?"Пользователь · уровень 1":"Гость · уровень 0";
     document.getElementById("access-note").textContent=role==="owner"?"Доступна панель управления пользователями.":member?"Функции определяются персональными полномочиями.":AccountsCore.hasSession()?"Сессия или права не подтверждены сервером. Пока доступны функции гостя.":"Войдите в аккаунт для расширенных функций.";
+    const p=preview(),bar=document.getElementById("role-preview-bar");
+    bar.hidden=real.role!=="owner";
+    document.getElementById("role-preview-select").value=p||"owner";
+    document.getElementById("role-preview-note").textContent=p?"Предпросмотр: "+(p==="guest"?"Гость":"Пользователь")+". Реальный аккаунт владельца остаётся активным.":"Режим владельца. Выберите роль для проверки интерфейса.";
+    document.getElementById("role-preview-exit").hidden=!p;
+    const form=document.getElementById("account-form"),out=document.getElementById("account-logout");
+    if(p){form.hidden=p!=="guest";out.hidden=true;for(const id of ["account-nick","account-password","account-login","account-register"])document.getElementById(id).disabled=true;
+      document.getElementById("account-status").textContent=p==="guest"?"Гостевой интерфейс · вход отключён в предпросмотре.":"Демонстрационный профиль пользователя · реальная сессия сохранена.";
+      document.getElementById("access-note").textContent=p==="guest"?"Войдите в аккаунт для расширенных функций.":"Функции стандартного зарегистрированного пользователя.";}
     document.getElementById("owner-panel").hidden=!can("manage-accounts");
     if(!can("manage-accounts")){document.getElementById("owner-users").replaceChildren();document.getElementById("owner-status").textContent="";}
   }
   async function check(){if(checking)return checking;checking=(async()=>{try{if(!await AccountsCore.verifySession())return normalizeAccess(null);return normalizeAccess(await AccountsCore.rpc("squadron_my_access"));}catch{return normalizeAccess(null);}})();try{return await checking;}finally{checking=null;}}
-  async function init(){state=await check();apply();
-    const update=next=>{if(JSON.stringify(next)===JSON.stringify(state))return;state=next;apply();if(typeof ModuleCore!=="undefined")ModuleCore.refreshAccess();if(typeof selectSystemTab==="function")selectSystemTab("overview");if(next.role!=="guest")location.reload();};
+  async function init(){real=await check();
+    if(real.role!=="owner"&&AccountsCore.previewRole?.()){AccountsCore.switchPreview(null);return;}
+    syncState();apply();
+    document.getElementById("role-preview-select").addEventListener("change",e=>{if(!selectPreview(e.target.value))e.target.value=preview()||"owner";});
+    document.getElementById("role-preview-exit").addEventListener("click",()=>selectPreview("owner"));
+    const update=next=>{if(JSON.stringify(next)===JSON.stringify(real))return;real=next;if(real.role!=="owner"&&AccountsCore.previewRole?.()){AccountsCore.switchPreview(null);return;}syncState();apply();if(typeof ModuleCore!=="undefined")ModuleCore.refreshAccess();if(typeof selectSystemTab==="function")selectSystemTab("overview");if(next.role!=="guest")location.reload();};
     const revisit=async()=>update(await check());
     window.addEventListener("online",revisit);window.addEventListener("offline",()=>update(normalizeAccess(null)));
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)revisit();});setInterval(()=>{if(!document.hidden&&AccountsCore.hasSession())revisit();},60000);
   }
-  return Object.freeze({policies,allows,normalizeAccess,normalizeGrants,labels,can,init,getRole:()=>state.role});
+  return Object.freeze({policies,allows,normalizeAccess,normalizeGrants,labels,can,init,effective,selectPreview,getRole:()=>state.role,getRealRole:()=>real.role});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=AccessCore;
 
@@ -799,7 +821,7 @@ const {initModules,moduleEnabled,parseModulePreferences,moduleDefinitions}=Modul
 
 const ReleaseCore=(()=>{
 
-const INSTALLED_RELEASE=Object.freeze({"version":"1.7.4","core":"2.1.0","date":"2026-12-03","build":"20261203-174","dataFormat":"Markdown / CSV","changes":["Регистрация и вход по уникальному нику и паролю.","Гостевой и пользовательский интерфейсы; отдельные локальные настройки.","Панель владельца: индивидуальные полномочия и серверная проверка доступа."],"details":[{"title":"Account System 0.1","body":"Регистрация и вход по нику и паролю через Supabase; повторная регистрация с тем же ником, включая другой регистр букв, отклоняется. Настройки сохраняются на устройстве. Восстановление пароля и облачная синхронизация пока отсутствуют."},{"title":"Access Control 1.1","body":"Гость, пользователь и владелец. Сервер проверяет сессию и индивидуальные полномочия. Публичные файлы GitHub остаются общедоступными."},{"title":"Compact Interface 1.0","body":"Состав открыт по умолчанию. Аналитика и история объединены в сворачиваемые разделы; справка и система вынесены отдельно."},{"title":"Owner Control 1.0","body":"Владелец назначен сервером по UUID. Панель управления аккаунтами выдаёт и отзывает индивидуальные разрешения через защищённые RPC. Серверные запреты проверены; владелец подтвердил работу панели в тестовой версии."}],"moduleDigest":"7e1e67937a081a483e6d4a6a7fcccd3138c1fc6939306753c84c7ed5890b3961","buildChecks":["Метаданные версии","Синхронизация модулей","Синтаксис JS","HTML и ID","PWA и иконки"]});
+const INSTALLED_RELEASE=Object.freeze({"version":"1.7.5","core":"2.1.0","date":"2026-12-03","build":"20261203-175-role-preview","dataFormat":"Markdown / CSV","changes":["Режим разработчика: предпросмотр гостя и пользователя без выхода из аккаунта.","Отдельные настройки предпросмотра, возврат к владельцу, блокировка административных действий в предпросмотре."],"details":[{"title":"Account System 0.1","body":"Регистрация и вход по нику и паролю через Supabase; повторная регистрация с тем же ником, включая другой регистр букв, отклоняется. Настройки сохраняются на устройстве. Восстановление пароля и облачная синхронизация пока отсутствуют."},{"title":"Access Control 1.1","body":"Гость, пользователь и владелец. Сервер проверяет сессию и индивидуальные полномочия. Публичные файлы GitHub остаются общедоступными."},{"title":"Compact Interface 1.0","body":"Состав открыт по умолчанию. Аналитика и история объединены в сворачиваемые разделы; справка и система вынесены отдельно."},{"title":"Owner Control 1.0","body":"Владелец назначен сервером по UUID. Панель управления аккаунтами выдаёт и отзывает индивидуальные разрешения через защищённые RPC. Серверные запреты проверены; владелец подтвердил работу панели в тестовой версии."},{"title":"Role Preview 1.0","body":"Только серверно подтверждённый владелец видит переключатель ролей. Предпросмотр меняет эффективные разрешения и интерфейс, не реальные права; вход и выход в предпросмотре заблокированы. Настройки отделены от настоящего профиля. Режим хранится в текущей вкладке."}],"moduleDigest":"f71aa1bc0e8abee4019d9af8639698e3115b92976784b51bf85ac52c0c395168","buildChecks":["Метаданные версии","Синхронизация модулей","Синтаксис JS","HTML и ID","PWA и иконки"]});
     function renderReleaseDescription(container,info){container.replaceChildren();container.append(node("strong","v"+info.version+(info.date?" · "+info.date:"")));const details=Array.isArray(info.details)?info.details:[];if(details.length){for(const item of details){if(typeof item?.title!=="string"||typeof item?.body!=="string")continue;const div=node("div");div.className="release-entry";div.append(node("strong",item.title),node("p",item.body));container.append(div);}}else if(Array.isArray(info.changes)){const ul=node("ul");for(const item of info.changes)if(typeof item==="string")ul.append(node("li",item));container.append(ul);}}
     
 return Object.freeze({INSTALLED_RELEASE,renderReleaseDescription});
