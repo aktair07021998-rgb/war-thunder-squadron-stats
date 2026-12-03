@@ -7,7 +7,7 @@ const AccessCore=(()=>{
   function allows(role,permission){return Object.hasOwn(policies,role)&&policies[role].includes(permission);}
   function normalizeGrants(value){if(!Array.isArray(value)||value.some(p=>!Object.hasOwn(labels,p)))return null;return memberPermissions.filter(p=>value.includes(p));}
   function normalizeAccess(value){if(!value||!["member","owner"].includes(value.role))return {role:"guest",grants:[]};const grants=normalizeGrants(value.permissions);if(!grants)return {role:"guest",grants:[]};return {role:value.role,grants:value.role==="owner"?[...memberPermissions]:grants};}
-  let real={role:"guest",grants:[]},state=real,checking=null;
+  let real={role:"guest",grants:[]},state=real,checking=null,locked=false;
   function effective(actual,preview){if(actual.role!=="owner"||!["guest","member","officer"].includes(preview))return actual;return {role:preview==="officer"?"member":preview,grants:preview==="guest"?[]:[...memberPermissions]};}
   function preview(){return real.role==="owner"?(AccountsCore.previewRole?.()||null):null;}
   function selectPreview(role){if(real.role!=="owner"||(!Object.hasOwn(policies,role)&&role!=="officer"))return false;return AccountsCore.switchPreview(role==="owner"?null:role);}
@@ -35,17 +35,18 @@ const AccessCore=(()=>{
     document.getElementById("staff-owner").hidden=!can("manage-accounts");
     if(!can("manage-accounts")){const d=document.getElementById("staff-owner-dialog");if(d.open)d.close?.();document.getElementById("staff-owner-body").replaceChildren();document.getElementById("staff-owner-status").textContent="";}
   }
-  async function check(){if(checking)return checking;checking=(async()=>{try{if(!await AccountsCore.verifySession())return normalizeAccess(null);return normalizeAccess(await AccountsCore.rpc("squadron_my_access"));}catch{return normalizeAccess(null);}})();try{return await checking;}finally{checking=null;}}
+  async function check(){if(locked)return normalizeAccess(null);if(checking)return checking;checking=(async()=>{try{if(!await AccountsCore.verifySession())return normalizeAccess(null);return normalizeAccess(await AccountsCore.rpc("squadron_my_access"));}catch{return normalizeAccess(null);}})();try{return await checking;}finally{checking=null;}}
   async function init(){real=await check();
     if(real.role!=="owner"&&AccountsCore.previewRole?.()){AccountsCore.switchPreview(null);return;}
     syncState();apply();
     document.getElementById("role-preview-select").addEventListener("change",e=>{if(!selectPreview(e.target.value))e.target.value=preview()||"owner";});
     document.getElementById("role-preview-exit").addEventListener("click",()=>selectPreview("owner"));
-    const update=next=>{if(JSON.stringify(next)===JSON.stringify(real))return;real=next;if(real.role!=="owner"&&AccountsCore.previewRole?.()){AccountsCore.switchPreview(null);return;}syncState();apply();if(typeof JournalCore!=="undefined")JournalCore.refreshAccess();if(typeof ModuleCore!=="undefined")ModuleCore.refreshAccess();if(typeof selectSystemTab==="function")selectSystemTab("overview");if(next.role!=="guest")location.reload();};
+    const update=next=>{if(locked||JSON.stringify(next)===JSON.stringify(real))return;real=next;if(real.role!=="owner"&&AccountsCore.previewRole?.()){AccountsCore.switchPreview(null);return;}syncState();apply();if(typeof JournalCore!=="undefined")JournalCore.refreshAccess();if(typeof ModuleCore!=="undefined")ModuleCore.refreshAccess();if(typeof selectSystemTab==="function")selectSystemTab("overview");if(next.role!=="guest")location.reload();};
     const revisit=async()=>update(await check());
     window.addEventListener("online",revisit);window.addEventListener("offline",()=>update(normalizeAccess(null)));
     document.addEventListener("visibilitychange",()=>{if(!document.hidden)revisit();});setInterval(()=>{if(!document.hidden&&AccountsCore.hasSession())revisit();},60000);
   }
-  return Object.freeze({policies,allows,normalizeAccess,normalizeGrants,labels,can,init,effective,selectPreview,getRole:()=>state.role,getRealRole:()=>real.role});
+  function lockGuest(){locked=true;real=normalizeAccess(null);state=real;try{apply();}catch{}try{if(typeof JournalCore!=="undefined")JournalCore.refreshAccess();}catch{}try{if(typeof ModuleCore!=="undefined")ModuleCore.refreshAccess();}catch{}}
+  return Object.freeze({lockGuest,policies,allows,normalizeAccess,normalizeGrants,labels,can,init,effective,selectPreview,getRole:()=>state.role,getRealRole:()=>real.role});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=AccessCore;
