@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
-NAMES = ("data.js","integrity.js","export.js","modules.js","release.js","journal.js","history.js","features.js","system.js")
+NAMES = ("access.js","owner.js","data.js","integrity.js","export.js","modules.js","release.js","journal.js","history.js","features.js","system.js")
 BEGIN = "/* BEGIN BUNDLED MODULES */"
 END = "/* END BUNDLED MODULES */"
 CHECKS = ["Метаданные версии", "Синхронизация модулей", "Синтаксис JS", "HTML и ID", "PWA и иконки"]
@@ -105,10 +105,17 @@ def build():
         raise ValueError("Invalid release details")
     sources={name:read("core/"+name) for name in NAMES}
     module_hashes={name:digest(encode(text)) for name,text in sources.items() if name!="release.js"}
+    module_hashes["accounts.js"]=digest(encode(read("core/accounts.js")))
     embedded={**meta,"moduleDigest":digest(encode(json_text(module_hashes))),"buildChecks":CHECKS}
     payload=json.dumps(embedded,ensure_ascii=False,separators=(",",":")).replace("<","\\u003c").replace("\u2028","\\u2028").replace("\u2029","\\u2029")
     sources["release.js"]=replace_once(sources["release.js"],r"const INSTALLED_RELEASE=Object\.freeze\([^\n]+\);",lambda _: "const INSTALLED_RELEASE=Object.freeze("+payload+");")
     page=read("index.html")
+    account=read("core/accounts.js")
+    a,b="/* BEGIN ACCOUNT CORE */","/* END ACCOUNT CORE */"
+    if page.count(a)!=1 or page.count(b)!=1: raise ValueError("Invalid account bundle markers")
+    first,rest=page.split(a); _,last=rest.split(b)
+    page=first+a+"\n"+account.rstrip()+"\n    "+b+last
+    validate_js(account,"Account Core")
     if page.count(BEGIN)!=1 or page.count(END)!=1:
         raise ValueError("Invalid module bundle markers")
     first,rest=page.split(BEGIN)
@@ -139,7 +146,7 @@ def build():
             raise ValueError("Missing required UI: "+ident)
     validate_pwa()
     outputs={"index.html":page,"core/release.js":sources["release.js"]}
-    paths=["index.html","version.json","manifest.webmanifest","sw.js","icon.svg","icon-192.png","icon-512.png","icon-maskable.png",".nojekyll","core/build.py"]+["core/"+name for name in NAMES]
+    paths=["index.html","version.json","manifest.webmanifest","sw.js","icon.svg","icon-192.png","icon-512.png","icon-maskable.png",".nojekyll","core/build.py"]+["core/"+name for name in NAMES]+["core/accounts.js"]
     hashes={name:digest(encode(outputs[name]) if name in outputs else (ROOT/name).read_bytes()) for name in paths}
     outputs["build-info.json"]=json_text({"schema":1,"version":meta["version"],"core":meta["core"],"build":meta["build"],"moduleDigest":embedded["moduleDigest"],"checks":CHECKS,"sha256":hashes})
     return outputs
