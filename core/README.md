@@ -93,3 +93,6 @@ Date-grouped cards, event categories, author/player search, own events via sessi
 
 ## v1.8.18 Officer Journal UI polish
 Compact mobile-first cards, short event labels, local time, two-column identity layout, grouped days and owner controls above the list. No migration or behavior changes.
+
+## v1.8.19 Self-action policy
+Apply 008. Verified linked person may create own leave and comment on existing records; only own leave may be closed by its author. Other self actions forbidden in UI and existing RPCs. Existing grants still required. Owner with a linked identity is subject to same rules; unlinked owner has no known own roster identity.

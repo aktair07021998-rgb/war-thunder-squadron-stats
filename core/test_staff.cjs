@@ -98,3 +98,5 @@ assert.match(h,/id="staff-inbox-launch" hidden/);assert.match(code,/p_ids:ids/);
 })().catch(e=>{console.error(e);process.exitCode=1;});
 
 assert.match(code,/eventMap\.get\(String\(x\.id\)\)/);assert.match(code,/function auditCard/);assert.match(code,/function auditCategory/);assert.match(code,/isCurrentActor/);console.log("Journal cards: event identity matching and filters");
+
+assert.match(code,/access\.link\?\.person_id===id/);assert.match(code,/k==="leave"\|\|k==="comment"/);assert.match(code,/keys\.filter\(k=>canAdd\(id,k\)\)/);console.log("Self action controls: verified identity and own leave exception");
