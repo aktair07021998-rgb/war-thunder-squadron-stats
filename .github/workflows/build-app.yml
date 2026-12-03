@@ -26,6 +26,7 @@ jobs:
           node core/test_system.cjs /tmp/real-report.md
           if [ -f core/test_accounts.cjs ]; then node core/test_accounts.cjs; fi
           if [ -f core/test_access.cjs ]; then node core/test_access.cjs; fi
+          if [ -f core/test_staff.cjs ]; then node core/test_staff.cjs; fi
       - name: One-time live authentication smoke test
         if: github.ref_name == 'accounts-development' && (github.event.head_commit.message == 'Connect test authentication service' || github.event.head_commit.message == 'Prepare owner permissions and verify unique nicknames')
         run: node core/test_auth_live.cjs
