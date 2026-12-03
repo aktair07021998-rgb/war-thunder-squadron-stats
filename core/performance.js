@@ -1,7 +1,7 @@
 // Performance Core 1.0.0 — local, bounded, allowlisted measurements only.
 const PerformanceCore=(()=>{
   const VERSION="1.0.0", LIMIT=128, HISTORY=20, KEY="3bepb-performance-v1";
-  const names=Object.freeze(["startup.bootstrap","startup.accounts","startup.access","startup.interface","startup.staff","startup.report","startup.workspace","startup.navigation","report.fetch","report.body","report.parse","report.audit","report.render","report.features","report.cache","network.account","network.rpc","network.queue","network.transport","scheduler.wait","scheduler.run","recovery.run","release.check","release.install","roster.draw"]);
+  const names=Object.freeze(["startup.bootstrap","startup.accounts","startup.access","startup.interface","startup.staff","startup.report","startup.workspace","startup.navigation","report.fetch","report.body","report.parse","report.audit","report.render","report.features","report.cache","network.account","network.rpc","network.queue","network.transport","scheduler.wait","scheduler.run","recovery.run","render.commit","release.check","release.install","roster.draw"]);
   const allowed=new Set(names), buckets=new Map(), active=new WeakMap(), listeners=new Set();
   const clock=typeof performance!=="undefined"&&typeof performance.now==="function"?()=>performance.now():null;
   let observer=null, longTasks=null, started=false, historySaved=false;
