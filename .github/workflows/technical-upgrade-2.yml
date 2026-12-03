@@ -1,0 +1,60 @@
+name: Technical Upgrade 2.0 - candidate checks
+on:
+  push:
+    branches: [technical-upgrade-2.0]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.ref_name == 'technical-upgrade-2.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Pinned baseline and fixed report
+        run: |
+          git fetch origin 7e0e3de069b1f7000317f3c62dced4c79fea0a99
+          git show '7e0e3de069b1f7000317f3c62dced4c79fea0a99:Состав полка.md' > /tmp/real-report.md
+          git worktree add --detach /tmp/baseline da8123cc255462b504cba98424cd9a4ab5dc577e
+      - name: Verify deterministic builds and syntax
+        run: |
+          (cd /tmp/baseline && python3 core/build.py --check)
+          python3 core/build.py --check
+      - name: Offline regression suite
+        run: |
+          (cd /tmp/baseline && node core/test_system.cjs /tmp/real-report.md)
+          node core/test_system.cjs /tmp/real-report.md
+          for test in core/test_*.cjs; do
+            case "$test" in *live.cjs|*browser.cjs|*test_system.cjs) continue;; esac
+            node "$test"
+          done
+      - name: CPU microbenchmarks (same runner and report)
+        run: |
+          node core/bench_performance.cjs /tmp/baseline /tmp/real-report.md | tee /tmp/baseline.json
+          node core/bench_performance.cjs . /tmp/real-report.md | tee /tmp/candidate.json
+  browser-baseline:
+    if: github.ref_name == 'technical-upgrade-2.0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Pinned baseline and fixed report
+        run: |
+          git fetch origin 7e0e3de069b1f7000317f3c62dced4c79fea0a99
+          git show '7e0e3de069b1f7000317f3c62dced4c79fea0a99:Состав полка.md' > /tmp/real-report.md
+          git worktree add --detach /tmp/baseline da8123cc255462b504cba98424cd9a4ab5dc577e
+      - name: Install pinned browser benchmark dependencies
+        run: |
+          npm install --prefix /tmp/perf-browser --no-save --package-lock=false playwright@1.52.0
+          /tmp/perf-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Compare cold and warm browser report readiness
+        run: |
+          NODE_PATH=/tmp/perf-browser/node_modules node core/bench_browser.cjs /tmp/baseline /tmp/real-report.md
+      - name: Full browser integration and PWA manual update / offline recovery
+        run: |
+          NODE_PATH=/tmp/perf-browser/node_modules node core/test_browser.cjs /tmp/real-report.md /tmp/baseline/index.html /tmp/baseline/version.json

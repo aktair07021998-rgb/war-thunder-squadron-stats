@@ -41,10 +41,12 @@ const AccessCore=(()=>{
     syncState();apply();
     document.getElementById("role-preview-select").addEventListener("change",e=>{if(!selectPreview(e.target.value))e.target.value=preview()||"owner";});
     document.getElementById("role-preview-exit").addEventListener("click",()=>selectPreview("owner"));
-    const update=next=>{if(locked||JSON.stringify(next)===JSON.stringify(real))return;real=next;if(real.role!=="owner"&&AccountsCore.previewRole?.()){AccountsCore.switchPreview(null);return;}syncState();apply();if(typeof JournalCore!=="undefined")JournalCore.refreshAccess();if(typeof ModuleCore!=="undefined")ModuleCore.refreshAccess();if(typeof SystemCore!=="undefined")SystemCore.refreshCenterAccess();else if(typeof selectSystemTab==="function")selectSystemTab("overview");if(next.role!=="guest")location.reload();};
-    const revisit=async()=>update(await check());
-    window.addEventListener("online",revisit);window.addEventListener("offline",()=>update(normalizeAccess(null)));
-    document.addEventListener("visibilitychange",()=>{if(!document.hidden)revisit();});setInterval(()=>{if(!document.hidden&&AccountsCore.hasSession())revisit();},60000);
+    const update=next=>{if(locked||JSON.stringify(next)===JSON.stringify(real))return;real=next;if(real.role!=="owner"&&AccountsCore.previewRole?.()){AccountsCore.switchPreview(null);return;}syncState();apply();try{document.dispatchEvent(new Event("access-state-change"));}catch{}if(typeof JournalCore!=="undefined")JournalCore.refreshAccess();if(typeof ModuleCore!=="undefined")ModuleCore.refreshAccess();if(typeof SystemCore!=="undefined")SystemCore.refreshCenterAccess();else if(typeof selectSystemTab==="function")selectSystemTab("overview");if(next.role!=="guest")location.reload();};
+    let connectionEpoch=0;
+    const revisit=async()=>{const epoch=connectionEpoch,next=await check();if(epoch===connectionEpoch&&navigator.onLine!==false)update(next);};
+    window.addEventListener("offline",()=>{connectionEpoch++;update(normalizeAccess(null));});
+    if(typeof SchedulerCore!=="undefined")SchedulerCore.register("access.verify",{run:revisit,interval:60000,priority:0,allowed:()=>!locked&&AccountsCore.hasSession(),resume:true});
+    else{window.addEventListener("online",revisit);document.addEventListener("visibilitychange",()=>{if(!document.hidden)revisit();});setInterval(()=>{if(!document.hidden&&AccountsCore.hasSession())revisit();},60000);}
   }
   function lockGuest(){locked=true;real=normalizeAccess(null);state=real;try{apply();}catch{}try{if(typeof JournalCore!=="undefined")JournalCore.refreshAccess();}catch{}try{if(typeof ModuleCore!=="undefined")ModuleCore.refreshAccess();}catch{}try{if(typeof SystemCore!=="undefined")SystemCore.refreshCenterAccess();}catch{}}
   return Object.freeze({lockGuest,policies,allows,normalizeAccess,normalizeGrants,labels,can,init,effective,selectPreview,getRole:()=>state.role,getRealRole:()=>real.role});

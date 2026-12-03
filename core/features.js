@@ -24,10 +24,10 @@ const FeaturesCore=(()=>{
     let records=[],historySource="",rows=null,historyResult=null,flight=null;const consumers=new Set();
     function useHistory(callback){
       consumers.add(callback);
-      if(historyResult){callback(historyResult);}
+      if(historyResult&&(typeof CacheCore==="undefined"||navigator.onLine!==false&&CacheCore.isFresh("history",historyResult.saved)&&!historyResult.source.startsWith("Локальная копия"))){callback(historyResult);}
       else if(!flight){const controller=new AbortController(),job={controller};flight=job;
         loadHistory(controller.signal).then(result=>{if(flight!==job||controller.signal.aborted)return;flight=null;
-          if(result.source!=="История недоступна")historyResult=result;
+          historyResult=result.source!=="История недоступна"?result:null;
           records=result.records;historySource=result.source;for(const fn of [...consumers])try{fn(result);}catch{logEvent("error","Не удалось отобразить архив");}
         }).catch(()=>{if(flight===job)flight=null;});
       }
