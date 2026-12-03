@@ -11,7 +11,7 @@ concurrency:
 jobs:
   build:
     if: github.ref_name == 'system-core-development' || github.ref_name == 'accounts-development'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -35,7 +35,7 @@ jobs:
           node core/test_notifications.cjs
       - name: Browser integration and manual PWA upgrade (isolated)
         run: |
-          git fetch origin gh-pages
+          git fetch origin backup-app-v1.8.19-20261203
           git show 'FETCH_HEAD:index.html' > /tmp/old-shell.html
           git show 'FETCH_HEAD:version.json' > /tmp/old-release.json
           npm install --no-save --no-package-lock --ignore-scripts playwright@1.51.1
