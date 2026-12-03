@@ -55,3 +55,6 @@ jobs:
       - name: Compare cold and warm browser report readiness
         run: |
           NODE_PATH=/tmp/perf-browser/node_modules node core/bench_browser.cjs /tmp/baseline /tmp/real-report.md
+      - name: Full browser integration and PWA manual update / offline recovery
+        run: |
+          NODE_PATH=/tmp/perf-browser/node_modules node core/test_browser.cjs /tmp/real-report.md /tmp/baseline/index.html /tmp/baseline/version.json

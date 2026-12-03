@@ -1,5 +1,5 @@
 {
-  "build": "20261203-technical-upgrade-stage5",
+  "build": "20261203-technical-upgrade-stage6",
   "checks": [
     "Метаданные версии",
     "Синхронизация модулей",
@@ -8,7 +8,7 @@
     "PWA и иконки"
   ],
   "core": "3.0.0",
-  "moduleDigest": "a6c5b264bbbc644927153af350ed93e5b1aeb736a866225d945255b9da3d8391",
+  "moduleDigest": "ab4b6ea7826f72022bd0b27e97ca4473a35b78f34b5aedb93585c05eadd32e58",
   "schema": 1,
   "sha256": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -23,12 +23,12 @@
     "core/history.js": "dd49987a68d50ea1f35d9ae5210c861791d2f21987da945f363737bc6ab4010b",
     "core/integrity.js": "b6a0aa30be475f052e2d2cffede91e36bdfd497f2cc7db0eb7b863ccdaaeef6b",
     "core/journal.js": "a32224e89f5c689141db2d0a9d699cc08e03d5952c195d9a3565c81aadf2ff01",
-    "core/modules.js": "b6726372ed2e465978ac7ac7d789db158dab57727141f63bb5cec7402f0c3d26",
+    "core/modules.js": "c38946f18f9728770abd34fbf48c716488ae87ff9e698457280d0e9f2d770e01",
     "core/notifications.js": "633f2cb46b9ff44b06322096651ab1d92989da105e5a2957ff3ecf630302fcb4",
     "core/owner.js": "df0d9bf99a3ce01ba4b3f05c6144f833aa197c47bd843e5d4972fa7ba1d14fcc",
     "core/performance.js": "eaa0dd30fbd3891a98f4fdbe811c7fd17dca88b3d1fa47e7a1fbe4a382f40717",
     "core/profile.js": "a796572566716adebb0234ff50d6ceb5fb2f0164e189f921eb2cd03559447ca4",
-    "core/release.js": "c514cd8fa4716c20b1e813916b4d82abd53b65df899b44376b9252dd161e718e",
+    "core/release.js": "fbc2e7d81a084dda8caf2137d742da14225fea9cf43fef7fb74f6bc666b0dcab",
     "core/staff.js": "b27cddc5fff85c04bf3b776dc9589bc2988168c40cdaea6106bdb51db9c8eadd",
     "core/system.js": "6237c33e66e0b3e28ac88aff711f9f1de5f98725b00f9d9765ae03c8dbc29441",
     "core/workspace.js": "a0dccbfd6aef1d4e377ae3cbfc2d68607f2a96e7a77280e1ca7bab967d50e91e",
@@ -36,10 +36,10 @@
     "icon-512.png": "f8344b517cbef4ac22db413f3fd97ac44c4b7cd35abb5c109d2acda6bcf8ab2d",
     "icon-maskable.png": "a35cdf2515c51d57b422be39cfc5cafe92defcdfbde2d7bb49d32e91bab0230f",
     "icon.svg": "93b3e55145f54a556c218ef4007db87366540572d36eba2096eb8c009d4cc0ee",
-    "index.html": "5c493e71869e402c9e474dc7460164644c7dc794a6f0983328151770b26a6290",
+    "index.html": "40846799f56693742fb30cefeefddd13430930a3007a5f87e5e3f0d9d11fe0dc",
     "manifest.webmanifest": "a37d0822ab06b03d00668a7da55b36a56d1e339196d980fff1842967de9079cc",
     "sw.js": "1d1559c38149959ca0acf153f99a5e8ad412eeda2487cbfaa9d9dab7a315eeba",
-    "version.json": "c0e2b4dd9638e2123fd3209772943adbca883062bfcefc62dd8279ee8da4fdeb"
+    "version.json": "d1d58bfd616ed724ee49abd92a8953fc214227d29ac52b51eadcf49a4a2c8334"
   },
   "version": "1.9.8"
 }

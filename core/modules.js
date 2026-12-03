@@ -21,7 +21,7 @@ const ModuleCore=(()=>{
     const managed=createLifecycle({allowed:id=>moduleEnabled(id),onError:()=>{try{JournalCore.record("module.lifecycle_error","error");}catch{}}});
     const watched=new Set();
     function watchSection(id){if(watched.has(id))return;const el=document.getElementById(id);if(!el)return;watched.add(id);el.addEventListener("toggle",refreshTasks);}
-    function sectionDemand(id,group){const root=document.getElementById(id),parent=document.getElementById(group);return !!root?.open&&!!parent?.open&&!document.documentElement.classList.contains("workspace-hide-"+(group==="member-history"?"history":"analytics"));}
+    function sectionDemand(id,group){const root=document.getElementById(id),parent=document.getElementById(group);return !!root?.open&&!!parent?.open&&!document.querySelector("main")?.classList.contains("focus-mode")&&!document.documentElement.classList.contains("workspace-hide-"+(group==="member-history"?"history":"analytics"));}
     function registerTask(id,{section,group,key,mount,reset}){if(section){watchSection(section);watchSection(group);}managed.register(id,{demand:section?()=>sectionDemand(section,group):()=>true,key,mount,reset});}
     let lastTaskState="";
     function refreshTasks(){managed.refresh();const next=JSON.stringify(managed.snapshot());if(next!==lastTaskState){lastTaskState=next;try{document.dispatchEvent(new Event("module-task-change"));}catch{}}}
