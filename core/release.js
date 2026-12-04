@@ -33,6 +33,38 @@ function initWhatsNew(){
  }
  if(saved.unknown||compare(saved.seen,version)<0)open(saved.seen,true,!!saved.approx,!!saved.unknown);
 }
-return Object.freeze({INSTALLED_RELEASE,renderReleaseDescription,renderVersionNotes,notesBetween,storageKey,readLegacy,initWhatsNew});
+
+function tutorialSteps({staff=false,add=false,owner=false}={}){
+ const steps=[
+ {title:"Открой состав",path:"Главная → Состав участников",body:"Нажми на заголовок раздела, чтобы раскрыть список. Состав обновляется с сервера; статистика берётся из ручных замеров."},
+ {title:"Найди участника",path:"Состав → строка поиска → Найти",body:"Введи ник. Стрелка справа открывает фильтры, сортировку и выбор вида списка. Галочка «Закрепить поиск» оставляет панель сверху при прокрутке."},
+ {title:"Обнови данные",path:"Главная → Обновить состав / Обновить замеры",body:"Состав синхронизируется автоматически каждые 30 секунд при открытом приложении и доступной сети. «Обновить замеры» загружает опубликованную статистику, не изменяя состав."}
+ ];
+ if(add)steps.push({title:"Добавь участника",path:"Состав → Добавить участника",body:"Укажи игровой ник и ссылку на официальный профиль War Thunder. По умолчанию — рядовой; можно выбрать сержанта. Нажми «Сохранить»."});
+ if(staff)steps.push({title:"Управляй личным делом",path:"Состав → Дело возле ника",body:"Открой личное дело участника. При наличии прав можно повысить рядового до сержанта или нажать красную кнопку «Исключить из состава» внизу. Укажи причину и подтверди: удаление окончательное, без архива. Из игры приложение никого не исключает."},{title:"Следи за кадровыми действиями",path:"Колокольчик → Уведомления / Офицерский центр → Действия офицеров",body:"Добавление и исключение отображаются в уведомлениях и журнале. Прочитанные сообщения синхронизируются между устройствами твоего аккаунта."});
+ if(owner)steps.push({title:"Управляй полномочиями",path:"Управление пользователями → служебный состав и права",body:"Назначение офицеров и выдача индивидуальных разрешений доступны разработчику. Проверять интерфейс можно через режим разработчика без кадровых изменений рабочей базы."});
+ return steps;
+}
+function tutorialKey(path,isApp){return "3bepb-roster-guide-v1.12:"+(path.includes("/roster-test/")||path.endsWith("/roster-test")?"preview":isApp?"app":"web");}
+function initRosterGuide(){
+ if(compare(INSTALLED_RELEASE.version,"1.12.0")<0)return;
+ const $=id=>document.getElementById(id),d=$("roster-guide-dialog"),news=$("whats-new-dialog");
+ const key=tutorialKey(location.pathname,appMode);
+ let steps=[],index=0,seen=false,autoPending=false;
+ function acknowledged(){try{return localStorage.getItem(key)==="seen";}catch{return seen;}}
+ function finish(){seen=true;autoPending=false;try{localStorage.setItem(key,"seen");}catch{}if(d.open)d.close();}
+ function render(){const step=steps[index];$("roster-guide-count").textContent="Шаг "+(index+1)+" из "+steps.length;$("roster-guide-heading").textContent=step.title;$("roster-guide-path").textContent=step.path;$("roster-guide-text").textContent=step.body;$("roster-guide-prev").disabled=index===0;$("roster-guide-next").textContent=index===steps.length-1?"Готово":"Далее →";}
+ function open(){if(d.open)return;if(news.open){autoPending=true;return;}autoPending=false;const owner=AccessCore.getRole()==="owner",staff=owner||!$("staff-center").hidden,add=!$("roster-add-main").hidden;steps=tutorialSteps({staff,add,owner});index=0;render();d.showModal();}
+ $("roster-guide-prev").addEventListener("click",()=>{if(index>0){index--;render();}});
+ $("roster-guide-next").addEventListener("click",()=>{if(index===steps.length-1)finish();else{index++;render();}});
+ $("roster-guide-skip").addEventListener("click",finish);
+ d.addEventListener("cancel",e=>{e.preventDefault();finish();});
+ $("roster-guide-open").hidden=false;$("profile-menu-guide").hidden=false;
+ $("roster-guide-open").addEventListener("click",open);
+ news.addEventListener("close",()=>{if(autoPending&&!acknowledged()&&!location.hash.startsWith("#system-"))open();});
+ if(!acknowledged()&&!location.hash.startsWith("#system-")){if(news.open)autoPending=true;else if(!document.querySelector("dialog[open]"))open();}
+}
+
+return Object.freeze({INSTALLED_RELEASE,renderReleaseDescription,renderVersionNotes,notesBetween,storageKey,readLegacy,initWhatsNew,initRosterGuide,tutorialSteps,tutorialKey});
 })();
 const {INSTALLED_RELEASE,renderReleaseDescription}=ReleaseCore;
