@@ -1328,7 +1328,7 @@ const StaffCore=(()=>{
  const ago=n=>new Date(Date.now()-n*60000).toISOString();
  let demoSeq=0;
  const demoRows=[
- {id:"demo-note",person_id:"demo-1",nick:demoPeople[0].nick,kind:"note",body:"Пример служебной заметки.",author:"Тестовый офицер",created_at:ago(30),starts_at:ago(30),status:"open",mine:false},
+ {id:"demo-note",person_id:"demo-1",nick:demoPeople[0].nick,kind:"note",body:"Пример служебной заметки. Закройте её для проверки снятия значка.",author:"Я (тест)",created_at:ago(30),starts_at:ago(30),status:"open",mine:true},
  {id:"demo-warning",person_id:"demo-2",nick:demoPeople[1].nick,kind:"warning",body:"Пример предупреждения.",author:"Я (тест)",created_at:ago(20),starts_at:ago(20),status:"open",mine:true},
  {id:"demo-leave",person_id:"demo-3",nick:demoPeople[2].nick,kind:"leave",body:"Пример отпуска на неделю.",author:"Тестовый офицер",created_at:ago(10),starts_at:ago(10),ends_at:new Date(Date.now()+7*86400000).toISOString(),status:"open",mine:false}];
  const demoEvents=demoRows.map((r,i)=>({...r,event_id:i+1,record_id:r.id,action:"add:"+r.kind}));
