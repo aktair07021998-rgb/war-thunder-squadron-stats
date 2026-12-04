@@ -28,6 +28,7 @@ const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-sto
  else if(name==="staff_audit")v=events.filter(e=>e.person_id===a.p_person).map(e=>({...e,id:e.event_id,detail:{operation:e.operation,reason:e.body}}));
  else if(name==="app_activity_ping")v={ok:true};
  else if(name==="staff_roster_add"){const p={id:"new-fixture-"+(events.length+1),nick:a.p_nick,rank:a.p_rank,profile_url:a.p_profile_url,active:true,marks:[]};people.push(p);events.unshift({event_id:events.length+1,action:"roster",operation:"add",kind:"roster",person_id:p.id,nick:p.nick,author:"Tester",body:"Ручное добавление участника",created_at:new Date().toISOString(),mine:true});v={id:p.id};}
+ else if(name==="staff_roster_promote"){const p=people.find(p=>p.id===a.p_person);assert(p&&p.rank==="Рядовой");p.rank="Сержант";events.unshift({event_id:events.length+1,action:"roster",operation:"update",kind:"roster",person_id:p.id,nick:p.nick,author:"Tester",body:a.p_reason,created_at:new Date().toISOString(),mine:true});v={id:p.id,rank:p.rank};}
  else if(name==="staff_roster_delete"){const p=people.find(p=>p.id===a.p_person);assert(p);people.splice(people.indexOf(p),1);events.unshift({event_id:events.length+1,action:"roster",operation:"delete",kind:"roster",person_id:null,nick:p.nick,author:"Tester",body:a.p_reason,created_at:new Date().toISOString(),mine:true});v={id:p.id,deleted:true};}
  else{status=404;v={message:"fixture missing"};}
  return r.fulfill({status,headers,contentType:"application/json",body:JSON.stringify(v)});});
@@ -37,8 +38,15 @@ const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-sto
  const a=await device("officer",390),g=await device("guest",1280),p=a.p,q=g.p;
  const count=async(page,n)=>page.waitForFunction(n=>document.getElementById("report-meta").textContent.includes("Актуальный состав: "+n),n);
  await count(p,2);await count(q,2);
- await p.locator("#staff-center").click();await p.locator("#staff-cases").click();
- await p.getByRole("button",{name:"+ Добавить участника",exact:true}).click();
+ await p.locator("#players-section > summary").click();
+ await p.locator("#filter-toggle").click();
+ await p.locator("#roster-pin").uncheck();assert.equal(await p.locator("#roster-toolbar").evaluate(e=>getComputedStyle(e).position),"static");
+ await p.locator("#roster-pin").check();assert.equal(await p.locator("#roster-toolbar").evaluate(e=>getComputedStyle(e).position),"sticky");
+ await p.locator("#filter-toggle").click();
+ assert(await q.locator("#roster-add-main").isHidden());
+ await p.locator("#roster-add-main").click();
+ assert.equal(await p.locator("#staff-editor select").inputValue(),"Рядовой");
+ assert.deepEqual(await p.locator("#staff-editor select option").allTextContents(),["Рядовой","Сержант"]);
  const editor=p.locator("#staff-editor");
  await editor.locator('input[type="text"]').fill("Roster_Test_Only");
  await editor.locator('input[type="url"]').fill(core.profileUrl("Roster_Test_Only"));
@@ -56,6 +64,9 @@ const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-sto
  await editor.locator('input[type="url"]').fill(core.profileUrl("Roster_Test_Only"));
  await editor.getByRole("button",{name:"Сохранить",exact:true}).click();await count(p,3);
  assert.equal(people.filter(x=>x.nick==="Roster_Test_Only").length,1);assert.equal(people.find(x=>x.nick==="Roster_Test_Only").id,"new-fixture-3");assert.deepEqual(events.map(x=>x.operation),["add","delete","add"]);
+ await p.locator("#staff-person").selectOption("new-fixture-3");await p.getByRole("button",{name:"Повысить до сержанта",exact:true}).click();
+ await editor.locator("textarea").fill("Тест повышения");await editor.getByRole("button",{name:"Сохранить",exact:true}).click();
+ await p.locator("#staff-dossier").getByText("Сержант",{exact:true}).waitFor({state:"visible"});assert.equal(people.find(x=>x.id==="new-fixture-3").rank,"Сержант");
  await p.locator("#staff-dialog-close").click();await p.locator("#measurement-refresh").click();await p.waitForFunction(()=>document.getElementById("measurement-state").textContent.includes("Новых замеров нет"));await count(p,3);
  assert(!g.calls.some(x=>x.startsWith("staff_")));assert.deepEqual(a.errors,[]);assert.deepEqual(g.errors,[]);
  console.log("Roster browser: officer add/permanent-delete/re-add, guest synchronization, manual measurement refresh, audit and role isolation (mock server).");
