@@ -1,4 +1,39 @@
 // Roster Core: pure read model; no network, storage or permission grants.
+function createProjection(roster){
+ const dash="—";
+ const battle=raw=>{const s=String(raw).replace(/^\*\*|\*\*$/g,"").replace(/^\$\\color\{(?:red|green|gray)\}|\$/g,"").replace(/[{}\s]/g,"");const n=/^\d+$/.test(s)?Number(s):null;return Number.isSafeInteger(n)&&n>=0?n:null;};
+ const format=(n,d=2)=>n===null?dash:n.toLocaleString("ru-RU",{maximumFractionDigits:d,useGrouping:true});
+ const mean=(sum,n)=>n?sum/n:null;
+ const displayMean=n=>n===null?dash:"$\\color{#3196A0}\\text{"+format(n)+"}$";
+ const escapeNick=s=>String(s).replace(/[&[\]|_*<>\\]/g,c=>"&#"+c.charCodeAt(0)+";");
+ const safeUrl=s=>s.replace(/[()]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase());
+ const rankWeight={"Командир":5,"Заместитель командира":4,"Заместитель":4,"Зам. ком.":4,"Офицер":3,"Сержант":2,"Рядовой":1};
+ const rankText=rank=>rankWeight[rank]===4?"Зам. ком.":rank;
+ const rankColors={"Командир":"#B8860B","Зам. ком.":"#A855F7","Офицер":"#3984D8","Сержант":"#299C65"};
+ function rankCell(rank){const label=rankText(rank);return rankColors[label]?"$\\color{"+rankColors[label]+"}\\text{"+label+"}$":label;}
+ const fields={"звание":1,"рб-первый-замер":2,"сб-первый-замер":3,"рб-второй-замер":4,"сб-второй-замер":5,"рб-за-месяц":6,"сб-за-месяц":7};
+ const prefix=row=>String(row[0]).split("[")[0];
+ function sortRows(entries,order){const m=String(order||"").match(/^(.+)-(возрастание|убывание)$/),field=m?fields[m[1]]:undefined,sign=m?.[2]==="убывание"?-1:1;
+ return entries.slice().sort((a,b)=>{if(field!==undefined){const va=field===1?rankWeight[a.rank]:battle(a.row[field]),vb=field===1?rankWeight[b.rank]:battle(b.row[field]);if(va===null||va===undefined){if(vb!==null&&vb!==undefined)return 1;}else if(vb===null||vb===undefined)return -1;else if(va!==vb)return sign*(va-vb);}return a.nick.toLocaleLowerCase("ru").localeCompare(b.nick.toLocaleLowerCase("ru"),"ru")||a.nick.localeCompare(b.nick,"ru");});}
+ function project(report,records,order=""){
+  const joined=roster.join(report,records),byNick=new Map(report.players.map(row=>[roster.nickKey(roster.rowIdentity(row).nick),row]));
+  const entries=joined.active.map(p=>{const old=byNick.get(roster.nickKey(p.nick));let mark=old?prefix(old):"🆕 ";if(p.rank==="Сержант")mark=mark.replace(/❗/gu,"").trimStart();const row=[mark+"["+escapeNick(p.nick)+"]("+safeUrl(p.profile_url)+")",rankCell(p.rank),...p.measurement];return {...p,row};});
+  const players=sortRows(entries,order).map(p=>p.row),numbers=players.map(r=>r.slice(2).map(battle));
+  const cols=Array.from({length:6},(_,i)=>numbers.map(r=>r[i]).filter(n=>n!==null));
+  const sums=cols.map(c=>c.reduce((a,b)=>a+b,0)),means=cols.map((c,i)=>mean(sums[i],c.length));
+  const pairs=numbers.filter(r=>r[4]!==null&&r[5]!==null),rb=sums[4],sb=sums[5],nr=cols[4].length,ns=cols[5].length,total=rb+sb;
+  const combined=mean(pairs.reduce((n,r)=>n+r[4]+r[5],0),pairs.length),count=f=>pairs.filter(f).length;
+  const activity={active:count(r=>r[4]+r[5]>0),idle:count(r=>r[4]+r[5]===0),sb:count(r=>r[5]>r[4]),rb:count(r=>r[4]>r[5]),equal:count(r=>r[4]===r[5]&&r[4]>0),noSB:count(r=>r[5]===0),unknown:players.length-pairs.length,new:players.filter(r=>prefix(r).includes("🆕")).length,warning:players.filter(r=>prefix(r).includes("❗")&&!prefix(r).includes("❗❗")).length,review:players.filter(r=>prefix(r).includes("❗❗")).length};
+  const historical=report.sections[0].find(s=>s.includes("**Игроков в последнем замере**")||s.includes("**Участников в последнем замере**"));
+  const plan=report.sections[1].find(s=>s.includes("**Планка СБ**"));
+  const share=n=>nr&&ns&&total?format(100*n/total,1)+"%":dash;
+  const stats=["👥 **Участников в актуальном составе**: "+players.length,...(historical?[historical]:[]),"🔎 **Сопоставимых по обоим режимам**: "+pairs.length,"🟠 **РБ**: "+(nr?rb:dash)+" · 🔵 **СБ**: "+(ns?sb:dash)+" · ⚔️ **Всего**: "+(nr&&ns?total:dash),"🟠 **Доля РБ**: "+share(rb)+" · 🔵 **Доля СБ**: "+share(sb),"🟠 **Среднее РБ**: "+format(means[4])+" · 🔵 **Среднее СБ**: "+format(means[5]),"**Общее среднее на участника**: "+format(combined),"ℹ️ Текущие показатели рассчитаны по активному составу и доступным ручным замерам. Отсутствие замера не равно нулю."];
+  const monitor=["✅ **Активные**: "+activity.active+" · ⚪ **Без боёв**: "+activity.idle,"🔵 **Преимущественно СБ**: "+activity.sb+" · 🟠 **Преимущественно РБ**: "+activity.rb,"⚖️ **РБ и СБ поровну (не ноль)**: "+activity.equal,"🚫 **Без боёв в СБ**: "+activity.noSB,"❔ **Нет полного сравнения**: "+activity.unknown,"🆕 **Новые участники**: "+activity.new,"❗ **Предупреждения**: "+activity.warning+" · ❗❗ **На рассмотрении**: "+activity.review,...(plan?[plan]:[])];
+  const meta=String(report.meta||"")+" · Актуальный состав: "+players.length;
+  return {...report,players,average:[report.average[0],report.average[1],...means.map(displayMean)],target:report.target.slice(),sections:[stats,monitor,report.sections[2].slice()],meta,rosterSummary:{active:players.length,archived:joined.archive.length,unmatched:joined.unmatchedMeasurements.slice(),comparable:pairs.length,knownRB:nr,knownSB:ns,rb:nr?rb:null,sb:ns?sb:null,combined,activity}};
+ }
+ return Object.freeze({project,battle});
+}
 function createRosterCore(){
  const VERSION="1.0.0", ranks=new Set(["Рядовой","Сержант","Офицер","Заместитель","Заместитель командира","Зам. ком.","Командир"]);
  function decode(s){return String(s).replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi,(m,k)=>{if(k[0]==="#"){const n=k[1].toLowerCase()==="x"?parseInt(k.slice(2),16):Number(k.slice(1));return n>0&&n<=0x10ffff?String.fromCodePoint(n):m;}return {amp:"&",lt:"<",gt:">",quot:'"',apos:"'",nbsp:" "}[k.toLowerCase()]??m;});}
@@ -31,7 +66,8 @@ function createRosterCore(){
  if(!why||why.length>2000)throw Error("Укажите причину от 1 до 2000 символов.");
  return {p_person:person.id,p_active:active,p_reason:why};
 }
- return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,seedFromReport,normalizeRoster,join,prepareAddition,canChangeStatus,prepareStatus});
+ const projectReport=createProjection({join,nickKey,rowIdentity}).project;
+ return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,seedFromReport,normalizeRoster,join,prepareAddition,canChangeStatus,prepareStatus,projectReport});
 }
 const RosterCore=createRosterCore();
 if(typeof module!=="undefined"&&module.exports)module.exports=RosterCore;

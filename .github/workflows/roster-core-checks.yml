@@ -1,0 +1,23 @@
+name: Roster Core checks (development only)
+on:
+  push:
+    branches: [roster-core-development]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  roster:
+    if: github.ref_name == 'roster-core-development'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --check core/roster.js
+          node --check core/staff.js
+          node --check core/accounts.js
+          node core/test_roster.cjs
+          node core/test_roster_add.cjs
+          node core/test_roster_status.cjs
+          git fetch origin main
+          git show 'FETCH_HEAD:Состав полка.md' > /tmp/roster-report.md
+          node core/test_roster_projection.cjs /tmp/roster-report.md
