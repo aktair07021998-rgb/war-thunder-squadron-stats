@@ -4,7 +4,7 @@ const {chromium}=require("playwright");
 const meta=JSON.parse(fs.readFileSync("version.json","utf8")),old=JSON.parse(fs.readFileSync(process.argv[4],"utf8"));
 let currentShell=fs.readFileSync("index.html","utf8");const oldShell=fs.readFileSync(process.argv[3]),report=fs.readFileSync(process.argv[2],"utf8"),worker=fs.readFileSync("sw.js");
 // Release version exists only in this test fixture; repository version is untouched.
-if(meta.version===old.version){meta.version="1.11.0";meta.changes=["Technical Upgrade 2.0 — fixture"];meta.history.push({version:meta.version,title:"Technical Upgrade 2.0",changes:meta.changes});currentShell=currentShell.replace(/(<meta name="app-version" content=")[^"]+(")/,(_,a,b)=>a+meta.version+b).replace(/const INSTALLED_RELEASE=Object\.freeze\(([^\n]+)\);/,(_,raw)=>"const INSTALLED_RELEASE=Object.freeze("+JSON.stringify({...JSON.parse(raw),...meta})+");");}
+if(meta.version===old.version){const parts=old.version.split(".").map(Number);parts[2]++;meta.version=parts.join(".");meta.changes=["Roster Core — test fixture"];meta.history.push({version:meta.version,title:"Roster Core test fixture",changes:meta.changes});currentShell=currentShell.replace(/(<meta name="app-version" content=")[^"]+(")/,(_,a,b)=>a+meta.version+b).replace(/const INSTALLED_RELEASE=Object\.freeze\(([^\n]+)\);/,(_,raw)=>"const INSTALLED_RELEASE=Object.freeze("+JSON.stringify({...JSON.parse(raw),...meta})+");");}
 const uid="11111111-1111-4111-8111-111111111111",pid="22222222-2222-4222-8222-222222222222";
 const perms=Object.keys(require("./access.js").labels);
 let published=false,mismatch=false;
