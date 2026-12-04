@@ -94,6 +94,24 @@ assert.match(h,/id="staff-inbox-launch" hidden/);assert.match(code,/p_ids:ids/);
  ctx.root=makeNode("div");vm.runInContext('StaffCore.decorate(root,"ActualPublicRosterNick")',ctx);await ctx.root.children[0].handlers.click();const dossier=getElementById("staff-dossier"),editor=getElementById("staff-editor");
  find(dossier,x=>x.tag==="button"&&x.textContent==="+ Заметка").handlers.click();find(editor,x=>x.tag==="textarea").value="Local-only note";await find(editor,x=>x.tag==="button"&&x.textContent==="Сохранить").handlers.click();assert(find(dossier,x=>x.textContent==="Local-only note"));assert.equal(calls.length,0);
  getElementById("staff-dialog-close").handlers.click();getElementById("staff-inbox-launch").handlers.click();assert(getElementById("staff-quick-dialog").open);assert(!getElementById("staff-dialog").open);const quick=getElementById("staff-quick-list");assert(find(quick,x=>x.textContent==="Пример комментария к наказанию."));await find(quick,x=>x.tag==="button"&&x.textContent==="Открыть").handlers.click();assert(!getElementById("staff-quick-dialog").open);assert(getElementById("staff-dialog").open);await new Promise(r=>setImmediate(r));const overview=getElementById("staff-overview");assert(find(overview,x=>x.textContent==="Пример комментария к наказанию."));assert(find(overview,x=>x.textContent==="Пример бана в Discord."));assert(find(overview,x=>x.className?.includes("staff-notice-target")));find(overview,x=>x.tag==="button"&&x.textContent==="Ответить").handlers.click();find(overview,x=>x.tag==="textarea").value="Ответ из уведомления";await find(overview,x=>x.tag==="button"&&x.textContent==="Отправить").handlers.click();assert(find(overview,x=>x.textContent==="Ответ отправлен и сохранён в личном деле."));await find(overview,x=>x.tag==="button"&&x.textContent==="Прочитано").handlers.click();assert.equal(getElementById("staff-inbox-badge").textContent,"0");getElementById("staff-dialog-close").handlers.click();getElementById("staff-inbox-launch").handlers.click();assert(find(quick,x=>x.textContent==="Нет непрочитанных уведомлений."));await getElementById("staff-quick-all").handlers.click();assert(find(overview,x=>x.textContent==="Пример комментария к наказанию."));getElementById("staff-dialog-close").handlers.click();getElementById("staff-inbox-launch").handlers.click();getElementById("staff-quick-cases").handlers.click();await new Promise(r=>setImmediate(r));assert(getElementById("staff-dialog").open);assert(!getElementById("staff-quick-dialog").open);assert.equal(calls.length,0);
+ // New roster events are delivered to the local demonstration inbox, with no RPC.
+ const b=(root,label)=>find(root,x=>x.tag==="button"&&x.textContent===label);
+ await getElementById("staff-cases").handlers.click();
+ await b(getElementById("staff-picker"),"+ Добавить участника").handlers.click();
+ const form=find(editor,x=>x.className==="staff-form");
+ find(form,x=>x.tag==="input"&&x.type==="text").value="Inbox_Test_Player";
+ find(form,x=>x.tag==="input"&&x.type==="url").value="https://warthunder.com/ru/community/userinfo/?nick=Inbox_Test_Player";
+ await b(editor,"Сохранить").handlers.click();
+ assert.equal(getElementById("staff-inbox-badge").textContent,"1");
+ ctx.root=makeNode("div");vm.runInContext('StaffCore.decorate(root,"Inbox_Test_Player","Рядовой")',ctx);await ctx.root.children[0].handlers.click();
+ await b(dossier,"Исключить из состава").handlers.click();
+ find(editor,x=>x.tag==="textarea").value="Проверка уведомления";find(editor,x=>x.tag==="input"&&x.type==="checkbox").checked=true;
+ await b(editor,"Сохранить").handlers.click();
+ assert.equal(getElementById("staff-inbox-badge").textContent,"1");
+ getElementById("staff-dialog-close").handlers.click();getElementById("staff-inbox-launch").handlers.click();
+ assert(find(quick,x=>x.textContent==="Участник исключён из состава"));assert(find(quick,x=>x.textContent==="Проверка уведомления"));assert.equal(calls.length,0);
+ await b(quick,"Открыть").handlers.click();await b(overview,"Прочитано").handlers.click();assert.equal(getElementById("staff-inbox-badge").textContent,"0");assert.equal(calls.length,0);
+ console.log("Roster notifications: local add/delete, unread badge, deletion reason, mark read and zero server writes.");
  console.log("Officer preview: local records, independent demo notices, ordinary staff grants, zero live RPC");
 })().catch(e=>{console.error(e);process.exitCode=1;});
 
