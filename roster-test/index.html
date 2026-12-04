@@ -1339,7 +1339,7 @@ const StaffCore=(()=>{
  const copy=x=>JSON.parse(JSON.stringify(x));
  if(n==="my_access")return {owner:false,grants:[...demoGrants],link:{person_id:"demo-3",nick:"Тестовый офицер",rank:"Офицер",active:true}};
  if(n==="list")return demoPeople.map(p=>({...p,marks:[...new Set(demoRows.filter(r=>r.person_id===p.id&&(demoActive(r)||r.kind==="note")).map(r=>r.kind))]}));
- if(n==="roster_add"){if(!canRosterAdd())throw Error("Недостаточно полномочий.");const p=RosterCore.prepareAddition({nick:a.p_nick,rank:a.p_rank,profile_url:a.p_profile_url},demoPeople,false);const id="demo-roster-"+(++demoSeq);demoPeople.push({id,nick:p.p_nick,rank:p.p_rank,profile_url:p.p_profile_url,active:true,rosterCopy:true});demoEvents.push({event_id:100+(++demoSeq),action:"roster",operation:"add",kind:"roster",person_id:id,nick:p.p_nick,author:"Я (тест)",body:"Ручное добавление участника",created_at:new Date().toISOString(),mine:true});demoRosterNotice(demoEvents.at(-1),p.p_rank);return {id};}
+ if(n==="roster_add"){if(!canRosterAdd())throw Error("Недостаточно полномочий.");const p=RosterCore.prepareAddition({nick:a.p_nick,rank:a.p_rank,profile_url:a.p_profile_url},demoPeople,false);const id="demo-roster-"+(++demoSeq);demoPeople.push({id,nick:p.p_nick,rank:p.p_rank,profile_url:p.p_profile_url,active:true,marks:[],rosterCopy:true,rosterLocal:true});demoEvents.push({event_id:100+(++demoSeq),action:"roster",operation:"add",kind:"roster",person_id:id,nick:p.p_nick,author:"Я (тест)",body:"Ручное добавление участника",created_at:new Date().toISOString(),mine:true});demoRosterNotice(demoEvents.at(-1),p.p_rank);return {id};}
  if(n==="roster_promote"){const p=demoPeople.find(x=>x.id===a.p_person);if(!canRosterAdd()||!p?.active||p.rank!=="Рядовой"||self(p.id))throw Error("Повышение недоступно.");const why=String(a.p_reason||"").trim();if(!why||why.length>2000)throw Error("Укажите причину.");p.rank="Сержант";demoEvents.push({event_id:100+(++demoSeq),action:"roster",operation:"update",kind:"roster",person_id:p.id,nick:p.nick,author:"Я (тест)",body:"Рядовой → Сержант: "+why,created_at:new Date().toISOString(),mine:true});return {id:p.id,rank:p.rank};}
  if(n==="roster_delete"){const p=demoPeople.find(x=>x.id===a.p_person);if(!RosterCore.canChangeStatus(p,rosterActor()))throw Error("Недостаточно полномочий.");const why=String(a.p_reason||"").trim();if(!why||why.length>2000)throw Error("Укажите причину.");demoDeleted.add(RosterCore.nickKey(p.nick));for(let i=demoInbox.length-1;i>=0;i--)if(demoInbox[i].person_id===p.id)demoInbox.splice(i,1);demoPeople.splice(demoPeople.indexOf(p),1);for(let i=demoRows.length-1;i>=0;i--)if(demoRows[i].person_id===p.id)demoRows.splice(i,1);for(let i=demoEvents.length-1;i>=0;i--)if(demoEvents[i].person_id===p.id)demoEvents.splice(i,1);demoEvents.push({event_id:100+(++demoSeq),action:"roster",operation:"delete",kind:"roster",person_id:null,nick:p.nick,author:"Я (тест)",body:why,created_at:new Date().toISOString(),mine:true});demoRosterNotice(demoEvents.at(-1),p.rank);return {id:p.id,deleted:true};}
  if(n==="records")return copy(demoRows.filter(r=>(!a.p_person||r.person_id===a.p_person)&&(!a.p_active||demoActive(r))).slice().reverse().map(r=>({...r,effective_status:demoStatus(r)})));
@@ -1523,13 +1523,14 @@ const StaffCore=(()=>{
  function disable(){disabled=true;generation++;try{clear();}catch{access={grants:[]};people=[];selected=null;syncRosterButton();for(const id of ["staff-center","staff-owner","staff-identity","staff-filter-wrap","staff-inbox-launch"])try{$(id).hidden=true;}catch{}}}
  function previewRoster(members){
  if(!demo())return members;
+ const keys=new Set(members.map(p=>RosterCore.nickKey(p.nick)));
  for(const member of members){
    if(demoDeleted.has(RosterCore.nickKey(member.nick)))continue;
    const existing=demoPeople.find(p=>RosterCore.nickKey(p.nick)===RosterCore.nickKey(member.nick));
    if(existing){if(!existing.rosterCopy){existing.rank=member.rank;existing.profile_url=member.profile_url;existing.rosterCopy=true;}}
    else demoPeople.push({id:"demo-roster-"+(++demoSeq),nick:member.nick,rank:member.rank,profile_url:member.profile_url,active:true,marks:[],rosterCopy:true});
  }
- return demoPeople.filter(p=>p.rosterCopy).map(p=>({id:p.id,nick:p.nick,rank:p.rank,active:p.active,profile_url:RosterCore.profileUrl(p.nick,p.profile_url)}));
+ return demoPeople.filter(p=>p.rosterLocal||(p.rosterCopy&&keys.has(RosterCore.nickKey(p.nick))&&!demoDeleted.has(RosterCore.nickKey(p.nick)))).map(p=>({id:p.id,nick:p.nick,rank:p.rank,active:p.active,profile_url:RosterCore.profileUrl(p.nick,p.profile_url)}));
  }
  return Object.freeze({init,decorate,matches,disable,previewRoster});
 })();
