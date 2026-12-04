@@ -2,11 +2,11 @@ const assert=require("node:assert/strict"),vm=require("node:vm"),fs=require("nod
 const code=fs.readFileSync("core/staff.js","utf8");
 const h=fs.readFileSync("index.html","utf8");
 for(const id of ["staff-center","staff-owner","staff-identity","staff-filter-wrap"])assert.match(h,new RegExp('id="'+id+'" hidden'));assert.match(h,/<dialog id="staff-dialog"/);assert.match(h,/<dialog id="staff-owner-dialog"/);
-function makeNode(tag,text){return {tag,textContent:text||"",children:[],value:"",hidden:false,open:false,handlers:{},isConnected:true,showModal(){this.open=true},close(){this.open=false;this.handlers.close?.()},focus(){},get options(){return this.children},append(...x){this.children.push(...x);if(this.tag==="select"&&!this.value&&this.children.length)this.value=this.children[0].value;},replaceChildren(...x){this.children=x;if(this.tag==="select")this.value=x[0]?.value||"";},addEventListener(k,f){this.handlers[k]=f},setAttribute(){}};}
+function makeNode(tag,text){return {tag,style:{},textContent:text||"",children:[],value:"",hidden:false,open:false,handlers:{},isConnected:true,showModal(){this.open=true},close(){this.open=false;this.handlers.close?.()},focus(){},get options(){return this.children},append(...x){this.children.push(...x);if(this.tag==="select"&&!this.value&&this.children.length)this.value=this.children[0].value;},replaceChildren(...x){this.children=x;if(this.tag==="select")this.value=x[0]?.value||"";},addEventListener(k,f){this.handlers[k]=f},setAttribute(){}};}
 (async()=>{for(const scenario of [{role:"guest",grants:[]},{role:"member",preview:"guest",grants:["read"]},{role:"member",grants:[]},{role:"member",grants:["read"]},{role:"owner",grants:["read","audit"],owner:true}]){
  const nodes=new Map(),calls=[];const getElementById=id=>{if(!nodes.has(id))nodes.set(id,makeNode("div"));return nodes.get(id)};
  const ctx=vm.createContext({document:{getElementById,dispatchEvent(){},addEventListener(){}},window:{addEventListener(){}},setInterval(){},Event:function(){},node:makeNode,AccessCore:{getRole:()=>scenario.role},AccountsCore:{previewRole:()=>scenario.preview||null,rpc:async(n)=>{calls.push(n);if(n==="staff_inbox")return {unread:0,items:[]};if(n==="staff_my_access")return {owner:!!scenario.owner,grants:scenario.grants};if(n==="staff_list")return [{id:"p",nick:"Exact",rank:"Офицер",active:true,marks:["note"]}];if(n==="staff_expiry")return [{id:"n"}];if(n==="staff_records"||n==="staff_audit")return [];throw Error("unexpected RPC");}}});
- vm.runInContext(code,ctx);await vm.runInContext("StaffCore.init()",ctx);
+ vm.runInContext(fs.readFileSync("core/roster.js","utf8"),ctx);vm.runInContext(code,ctx);await vm.runInContext("StaffCore.init()",ctx);
  const eligible=scenario.role!=="guest"&&!scenario.preview,read=eligible&&scenario.grants.includes("read");
  assert.equal(getElementById("staff-center").hidden,!read);assert.equal(getElementById("staff-inbox-launch").hidden,!read);
  assert.equal(getElementById("staff-owner").hidden,!(eligible&&scenario.owner));
@@ -31,7 +31,7 @@ assert.match(h,/id="staff-editor" hidden/);assert.match(code,/discardEditor\(tru
  const find=(root,predicate)=>{if(predicate(root))return root;for(const child of root.children||[]){if(typeof child==="object"){const v=find(child,predicate);if(v)return v;}}};
  const button=(root,text)=>find(root,n=>n.tag==="button"&&n.textContent===text);
  const editor=getElementById("staff-editor"),workspace=getElementById("staff-workspace"),dossier=getElementById("staff-dossier"),dialog=getElementById("staff-dialog");
- vm.runInContext(code,ctx);await vm.runInContext("StaffCore.init()",ctx);
+ vm.runInContext(fs.readFileSync("core/roster.js","utf8"),ctx);vm.runInContext(code,ctx);await vm.runInContext("StaffCore.init()",ctx);
  ctx.root=makeNode("div");vm.runInContext('StaffCore.decorate(root,"Exact")',ctx);await ctx.root.children[0].handlers.click();
  button(dossier,"+ Заметка").handlers.click();
  assert.equal(editor.hidden,false);assert.equal(workspace.hidden,true);assert.equal(writes.length,0);
@@ -51,7 +51,7 @@ assert.match(h,/id="staff-editor" hidden/);assert.match(code,/discardEditor\(tru
  const ctx=vm.createContext({document:{getElementById,dispatchEvent(){},addEventListener(){}},window:{addEventListener(k,f){listeners[k]=f},confirm(){return discard}},setInterval(){},Event:function(){},node:makeNode,AccessCore:{getRole:()=>realRole,can:p=>realRole==="owner"&&p==="manage-accounts",labels:{statistics:"Статистика"},normalizeGrants:v=>Array.isArray(v)?v:null},AccountsCore:{previewRole:()=>null,rpc:async(n,args)=>{if(n==="staff_inbox")return {unread:0,items:[]};if(n==="staff_my_access")return {owner:true,grants:["read","audit"]};if(n==="staff_list")return personnel;if(n==="staff_expiry")return [];if(n==="staff_owner_data")return JSON.parse(JSON.stringify({accounts,personnel}));if(n==="squadron_list_accounts")return ordinary;if(n==="staff_confirm"){writes.push([n,args]);accounts[0].person_id=args.p_person;return {}; }if(n==="staff_set_grants"||n==="squadron_set_permissions"||n==="staff_unlink"){writes.push([n,args]);return {};}throw Error(n);}}});
  const find=(root,predicate)=>{if(predicate(root))return root;for(const child of root.children||[]){if(typeof child==="object"){const v=find(child,predicate);if(v)return v;}}};
  const btn=(root,text)=>find(root,n=>n.tag==="button"&&n.textContent===text);
- const root=getElementById("staff-owner-body");vm.runInContext(fs.readFileSync("core/owner.js","utf8"),ctx);vm.runInContext(code,ctx);await vm.runInContext("StaffCore.init()",ctx);
+ const root=getElementById("staff-owner-body");vm.runInContext(fs.readFileSync("core/owner.js","utf8"),ctx);vm.runInContext(fs.readFileSync("core/roster.js","utf8"),ctx);vm.runInContext(code,ctx);await vm.runInContext("StaffCore.init()",ctx);
  await getElementById("staff-owner").handlers.click();await new Promise(r=>setImmediate(r));assert.equal(getElementById("staff-owner-dialog").open,true);assert(btn(root,"Подтвердить"));assert(btn(root,"Управлять"));assert(btn(root,"Права"));
  await btn(root,"Подтвердить").handlers.click();assert.equal(getElementById("staff-owner-title").textContent,"Подтвердить личность");await btn(root,"Подтвердить").handlers.click();assert.equal(writes.length,0);
  const form=find(root,n=>n.className==="staff-form");find(form,n=>n.tag==="select").value="p";find(form,n=>n.tag==="input"&&n.maxLength===12).value="ABCDEF123456";find(form,n=>n.tag==="input"&&n.type==="checkbox").checked=true;form.handlers.change();
@@ -72,7 +72,7 @@ assert.match(h,/id="staff-feed"/);assert.match(code,/Только мои зап�
  const rows=[{id:"r",person_id:"p",nick:"Player",author:"Officer1",kind:"note",body:"My record",mine:true,status:"open"},{id:"s",person_id:"q",nick:"Second",author:"Officer2",kind:"note",body:"Other record",mine:false,status:"open"}];const events=[...rows.map(r=>({...r,action:"add:note"})),{...rows[1],author:"Commander",kind:"ban",action:"close:revoked",body:"Reason for removal"}];
  const ctx=vm.createContext({document:{getElementById,dispatchEvent(){},addEventListener(){}},window:{addEventListener(k,f){listeners[k]=f}},setInterval(){},Event:function(){},node:makeNode,AccessCore:{getRole:()=>"member"},AccountsCore:{previewRole:()=>null,rpc:async(n,args)=>{calls.push(n);if(n==="staff_inbox")return {unread:0,items:[]};if(n==="staff_my_access")return {owner:false,grants:["read","note"]};if(n==="staff_list")return people;if(n==="staff_expiry")return [];if(n==="staff_actions")return events;if(n==="staff_records")return args.p_person?rows.filter(r=>r.person_id===args.p_person):rows;if(n==="staff_audit"&&args.p_person)return [];throw Error(n);}}});
  const find=(root,predicate)=>{if(predicate(root))return root;for(const child of root.children||[]){if(typeof child==="object"){const v=find(child,predicate);if(v)return v;}}};
- vm.runInContext(code,ctx);await vm.runInContext("StaffCore.init()",ctx);
+ vm.runInContext(fs.readFileSync("core/roster.js","utf8"),ctx);vm.runInContext(code,ctx);await vm.runInContext("StaffCore.init()",ctx);
  getElementById("staff-center").handlers.click();await new Promise(r=>setImmediate(r));const root=getElementById("staff-overview");
  assert(find(root,n=>n.textContent==="My record"));assert(find(root,n=>n.textContent==="Other record"));assert(find(root,n=>n.textContent==="Commander — снял наказание"));assert(find(root,n=>n.textContent==="Reason for removal"));assert(getElementById("staff-audit").hidden);assert(!calls.includes("staff_audit"));
  const scope=find(root,n=>n.tag==="select"&&n.children.some(o=>o.value==="mine"));scope.value="mine";scope.handlers.change();assert(find(root,n=>n.textContent==="My record"));assert(!find(root,n=>n.textContent==="Other record"));assert(!find(root,n=>n.textContent==="Commander — снял наказание"));
@@ -89,11 +89,29 @@ assert.match(h,/id="staff-inbox-launch" hidden/);assert.match(code,/p_ids:ids/);
  const nodes=new Map(),calls=[];const getElementById=id=>{if(!nodes.has(id))nodes.set(id,makeNode("div"));return nodes.get(id)};
  let real="owner",role="member";const ctx=vm.createContext({document:{getElementById,dispatchEvent(){},addEventListener(){}},window:{addEventListener(){},confirm:()=>true},setInterval(){},Event:function(){},node:makeNode,AccessCore:{getRole:()=>role,getRealRole:()=>real},AccountsCore:{previewRole:()=>"officer",rpc:async(n)=>{calls.push(n);throw Error("Real RPC forbidden in demo");}}});
  const find=(r,p)=>{if(p(r))return r;for(const c of r.children||[])if(typeof c==="object"){const v=find(c,p);if(v)return v;}};
- vm.runInContext(code,ctx);await vm.runInContext("StaffCore.init()",ctx);
+ vm.runInContext(fs.readFileSync("core/roster.js","utf8"),ctx);vm.runInContext(code,ctx);await vm.runInContext("StaffCore.init()",ctx);
  assert.equal(getElementById("staff-center").hidden,false);assert.equal(getElementById("staff-owner").hidden,true);assert.equal(getElementById("staff-audit").hidden,true);assert.equal(getElementById("staff-inbox-badge").textContent,"1");
  ctx.root=makeNode("div");vm.runInContext('StaffCore.decorate(root,"ActualPublicRosterNick")',ctx);await ctx.root.children[0].handlers.click();const dossier=getElementById("staff-dossier"),editor=getElementById("staff-editor");
  find(dossier,x=>x.tag==="button"&&x.textContent==="+ Заметка").handlers.click();find(editor,x=>x.tag==="textarea").value="Local-only note";await find(editor,x=>x.tag==="button"&&x.textContent==="Сохранить").handlers.click();assert(find(dossier,x=>x.textContent==="Local-only note"));assert.equal(calls.length,0);
  getElementById("staff-dialog-close").handlers.click();getElementById("staff-inbox-launch").handlers.click();assert(getElementById("staff-quick-dialog").open);assert(!getElementById("staff-dialog").open);const quick=getElementById("staff-quick-list");assert(find(quick,x=>x.textContent==="Пример комментария к наказанию."));await find(quick,x=>x.tag==="button"&&x.textContent==="Открыть").handlers.click();assert(!getElementById("staff-quick-dialog").open);assert(getElementById("staff-dialog").open);await new Promise(r=>setImmediate(r));const overview=getElementById("staff-overview");assert(find(overview,x=>x.textContent==="Пример комментария к наказанию."));assert(find(overview,x=>x.textContent==="Пример бана в Discord."));assert(find(overview,x=>x.className?.includes("staff-notice-target")));find(overview,x=>x.tag==="button"&&x.textContent==="Ответить").handlers.click();find(overview,x=>x.tag==="textarea").value="Ответ из уведомления";await find(overview,x=>x.tag==="button"&&x.textContent==="Отправить").handlers.click();assert(find(overview,x=>x.textContent==="Ответ отправлен и сохранён в личном деле."));await find(overview,x=>x.tag==="button"&&x.textContent==="Прочитано").handlers.click();assert.equal(getElementById("staff-inbox-badge").textContent,"0");getElementById("staff-dialog-close").handlers.click();getElementById("staff-inbox-launch").handlers.click();assert(find(quick,x=>x.textContent==="Нет непрочитанных уведомлений."));await getElementById("staff-quick-all").handlers.click();assert(find(overview,x=>x.textContent==="Пример комментария к наказанию."));getElementById("staff-dialog-close").handlers.click();getElementById("staff-inbox-launch").handlers.click();getElementById("staff-quick-cases").handlers.click();await new Promise(r=>setImmediate(r));assert(getElementById("staff-dialog").open);assert(!getElementById("staff-quick-dialog").open);assert.equal(calls.length,0);
+ // New roster events are delivered to the local demonstration inbox, with no RPC.
+ const b=(root,label)=>find(root,x=>x.tag==="button"&&x.textContent===label);
+ await getElementById("staff-cases").handlers.click();
+ await b(getElementById("staff-picker"),"+ Добавить участника").handlers.click();
+ const form=find(editor,x=>x.className==="staff-form");
+ find(form,x=>x.tag==="input"&&x.type==="text").value="Inbox_Test_Player";
+ find(form,x=>x.tag==="input"&&x.type==="url").value="https://warthunder.com/ru/community/userinfo/?nick=Inbox_Test_Player";
+ await b(editor,"Сохранить").handlers.click();
+ assert.equal(getElementById("staff-inbox-badge").textContent,"1");
+ ctx.root=makeNode("div");vm.runInContext('StaffCore.decorate(root,"Inbox_Test_Player","Рядовой")',ctx);await ctx.root.children[0].handlers.click();
+ await b(dossier,"Исключить из состава").handlers.click();
+ find(editor,x=>x.tag==="textarea").value="Проверка уведомления";find(editor,x=>x.tag==="input"&&x.type==="checkbox").checked=true;
+ await b(editor,"Сохранить").handlers.click();
+ assert.equal(getElementById("staff-inbox-badge").textContent,"1");
+ getElementById("staff-dialog-close").handlers.click();getElementById("staff-inbox-launch").handlers.click();
+ assert(find(quick,x=>x.textContent==="Участник исключён из состава"));assert(find(quick,x=>x.textContent==="Проверка уведомления"));assert.equal(calls.length,0);
+ await b(quick,"Открыть").handlers.click();await b(overview,"Прочитано").handlers.click();assert.equal(getElementById("staff-inbox-badge").textContent,"0");assert.equal(calls.length,0);
+ console.log("Roster notifications: local add/delete, unread badge, deletion reason, mark read and zero server writes.");
  console.log("Officer preview: local records, independent demo notices, ordinary staff grants, zero live RPC");
 })().catch(e=>{console.error(e);process.exitCode=1;});
 

@@ -1,0 +1,96 @@
+// Roster Core: pure read model; no network, storage or permission grants.
+function createProjection(roster){
+ const dash="—";
+ const battle=raw=>{const s=String(raw).replace(/^\*\*|\*\*$/g,"").replace(/^\$\\color\{(?:red|green|gray)\}|\$/g,"").replace(/[{}\s]/g,"");const n=/^\d+$/.test(s)?Number(s):null;return Number.isSafeInteger(n)&&n>=0?n:null;};
+ const format=(n,d=2)=>n===null?dash:n.toLocaleString("ru-RU",{maximumFractionDigits:d,useGrouping:true});
+ const mean=(sum,n)=>n?sum/n:null;
+ const displayMean=n=>n===null?dash:"$\\color{#3196A0}\\text{"+format(n)+"}$";
+ const escapeNick=s=>String(s).replace(/[&[\]|_*<>\\]/g,c=>"&#"+c.charCodeAt(0)+";");
+ const safeUrl=s=>s.replace(/[()]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase());
+ const rankWeight={"Командир":5,"Заместитель командира":4,"Заместитель":4,"Зам. ком.":4,"Офицер":3,"Сержант":2,"Рядовой":1};
+ const rankText=rank=>rankWeight[rank]===4?"Зам. ком.":rank;
+ const rankColors={"Командир":"#B8860B","Зам. ком.":"#A855F7","Офицер":"#3984D8","Сержант":"#299C65"};
+ function rankCell(rank){const label=rankText(rank);return rankColors[label]?"$\\color{"+rankColors[label]+"}\\text{"+label+"}$":label;}
+ const fields={"звание":1,"рб-первый-замер":2,"сб-первый-замер":3,"рб-второй-замер":4,"сб-второй-замер":5,"рб-за-месяц":6,"сб-за-месяц":7};
+ const prefix=row=>String(row[0]).split("[")[0];
+ function sortRows(entries,order){const m=String(order||"").match(/^(.+)-(возрастание|убывание)$/),field=m?fields[m[1]]:undefined,sign=m?.[2]==="убывание"?-1:1;
+ return entries.slice().sort((a,b)=>{if(field!==undefined){const va=field===1?rankWeight[a.rank]:battle(a.row[field]),vb=field===1?rankWeight[b.rank]:battle(b.row[field]);if(va===null||va===undefined){if(vb!==null&&vb!==undefined)return 1;}else if(vb===null||vb===undefined)return -1;else if(va!==vb)return sign*(va-vb);}return a.nick.toLocaleLowerCase("ru").localeCompare(b.nick.toLocaleLowerCase("ru"),"ru")||a.nick.localeCompare(b.nick,"ru");});}
+ function project(report,records,order=""){
+  const joined=roster.join(report,records),byNick=new Map(report.players.map(row=>[roster.nickKey(roster.rowIdentity(row).nick),row]));
+  const entries=joined.active.map(p=>{const old=byNick.get(roster.nickKey(p.nick));let mark=old?prefix(old):"🆕 ";if(p.rank==="Сержант")mark=mark.replace(/❗/gu,"").trimStart();const row=[mark+"["+escapeNick(p.nick)+"]("+safeUrl(p.profile_url)+")",rankCell(p.rank),...p.measurement];return {...p,row};});
+  const players=sortRows(entries,order).map(p=>p.row),numbers=players.map(r=>r.slice(2).map(battle));
+  const cols=Array.from({length:6},(_,i)=>numbers.map(r=>r[i]).filter(n=>n!==null));
+  const sums=cols.map(c=>c.reduce((a,b)=>a+b,0)),means=cols.map((c,i)=>mean(sums[i],c.length));
+  const pairs=numbers.filter(r=>r[4]!==null&&r[5]!==null),rb=sums[4],sb=sums[5],nr=cols[4].length,ns=cols[5].length,total=rb+sb;
+  const combined=mean(pairs.reduce((n,r)=>n+r[4]+r[5],0),pairs.length),count=f=>pairs.filter(f).length;
+  const activity={active:count(r=>r[4]+r[5]>0),idle:count(r=>r[4]+r[5]===0),sb:count(r=>r[5]>r[4]),rb:count(r=>r[4]>r[5]),equal:count(r=>r[4]===r[5]&&r[4]>0),noSB:count(r=>r[5]===0),unknown:players.length-pairs.length,new:players.filter(r=>prefix(r).includes("🆕")).length,warning:players.filter(r=>prefix(r).includes("❗")&&!prefix(r).includes("❗❗")).length,review:players.filter(r=>prefix(r).includes("❗❗")).length};
+  const historical=report.sections[0].find(s=>s.includes("**Игроков в последнем замере**")||s.includes("**Участников в последнем замере**"));
+  const plan=report.sections[1].find(s=>s.includes("**Планка СБ**"));
+  const share=n=>nr&&ns&&total?format(100*n/total,1)+"%":dash;
+  const stats=["👥 **Участников в актуальном составе**: "+players.length,...(historical?[historical]:[]),"🔎 **Сопоставимых по обоим режимам**: "+pairs.length,"🟠 **РБ**: "+(nr?rb:dash)+" · 🔵 **СБ**: "+(ns?sb:dash)+" · ⚔️ **Всего**: "+(nr&&ns?total:dash),"🟠 **Доля РБ**: "+share(rb)+" · 🔵 **Доля СБ**: "+share(sb),"🟠 **Среднее РБ**: "+format(means[4])+" · 🔵 **Среднее СБ**: "+format(means[5]),"**Общее среднее на участника**: "+format(combined),"ℹ️ Текущие показатели рассчитаны по активному составу и доступным ручным замерам. Отсутствие замера не равно нулю."];
+  const monitor=["✅ **Активные**: "+activity.active+" · ⚪ **Без боёв**: "+activity.idle,"🔵 **Преимущественно СБ**: "+activity.sb+" · 🟠 **Преимущественно РБ**: "+activity.rb,"⚖️ **РБ и СБ поровну (не ноль)**: "+activity.equal,"🚫 **Без боёв в СБ**: "+activity.noSB,"❔ **Нет полного сравнения**: "+activity.unknown,"🆕 **Новые участники**: "+activity.new,"❗ **Предупреждения**: "+activity.warning+" · ❗❗ **На рассмотрении**: "+activity.review,...(plan?[plan]:[])];
+  const meta=String(report.meta||"")+" · Актуальный состав: "+players.length;
+  return {...report,players,average:[report.average[0],report.average[1],...means.map(displayMean)],target:report.target.slice(),sections:[stats,monitor,report.sections[2].slice()],meta,rosterSummary:{active:players.length,archived:joined.archive.length,unmatched:joined.unmatchedMeasurements.slice(),comparable:pairs.length,knownRB:nr,knownSB:ns,rb:nr?rb:null,sb:ns?sb:null,combined,activity}};
+ }
+ return Object.freeze({project,battle});
+}
+function createRosterCore(){
+ const VERSION="1.0.0", ranks=new Set(["Рядовой","Сержант","Офицер","Заместитель","Заместитель командира","Зам. ком.","Командир"]);
+ function decode(s){return String(s).replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi,(m,k)=>{if(k[0]==="#"){const n=k[1].toLowerCase()==="x"?parseInt(k.slice(2),16):Number(k.slice(1));return n>0&&n<=0x10ffff?String.fromCodePoint(n):m;}return {amp:"&",lt:"<",gt:">",quot:'"',apos:"'",nbsp:" "}[k.toLowerCase()]??m;});}
+ function nickKey(nick){return String(nick??"").trim().normalize("NFC").toLowerCase();}
+ function validateNick(nick){const n=String(nick??"").trim();if(!n||n.length>64||/[\u0000-\u001f\u007f]/.test(n))throw Error("Некорректный игровой ник");return n;}
+ function normalizeRank(rank){const s=String(rank??"").replace(/^\$\\color\{#[0-9a-f]{6}\}\\text\{([^}]+)\}\$/i,"$1").trim();if(!ranks.has(s))throw Error("Неизвестное звание: "+s);return s;}
+ function profileUrl(nick,raw){const n=validateNick(nick);if(raw!==undefined&&raw!==null&&raw!==""){const m=String(raw).trim().match(/^https:\/\/(?:www\.)?warthunder\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?community\/userinfo\/?\?nick=([^&#\s]+)$/i);if(!m||nickKey(decodeURIComponent(m[1].replace(/\+/g," ")))!==nickKey(n))throw Error("Ссылка должна вести на официальный профиль указанного участника");}return "https://warthunder.com/ru/community/userinfo/?nick="+encodeURIComponent(n);}
+ function rowIdentity(row){if(!Array.isArray(row)||row.length!==8)throw Error("Неверная строка замера");const m=String(row[0]).match(/\[([^\]]+)\]\(([^)]+)\)/);if(!m)throw Error("Отсутствует ссылка на профиль");const nick=validateNick(decode(m[1]));return {nick,rank:normalizeRank(row[1]),profile_url:profileUrl(nick,m[2])};}
+ function seedFromReport(report){if(!Array.isArray(report?.players))throw Error("Нет строк замера");const seen=new Set();return report.players.map(row=>{const p=rowIdentity(row),key=nickKey(p.nick);if(seen.has(key))throw Error("Повтор ника в замере: "+p.nick);seen.add(key);return {...p,id:null,active:true};});}
+ function normalizeRoster(records){if(!Array.isArray(records))throw Error("Нет реестра участников");const ids=new Set(),keys=new Set();return records.map(p=>{const nick=validateNick(p.nick),key=nickKey(nick),id=String(p.id??"").trim();if(!id||ids.has(id)||keys.has(key)||typeof p.active!=="boolean")throw Error("Некорректная или повторная запись: "+nick);ids.add(id);keys.add(key);return {id,nick,rank:normalizeRank(p.rank),active:p.active,profile_url:profileUrl(nick,p.profile_url)};});}
+ function join(report,records){const roster=normalizeRoster(records),seed=seedFromReport(report),byNick=new Map(seed.map((p,i)=>[nickKey(p.nick),report.players[i]]));const active=[],archive=[];for(const p of roster){const row=byNick.get(nickKey(p.nick));const entry={...p,hasMeasurement:!!row,measurement:row?row.slice(2):Array(6).fill("—")};(p.active?active:archive).push(entry);}const known=new Set(roster.map(p=>nickKey(p.nick)));return {active,archive,unmatchedMeasurements:seed.filter(p=>!known.has(nickKey(p.nick))).map(p=>p.nick)};}
+ function prepareAddition(input,records,allowElevated=false){
+ const nick=validateNick(input?.nick),rank=normalizeRank(input?.rank);
+ if(!allowElevated&&!["Рядовой","Сержант"].includes(rank))throw Error("Офицер может назначить только рядового или сержанта. Старшие звания назначает владелец.");
+ if(typeof input?.profile_url!=="string"||!input.profile_url.trim())throw Error("Вставьте ссылку на официальный профиль.");
+ const profile_url=profileUrl(nick,input.profile_url);
+ if(!Array.isArray(records))throw Error("Состав не загружен.");
+ const existing=records.find(p=>nickKey(p.nick)===nickKey(nick));
+ if(existing)throw Error("Участник уже зарегистрирован в реестре.");
+ return {p_nick:nick,p_rank:rank,p_profile_url:profile_url};
+}
+ function canChangeStatus(person,actor){
+ if(!person||typeof person.active!=="boolean"||!person.id||!actor||actor.allowed!==true||person.id===actor.person_id)return false;
+ return actor.owner===true||["Рядовой","Сержант"].includes(person.rank);
+}
+ function prepareStatus(person,active,reason,actor){
+ if(!canChangeStatus(person,actor))throw Error("Недостаточно полномочий для изменения состава.");
+ if(typeof active!=="boolean"||person.active===active)throw Error("Статус уже изменён. Обновите состав.");
+ const why=String(reason??"").trim();
+ if(!why||why.length>2000)throw Error("Укажите причину от 1 до 2000 символов.");
+ return {p_person:person.id,p_active:active,p_reason:why};
+}
+ const projectReport=createProjection({join,nickKey,rowIdentity}).project;
+ function rosterPermission(access,grant,owner=false){
+ if(!access||!Array.isArray(access.grants)||!access.grants.includes("read")||!access.grants.includes(grant))return false;
+ if(owner&&access.owner===true)return true;
+ return access.link?.active===true&&["Офицер","Заместитель командира","Командир"].includes(access.link.rank);
+}
+ function rosterEventName(event,verb=false){
+ if(event?.action!=="roster")return null;
+ const operation=event.operation||event.detail?.operation;
+ const labels={delete:["Удаление участника","удалил участника"],add:["Добавление участника","добавил участника"],archive:["Исключение из состава","исключил из состава"],restore:["Восстановление участника","восстановил участника"],update:["Изменение состава","изменил запись состава"]};
+ return (labels[operation]||labels.update)[verb?1:0];
+}
+ function measurementDate(report){
+ const m=String(report?.headings?.[4]?.label||"").match(/^(\d{2})\.(\d{2})\.(\d{4}) РБ$/);
+ if(!m||report.headings[5]?.label!==m[1]+"."+m[2]+"."+m[3]+" СБ")return null;
+ const iso=m[3]+"-"+m[2]+"-"+m[1],t=Date.parse(iso);
+ return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===iso?iso:null;
+}
+ function measurementTransition(previous,next){
+ const a=measurementDate(previous),b=measurementDate(next);
+ if(!a||!b)throw Error("Невозможно проверить дату ручного замера.");
+ if(b<a)throw Error("Получен более старый замер. Текущие данные сохранены.");
+ return JSON.stringify(previous)===JSON.stringify(next)?"same":"changed";
+}
+ return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,seedFromReport,normalizeRoster,join,prepareAddition,canChangeStatus,prepareStatus,projectReport,rosterPermission,rosterEventName,measurementDate,measurementTransition});
+}
+const RosterCore=createRosterCore();
+if(typeof module!=="undefined"&&module.exports)module.exports=RosterCore;

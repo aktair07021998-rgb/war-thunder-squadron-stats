@@ -75,7 +75,7 @@ function boot({loadReport,checkRelease,mode,probeReport,applyRecovery}){
  const token=PerformanceCore.begin("startup.bootstrap");
  bootJob=(async()=>{let h;try{h=await runtime.startAll();if(h.state==="error"){if(runtimeSnapshot().some(s=>s.required&&s.id!=="report"&&["error","blocked"].includes(s.state)))safeStartupFailure();}else PerformanceCore.navigationReady();return h;}
  catch{safeStartupFailure();return {state:"error",safeMode:true};}
- finally{if(["cache","failed"].includes(systemState.sourceType)&&runtimeSnapshot().some(s=>s.id==="report"&&["error","limited"].includes(s.state)))try{RecoveryCore.degrade(systemState.sourceType);}catch{}const failed=!h||h.state==="error";PerformanceCore.end(token,failed?"error":"ok");PerformanceCore.saveStartup(INSTALLED_RELEASE.build,mode,["online","cache","failed"].includes(systemState.sourceType)?systemState.sourceType:"unknown");try{drawRuntime();drawCenter();}catch{}}})();return bootJob;
+ finally{if(["cache","failed"].includes(systemState.sourceType)&&runtimeSnapshot().some(s=>s.id==="report"&&["error","limited"].includes(s.state)))try{RecoveryCore.degrade(systemState.sourceType);}catch{}const failed=!h||h.state==="error";PerformanceCore.end(token,failed?"error":"ok");PerformanceCore.saveStartup(INSTALLED_RELEASE.build,mode,["online","cache","failed"].includes(systemState.sourceType)?systemState.sourceType:"unknown");try{drawRuntime();drawCenter();}catch{}try{ReleaseCore.initRosterGuide();}catch{}}})();return bootJob;
 }
 function systemField(id,text){const el=document.getElementById(id);if(el&&el.textContent!==String(text))el.textContent=String(text);}
 const listSignatures=new WeakMap();
@@ -85,8 +85,9 @@ let centerTab="overview",centerTimer=null;
 const operationLabels={"cache.read":"Чтение кеша","cache.write":"Запись кеша","render.commit":"Обновление интерфейса","recovery.run":"Восстановление отчёта","scheduler.wait":"Ожидание фоновой задачи","scheduler.run":"Фоновая задача","network.queue":"Сетевая очередь","network.transport":"Сетевой обмен","startup.navigation":"Готовность приложения","startup.bootstrap":"Запуск систем","startup.accounts":"Аккаунты","startup.access":"Доступ","startup.interface":"Интерфейс","startup.staff":"Офицерский центр","startup.report":"Подготовка отчёта","startup.workspace":"Восстановление разделов","report.fetch":"Запрос отчёта","report.body":"Получение отчёта","report.parse":"Разбор отчёта","report.audit":"Проверка данных","report.render":"Построение состава","report.features":"Дополнительные разделы","report.cache":"Чтение кеша","network.account":"Запрос аккаунтов","network.rpc":"Серверный запрос","release.check":"Проверка версии","release.install":"Установка обновления","roster.draw":"Перерисовка состава"};
 const fmtMs=n=>typeof n==="number"&&Number.isFinite(n)?Number(n.toFixed(2)).toLocaleString("ru-RU")+" мс":"—";
 const ownerView=()=>typeof AccessCore!=="undefined"&&AccessCore.getRole()==="owner";
+const diagnosticView=()=>ownerView()||(typeof AccessCore!=="undefined"&&AccessCore.getRole()!=="guest"&&typeof StaffCore!=="undefined"&&StaffCore.canViewSystem?.()===true);
 function drawCenter(){
- const root=document.getElementById("system-core");if(!root?.open||!ownerView())return;
+ const root=document.getElementById("system-core");if(!root?.open||!diagnosticView())return;
  const h=runtimeHealth(),tasks=ModuleCore.taskSnapshot();
  const state=h.state==="error"?"Ошибка":h.state==="limited"?"Ограничен":h.state==="running"?"Готов":"Запуск";
  systemField("system-run-state",state);document.getElementById("system-run-state").dataset.state=h.state==="error"?"error":h.state==="limited"?"warning":h.state==="running"?"ok":"info";
@@ -110,8 +111,8 @@ function drawCenter(){
  else if(centerTab==="journal"){document.getElementById("system-journal-disabled").hidden=moduleEnabled("journal");try{JournalCore.refreshAccess();}catch{}}
 }
 function cancelCenter(){if(centerTimer!==null){clearTimeout(centerTimer);centerTimer=null;}}
-function scheduleCenter(){if(centerTimer!==null||document.hidden||centerTab==="version"||!document.getElementById("system-core")?.open||!ownerView()||typeof setTimeout!=="function")return;centerTimer=setTimeout(()=>{centerTimer=null;drawCenter();},500);}
-function refreshCenterAccess(){if(!ownerView()){cancelCenter();for(const id of ["system-core-versions","system-task-list","system-runtime-list","system-speed-rows","system-speed-history"]){const el=document.getElementById(id);if(el){el.replaceChildren();listSignatures.delete(el);}}for(const id of ["system-run-state","system-ready-count","system-start-ms","system-task-count","system-error-count","system-longtasks","system-request-count","system-network-state","system-cache-hits","system-cache-size","system-cache-status","system-scheduler-state","system-recovery-state","system-render-state","system-overview-network","system-overview-cache","system-overview-scheduler","system-overview-render"])systemField(id,"—");}selectSystemTab(ownerView()?centerTab:"version");}
+function scheduleCenter(){if(centerTimer!==null||document.hidden||centerTab==="version"||!document.getElementById("system-core")?.open||!diagnosticView()||typeof setTimeout!=="function")return;centerTimer=setTimeout(()=>{centerTimer=null;drawCenter();},500);}
+function refreshCenterAccess(){if(typeof document.documentElement!=="undefined")document.documentElement.dataset.systemAccess=diagnosticView()?"diagnostics":"updates";systemField("system-summary",diagnosticView()?"⚙️ Центр системы":"↻ Обновление приложения");if(!diagnosticView()){cancelCenter();for(const id of ["system-core-versions","system-task-list","system-runtime-list","system-speed-rows","system-speed-history"]){const el=document.getElementById(id);if(el){el.replaceChildren();listSignatures.delete(el);}}for(const id of ["system-run-state","system-ready-count","system-start-ms","system-task-count","system-error-count","system-longtasks","system-request-count","system-network-state","system-cache-hits","system-cache-size","system-cache-status","system-scheduler-state","system-recovery-state","system-render-state","system-overview-network","system-overview-cache","system-overview-scheduler","system-overview-render"])systemField(id,"—");}selectSystemTab(diagnosticView()?(centerTab==="version"?"overview":centerTab):"version");}
 
     function showSystemState(){
       const state=systemState,audit=state.audit;
@@ -147,15 +148,14 @@ function refreshSystemOverview(){
 function selectSystemTab(id){
   const valid=["overview","cores","speed","journal","data","version"];
   if(!valid.includes(id))id="overview";
-  if(typeof AccessCore!=="undefined"&&AccessCore.getRole()!=="owner")id="version";
+  if(!diagnosticView())id="version";else if(id==="journal"&&!ownerView())id="overview";
   cancelCenter();centerTab=id;
-  for(const button of document.querySelectorAll("[data-system-tab]"))button.setAttribute("aria-pressed",String(button.dataset.systemTab===id));
+  for(const button of document.querySelectorAll("[data-system-tab]")){button.hidden=!diagnosticView()?button.dataset.systemTab!=="version":button.dataset.systemTab==="journal"&&!ownerView();button.setAttribute("aria-pressed",String(button.dataset.systemTab===id));}
   for(const panel of document.querySelectorAll("[data-system-panel]"))panel.hidden=panel.dataset.systemPanel!==id;
   if(id==="journal"){document.getElementById("module-journal").open=true;}drawCenter();
 }
 function openSystem(id,scroll=false){
   if(typeof ProfileShell!=="undefined")ProfileShell.openSettings();
-  const focus=document.getElementById("focus-mode");if(focus?.getAttribute("aria-pressed")==="true")focus.click();
   const root=document.getElementById("system-core");root.open=true;selectSystemTab(id);
   root.scrollIntoView({block:"start"});
 }
@@ -168,6 +168,8 @@ function initSystemCenter(){
   document.getElementById("system-core").addEventListener("toggle",()=>{if(!document.getElementById("system-core").open){cancelCenter();return;}refreshSystemOverview();drawCenter();});
   document.getElementById("system-refresh-metrics").addEventListener("click",drawCenter);
   if(typeof PerformanceCore!=="undefined")PerformanceCore.subscribe(scheduleCenter);
+  document.addEventListener?.("staff-refresh-view",refreshCenterAccess);
+  document.addEventListener?.("access-state-change",refreshCenterAccess);
   document.addEventListener?.("module-policy-change",scheduleCenter);
   document.addEventListener?.("module-task-change",scheduleCenter);
   document.addEventListener?.("scheduler-change",scheduleCenter);
@@ -181,7 +183,7 @@ function initSystemCenter(){
   const meta=INSTALLED_RELEASE;
   systemField("passport-digest",meta.moduleDigest||"—");
   systemField("passport-build-checks",meta.buildChecks?.join(" · ")||"Не указаны");
-  if(location.hash!=="#system-update")selectSystemTab("overview");refreshSystemOverview();
+  if(typeof document.documentElement!=="undefined")document.documentElement.dataset.systemAccess=diagnosticView()?"diagnostics":"updates";if(location.hash!=="#system-update")selectSystemTab("overview");refreshSystemOverview();
 }
 return Object.freeze({VERSION,createRegistry,boot,runtimeSnapshot,runtimeHealth,confirmReportRecovery:async()=>{const result=await runtime?.confirmRecovery("report");drawRuntime();scheduleCenter();return result;},refreshCenterAccess,showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter,openSystem});
 })();

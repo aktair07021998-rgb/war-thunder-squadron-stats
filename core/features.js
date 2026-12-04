@@ -21,13 +21,18 @@ const FeaturesCore=(()=>{
   }
   function initFeatures(report){
     const $=id=>document.getElementById(id),profile=$("profile-select"),search=$("profile-search"),out=$("profile-content"),month=$("archive-month"),cal=$("calendar-month");
-    let records=[],historySource="",rows=null,historyResult=null,flight=null;const consumers=new Set();
+    let records=[],historySource="",rows=null,historyResult=null,flight=null,historyRevision=0,forceHistory=false;const consumers=new Set();
     function useHistory(callback){
+      const revision=report.measurementRevision||0;
+      if(revision!==historyRevision){
+        historyRevision=revision;forceHistory=true;historyResult=null;records=[];historySource="Обновление истории";
+        if(flight){const old=flight;flight=null;old.controller.abort();}
+      }
       consumers.add(callback);
       if(historyResult&&(typeof CacheCore==="undefined"||navigator.onLine!==false&&CacheCore.isFresh("history",historyResult.saved)&&!historyResult.source.startsWith("Локальная копия"))){callback(historyResult);}
       else if(!flight){const controller=new AbortController(),job={controller};flight=job;
-        loadHistory(controller.signal).then(result=>{if(flight!==job||controller.signal.aborted)return;flight=null;
-          historyResult=result.source!=="История недоступна"?result:null;
+        loadHistory(controller.signal,{force:forceHistory}).then(result=>{if(flight!==job||controller.signal.aborted)return;flight=null;
+          historyResult=result.source!=="История недоступна"?result:null;if(result.source==="GitHub · актуальная история")forceHistory=false;
           records=result.records;historySource=result.source;for(const fn of [...consumers])try{fn(result);}catch{logEvent("error","Не удалось отобразить архив");}
         }).catch(()=>{if(flight===job)flight=null;});
       }
@@ -40,16 +45,16 @@ const FeaturesCore=(()=>{
     function drawArchive(){const root=document.getElementById("archive-content");root.replaceChildren();const selected=records.filter(e=>e.month===month.value);if(!selected.length){root.append(node("p","Нет замеров."));return;}for(const d of snapshots(selected).reverse()){const sec=node("details");sec.className="core-part";sec.append(node("summary",d.date+" · обычных "+d.normal.length+" · тестовых "+d.trial.length));for(const e of [...d.normal,...d.trial].sort((a,b)=>a.nick.localeCompare(b.nick,"ru"))){const item=node("p",e.nick+" · "+(e.rank||"звание не записано")+" · РБ "+fmt(e.rb)+" · СБ "+fmt(e.sb)+(e.trial?" · тест от "+e.trial:""));sec.append(item);}root.append(sec);}}
     function drawCalendar(){const root=document.getElementById("calendar-content");root.replaceChildren();if(!cal.value){root.append(node("p","Нет замеров."));return;}const [year,m]=cal.value.split("-").map(Number),days=new Date(Date.UTC(year,m,0)).getUTCDate(),offset=(new Date(Date.UTC(year,m-1,1)).getUTCDay()+6)%7,grid=node("div");grid.className="calendar-grid";const all=snapshots(records),map=new Map(all.map(d=>[d.date,d]));for(const label of ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"])grid.append(node("small",label));for(let i=0;i<offset;i++)grid.append(node("span"));const detail=node("div");detail.className="feature-card";detail.textContent="Выберите дату замера.";const changes=intervals(records);for(let n=1;n<=days;n++){const date=cal.value+"-"+String(n).padStart(2,"0"),d=map.get(date),button=node("button",String(n));button.type="button";button.disabled=!d;button.dataset.kind=d?d.normal.length?"normal":"trial":"none";button.setAttribute("aria-label",date+(d?" · записей "+(d.normal.length+d.trial.length):" · нет замера"));if(d)button.addEventListener("click",()=>{detail.replaceChildren(node("strong",date),node("p","Обычных записей: "+d.normal.length+" · тестовых: "+d.trial.length));const x=changes.find(c=>c.to===date);if(x)detail.append(node("p","Интервал "+x.from+" → "+x.to+": РБ "+fmt(x.rb)+" · СБ "+fmt(x.sb)),node("p","Сопоставимых по обоим режимам: "+x.pairs+"; РБ: "+x.nrb+"; СБ: "+x.nsb));else detail.append(node("p","Нет предыдущего сопоставимого обычного замера."));});grid.append(button);}root.append(grid,detail);}
 
-    function mountProfile(){rows??=[...report.players].sort((a,b)=>nickOf(a).localeCompare(nickOf(b),"ru"));const onInput=()=>timed(fill),onChange=()=>timed(drawProfile);search.addEventListener("input",onInput);profile.addEventListener("change",onChange);onInput();const release=useHistory(()=>onChange());
+    function mountProfile(){rows=[...report.players].sort((a,b)=>nickOf(a).localeCompare(nickOf(b),"ru"));const onInput=()=>timed(fill),onChange=()=>timed(drawProfile);search.addEventListener("input",onInput);profile.addEventListener("change",onChange);onInput();const release=useHistory(()=>onChange());
       return ()=>{release();search.removeEventListener("input",onInput);profile.removeEventListener("change",onChange);profile.replaceChildren();out.replaceChildren();};}
     function mountHistory(kind,select,draw){const root=$(kind+"-content"),label=$(kind+"-source");label.textContent="Загрузка истории…";const onChange=()=>timed(draw);select.addEventListener("change",onChange);
       const release=useHistory(result=>{label.textContent=result.source;const months=[...new Set(records.map(e=>e.month))].sort().reverse();select.replaceChildren();for(const m of months)select.add(new Option(m,m));onChange();});
       return ()=>{release();select.removeEventListener("change",onChange);select.replaceChildren();root.replaceChildren();label.textContent="История не загружена.";};}
     const clear=id=>()=>$(id).replaceChildren();
-    ModuleCore.registerTask("profile",{section:"module-profile",group:"member-analytics",mount:mountProfile,reset:clear("profile-content")});
-    ModuleCore.registerTask("ranks",{section:"module-ranks",group:"member-analytics",mount:()=>{timed(()=>renderRanks(report));return clear("ranks-content");},reset:clear("ranks-content")});
-    ModuleCore.registerTask("archive",{section:"module-archive",group:"member-history",mount:()=>mountHistory("archive",month,drawArchive),reset:clear("archive-content")});
-    ModuleCore.registerTask("calendar",{section:"module-calendar",group:"member-history",mount:()=>mountHistory("calendar",cal,drawCalendar),reset:clear("calendar-content")});
+    ModuleCore.registerTask("profile",{section:"module-profile",group:"member-analytics",key:()=>report.rosterRevision||0,mount:mountProfile,reset:clear("profile-content")});
+    ModuleCore.registerTask("ranks",{section:"module-ranks",group:"member-analytics",key:()=>report.rosterRevision||0,mount:()=>{timed(()=>renderRanks(report));return clear("ranks-content");},reset:clear("ranks-content")});
+    ModuleCore.registerTask("archive",{section:"module-archive",group:"member-history",key:()=>report.measurementRevision||0,mount:()=>mountHistory("archive",month,drawArchive),reset:clear("archive-content")});
+    ModuleCore.registerTask("calendar",{section:"module-calendar",group:"member-history",key:()=>report.measurementRevision||0,mount:()=>mountHistory("calendar",cal,drawCalendar),reset:clear("calendar-content")});
   }
   return Object.freeze({initFeatures,rankStats,profileSeries,profileShare});
 })();const {initFeatures,rankStats}=FeaturesCore;
