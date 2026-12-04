@@ -233,5 +233,6 @@ const StaffCore=(()=>{
  }
  return demoPeople.filter(p=>p.rosterLocal||(p.rosterCopy&&keys.has(RosterCore.nickKey(p.nick))&&!demoDeleted.has(RosterCore.nickKey(p.nick)))).map(p=>({id:p.id,nick:p.nick,rank:p.rank,active:p.active,profile_url:RosterCore.profileUrl(p.nick,p.profile_url)}));
  }
- return Object.freeze({init,decorate,matches,disable,previewRoster});
+ function canViewSystem(){return can("read")&&(demo()||(access.link?.active===true&&["Офицер","Заместитель командира","Командир"].includes(access.link.rank)));}
+ return Object.freeze({init,decorate,matches,disable,previewRoster,canViewSystem});
 })();
