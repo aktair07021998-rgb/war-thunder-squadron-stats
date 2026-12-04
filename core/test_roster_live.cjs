@@ -11,11 +11,11 @@ async function rpc(name,args={}){
  const members=decodePublicRoster(r.data,core);
  assert(r.data.members.every(p=>Object.keys(p).sort().join(",")==="nick,profile_url,rank"),"private fields exposed");
  console.log("Public roster validated: "+members.length+" active participants; no private fields.");
- for(const name of ["staff_list","staff_actions","staff_audit"]){
+ for(const name of ["staff_list","staff_actions","staff_audit","staff_inbox"]){
  const r=await rpc(name);assert([401,403].includes(r.status),name+" guest denial HTTP "+r.status);
  console.log(name+": guest denied");
  }
- for(const [name,args] of [["staff_roster_add",{p_nick:null,p_rank:null,p_profile_url:null}],["staff_roster_status",{p_person:null,p_active:null,p_reason:null}]]){
+ for(const [name,args] of [["staff_roster_add",{p_nick:null,p_rank:null,p_profile_url:null}],["staff_roster_status",{p_person:null,p_active:null,p_reason:null}],["staff_roster_delete",{p_person:null,p_reason:null}],["staff_roster_promote",{p_person:null,p_reason:null}],["staff_inbox_read",{p_ids:[]}]]){
  const r=await rpc(name,args);assert([401,403].includes(r.status),name+" guest denial HTTP "+r.status);
  console.log(name+": guest denied");
  }
