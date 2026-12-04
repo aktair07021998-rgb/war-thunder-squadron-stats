@@ -4,7 +4,7 @@ on:
     branches: [staff-marks-fix-1.12.2]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,3 +21,22 @@ jobs:
             core/release.js
             build-info.json
             version.json
+      - name: Publish verified patch only
+        if: github.ref == 'refs/heads/staff-marks-fix-1.12.2'
+        run: |
+          set -eu
+          mkdir -p /tmp/staff-release/core
+          cp index.html version.json build-info.json /tmp/staff-release/
+          cp core/staff.js core/release.js /tmp/staff-release/core/
+          git fetch origin gh-pages
+          git switch --discard-changes -c staff-production origin/gh-pages
+          python3 -c 'import json; assert json.load(open("version.json"))["version"] == "1.12.1"'
+          cp /tmp/staff-release/index.html /tmp/staff-release/version.json /tmp/staff-release/build-info.json .
+          cp /tmp/staff-release/core/* core/
+          python3 core/build.py --check
+          node core/test_staff.cjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html version.json build-info.json core/staff.js core/release.js
+          git commit -m "Release v1.12.2: staff marks and optional reasons"
+          git push origin HEAD:gh-pages
