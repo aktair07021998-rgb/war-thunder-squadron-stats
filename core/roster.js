@@ -20,7 +20,18 @@ function createRosterCore(){
  if(existing)throw Error(existing.active?"Участник уже в составе.":"Участник в архиве. Используйте восстановление.");
  return {p_nick:nick,p_rank:rank,p_profile_url:profile_url};
 }
- return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,seedFromReport,normalizeRoster,join,prepareAddition});
+ function canChangeStatus(person,actor){
+ if(!person||typeof person.active!=="boolean"||!person.id||!actor||actor.allowed!==true||person.id===actor.person_id)return false;
+ return actor.owner===true||["Рядовой","Сержант"].includes(person.rank);
+}
+ function prepareStatus(person,active,reason,actor){
+ if(!canChangeStatus(person,actor))throw Error("Недостаточно полномочий для изменения состава.");
+ if(typeof active!=="boolean"||person.active===active)throw Error("Статус уже изменён. Обновите состав.");
+ const why=String(reason??"").trim();
+ if(!why||why.length>2000)throw Error("Укажите причину от 1 до 2000 символов.");
+ return {p_person:person.id,p_active:active,p_reason:why};
+}
+ return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,seedFromReport,normalizeRoster,join,prepareAddition,canChangeStatus,prepareStatus});
 }
 const RosterCore=createRosterCore();
 if(typeof module!=="undefined"&&module.exports)module.exports=RosterCore;
