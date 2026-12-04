@@ -75,7 +75,7 @@ function boot({loadReport,checkRelease,mode,probeReport,applyRecovery}){
  const token=PerformanceCore.begin("startup.bootstrap");
  bootJob=(async()=>{let h;try{h=await runtime.startAll();if(h.state==="error"){if(runtimeSnapshot().some(s=>s.required&&s.id!=="report"&&["error","blocked"].includes(s.state)))safeStartupFailure();}else PerformanceCore.navigationReady();return h;}
  catch{safeStartupFailure();return {state:"error",safeMode:true};}
- finally{if(["cache","failed"].includes(systemState.sourceType)&&runtimeSnapshot().some(s=>s.id==="report"&&["error","limited"].includes(s.state)))try{RecoveryCore.degrade(systemState.sourceType);}catch{}const failed=!h||h.state==="error";PerformanceCore.end(token,failed?"error":"ok");PerformanceCore.saveStartup(INSTALLED_RELEASE.build,mode,["online","cache","failed"].includes(systemState.sourceType)?systemState.sourceType:"unknown");try{drawRuntime();drawCenter();}catch{}}})();return bootJob;
+ finally{if(["cache","failed"].includes(systemState.sourceType)&&runtimeSnapshot().some(s=>s.id==="report"&&["error","limited"].includes(s.state)))try{RecoveryCore.degrade(systemState.sourceType);}catch{}const failed=!h||h.state==="error";PerformanceCore.end(token,failed?"error":"ok");PerformanceCore.saveStartup(INSTALLED_RELEASE.build,mode,["online","cache","failed"].includes(systemState.sourceType)?systemState.sourceType:"unknown");try{drawRuntime();drawCenter();}catch{}try{ReleaseCore.initRosterGuide();}catch{}}})();return bootJob;
 }
 function systemField(id,text){const el=document.getElementById(id);if(el&&el.textContent!==String(text))el.textContent=String(text);}
 const listSignatures=new WeakMap();
