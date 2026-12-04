@@ -27,8 +27,8 @@ const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-sto
  else if(name==="staff_actions")v=events;
  else if(name==="staff_audit")v=events.filter(e=>e.person_id===a.p_person).map(e=>({...e,id:e.event_id,detail:{operation:e.operation,reason:e.body}}));
  else if(name==="app_activity_ping")v={ok:true};
- else if(name==="staff_roster_add"){const p={id:"new-fixture",nick:a.p_nick,rank:a.p_rank,profile_url:a.p_profile_url,active:true,marks:[]};people.push(p);events.unshift({event_id:events.length+1,action:"roster",operation:"add",kind:"roster",person_id:p.id,nick:p.nick,author:"Tester",body:"Ручное добавление участника",created_at:new Date().toISOString(),mine:true});v={id:p.id};}
- else if(name==="staff_roster_status"){const p=people.find(p=>p.id===a.p_person);assert(p);p.active=a.p_active;events.unshift({event_id:events.length+1,action:"roster",operation:p.active?"restore":"archive",kind:"roster",person_id:p.id,nick:p.nick,author:"Tester",body:a.p_reason,created_at:new Date().toISOString(),mine:true});v={id:p.id,active:p.active};}
+ else if(name==="staff_roster_add"){const p={id:"new-fixture-"+(events.length+1),nick:a.p_nick,rank:a.p_rank,profile_url:a.p_profile_url,active:true,marks:[]};people.push(p);events.unshift({event_id:events.length+1,action:"roster",operation:"add",kind:"roster",person_id:p.id,nick:p.nick,author:"Tester",body:"Ручное добавление участника",created_at:new Date().toISOString(),mine:true});v={id:p.id};}
+ else if(name==="staff_roster_delete"){const p=people.find(p=>p.id===a.p_person);assert(p);people.splice(people.indexOf(p),1);events.unshift({event_id:events.length+1,action:"roster",operation:"delete",kind:"roster",person_id:null,nick:p.nick,author:"Tester",body:a.p_reason,created_at:new Date().toISOString(),mine:true});v={id:p.id,deleted:true};}
  else{status=404;v={message:"fixture missing"};}
  return r.fulfill({status,headers,contentType:"application/json",body:JSON.stringify(v)});});
  if(role!=="guest")await c.addInitScript(({uid})=>localStorage.setItem("3bepb-account-session-v1",JSON.stringify({id:uid,nick:"tester",access:"fixture-access",refresh:"fixture-refresh",expires:Date.now()+86400000})),{uid});
@@ -44,14 +44,17 @@ const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-sto
  await editor.locator('input[type="url"]').fill(core.profileUrl("Roster_Test_Only"));
  await editor.getByRole("button",{name:"Сохранить",exact:true}).click();
  await count(p,3);await q.locator("#roster-sync-refresh").click();await count(q,3);
- await p.locator("#staff-person").selectOption("new-fixture");await p.getByRole("button",{name:"Исключить из состава",exact:true}).click();
- await editor.locator("textarea").fill("Тест архива");await editor.locator('input[type="checkbox"]').check();await editor.getByRole("button",{name:"Сохранить",exact:true}).click();
+ await p.locator("#staff-person").selectOption("new-fixture-1");await p.getByRole("button",{name:"Исключить из состава",exact:true}).click();
+ await editor.locator("textarea").fill("Тест удаления");await editor.locator('input[type="checkbox"]').check();await editor.getByRole("button",{name:"Сохранить",exact:true}).click();
  await count(p,2);await q.locator("#roster-sync-refresh").click();await count(q,2);
- await p.getByRole("button",{name:"Восстановить в составе",exact:true}).click();
- await editor.locator("textarea").fill("Тест восстановления");await editor.locator('input[type="checkbox"]').check();await editor.getByRole("button",{name:"Сохранить",exact:true}).click();await count(p,3);
- assert.equal(people.filter(x=>x.id==="new-fixture").length,1);assert.deepEqual(events.map(x=>x.operation),["restore","archive","add"]);
+ assert.equal(people.some(x=>x.id==="new-fixture-1"),false);
+ await p.getByRole("button",{name:"+ Добавить участника",exact:true}).click();
+ await editor.locator('input[type="text"]').fill("Roster_Test_Only");
+ await editor.locator('input[type="url"]').fill(core.profileUrl("Roster_Test_Only"));
+ await editor.getByRole("button",{name:"Сохранить",exact:true}).click();await count(p,3);
+ assert.equal(people.filter(x=>x.nick==="Roster_Test_Only").length,1);assert.equal(people.find(x=>x.nick==="Roster_Test_Only").id,"new-fixture-3");assert.deepEqual(events.map(x=>x.operation),["add","delete","add"]);
  await p.locator("#staff-dialog-close").click();await p.locator("#measurement-refresh").click();await p.waitForFunction(()=>document.getElementById("measurement-state").textContent.includes("Новых замеров нет"));await count(p,3);
  assert(!g.calls.some(x=>x.startsWith("staff_")));assert.deepEqual(a.errors,[]);assert.deepEqual(g.errors,[]);
- console.log("Roster browser: officer add/archive/restore, guest synchronization, manual measurement refresh, audit and role isolation (mock server).");
+ console.log("Roster browser: officer add/permanent-delete/re-add, guest synchronization, manual measurement refresh, audit and role isolation (mock server).");
  await a.c.close();await g.c.close();
  }finally{await b?.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
