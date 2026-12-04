@@ -44,6 +44,9 @@ const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-sto
  await editor.locator('input[type="url"]').fill(core.profileUrl("Roster_Test_Only"));
  await editor.getByRole("button",{name:"Сохранить",exact:true}).click();
  await count(p,3);await q.locator("#roster-sync-refresh").click();await count(q,3);
+ await p.locator("#staff-person").selectOption("new-fixture-1");
+ await p.locator("#staff-tabs").waitFor({state:"hidden"});assert.equal(await p.locator("#staff-dialog-title").textContent(),"Личное дело");
+ await p.locator("#staff-back").click();await p.locator("#staff-tabs").waitFor({state:"visible"});assert.equal(await p.locator("#staff-dialog-title").textContent(),"Офицерский центр");
  await p.locator("#staff-person").selectOption("new-fixture-1");await p.getByRole("button",{name:"Исключить из состава",exact:true}).click();
  await editor.locator("textarea").fill("Тест удаления");await editor.locator('input[type="checkbox"]').check();await editor.getByRole("button",{name:"Сохранить",exact:true}).click();
  await count(p,2);await q.locator("#roster-sync-refresh").click();await count(q,2);
