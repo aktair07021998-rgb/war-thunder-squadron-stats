@@ -7,7 +7,7 @@ const sample=core.seedFromReport(ctx.read(report)).filter(p=>p.rank==="Рядо�
 assert.equal(sample.length,2);
 const people=sample.map((p,i)=>({...p,id:"fixture-"+i,marks:[]}));
 const uid="11111111-1111-4111-8111-111111111111",pid="officer-fixture";
-const perms=Object.keys(require("./access.js").labels),events=[];
+const perms=Object.keys(require("./access.js").labels),events=[],readByAccount=new Map();
 const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-store");if(req.url.endsWith("version.json")){res.setHeader("Content-Type","application/json");return res.end(fs.readFileSync("version.json"));}res.setHeader("Content-Type","text/html; charset=utf-8");res.end(shell);});
 (async()=>{let b;await new Promise(ok=>server.listen(0,"127.0.0.1",ok));try{
  b=await chromium.launch({headless:true});const origin="http://127.0.0.1:"+server.address().port;
@@ -22,7 +22,8 @@ const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-sto
  else if(name==="squadron_my_access")v={role:role==="demo"?"owner":"member",permissions:perms};
  else if(name==="staff_my_access")v={owner:false,grants:["read","roster-add","roster-status"],link:{person_id:pid,nick:"Tester",rank:"Офицер",active:true}};
  else if(name==="staff_list")v=people;
- else if(name==="staff_inbox")v={unread:0,items:[]};
+ else if(name==="staff_inbox"){const account=role==="receiver"?"receiver":"officer";const read=readByAccount.get(account)||new Set();const items=events.filter(e=>["add","delete"].includes(e.operation)).map(e=>({...e,id:String(e.event_id),read_at:read.has(String(e.event_id))?"2026-12-04T10:00:00Z":null}));v={unread:items.filter(x=>!x.read_at).length,items:a.p_unread?items.filter(x=>!x.read_at):items};}
+ else if(name==="staff_inbox_read"){const account=role==="receiver"?"receiver":"officer";const read=readByAccount.get(account)||new Set();for(const id of a.p_ids)read.add(id);readByAccount.set(account,read);v={marked:a.p_ids.length};}
  else if(["staff_expiry","staff_records"].includes(name))v=[];
  else if(name==="staff_actions")v=events;
  else if(name==="staff_audit")v=events.filter(e=>e.person_id===a.p_person).map(e=>({...e,id:e.event_id,detail:{operation:e.operation,reason:e.body}}));
@@ -33,7 +34,7 @@ const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-sto
  else{status=404;v={message:"fixture missing"};}
  return r.fulfill({status,headers,contentType:"application/json",body:JSON.stringify(v)});});
  if(role!=="guest")await c.addInitScript(({uid,role})=>{localStorage.setItem("3bepb-account-session-v1",JSON.stringify({id:uid,nick:"tester",access:"fixture-access",refresh:"fixture-refresh",expires:Date.now()+86400000}));if(role==="demo")sessionStorage.setItem("3bepb-account-session-v1:role-preview","officer");},{uid,role});
- const p=await c.newPage();p.on("pageerror",e=>errors.push(String(e)));p.setDefaultTimeout(20000);await p.goto(origin+"/");await p.waitForFunction(()=>document.getElementById("roster-sync-state").dataset.state==="live");return {c,p,calls,errors};
+ const p=await c.newPage();p.on("pageerror",e=>errors.push(String(e)));p.setDefaultTimeout(20000);await p.goto(origin+"/");try{await p.waitForFunction(()=>document.getElementById("roster-sync-state").dataset.state==="live");}catch(e){console.error("Roster boot failure",role,await p.locator("#roster-sync-state").textContent(),await p.locator("#access-level").textContent(),calls,errors);throw e;}return {c,p,calls,errors};
  }
  const a=await device("officer",390),g=await device("guest",1280),p=a.p,q=g.p;
  const count=async(page,n)=>page.waitForFunction(n=>document.getElementById("report-meta").textContent.includes("Актуальный состав: "+n),n);
@@ -71,6 +72,20 @@ const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-sto
  assert(!g.calls.some(x=>x.startsWith("staff_")));assert.deepEqual(a.errors,[]);assert.deepEqual(g.errors,[]);
  console.log("Roster browser: officer add/permanent-delete/re-add, guest synchronization, manual measurement refresh, audit and role isolation (mock server).");
  await a.c.close();await g.c.close();
+ const receiver=await device("receiver",390),second=await device("receiver",1280),author=await device("officer",390);
+ const noticeCount=async(page,n)=>page.waitForFunction(n=>document.getElementById("staff-inbox-badge").textContent===String(n),n);
+ await noticeCount(receiver.p,3);await noticeCount(second.p,3);await noticeCount(author.p,3);
+ await receiver.p.locator("#staff-inbox-launch").click();
+ await receiver.p.getByText("Участник исключён из состава",{exact:true}).waitFor({state:"visible"});
+ await receiver.p.getByText("Тест удаления",{exact:true}).waitFor({state:"visible"});
+ await receiver.p.locator("#staff-quick-all").click();
+ await receiver.p.getByRole("button",{name:"Отметить показанные прочитанными",exact:true}).click();
+ await noticeCount(receiver.p,0);
+ await second.p.evaluate(()=>window.dispatchEvent(new Event("online")));await second.p.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
+ await noticeCount(second.p,0);await noticeCount(author.p,3);
+ assert.deepEqual(receiver.errors,[]);assert.deepEqual(second.errors,[]);assert.deepEqual(author.errors,[]);
+ console.log("Roster notifications: independent recipient state and same-account read synchronization (mock server).");
+ await receiver.c.close();await second.c.close();await author.c.close();
  const saved=JSON.stringify(people),d=await device("demo",390),page=d.p;
  await page.waitForFunction(()=>AccessCore.getRealRole()==="owner"&&AccountsCore.previewRole()==="officer"&&!document.getElementById("staff-center").hidden);
  await page.waitForFunction(()=>document.getElementById("report-meta").textContent.includes("Актуальный состав: 3"));
