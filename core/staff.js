@@ -2,7 +2,7 @@
 const StaffCore=(()=>{
  const $=id=>document.getElementById(id);
  const ranks=["Рядовой","Сержант","Офицер","Заместитель командира","Командир"];
- const grants={read:"Просмотр личных дел",note:"Заметки",comment:"Комментарии",discipline:"Предупреждения, баны, муты","revoke-own":"Снять своё наказание","revoke-any":"Снять любое наказание",review:"Рассмотрение",leave:"Отсутствие",exemption:"Освобождение",career:"Рекомендации","career-decide":"Кадровые решения",rank:"История званий",tag:"Служебные отметки",audit:"Общий журнал"};
+ const grants={read:"Просмотр личных дел",note:"Заметки",comment:"Комментарии",discipline:"Предупреждения, баны, муты","revoke-own":"Снять своё наказание","revoke-any":"Снять любое наказание",review:"Рассмотрение",leave:"Отсутствие",exemption:"Освобождение",career:"Рекомендации","career-decide":"Кадровые решения",rank:"История званий",tag:"Служебные отметки",audit:"Общий журнал", "roster-add":"Добавление участников"};
  const kinds={note:"Заметка",comment:"Комментарий",warning:"Предупреждение",ban:"Бан",mute:"Мут",review:"На рассмотрении",leave:"Отсутствие / отпуск",exemption:"Освобождение от активности",promote:"Повышение",demote:"Понижение",exclude:"Исключение",rank:"Изменение звания",tag:"Отметка"};
  const required={note:"note",comment:"comment",warning:"discipline",ban:"discipline",mute:"discipline",review:"review",leave:"leave",exemption:"exemption",promote:"career",demote:"career",exclude:"career",tag:"tag"};
  const marks={note:"📝",warning:"⚠",ban:"⛔",mute:"🔇",review:"📋",leave:"📅",exemption:"🛡",promote:"↑",demote:"↓",exclude:"×",tag:"•"};
