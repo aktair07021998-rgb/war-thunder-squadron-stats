@@ -34,6 +34,7 @@ const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-sto
  else{status=404;v={message:"fixture missing"};}
  return r.fulfill({status,headers,contentType:"application/json",body:JSON.stringify(v)});});
  if(role!=="guest")await c.addInitScript(({uid,role})=>{localStorage.setItem("3bepb-account-session-v1",JSON.stringify({id:uid,nick:"tester",access:"fixture-access",refresh:"fixture-refresh",expires:Date.now()+86400000}));if(role==="demo")sessionStorage.setItem("3bepb-account-session-v1:role-preview","officer");},{uid,role});
+ await c.addInitScript(()=>localStorage.setItem("3bepb-roster-guide-v1.12:web","seen"));
  const p=await c.newPage();p.on("pageerror",e=>errors.push(String(e)));p.setDefaultTimeout(20000);await p.goto(origin+"/");try{await p.waitForFunction(()=>document.getElementById("roster-sync-state").dataset.state==="live");}catch(e){console.error("Roster boot failure",role,await p.locator("#roster-sync-state").textContent(),await p.locator("#access-level").textContent(),calls,errors);throw e;}return {c,p,calls,errors};
  }
  const a=await device("officer",390),g=await device("guest",1280),p=a.p,q=g.p;

@@ -64,3 +64,19 @@ jobs:
       - uses: actions/checkout@v4
       - name: Live Supabase public projection and guest denial (no valid writes)
         run: node core/test_roster_live.cjs
+  release-build:
+    needs: [roster, browser, server-readonly]
+    if: github.ref_name == 'roster-core-development'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 core/build.py
+          python3 core/build.py --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html core/release.js build-info.json
+          git diff --cached --quiet || git commit -m 'Verified Roster Core release build'
+          git push origin HEAD:refs/heads/roster-release-1.12.0
