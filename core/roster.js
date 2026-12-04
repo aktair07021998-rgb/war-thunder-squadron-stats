@@ -10,7 +10,17 @@ function createRosterCore(){
  function seedFromReport(report){if(!Array.isArray(report?.players))throw Error("Нет строк замера");const seen=new Set();return report.players.map(row=>{const p=rowIdentity(row),key=nickKey(p.nick);if(seen.has(key))throw Error("Повтор ника в замере: "+p.nick);seen.add(key);return {...p,id:null,active:true};});}
  function normalizeRoster(records){if(!Array.isArray(records))throw Error("Нет реестра участников");const ids=new Set(),keys=new Set();return records.map(p=>{const nick=validateNick(p.nick),key=nickKey(nick),id=String(p.id??"").trim();if(!id||ids.has(id)||keys.has(key)||typeof p.active!=="boolean")throw Error("Некорректная или повторная запись: "+nick);ids.add(id);keys.add(key);return {id,nick,rank:normalizeRank(p.rank),active:p.active,profile_url:profileUrl(nick,p.profile_url)};});}
  function join(report,records){const roster=normalizeRoster(records),seed=seedFromReport(report),byNick=new Map(seed.map((p,i)=>[nickKey(p.nick),report.players[i]]));const active=[],archive=[];for(const p of roster){const row=byNick.get(nickKey(p.nick));const entry={...p,hasMeasurement:!!row,measurement:row?row.slice(2):Array(6).fill("—")};(p.active?active:archive).push(entry);}const known=new Set(roster.map(p=>nickKey(p.nick)));return {active,archive,unmatchedMeasurements:seed.filter(p=>!known.has(nickKey(p.nick))).map(p=>p.nick)};}
- return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,seedFromReport,normalizeRoster,join});
+ function prepareAddition(input,records,allowElevated=false){
+ const nick=validateNick(input?.nick),rank=normalizeRank(input?.rank);
+ if(!allowElevated&&rank!=="Рядовой")throw Error("Офицер может добавлять только рядовых. Другие звания назначает владелец.");
+ if(typeof input?.profile_url!=="string"||!input.profile_url.trim())throw Error("Вставьте ссылку на официальный профиль.");
+ const profile_url=profileUrl(nick,input.profile_url);
+ if(!Array.isArray(records))throw Error("Состав не загружен.");
+ const existing=records.find(p=>nickKey(p.nick)===nickKey(nick));
+ if(existing)throw Error(existing.active?"Участник уже в составе.":"Участник в архиве. Используйте восстановление.");
+ return {p_nick:nick,p_rank:rank,p_profile_url:profile_url};
+}
+ return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,seedFromReport,normalizeRoster,join,prepareAddition});
 }
 const RosterCore=createRosterCore();
 if(typeof module!=="undefined"&&module.exports)module.exports=RosterCore;
