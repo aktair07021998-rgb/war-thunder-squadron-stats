@@ -19,7 +19,7 @@ const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-sto
  if(name==="roster_public")v={schema:1,members:people.filter(x=>x.active).map(({nick,rank,profile_url})=>({nick,rank,profile_url}))};
  else if(role==="guest"){status=403;v={message:"fixture forbidden"};}
  else if(u.pathname==="/auth/v1/user")v={id:uid,email:"tester@accounts.example.com"};
- else if(name==="squadron_my_access")v={role:"member",permissions:perms};
+ else if(name==="squadron_my_access")v={role:role==="demo"?"owner":"member",permissions:perms};
  else if(name==="staff_my_access")v={owner:false,grants:["read","roster-add","roster-status"],link:{person_id:pid,nick:"Tester",rank:"Офицер",active:true}};
  else if(name==="staff_list")v=people;
  else if(name==="staff_inbox")v={unread:0,items:[]};
@@ -31,7 +31,7 @@ const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-sto
  else if(name==="staff_roster_delete"){const p=people.find(p=>p.id===a.p_person);assert(p);people.splice(people.indexOf(p),1);events.unshift({event_id:events.length+1,action:"roster",operation:"delete",kind:"roster",person_id:null,nick:p.nick,author:"Tester",body:a.p_reason,created_at:new Date().toISOString(),mine:true});v={id:p.id,deleted:true};}
  else{status=404;v={message:"fixture missing"};}
  return r.fulfill({status,headers,contentType:"application/json",body:JSON.stringify(v)});});
- if(role!=="guest")await c.addInitScript(({uid})=>localStorage.setItem("3bepb-account-session-v1",JSON.stringify({id:uid,nick:"tester",access:"fixture-access",refresh:"fixture-refresh",expires:Date.now()+86400000})),{uid});
+ if(role!=="guest")await c.addInitScript(({uid,role})=>{localStorage.setItem("3bepb-account-session-v1",JSON.stringify({id:uid,nick:"tester",access:"fixture-access",refresh:"fixture-refresh",expires:Date.now()+86400000}));if(role==="demo")sessionStorage.setItem("3bepb-account-session-v1:role-preview","officer");},{uid,role});
  const p=await c.newPage();p.on("pageerror",e=>errors.push(String(e)));p.setDefaultTimeout(20000);await p.goto(origin+"/");await p.waitForFunction(()=>document.getElementById("roster-sync-state").dataset.state==="live");return {c,p,calls,errors};
  }
  const a=await device("officer",390),g=await device("guest",1280),p=a.p,q=g.p;
@@ -60,4 +60,28 @@ const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-sto
  assert(!g.calls.some(x=>x.startsWith("staff_")));assert.deepEqual(a.errors,[]);assert.deepEqual(g.errors,[]);
  console.log("Roster browser: officer add/permanent-delete/re-add, guest synchronization, manual measurement refresh, audit and role isolation (mock server).");
  await a.c.close();await g.c.close();
+ const saved=JSON.stringify(people),d=await device("demo",390),page=d.p;
+ await page.waitForFunction(()=>AccessCore.getRealRole()==="owner"&&AccountsCore.previewRole()==="officer"&&!document.getElementById("staff-center").hidden);
+ await page.waitForFunction(()=>document.getElementById("report-meta").textContent.includes("Актуальный состав: 3"));
+ assert(await page.locator("#filters").isHidden());assert.equal(await page.locator("#focus-mode").count(),0);
+ await page.locator("#players-section > summary").click();await page.locator("#filters").waitFor({state:"visible"});
+ assert.equal(await page.locator("#roster-toolbar").evaluate(e=>getComputedStyle(e).position),"sticky");
+ assert(await page.locator("#roster-toolbar").evaluate(e=>e.parentElement.id==="players-section"));
+ const nick=sample[0].nick;await page.locator("#search").fill(nick);await page.locator("#found").waitFor({state:"visible"});
+ await page.waitForFunction(()=>document.getElementById("found").textContent.includes("1 из 3"));
+ await page.getByRole("button",{name:"Личное дело "+nick,exact:true}).click();
+ await page.locator("#staff-tabs").waitFor({state:"hidden"});
+ assert.equal(await page.locator("#staff-dialog-title").textContent(),"Личное дело");
+ const del=page.getByRole("button",{name:"Исключить из состава",exact:true});
+ await del.waitFor({state:"visible"});assert(await del.evaluate(e=>e.getBoundingClientRect().height>=44&&e.getBoundingClientRect().width>=e.parentElement.clientWidth-2&&getComputedStyle(e).backgroundColor==="rgb(185, 28, 28)"));
+ await del.click();const de=page.locator("#staff-editor");await de.locator("textarea").fill("Demo only");
+ await de.getByRole("button",{name:"Сохранить",exact:true}).click();assert(await de.isVisible());
+ await de.locator('input[type="checkbox"]').check();await de.getByRole("button",{name:"Сохранить",exact:true}).click();await count(page,2);
+ await page.locator("#staff-tabs").waitFor({state:"visible"});
+ await page.locator("#staff-feed").click();await page.getByText("Demo only",{exact:true}).waitFor({state:"visible"});
+ await page.locator("#staff-cases").click();await page.getByRole("button",{name:"+ Добавить участника",exact:true}).click();
+ await de.locator('input[type="text"]').fill(nick);await de.locator('input[type="url"]').fill(core.profileUrl(nick));await de.getByRole("button",{name:"Сохранить",exact:true}).click();await count(page,3);
+ assert.equal(JSON.stringify(people),saved);assert(!d.calls.some(n=>n.startsWith("staff_")));assert.deepEqual(d.errors,[]);
+ console.log("Officer demo: isolated deletion, confirmation, red full-width action, dossier navigation, re-add, audit, search and sticky controls; zero staff RPC.");
+ await d.c.close();
  }finally{await b?.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
