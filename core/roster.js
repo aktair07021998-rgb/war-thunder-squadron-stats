@@ -52,7 +52,7 @@ function createRosterCore(){
  const profile_url=profileUrl(nick,input.profile_url);
  if(!Array.isArray(records))throw Error("Состав не загружен.");
  const existing=records.find(p=>nickKey(p.nick)===nickKey(nick));
- if(existing)throw Error(existing.active?"Участник уже в составе.":"Участник в архиве. Используйте восстановление.");
+ if(existing)throw Error("Участник уже зарегистрирован в реестре.");
  return {p_nick:nick,p_rank:rank,p_profile_url:profile_url};
 }
  function canChangeStatus(person,actor){
@@ -75,7 +75,7 @@ function createRosterCore(){
  function rosterEventName(event,verb=false){
  if(event?.action!=="roster")return null;
  const operation=event.operation||event.detail?.operation;
- const labels={add:["Добавление участника","добавил участника"],archive:["Исключение из состава","исключил из состава"],restore:["Восстановление участника","восстановил участника"],update:["Изменение состава","изменил запись состава"]};
+ const labels={delete:["Удаление участника","удалил участника"],add:["Добавление участника","добавил участника"],archive:["Исключение из состава","исключил из состава"],restore:["Восстановление участника","восстановил участника"],update:["Изменение состава","изменил запись состава"]};
  return (labels[operation]||labels.update)[verb?1:0];
 }
  function measurementDate(report){
