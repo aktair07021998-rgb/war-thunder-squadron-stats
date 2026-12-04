@@ -13,6 +13,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           node --check core/roster.js
+          node --check core/roster_sync.js
+          node core/test_roster_sync.cjs
           node --check core/staff.js
           node --check core/accounts.js
           node core/test_roster.cjs

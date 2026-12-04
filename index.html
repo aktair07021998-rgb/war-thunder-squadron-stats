@@ -597,6 +597,8 @@ html.workspace-unavailable-analytics #member-analytics,html.workspace-unavailabl
     <button class="staff-launch staff-secondary-launch" id="staff-owner" hidden type="button" aria-haspopup="dialog">👑 Управление пользователями</button>
     <button id="activity-launch" hidden type="button" class="staff-launch staff-secondary-launch developer-only" aria-haspopup="dialog">📋 Активность приложения</button>
     <p id="report-meta" hidden></p>
+    <p id="roster-sync-state" role="status" hidden></p>
+    <button id="roster-sync-refresh" type="button" hidden>Обновить состав</button>
     <a id="update-notice" href="#system-update" hidden></a>
 
 
@@ -2462,8 +2464,9 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
       showFilters(!!rankFilter.value || newOnly.checked || !!activity.value); filterLabel();
       filterToggle.addEventListener("click",()=>showFilters(filterOptions.hidden));
       const expanded = new Set();
-      const rowIndex=report.players.map((row,index)=>{const nick=value(row[0]).querySelector("a")?.textContent||"";return {row,index,nick,needle:nick.toLocaleLowerCase("ru"),rank:(value(row[1]).textContent||"").replace(/^(Заместитель командира|Зам\. ком\.)$/,"Заместитель"),isNew:row[0].startsWith("🆕 ")};});
-      const rowIds=new Map(rowIndex.map(x=>[x.row,x.index]));let layoutKey=null,table=null;RenderCore.invalidate();
+      let rosterRevision=0;
+      function buildRowIndex(){return report.players.map((row,index)=>{const nick=value(row[0]).querySelector("a")?.textContent||"";return {row,index,nick,needle:nick.toLocaleLowerCase("ru"),rank:(value(row[1]).textContent||"").replace(/^(Заместитель командира|Зам\. ком\.)$/,"Заместитель"),isNew:row[0].startsWith("🆕 ")};});}
+      let rowIndex=buildRowIndex(),rowIds=new Map(rowIndex.map(x=>[x.row,x.index]));let layoutKey=null,table=null;RenderCore.invalidate();
       function filteredPlayers() {
         const needle = search.value.trim().toLocaleLowerCase("ru");
         return rowIndex.filter(({row,nick,needle:normalized,rank,isNew}) => {
@@ -2518,7 +2521,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
       function draw() {
         const players=filteredPlayers(),cards=compact||small.matches,nextLayout=cards?"cards:"+displayMode:"table";
         if(nextLayout!==layoutKey){RenderCore.invalidate();table=null;layoutKey=nextLayout;}
-        const key=nextLayout+"|"+players.map(row=>rowIds.get(row)).join(",");
+        const key=rosterRevision+"|"+nextLayout+"|"+players.map(row=>rowIds.get(row)).join(",");
         return RenderCore.draw("roster",key,()=>PerformanceCore.measure("roster.draw",()=>drawRoster(players,cards)));
       }
       function drawRoster(players,cards) {
@@ -2545,13 +2548,48 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
       small.addEventListener("change", draw);
       let ratioEnabled=moduleEnabled("ratios");
       // Optional view tasks start only when their own section and parent are open.
-      for(const [i,id,group] of [[0,"statistics","member-analytics"],[1,"monitor","member-analytics"],[2,"history","member-history"]]){const root=document.getElementById("analytics-"+i),reset=()=>root.replaceChildren();ModuleCore.registerTask(id,{section:"module-"+id,group,key:()=>[moduleEnabled("charts"),i===0&&moduleEnabled("leaders"),i===0&&moduleEnabled("copy")].join(":"),mount:()=>{PerformanceCore.measure("report.features",()=>{renderAnalytics(report.sections[i],i);if(i===0)renderStatsExtras();});return reset;},reset});}
+      for(const [i,id,group] of [[0,"statistics","member-analytics"],[1,"monitor","member-analytics"],[2,"history","member-history"]]){const root=document.getElementById("analytics-"+i),reset=()=>root.replaceChildren();ModuleCore.registerTask(id,{section:"module-"+id,group,key:()=>[i===2?0:rosterRevision,moduleEnabled("charts"),i===0&&moduleEnabled("leaders"),i===0&&moduleEnabled("copy")].join(":"),mount:()=>{PerformanceCore.measure("report.features",()=>{renderAnalytics(report.sections[i],i);if(i===0)renderStatsExtras();});return reset;},reset});}
       // Roster remains mandatory; redraw only if ratio policy actually changes.
       document.addEventListener("module-policy-change",()=>{const next=moduleEnabled("ratios");if(next!==ratioEnabled){ratioEnabled=next;invalidateRoster();}});
       draw();
       if (location.hash === "#itogi") document.getElementById("itogi")?.scrollIntoView();
+      return next=>{
+        Object.assign(report,next);report.rosterRevision=++rosterRevision;
+        meta.textContent=report.meta;meta.hidden=!report.meta;
+        const previous=activity.value;activity.replaceChildren();
+        for(const [key,label] of Object.entries(activityLabels))activity.add(new Option(label+" ("+report.players.filter(row=>activityMatch(row,key)).length+")",key));
+        activity.value=Object.hasOwn(activityLabels,previous)?previous:"";
+        rowIndex=buildRowIndex();rowIds=new Map(rowIndex.map(x=>[x.row,x.index]));expanded.clear();
+        invalidateRoster();filterLabel();ModuleCore.refreshTasks();
+      };
     }
 
+    function mountRosterSync(snapshot,apply){
+      const label=document.getElementById("roster-sync-state"),button=document.getElementById("roster-sync-refresh");
+      label.hidden=false;button.hidden=false;label.textContent="Состав: проверяем сервер; пока показан последний замер.";
+      const sync=RosterSyncCore.createRosterSync({
+        load:()=>AccountsCore.publicRoster(),
+        project:payload=>{
+          const members=RosterSyncCore.decodePublicRoster(payload,RosterCore);
+          const next=RosterCore.projectReport(snapshot,members,order);
+          // Public endpoint deliberately excludes archive records; do not claim to know archive size.
+          next.rosterSummary.archived=null;
+          return next;
+        },
+        apply,
+        onState:({state,at})=>{
+          label.dataset.state=state;
+          label.textContent=state==="live"?"Актуальный состав · "+new Date(at).toLocaleTimeString("ru-RU"):state==="stale"?"Состав: последняя серверная копия от "+new Date(at).toLocaleString("ru-RU")+". Синхронизация недоступна.":"Состав: последний ручной замер; актуальный реестр недоступен.";
+        }
+      });
+      const refresh=()=>sync.refresh();
+      button.addEventListener("click",()=>sync.refresh({invalidate:true}));
+      document.addEventListener("roster-server-change",()=>sync.refresh({invalidate:true}));
+      window.addEventListener("offline",sync.offline);
+      if(typeof SchedulerCore!=="undefined")SchedulerCore.register("roster.sync",{run:refresh,interval:30000,priority:1,resume:true});
+      else{window.addEventListener("online",refresh);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});setInterval(()=>{if(!document.hidden&&navigator.onLine!==false)refresh();},30000);}
+      void refresh();
+    }
     let reportRenderAttempted=false,activeReportSignature=null;
     function reportAttempt(text){systemState.attempts.push(text);if(systemState.attempts.length>16)systemState.attempts.shift();}
     async function fetchReport(){
@@ -2571,7 +2609,9 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
     function presentReport(value,source,type,saved){
       if(reportRenderAttempted)throw Error("Report already mounted");reportRenderAttempted=true;
       const {report,audit}=value;activeReportSignature=type==="cache"?JSON.stringify(report):null;systemState.audit=audit;
-      PerformanceCore.measure("report.render",()=>render(report));try{initFeatures(report);ModuleCore.refreshTasks();}catch{logEvent("error","Ошибка дополнительных разделов");}
+      const viewReport={...report,rosterRevision:0};
+      const applyRoster=PerformanceCore.measure("report.render",()=>render(viewReport));try{initFeatures(viewReport);ModuleCore.refreshTasks();}catch{logEvent("error","Ошибка дополнительных разделов");}
+      if(branch==="main")mountRosterSync(report,applyRoster);
       systemState.source=source;systemState.sourceType=type;systemState.loadedAt=saved;
       const status=document.getElementById("message");
       if(type==="online"){status?.remove();document.getElementById("offline-state").textContent="";logEvent("ok","Основной отчёт проверен: "+audit.rows+" строк");}
