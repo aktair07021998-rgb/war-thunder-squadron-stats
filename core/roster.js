@@ -47,7 +47,7 @@ function createRosterCore(){
  function join(report,records){const roster=normalizeRoster(records),seed=seedFromReport(report),byNick=new Map(seed.map((p,i)=>[nickKey(p.nick),report.players[i]]));const active=[],archive=[];for(const p of roster){const row=byNick.get(nickKey(p.nick));const entry={...p,hasMeasurement:!!row,measurement:row?row.slice(2):Array(6).fill("—")};(p.active?active:archive).push(entry);}const known=new Set(roster.map(p=>nickKey(p.nick)));return {active,archive,unmatchedMeasurements:seed.filter(p=>!known.has(nickKey(p.nick))).map(p=>p.nick)};}
  function prepareAddition(input,records,allowElevated=false){
  const nick=validateNick(input?.nick),rank=normalizeRank(input?.rank);
- if(!allowElevated&&rank!=="Рядовой")throw Error("Офицер может добавлять только рядовых. Другие звания назначает владелец.");
+ if(!allowElevated&&!["Рядовой","Сержант"].includes(rank))throw Error("Офицер может назначить только рядового или сержанта. Старшие звания назначает владелец.");
  if(typeof input?.profile_url!=="string"||!input.profile_url.trim())throw Error("Вставьте ссылку на официальный профиль.");
  const profile_url=profileUrl(nick,input.profile_url);
  if(!Array.isArray(records))throw Error("Состав не загружен.");
