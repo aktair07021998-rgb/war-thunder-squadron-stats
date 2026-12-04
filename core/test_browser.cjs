@@ -18,7 +18,7 @@ async function setup(browser,origin,{role="guest",width=390,height=844,pwa=false
  if(role!=="guest")await c.addInitScript(({uid})=>{if(!localStorage.getItem("3bepb-account-session-v1"))localStorage.setItem("3bepb-account-session-v1",JSON.stringify({id:uid,nick:"tester",access:"fixture-access",refresh:"fixture-refresh",expires:Date.now()+86400000}));},{uid});
  const p=await c.newPage();p.on("pageerror",e=>errors.push(String(e)));p.setDefaultTimeout(15000);return {c,p,calls,errors,setOffline:async value=>{offlineFixture=value;await c.setOffline(value);}};
 }
-const waitVisible=async(p,id)=>p.locator("#"+id).waitFor({state:"visible"});
+const waitVisible=async(p,id)=>{if(id==="filters"){const section=p.locator("#players-section");await section.waitFor({state:"visible"});if(!await section.evaluate(e=>e.open))await section.locator(":scope > summary").click();}return p.locator("#"+id).waitFor({state:"visible"});};
 const click=async(p,id)=>p.locator("#"+id).click();
 const assertModal=async(p,id)=>assert.deepEqual(await p.locator("dialog[open]").evaluateAll(a=>a.map(x=>x.id)),[id]);
 const version=async(p,v)=>p.waitForFunction(v=>document.querySelector('meta[name="app-version"]')?.content===v,v);
