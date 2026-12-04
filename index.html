@@ -15,7 +15,7 @@
   </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <style>
-#roster-toolbar{position:sticky;top:0;z-index:4;background:var(--panel);padding:.55rem .1rem .5rem;margin-bottom:.6rem;border-bottom:1px solid var(--line);max-height:48vh;max-height:48dvh;overflow-y:auto;overscroll-behavior:contain;}#roster-toolbar .filters{margin-bottom:.4rem;}#roster-toolbar .sort{margin-bottom:.35rem;}#roster-toolbar .density{margin:.25rem 0 0;}#players-section #view .wide thead th{top:var(--roster-toolbar-height,0px);}#players-section #view article,#players-section #view tr,#players-section #view .search-empty{scroll-margin-top:calc(var(--roster-toolbar-height,0px) + 10px);}
+#roster-toolbar{position:sticky;top:0;z-index:4;background:var(--panel);padding:.55rem .1rem .5rem;margin-bottom:.6rem;border-bottom:1px solid var(--line);max-height:48vh;max-height:48dvh;overflow-y:auto;overscroll-behavior:contain;}#roster-toolbar .filters{margin:0;gap:.45rem;}#roster-toolbar .search-form{flex:1 1 100%;align-items:center;gap:.35rem;}#roster-toolbar .roster-search-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}#roster-toolbar #search,#roster-toolbar #search-submit,#roster-toolbar #filter-toggle{box-sizing:border-box;min-height:44px;}#roster-toolbar #search-submit{padding:.35rem .65rem;}#roster-toolbar #filter-toggle{position:relative;display:grid;place-items:center;flex:0 0 44px;width:44px;padding:0;}#roster-toolbar .filter-chevron{width:.65rem;height:.65rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);}#roster-toolbar #filter-toggle[aria-expanded="true"] .filter-chevron{transform:translateY(2px) rotate(225deg);}#filter-badge:not([hidden]){position:absolute;right:2px;top:2px;border-radius:1rem;background:var(--accent);color:white;min-width:1rem;font-size:.7rem;line-height:1rem;}#roster-toolbar #filter-options[hidden]{display:none!important;}#roster-toolbar #filter-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:.5rem;}#roster-toolbar #filter-options>*{min-width:0;max-width:100%;}#roster-toolbar #filter-options select{width:100%;min-width:0;}#roster-toolbar #found,#roster-toolbar #sort-bar,#roster-toolbar #density{grid-column:1/-1;}#roster-toolbar #reset-filters{justify-self:start;}#roster-toolbar .sort{margin-bottom:.35rem;}#roster-toolbar .density{margin:.25rem 0 0;}#players-section #view .wide thead th{top:var(--roster-toolbar-height,0px);}#players-section #view article,#players-section #view tr,#players-section #view .search-empty{scroll-margin-top:calc(var(--roster-toolbar-height,0px) + 10px);}
 #staff-tabs[hidden]{display:none!important;}
 #system-core .system-tabs{grid-template-columns:repeat(6,minmax(0,1fr));}#system-core .system-tabs button{min-height:44px;}#system-core .system-compact-list,#system-runtime-list{list-style:none;padding:0;margin:.35rem 0;}#system-core .system-compact-list li,#system-runtime-list li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.3rem .8rem;border-bottom:1px solid var(--line);padding:.5rem 0;font-size:.85rem;}#system-core .system-compact-list small,#system-runtime-list small{color:var(--muted);overflow-wrap:anywhere;}#system-core [data-state="ok"] strong,#system-run-state[data-state="ok"]{color:var(--good);}#system-core [data-state="error"] strong,#system-run-state[data-state="error"]{color:var(--bad);}#system-run-state[data-state="warning"]{color:var(--section-table);}#system-core .system-table-scroll{overflow:auto;max-width:100%;margin:.5rem 0;}#system-core .system-speed-table{width:100%;min-width:36rem;border-collapse:collapse;font-size:.78rem;}#system-core .system-speed-table td,#system-core .system-speed-table th{padding:.4rem;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;}@media(max-width:42rem){#system-core .system-tabs{grid-template-columns:repeat(3,minmax(0,1fr));}}
 
@@ -612,20 +612,18 @@ html.workspace-unavailable-analytics #member-analytics,html.workspace-unavailabl
     <details id="players-section" class="players-section"><summary>👥 Состав участников</summary>
       <div id="roster-toolbar">
     <div class="filters" id="filters" hidden>
-      <form class="search-form" id="search-form" role="search"><label class="search" for="search">Поиск участника <input id="search" type="search" placeholder="Введите никнейм…" autocomplete="off" enterkeyhint="search"></label><button id="search-submit" type="submit">🔍 Найти</button></form>
-      <button id="filter-toggle" type="button" aria-expanded="false" aria-controls="filter-options">Фильтры</button>
+      <form class="search-form" id="search-form" role="search"><label class="search" for="search"><span class="roster-search-label">Поиск участника</span><input id="search" type="search" placeholder="Введите никнейм…" autocomplete="off" enterkeyhint="search"></label><button id="search-submit" type="submit">Найти</button><button id="filter-toggle" type="button" aria-expanded="false" aria-controls="filter-options" aria-label="Развернуть фильтры" title="Развернуть фильтры"><span class="filter-chevron" aria-hidden="true"></span><span id="filter-badge" hidden></span></button></form>
       <div id="filter-options" class="filter-options" hidden>
       <label>Звание <select id="rank-filter"><option value="">Все звания</option><option>Командир</option><option>Заместитель</option><option>Офицер</option><option>Сержант</option><option>Рядовой</option></select></label>
       <label>Активность <select id="activity-filter"></select></label>
       <label id="staff-filter-wrap" hidden>Служебная отметка <select id="staff-filter"><option value="">Все</option><option value="note">Заметки</option><option value="warning">Предупреждения</option><option value="ban">Бан</option><option value="mute">Мут</option><option value="review">Рассмотрение</option><option value="leave">Отсутствие</option><option value="exemption">Освобождение</option><option value="career">Рекомендации</option><option value="tag">Отметки</option></select></label>
       <label class="check"><input id="new-only" type="checkbox"> Только новые участники</label>
       <button id="reset-filters" type="button">Сбросить</button>
-      </div>
       <span id="found" role="status" aria-live="polite"></span>
-    </div>
-
     <label class="sort" id="sort-bar" hidden>Сортировка <select id="sort"></select></label>
     <fieldset id="density" class="density" hidden><legend>Вид списка</legend><label><input type="radio" name="density" value="short"> Кратко</label><label><input type="radio" name="density" value="full"> Подробно</label></fieldset>
+      </div>
+    </div>
       </div>
       <div id="view"></div>
     </details>
@@ -2463,9 +2461,9 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
       newOnly.checked = query.get("new-only") === "1";
       document.getElementById("filters").hidden = false;
       const filterToggle = document.getElementById("filter-toggle"), filterOptions = document.getElementById("filter-options");
-      function showFilters(open) { filterOptions.hidden = !open; filterToggle.setAttribute("aria-expanded",String(open)); }
-      function filterLabel() { const n = Number(!!rankFilter.value)+Number(newOnly.checked)+Number(!!activity.value); filterToggle.textContent = n ? "Фильтры ("+n+")" : "Фильтры"; }
-      showFilters(!!rankFilter.value || newOnly.checked || !!activity.value); filterLabel();
+      function showFilters(open) { filterOptions.hidden = !open; filterToggle.setAttribute("aria-expanded",String(open));const label=open?"Свернуть фильтры":"Развернуть фильтры";filterToggle.setAttribute("aria-label",label);filterToggle.title=label;updateToolbarSize(); }
+      function filterLabel() { const n = Number(!!rankFilter.value)+Number(newOnly.checked)+Number(!!activity.value)+Number(!!document.getElementById("staff-filter").value);const badge=document.getElementById("filter-badge");badge.hidden=!n;badge.textContent=n||""; }
+      showFilters(false); filterLabel();
       filterToggle.addEventListener("click",()=>showFilters(filterOptions.hidden));
       const expanded = new Set();
       let rosterRevision=0;
@@ -2490,7 +2488,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
         filterLabel();draw();
         if(table?.tHead)Array.from(table.tHead.rows[0].cells).forEach((th,i)=>{th.querySelector("a").href=viewLink(report.headings[i].order);});
       }
-      document.getElementById("staff-filter").addEventListener("change",()=>{playersSection.open=true;draw();});
+      document.getElementById("staff-filter").addEventListener("change",()=>{playersSection.open=true;filterLabel();draw();});
       function invalidateRoster(){RenderCore.invalidate();table=null;draw();}
       document.addEventListener("staff-refresh-view",invalidateRoster);
       document.addEventListener("access-state-change",invalidateRoster);
@@ -2502,7 +2500,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
       document.getElementById("search-form").addEventListener("submit", event => {
         event.preventDefault();
         changeFilters();
-        search.blur();
+        search.blur();showFilters(false);
         requestAnimationFrame(() => {
           const result = view.querySelector(".search-empty, article:not(.average-card), tbody tr:not(.summary-row):not(.rank-divider)") || view;
           result.scrollIntoView({block:"start",behavior:"auto"});
