@@ -15,6 +15,7 @@
   </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <style>
+.roster-count{display:inline-block;margin-left:.4rem;padding:.1rem .5rem;border:1px solid var(--line);border-radius:.5rem;font-size:.88em;font-variant-numeric:tabular-nums;color:var(--text);background:var(--control);}
 #roster-guide-dialog .guide-count{color:var(--muted);font-size:.85rem;margin:.25rem 0 .8rem;}#roster-guide-heading{margin:.25rem 0 .7rem;}#roster-guide-dialog .guide-path{padding:.75rem;border-radius:.6rem;border:1px solid var(--line);font-weight:600;background:var(--panel);}#roster-guide-text{line-height:1.55;}#roster-guide-dialog .guide-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;padding:.7rem;border-top:1px solid var(--line);}#roster-guide-dialog .guide-actions button{min-height:44px;padding:.45rem .25rem;font:inherit;}#roster-guide-next{background:var(--accent);border-color:var(--accent);color:white;}
 #roster-toolbar{position:sticky;top:0;z-index:4;background:var(--panel);padding:.55rem .1rem .5rem;margin-bottom:.6rem;border-bottom:1px solid var(--line);max-height:48vh;max-height:48dvh;overflow-y:auto;overscroll-behavior:contain;}#roster-toolbar[data-pinned="false"]{position:static;}#roster-add-main[hidden]{display:none!important;}#roster-add-main{display:block;width:100%;min-height:54px;margin:.3rem 0 .75rem;padding:14px 12px;border:1px solid #b91c1c;border-radius:10px;background:#b91c1c;color:white;font:inherit;font-weight:700;cursor:pointer;}#roster-pin-label{grid-column:1/-1;}#roster-toolbar .filters{margin:0;gap:.45rem;}#roster-toolbar .search-form{flex:1 1 100%;align-items:center;gap:.35rem;}#roster-toolbar .roster-search-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}#roster-toolbar #search,#roster-toolbar #search-submit,#roster-toolbar #filter-toggle{box-sizing:border-box;min-height:44px;}#roster-toolbar #search-submit{padding:.35rem .65rem;}#roster-toolbar #filter-toggle{position:relative;display:grid;place-items:center;flex:0 0 44px;width:44px;padding:0;}#roster-toolbar .filter-chevron{width:.65rem;height:.65rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);}#roster-toolbar #filter-toggle[aria-expanded="true"] .filter-chevron{transform:translateY(2px) rotate(225deg);}#filter-badge:not([hidden]){position:absolute;right:2px;top:2px;border-radius:1rem;background:var(--accent);color:white;min-width:1rem;font-size:.7rem;line-height:1rem;}#roster-toolbar #filter-options[hidden]{display:none!important;}#roster-toolbar #filter-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:.5rem;}#roster-toolbar #filter-options>*{min-width:0;max-width:100%;}#roster-toolbar #filter-options select{width:100%;min-width:0;}#roster-toolbar #found,#roster-toolbar #sort-bar,#roster-toolbar #density{grid-column:1/-1;}#roster-toolbar #reset-filters{justify-self:start;}#roster-toolbar .sort{margin-bottom:.35rem;}#roster-toolbar .density{margin:.25rem 0 0;}#players-section #view .wide thead th{top:var(--roster-toolbar-height,0px);}#players-section #view article,#players-section #view tr,#players-section #view .search-empty{scroll-margin-top:calc(var(--roster-toolbar-height,0px) + 10px);}
 #staff-tabs[hidden]{display:none!important;}
@@ -611,7 +612,7 @@ html.workspace-unavailable-analytics #member-analytics,html.workspace-unavailabl
     <noscript>Для просмотра состава откройте таблицу на GitHub.</noscript>
     <p id="message" role="status">Загружаем состав…</p>
     <div id="report-recovery" hidden role="status"><span id="report-recovery-text"></span> <button type="button" id="report-recovery-reload" hidden>Обновить страницу</button></div>
-    <details id="players-section" class="players-section"><summary>👥 Состав участников</summary>
+    <details id="players-section" class="players-section"><summary>👥 Состав участников <span id="roster-count" class="roster-count" aria-label="Количество участников: уточняется" title="Ожидаем серверный состав">—</span></summary>
       <div id="roster-toolbar">
     <div class="filters" id="filters" hidden>
       <form class="search-form" id="search-form" role="search"><label class="search" for="search"><span class="roster-search-label">Поиск участника</span><input id="search" type="search" placeholder="Введите никнейм…" autocomplete="off" enterkeyhint="search"></label><button id="search-submit" type="submit">Найти</button><button id="filter-toggle" type="button" aria-expanded="false" aria-controls="filter-options" aria-label="Развернуть фильтры" title="Развернуть фильтры"><span class="filter-chevron" aria-hidden="true"></span><span id="filter-badge" hidden></span></button></form>
@@ -2412,7 +2413,15 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
     function render(report) {
       ModuleCore.clearTasks();
       document.getElementById("system-snapshot").textContent="Последний замер: "+report.headings[4].label.replace(/ РБ$/,"");document.getElementById("passport-snapshot").textContent=report.headings[4].label.replace(/ РБ$/,"");
-      const meta = document.getElementById("report-meta"); meta.textContent = report.meta; meta.hidden = !report.meta;
+      const meta = document.getElementById("report-meta"),rosterCount=document.getElementById("roster-count");
+      function updateRosterCount(){
+        const count=report.rosterSummary?.active,known=Number.isInteger(count)&&count>=0;
+        meta.textContent=RosterCore.formatRosterMeta(report.meta,known?count:null);meta.hidden=!meta.textContent;
+        rosterCount.textContent=known?String(count):"—";
+        rosterCount.setAttribute("aria-label",known?"Количество участников: "+count:"Количество участников: уточняется");
+        rosterCount.title=known?"Последний подтверждённый состав":"Актуальный состав ещё не получен";
+      }
+      updateRosterCount();
       const select = document.getElementById("sort");
       select.add(new Option("По алфавиту", ""));
       for (const [field, desc, asc] of [
@@ -2572,7 +2581,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
           document.getElementById("system-snapshot").textContent="Последний замер: "+report.headings[4].label.replace(/ РБ$/,"");
           document.getElementById("passport-snapshot").textContent=report.headings[4].label.replace(/ РБ$/,"");
         }
-        meta.textContent=report.meta;meta.hidden=!report.meta;
+        updateRosterCount();
         const previous=activity.value;activity.replaceChildren();
         for(const [key,label] of Object.entries(activityLabels))activity.add(new Option(label+" ("+report.players.filter(row=>activityMatch(row,key)).length+")",key));
         activity.value=Object.hasOwn(activityLabels,previous)?previous:"";
@@ -2596,7 +2605,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
         project:payload=>projectMeasurement(snapshot,payload),
         apply,
         onState:({state,at})=>{
-          label.dataset.state=state;
+          label.dataset.state=state;document.getElementById("roster-count").title=state==="live"?"Актуальный состав":state==="stale"?"Последний подтверждённый состав; нет связи":"Актуальный состав недоступен";
           label.textContent=state==="live"?(AccountsCore.previewRole()==="officer"?"Тестовая копия состава · ":"Актуальный состав · ")+new Date(at).toLocaleTimeString("ru-RU"):state==="stale"?"Состав: последняя серверная копия от "+new Date(at).toLocaleString("ru-RU")+". Синхронизация недоступна.":"Состав: последний ручной замер; актуальный реестр недоступен.";
         }
       });
