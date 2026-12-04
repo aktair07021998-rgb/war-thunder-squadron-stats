@@ -9,21 +9,46 @@ jobs:
   roster:
     if: github.ref_name == 'roster-core-development'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          node --check core/roster.js
-          node --check core/roster_sync.js
-          node core/test_roster_sync.cjs
-          node --check core/staff.js
-          node --check core/accounts.js
-          node core/test_roster.cjs
-          node core/test_roster_add.cjs
-          node core/test_roster_status.cjs
-          node core/test_roster_permissions.cjs
-          node core/test_roster_measurements.cjs
-          python3 core/build.py
-          python3 core/build.py --check
+      - name: Fetch fixture and build candidate
+        run: |
           git fetch origin main
           git show 'FETCH_HEAD:Состав полка.md' > /tmp/roster-report.md
+          python3 core/build.py
+          python3 core/build.py --check
+      - name: All offline regressions
+        run: |
+          node core/test_system.cjs /tmp/roster-report.md
           node core/test_roster_projection.cjs /tmp/roster-report.md
+          failed=0
+          for test in core/test_*.cjs; do
+            case "$test" in *live.cjs|*browser.cjs|*test_system.cjs|*test_roster_projection.cjs) continue;; esac
+            echo "::group::$test"
+            node "$test" || failed=1
+            echo "::endgroup::"
+          done
+          exit "$failed"
+  browser:
+    if: github.ref_name == 'roster-core-development'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build candidate and fetch fixture
+        run: |
+          git fetch origin main
+          git show 'FETCH_HEAD:Состав полка.md' > /tmp/roster-report.md
+          git show 5eaabe296ca5a51ae34022be37ec6270ea28e329:index.html > /tmp/roster-baseline.html
+          git show 5eaabe296ca5a51ae34022be37ec6270ea28e329:version.json > /tmp/roster-baseline.json
+          python3 core/build.py
+      - name: Install browser test dependencies
+        run: |
+          npm install --prefix /tmp/roster-browser --no-save --package-lock=false playwright@1.52.0
+          /tmp/roster-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Existing browser regression
+        run: NODE_PATH=/tmp/roster-browser/node_modules node core/test_browser.cjs /tmp/roster-report.md /tmp/roster-baseline.html /tmp/roster-baseline.json
+      - name: Roster browser integration
+        if: always()
+        run: NODE_PATH=/tmp/roster-browser/node_modules node core/test_roster_browser.cjs /tmp/roster-report.md

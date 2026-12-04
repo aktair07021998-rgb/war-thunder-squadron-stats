@@ -1,0 +1,57 @@
+// Isolated browser integration. All Supabase requests intercepted; no production writes.
+const assert=require("node:assert/strict"),fs=require("node:fs"),http=require("node:http"),vm=require("node:vm");
+const {chromium}=require("playwright"),core=require("./roster.js");
+const report=fs.readFileSync(process.argv[2],"utf8"),shell=fs.readFileSync("index.html","utf8");
+const ctx=vm.createContext({});vm.runInContext(fs.readFileSync("core/data.js","utf8")+"\nthis.read=readReport",ctx);
+const sample=core.seedFromReport(ctx.read(report)).filter(p=>p.rank==="Рядовой").slice(0,2);
+assert.equal(sample.length,2);
+const people=sample.map((p,i)=>({...p,id:"fixture-"+i,marks:[]}));
+const uid="11111111-1111-4111-8111-111111111111",pid="officer-fixture";
+const perms=Object.keys(require("./access.js").labels),events=[];
+const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-store");if(req.url.endsWith("version.json")){res.setHeader("Content-Type","application/json");return res.end(fs.readFileSync("version.json"));}res.setHeader("Content-Type","text/html; charset=utf-8");res.end(shell);});
+(async()=>{let b;await new Promise(ok=>server.listen(0,"127.0.0.1",ok));try{
+ b=await chromium.launch({headless:true});const origin="http://127.0.0.1:"+server.address().port;
+ async function device(role,width){
+ const c=await b.newContext({viewport:{width,height:844},isMobile:width<600,hasTouch:width<600,serviceWorkers:"block"}),calls=[],errors=[];
+ await c.route("https://**/*",async r=>{const u=new URL(r.request().url()),name=u.pathname.split("/").at(-1),headers={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"*","Access-Control-Allow-Methods":"GET,POST,OPTIONS"};if(r.request().method()==="OPTIONS")return r.fulfill({status:204,headers});if(u.hostname==="raw.githubusercontent.com"&&decodeURIComponent(u.pathname).endsWith("Состав полка.md"))return r.fulfill({headers,contentType:"text/plain; charset=utf-8",body:report});
+ if(!u.hostname.endsWith(".supabase.co"))return r.fulfill({status:404,headers,body:""});
+ calls.push(name);let v=null,status=200;const a=r.request().method()==="POST"?r.request().postDataJSON()||{}:{};
+ if(name==="roster_public")v={schema:1,members:people.filter(x=>x.active).map(({nick,rank,profile_url})=>({nick,rank,profile_url}))};
+ else if(role==="guest"){status=403;v={message:"fixture forbidden"};}
+ else if(u.pathname==="/auth/v1/user")v={id:uid,email:"tester@accounts.example.com"};
+ else if(name==="squadron_my_access")v={role:"member",permissions:perms};
+ else if(name==="staff_my_access")v={owner:false,grants:["read","roster-add","roster-status"],link:{person_id:pid,nick:"Tester",rank:"Офицер",active:true}};
+ else if(name==="staff_list")v=people;
+ else if(name==="staff_inbox")v={unread:0,items:[]};
+ else if(["staff_expiry","staff_records"].includes(name))v=[];
+ else if(name==="staff_actions")v=events;
+ else if(name==="staff_audit")v=events.filter(e=>e.person_id===a.p_person).map(e=>({...e,id:e.event_id,detail:{operation:e.operation,reason:e.body}}));
+ else if(name==="app_activity_ping")v={ok:true};
+ else if(name==="staff_roster_add"){const p={id:"new-fixture",nick:a.p_nick,rank:a.p_rank,profile_url:a.p_profile_url,active:true,marks:[]};people.push(p);events.unshift({event_id:events.length+1,action:"roster",operation:"add",kind:"roster",person_id:p.id,nick:p.nick,author:"Tester",body:"Ручное добавление участника",created_at:new Date().toISOString(),mine:true});v={id:p.id};}
+ else if(name==="staff_roster_status"){const p=people.find(p=>p.id===a.p_person);assert(p);p.active=a.p_active;events.unshift({event_id:events.length+1,action:"roster",operation:p.active?"restore":"archive",kind:"roster",person_id:p.id,nick:p.nick,author:"Tester",body:a.p_reason,created_at:new Date().toISOString(),mine:true});v={id:p.id,active:p.active};}
+ else{status=404;v={message:"fixture missing"};}
+ return r.fulfill({status,headers,contentType:"application/json",body:JSON.stringify(v)});});
+ if(role!=="guest")await c.addInitScript(({uid})=>localStorage.setItem("3bepb-account-session-v1",JSON.stringify({id:uid,nick:"tester",access:"fixture-access",refresh:"fixture-refresh",expires:Date.now()+86400000})),{uid});
+ const p=await c.newPage();p.on("pageerror",e=>errors.push(String(e)));p.setDefaultTimeout(20000);await p.goto(origin+"/");await p.waitForFunction(()=>document.getElementById("roster-sync-state").dataset.state==="live");return {c,p,calls,errors};
+ }
+ const a=await device("officer",390),g=await device("guest",1280),p=a.p,q=g.p;
+ const count=async(page,n)=>page.waitForFunction(n=>document.getElementById("report-meta").textContent.includes("Актуальный состав: "+n),n);
+ await count(p,2);await count(q,2);
+ await p.locator("#staff-center").click();await p.locator("#staff-cases").click();
+ await p.getByRole("button",{name:"+ Добавить участника",exact:true}).click();
+ const editor=p.locator("#staff-editor");
+ await editor.locator('input[type="text"]').fill("Roster_Test_Only");
+ await editor.locator('input[type="url"]').fill(core.profileUrl("Roster_Test_Only"));
+ await editor.getByRole("button",{name:"Сохранить",exact:true}).click();
+ await count(p,3);await q.locator("#roster-sync-refresh").click();await count(q,3);
+ await p.locator("#staff-person").selectOption("new-fixture");await p.getByRole("button",{name:"Исключить из состава",exact:true}).click();
+ await editor.locator("textarea").fill("Тест архива");await editor.locator('input[type="checkbox"]').check();await editor.getByRole("button",{name:"Сохранить",exact:true}).click();
+ await count(p,2);await q.locator("#roster-sync-refresh").click();await count(q,2);
+ await p.getByRole("button",{name:"Восстановить в составе",exact:true}).click();
+ await editor.locator("textarea").fill("Тест восстановления");await editor.locator('input[type="checkbox"]').check();await editor.getByRole("button",{name:"Сохранить",exact:true}).click();await count(p,3);
+ assert.equal(people.filter(x=>x.id==="new-fixture").length,1);assert.deepEqual(events.map(x=>x.operation),["restore","archive","add"]);
+ await p.locator("#staff-dialog-close").click();await p.locator("#measurement-refresh").click();await p.waitForFunction(()=>document.getElementById("measurement-state").textContent.includes("Новых замеров нет"));await count(p,3);
+ assert(!g.calls.some(x=>x.startsWith("staff_")));assert.deepEqual(a.errors,[]);assert.deepEqual(g.errors,[]);
+ console.log("Roster browser: officer add/archive/restore, guest synchronization, manual measurement refresh, audit and role isolation (mock server).");
+ await a.c.close();await g.c.close();
+ }finally{await b?.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
