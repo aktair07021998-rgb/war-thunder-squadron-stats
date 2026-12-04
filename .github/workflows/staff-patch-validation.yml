@@ -1,0 +1,23 @@
+name: Staff patch validation
+on:
+  push:
+    branches: [staff-marks-fix-1.12.2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 core/build.py
+      - run: python3 core/build.py --check
+      - run: node core/test_staff.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: staff-patch-1.12.2
+          path: |
+            index.html
+            core/release.js
+            build-info.json
+            version.json
