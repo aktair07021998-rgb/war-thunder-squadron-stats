@@ -1,6 +1,6 @@
 // Roster sync controller. Public projection only, no credentials or private cache.
 function createRosterSync({load,project,apply,onState=()=>{},clock=()=>Date.now()}){
- let flight=null,epoch=0,dirty=false,signature=null,lastSuccess=null;
+ let flight=null,epoch=0,dirty=false,signature=null,lastSuccess=null,lastPayload=null,hasPayload=false;
  function refresh({invalidate=false}={}){
   if(invalidate){epoch++;dirty=true;}
   if(flight)return flight;
@@ -13,7 +13,7 @@ function createRosterSync({load,project,apply,onState=()=>{},clock=()=>Date.now(
      if(current!==epoch)continue;
      const next=project(payload),key=JSON.stringify(next);
      if(key!==signature){apply(next);signature=key;}
-     lastSuccess=clock();onState({state:"live",at:lastSuccess});
+     lastPayload=payload;hasPayload=true;lastSuccess=clock();onState({state:"live",at:lastSuccess});
     }catch{
      if(current===epoch)onState({state:lastSuccess===null?"snapshot":"stale",at:lastSuccess});
     }
@@ -22,7 +22,14 @@ function createRosterSync({load,project,apply,onState=()=>{},clock=()=>Date.now(
   return flight;
  }
  function offline(){epoch++;dirty=false;onState({state:lastSuccess===null?"snapshot":"stale",at:lastSuccess});}
- return Object.freeze({refresh,offline});
+ // Reproject a new verified measurement against the last successful roster.
+ // This does not mark the roster as fresh or make another server write/read.
+ function reproject(projectNext){
+  if(!hasPayload)return false;
+  const next=projectNext(lastPayload),key=JSON.stringify(next);
+  apply(next,true);signature=key;return true;
+ }
+ return Object.freeze({refresh,offline,reproject});
 }
 function decodePublicRoster(payload,core){
  if(!payload||payload.schema!==1||!Array.isArray(payload.members)||payload.members.length>10000)throw Error("Неверный формат состава");

@@ -78,7 +78,19 @@ function createRosterCore(){
  const labels={add:["Добавление участника","добавил участника"],archive:["Исключение из состава","исключил из состава"],restore:["Восстановление участника","восстановил участника"],update:["Изменение состава","изменил запись состава"]};
  return (labels[operation]||labels.update)[verb?1:0];
 }
- return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,seedFromReport,normalizeRoster,join,prepareAddition,canChangeStatus,prepareStatus,projectReport,rosterPermission,rosterEventName});
+ function measurementDate(report){
+ const m=String(report?.headings?.[4]?.label||"").match(/^(\d{2})\.(\d{2})\.(\d{4}) РБ$/);
+ if(!m||report.headings[5]?.label!==m[1]+"."+m[2]+"."+m[3]+" СБ")return null;
+ const iso=m[3]+"-"+m[2]+"-"+m[1],t=Date.parse(iso);
+ return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===iso?iso:null;
+}
+ function measurementTransition(previous,next){
+ const a=measurementDate(previous),b=measurementDate(next);
+ if(!a||!b)throw Error("Невозможно проверить дату ручного замера.");
+ if(b<a)throw Error("Получен более старый замер. Текущие данные сохранены.");
+ return JSON.stringify(previous)===JSON.stringify(next)?"same":"changed";
+}
+ return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,seedFromReport,normalizeRoster,join,prepareAddition,canChangeStatus,prepareStatus,projectReport,rosterPermission,rosterEventName,measurementDate,measurementTransition});
 }
 const RosterCore=createRosterCore();
 if(typeof module!=="undefined"&&module.exports)module.exports=RosterCore;

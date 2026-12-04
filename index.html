@@ -599,6 +599,8 @@ html.workspace-unavailable-analytics #member-analytics,html.workspace-unavailabl
     <p id="report-meta" hidden></p>
     <p id="roster-sync-state" role="status" hidden></p>
     <button id="roster-sync-refresh" type="button" hidden>Обновить состав</button>
+    <button id="measurement-refresh" type="button" hidden>Обновить замеры</button>
+    <p id="measurement-state" role="status" hidden></p>
     <a id="update-notice" href="#system-update" hidden></a>
 
 
@@ -2548,13 +2550,18 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
       small.addEventListener("change", draw);
       let ratioEnabled=moduleEnabled("ratios");
       // Optional view tasks start only when their own section and parent are open.
-      for(const [i,id,group] of [[0,"statistics","member-analytics"],[1,"monitor","member-analytics"],[2,"history","member-history"]]){const root=document.getElementById("analytics-"+i),reset=()=>root.replaceChildren();ModuleCore.registerTask(id,{section:"module-"+id,group,key:()=>[i===2?0:rosterRevision,moduleEnabled("charts"),i===0&&moduleEnabled("leaders"),i===0&&moduleEnabled("copy")].join(":"),mount:()=>{PerformanceCore.measure("report.features",()=>{renderAnalytics(report.sections[i],i);if(i===0)renderStatsExtras();});return reset;},reset});}
+      for(const [i,id,group] of [[0,"statistics","member-analytics"],[1,"monitor","member-analytics"],[2,"history","member-history"]]){const root=document.getElementById("analytics-"+i),reset=()=>root.replaceChildren();ModuleCore.registerTask(id,{section:"module-"+id,group,key:()=>[i===2?(report.measurementRevision||0):rosterRevision,moduleEnabled("charts"),i===0&&moduleEnabled("leaders"),i===0&&moduleEnabled("copy")].join(":"),mount:()=>{PerformanceCore.measure("report.features",()=>{renderAnalytics(report.sections[i],i);if(i===0)renderStatsExtras();});return reset;},reset});}
       // Roster remains mandatory; redraw only if ratio policy actually changes.
       document.addEventListener("module-policy-change",()=>{const next=moduleEnabled("ratios");if(next!==ratioEnabled){ratioEnabled=next;invalidateRoster();}});
       draw();
       if (location.hash === "#itogi") document.getElementById("itogi")?.scrollIntoView();
-      return next=>{
+      return (next,measurementChanged=false)=>{
         Object.assign(report,next);report.rosterRevision=++rosterRevision;
+        if(measurementChanged){
+          report.measurementRevision=(report.measurementRevision||0)+1;
+          document.getElementById("system-snapshot").textContent="Последний замер: "+report.headings[4].label.replace(/ РБ$/,"");
+          document.getElementById("passport-snapshot").textContent=report.headings[4].label.replace(/ РБ$/,"");
+        }
         meta.textContent=report.meta;meta.hidden=!report.meta;
         const previous=activity.value;activity.replaceChildren();
         for(const [key,label] of Object.entries(activityLabels))activity.add(new Option(label+" ("+report.players.filter(row=>activityMatch(row,key)).length+")",key));
@@ -2564,18 +2571,19 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
       };
     }
 
-    function mountRosterSync(snapshot,apply){
+    function mountRosterSync(initialSnapshot,apply){
+      let snapshot=initialSnapshot;
       const label=document.getElementById("roster-sync-state"),button=document.getElementById("roster-sync-refresh");
       label.hidden=false;button.hidden=false;label.textContent="Состав: проверяем сервер; пока показан последний замер.";
+      function projectMeasurement(source,payload){
+        const members=RosterSyncCore.decodePublicRoster(payload,RosterCore);
+        const next=RosterCore.projectReport(source,members,order);
+        next.rosterSummary.archived=null;
+        return next;
+      }
       const sync=RosterSyncCore.createRosterSync({
         load:()=>AccountsCore.publicRoster(),
-        project:payload=>{
-          const members=RosterSyncCore.decodePublicRoster(payload,RosterCore);
-          const next=RosterCore.projectReport(snapshot,members,order);
-          // Public endpoint deliberately excludes archive records; do not claim to know archive size.
-          next.rosterSummary.archived=null;
-          return next;
-        },
+        project:payload=>projectMeasurement(snapshot,payload),
         apply,
         onState:({state,at})=>{
           label.dataset.state=state;
@@ -2589,10 +2597,17 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
       if(typeof SchedulerCore!=="undefined")SchedulerCore.register("roster.sync",{run:refresh,interval:30000,priority:1,resume:true});
       else{window.addEventListener("online",refresh);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});setInterval(()=>{if(!document.hidden&&navigator.onLine!==false)refresh();},30000);}
       void refresh();
+      return next=>{
+        if(RosterCore.measurementTransition(snapshot,next)==="same")return false;
+        // A successful roster is never replaced with report membership.
+        if(!sync.reproject(payload=>projectMeasurement(next,payload)))apply(next,true);
+        snapshot=next;return true;
+      };
     }
-    let reportRenderAttempted=false,activeReportSignature=null;
+    let reportRenderAttempted=false,activeReportSignature=null,measurementSnapshot=null,replaceMeasurement=null,measurementBusy=false,measurementRequest=0,lastMeasurementRequest=0;
     function reportAttempt(text){systemState.attempts.push(text);if(systemState.attempts.length>16)systemState.attempts.shift();}
     async function fetchReport(){
+      const request=++measurementRequest;
       const raw="https://raw.githubusercontent.com/"+repository+"/refs/heads/"+branch+"/"+encoded;
       const api="https://api.github.com/repos/"+repository+"/contents/"+encoded+"?ref="+branch;
       if(navigator.onLine===false)return null;
@@ -2602,7 +2617,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
           const headers=id==="api"?{Accept:"application/vnd.github.raw+json"}:{};
           const response=await NetworkCore.request(url,{headers,cache:"no-cache",credentials:"omit"},{kind:"report",priority:1,timeoutMs:8000,metric:"report.fetch",bodyMetric:"report.body"});
           if(!response.ok){RecoveryCore.note(id,response.status===429?"rate-limit":response.status===401||response.status===403?"denied":response.status>=500?"server":"http");reportAttempt(source+": HTTP "+response.status);logEvent("warning","Источник отчёта: HTTP "+response.status);continue;}
-          const ticket=CacheCore.prepare("report",await response.text());RecoveryCore.note(id,"ok");reportAttempt(source+": отчёт принят");return {ticket,source};
+          const ticket=CacheCore.prepare("report",await response.text());RecoveryCore.note(id,"ok");reportAttempt(source+": отчёт принят");return {ticket,source,request};
         }catch(error){const invalid=!!error.audit;RecoveryCore.note(id,invalid?"invalid":error.code==="timeout"?"timeout":error.code==="offline"||navigator.onLine===false?"offline":"transport");reportAttempt(source+(invalid?": ошибки целостности":": не удалось загрузить или разобрать отчёт"));if(invalid)logEvent("error","Отчёт отклонён проверкой целостности");}
       }return null;
     }
@@ -2611,16 +2626,42 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
       const {report,audit}=value;activeReportSignature=type==="cache"?JSON.stringify(report):null;systemState.audit=audit;
       const viewReport={...report,rosterRevision:0};
       const applyRoster=PerformanceCore.measure("report.render",()=>render(viewReport));try{initFeatures(viewReport);ModuleCore.refreshTasks();}catch{logEvent("error","Ошибка дополнительных разделов");}
-      if(branch==="main")mountRosterSync(report,applyRoster);
+      measurementSnapshot=report;
+      if(branch==="main"){
+        replaceMeasurement=mountRosterSync(report,applyRoster);
+        const button=document.getElementById("measurement-refresh"),label=document.getElementById("measurement-state");
+        button.hidden=false;label.hidden=false;
+        label.textContent="Замеры обновляются вручную из опубликованного отчёта.";
+        button.addEventListener("click",async()=>{
+          if(measurementBusy)return;measurementBusy=true;button.disabled=true;label.textContent="Проверяем опубликованный отчёт…";
+          try{
+            const result=await fetchReport();if(!result)throw Error("Новый отчёт недоступен. Текущий замер сохранён.");
+            const changed=acceptMeasurement(result);
+            label.textContent=changed?"Замеры обновлены: "+RosterCore.measurementDate(measurementSnapshot):"Новых замеров нет. Текущая статистика актуальна по опубликованному отчёту.";
+          }catch(e){label.textContent=e.message||"Не удалось обновить замеры. Текущие данные сохранены.";}
+          finally{measurementBusy=false;button.disabled=false;}
+        });
+      }
       systemState.source=source;systemState.sourceType=type;systemState.loadedAt=saved;
       const status=document.getElementById("message");
       if(type==="online"){status?.remove();document.getElementById("offline-state").textContent="";logEvent("ok","Основной отчёт проверен: "+audit.rows+" строк");}
       else{logEvent("warning","Основной отчёт: локальная копия");status.textContent="Офлайн-копия: "+new Date(saved).toLocaleString("ru-RU")+". Данные могут быть устаревшими.";document.getElementById("offline-state").textContent="Офлайн-копия";}
       showSystemState();
     }
+    function acceptMeasurement(result){
+      if(!replaceMeasurement||!measurementSnapshot)throw Error("Обновление замеров недоступно.");
+      if(result.request<lastMeasurementRequest)throw Error("Получен устаревший ответ. Текущие данные сохранены.");
+      const {ticket,source,request}=result,{report,audit}=ticket.value;
+      const changed=replaceMeasurement(report);
+      const saved=CacheCore.store(ticket).saved;
+      lastMeasurementRequest=request;measurementSnapshot=report;activeReportSignature=null;
+      systemState.audit=audit;systemState.source=source;systemState.sourceType="online";systemState.loadedAt=saved;
+      document.getElementById("message")?.remove();document.getElementById("offline-state").textContent="";
+      showSystemState();return changed;
+    }
     async function start(){
       const result=await fetchReport();
-      if(result){try{const saved=CacheCore.store(result.ticket).saved;presentReport(result.ticket.value,result.source,"online",saved);refreshSystemOverview();return;}catch{}}
+      if(result){try{const saved=CacheCore.store(result.ticket).saved;presentReport(result.ticket.value,result.source,"online",saved);lastMeasurementRequest=result.request;refreshSystemOverview();return;}catch{}}
       if(!reportRenderAttempted)try{const saved=PerformanceCore.measure("report.cache",()=>CacheCore.get("report"));if(saved){reportAttempt("Локальная копия: отчёт принят");presentReport(saved.value,"Локальная копия","cache",saved.saved);return;}}catch{}
       logEvent("error","Нет проверенного отчёта");systemState.source="Нет проверенного отчёта";systemState.sourceType="failed";showSystemState();const status=document.getElementById("message");if(status)status.textContent="Не удалось загрузить проверенный состав. Система повторит проверку источников при доступной сети.";
     }
@@ -2628,7 +2669,11 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
       const {ticket,source}=result;
       if(!reportRenderAttempted){
         const saved=CacheCore.store(ticket).saved;
-        presentReport(ticket.value,source,"online",saved);await SystemCore.confirmReportRecovery();return "recovered";
+        presentReport(ticket.value,source,"online",saved);lastMeasurementRequest=result.request;await SystemCore.confirmReportRecovery();return "recovered";
+      }
+      if(replaceMeasurement){
+        try{acceptMeasurement(result);await SystemCore.confirmReportRecovery();return "recovered";}
+        catch{return "available";}
       }
       if(systemState.sourceType==="cache"&&activeReportSignature===JSON.stringify(ticket.value.report)){
         const saved=CacheCore.store(ticket).saved;systemState.audit=ticket.value.audit;systemState.source=source;systemState.sourceType="online";systemState.loadedAt=saved;document.getElementById("message")?.remove();document.getElementById("offline-state").textContent="";activeReportSignature=null;showSystemState();await SystemCore.confirmReportRecovery();return "recovered";

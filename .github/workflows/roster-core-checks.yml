@@ -21,6 +21,9 @@ jobs:
           node core/test_roster_add.cjs
           node core/test_roster_status.cjs
           node core/test_roster_permissions.cjs
+          node core/test_roster_measurements.cjs
+          python3 core/build.py
+          python3 core/build.py --check
           git fetch origin main
           git show 'FETCH_HEAD:Состав полка.md' > /tmp/roster-report.md
           node core/test_roster_projection.cjs /tmp/roster-report.md
