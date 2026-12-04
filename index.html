@@ -439,6 +439,23 @@ html:not([data-role="owner"]) #system-core .update-panel{padding:.3rem 0;}
 .staff-feed-options{margin:.5rem 0;}
 .staff-feed-options summary{font-size:.85rem;color:var(--muted);cursor:pointer;}
 .staff-feed-options .staff-feed-filters{margin:.4rem 0;}
+/* Unified staff workspace: compact mobile-first controls. */
+#staff-overview>label,#staff-dossier>label{display:grid;gap:.3rem;margin:.5rem 0;font-size:.85rem;}
+#staff-overview>label input,#staff-overview>label select,#staff-dossier>label select{width:100%;min-width:0;box-sizing:border-box;min-height:44px;font-size:16px;}
+.staff-feed-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;}
+.staff-feed-filters select,.staff-audit-tools select{min-height:44px;font-size:16px;}
+.staff-feed-options>summary{cursor:pointer;padding:.35rem 0;}
+.staff-feed-options button,.staff-audit-tools button{min-height:44px;}
+.staff-event,.staff-audit-card,.staff-record{line-height:1.45;}
+.staff-event>small,.staff-record>small{display:block;color:var(--muted);}
+.staff-event button,.staff-record-actions button,.staff-notice-actions button{min-height:44px;}
+.staff-kind-mark{font-size:.95rem;vertical-align:middle;}
+#staff-back{min-height:44px;margin-bottom:.6rem;}
+#staff-workspace>.staff-tabs button[aria-pressed="true"]{font-weight:700;box-shadow:inset 0 -2px 0 var(--accent);}
+@media(min-width:850px){#staff-workspace>.staff-tabs{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));}}
+@media(max-width:600px){#staff-dialog .staff-dialog-body{padding:.55rem;}#staff-workspace>.staff-tabs{gap:.25rem;margin:.15rem 0 .6rem;}#staff-workspace>.staff-tabs button{min-height:44px;font-size:.8rem;}#staff-overview input[type="search"]{font-size:16px;min-height:44px;} .staff-event,.staff-audit-card{padding:.55rem;} .staff-notice-actions button{flex:1 1 auto;} .staff-kind-mark{min-width:36px!important;min-height:36px!important;}}
+@media(max-width:360px){.staff-feed-filters,.staff-audit-selects{grid-template-columns:1fr;}}
+
 #staff-workspace>.staff-tabs{position:sticky;top:0;background:var(--panel);z-index:2;padding:.25rem 0;}
 .whats-new-dialog .staff-dialog-body{padding:.75rem 1rem;}
 #whats-new-intro{font-size:.9rem;color:var(--muted);margin:0 0 .75rem;}
