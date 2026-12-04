@@ -67,7 +67,8 @@ const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-sto
  await page.locator("#players-section > summary").click();await page.locator("#filters").waitFor({state:"visible"});
  assert.equal(await page.locator("#roster-toolbar").evaluate(e=>getComputedStyle(e).position),"sticky");
  assert(await page.locator("#roster-toolbar").evaluate(e=>e.parentElement.id==="players-section"));
- const nick=sample[0].nick;await page.locator("#search").fill(nick);await page.locator("#found").waitFor({state:"visible"});
+ assert(await page.locator("#filter-options").isHidden());await page.locator("#filter-toggle").click();await page.locator("#filter-options").waitFor({state:"visible"});await page.locator("#rank-filter").selectOption("Рядовой");await page.locator("#filter-toggle").click();assert(await page.locator("#filter-options").isHidden());assert.equal(await page.locator("#rank-filter").inputValue(),"Рядовой");await page.locator("#filter-toggle").click();await page.locator("#reset-filters").click();await page.locator("#filter-toggle").click();
+ const nick=sample[0].nick;await page.locator("#search").fill(nick);
  await page.waitForFunction(()=>document.getElementById("found").textContent.includes("1 из 3"));
  await page.getByRole("button",{name:"Личное дело "+nick,exact:true}).click();
  await page.locator("#staff-tabs").waitFor({state:"hidden"});
