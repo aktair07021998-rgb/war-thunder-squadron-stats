@@ -67,7 +67,18 @@ function createRosterCore(){
  return {p_person:person.id,p_active:active,p_reason:why};
 }
  const projectReport=createProjection({join,nickKey,rowIdentity}).project;
- return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,seedFromReport,normalizeRoster,join,prepareAddition,canChangeStatus,prepareStatus,projectReport});
+ function rosterPermission(access,grant,owner=false){
+ if(!access||!Array.isArray(access.grants)||!access.grants.includes("read")||!access.grants.includes(grant))return false;
+ if(owner&&access.owner===true)return true;
+ return access.link?.active===true&&["Офицер","Заместитель командира","Командир"].includes(access.link.rank);
+}
+ function rosterEventName(event,verb=false){
+ if(event?.action!=="roster")return null;
+ const operation=event.operation||event.detail?.operation;
+ const labels={add:["Добавление участника","добавил участника"],archive:["Исключение из состава","исключил из состава"],restore:["Восстановление участника","восстановил участника"],update:["Изменение состава","изменил запись состава"]};
+ return (labels[operation]||labels.update)[verb?1:0];
+}
+ return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,seedFromReport,normalizeRoster,join,prepareAddition,canChangeStatus,prepareStatus,projectReport,rosterPermission,rosterEventName});
 }
 const RosterCore=createRosterCore();
 if(typeof module!=="undefined"&&module.exports)module.exports=RosterCore;
