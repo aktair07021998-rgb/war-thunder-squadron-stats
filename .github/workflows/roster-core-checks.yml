@@ -56,3 +56,11 @@ jobs:
       - name: Roster browser integration
         if: always()
         run: NODE_PATH=/tmp/roster-browser/node_modules node core/test_roster_browser.cjs /tmp/roster-report.md
+  server-readonly:
+    if: github.ref_name == 'roster-core-development'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Live Supabase public projection and guest denial (no valid writes)
+        run: node core/test_roster_live.cjs
