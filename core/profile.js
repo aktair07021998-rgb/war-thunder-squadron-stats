@@ -19,6 +19,7 @@ const ProfileShell=(()=>{
  $("preferences-system").addEventListener("click",()=>SystemCore.openSystem("overview"));
  $("profile-menu-updates").addEventListener("click",()=>SystemCore.openSystem("version"));
  $("profile-menu-history").addEventListener("click",()=>{close("profile");$("whats-new-history").click();});
+ $("profile-menu-guide").addEventListener("click",()=>{close("profile");$("roster-guide-open").click();});
  $("profile-menu-developer").addEventListener("click",()=>{if(AccessCore.getRealRole()!=="owner")return;$("role-preview-bar").open=true;show("developer");});
  $("account-dialog").addEventListener("close",()=>{if(!$("account-dialog").open)$("account-panel").open=false;});
  $("developer-dialog").addEventListener("close",()=>{if(!$("developer-dialog").open)$("role-preview-bar").open=false;});
