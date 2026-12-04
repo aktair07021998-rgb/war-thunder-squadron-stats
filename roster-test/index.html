@@ -1867,8 +1867,8 @@ function initRosterGuide(){
  d.addEventListener("cancel",e=>{e.preventDefault();finish();});
  $("roster-guide-open").hidden=false;$("profile-menu-guide").hidden=false;
  $("roster-guide-open").addEventListener("click",open);
- news.addEventListener("close",()=>{if(autoPending&&!acknowledged()&&!location.hash.startsWith("#system-"))open();});
- if(!acknowledged()&&!location.hash.startsWith("#system-")){if(news.open)autoPending=true;else if(!document.querySelector("dialog[open]"))open();}
+ news.addEventListener("close",()=>{if(autoPending&&!acknowledged())open();});
+ if(!acknowledged()){if(news.open)autoPending=true;else if(!document.querySelector("dialog[open]"))open();}
 }
 
 return Object.freeze({INSTALLED_RELEASE,renderReleaseDescription,renderVersionNotes,notesBetween,storageKey,readLegacy,initWhatsNew,initRosterGuide,tutorialSteps,tutorialKey});
