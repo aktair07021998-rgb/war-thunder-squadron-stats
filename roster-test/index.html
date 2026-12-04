@@ -412,7 +412,8 @@ body:has(.staff-dialog[open]){overflow:hidden;}
 .staff-notice-actions button{min-height:40px;}
 /* Technical presentation is owner-only; public report data and checks remain unchanged. */
 html:not([data-role="owner"]) .developer-only,html:not([data-role="owner"]) #module-journal{display:none!important;}
-html[data-role="owner"] .simple-system{display:none!important;}
+html[data-role="owner"] .simple-system,html[data-system-access="diagnostics"] .simple-system{display:none!important;}
+html:not([data-role="owner"]):not([data-system-access="diagnostics"]) .diagnostics-only{display:none!important;}#system-core [data-system-tab][hidden]{display:none!important;}
 html[data-role="member"] #access-note{display:none;}
 html:not([data-role="owner"]) #system-core .system-dashboard{padding:.25rem 0;}
 html:not([data-role="owner"]) #system-core .update-panel{padding:.3rem 0;}
@@ -650,23 +651,23 @@ html.workspace-unavailable-analytics #member-analytics,html.workspace-unavailabl
     </details>
     <details class="players-section system-core" id="system-core"><summary id="system-summary">⚙️ Центр системы</summary>
 <div class="system-dashboard" aria-label="Центр управления системой"><p class="simple-system" id="simple-system-version">Версия приложения: —</p>
-  <p id="core-health" class="developer-only" role="status">Проверяем состояние…</p>
-  <div class="system-metrics developer-only">
+  <p id="core-health" class="diagnostics-only" role="status">Проверяем состояние…</p>
+  <div class="system-metrics diagnostics-only">
     <div><small>Системы готовы</small><strong id="system-ready-count">—</strong></div><div><small>Запуск</small><strong id="system-start-ms">—</strong></div><div><small>Активные задачи</small><strong id="system-task-count">—</strong></div><div><small>Состояние</small><strong id="system-run-state">—</strong></div>
   </div>
-  <nav class="system-tabs developer-only" aria-label="Разделы системы">
+  <nav class="system-tabs diagnostics-only" aria-label="Разделы системы">
   <button type="button" data-system-tab="overview" aria-controls="system-panel-overview" aria-pressed="true">Обзор</button><button type="button" data-system-tab="cores" aria-controls="system-panel-cores" aria-pressed="false">Ядра</button><button type="button" data-system-tab="speed" aria-controls="system-panel-speed" aria-pressed="false">Скорость</button><button type="button" data-system-tab="journal" aria-controls="system-panel-journal" aria-pressed="false">Журнал</button><button type="button" data-system-tab="data" aria-controls="system-panel-data" aria-pressed="false">Данные</button><button type="button" data-system-tab="version" aria-controls="system-panel-version" aria-pressed="false">Версия</button>
   </nav>
-  <section id="system-panel-overview" class="developer-only" data-system-panel="overview">
+  <section id="system-panel-overview" class="diagnostics-only" data-system-panel="overview">
     <details class="core-part" open><summary>Состояние и подключение</summary><dl><dt>Источник данных</dt><dd id="core-source">—</dd><dt>Подключение</dt><dd id="core-connection">—</dd><dt>Отчёт получен</dt><dd id="core-loaded">—</dd><dt>Service worker</dt><dd id="core-worker">—</dd><dt>Локальная копия отчёта</dt><dd id="system-local">—</dd><dt>Строк / сравнения</dt><dd id="core-rows">—</dd></dl><button type="button" id="core-recheck">↻ Повторить проверку</button></details>
     <details class="core-part"><summary>Диагностика загрузки</summary><ul id="core-attempts"></ul><small>Проверяется доступность источников для этого устройства, а не состояние серверов GitHub в целом.</small></details>
     <dl><dt>Версия</dt><dd id="system-version">—</dd><dt>Включено функций</dt><dd id="system-modules">—</dd><dt>Проверки данных</dt><dd id="system-audit">—</dd><dt>Режим</dt><dd id="system-mode">—</dd><dt>Ошибки</dt><dd id="system-error-count">—</dd><dt>Восстановление отчёта</dt><dd id="system-recovery-state">—</dd></dl><details class="core-part" open><summary>Инфраструктура</summary><dl><dt>Сеть</dt><dd id="system-overview-network">—</dd><dt>Кеш</dt><dd id="system-overview-cache">—</dd><dt>Планировщик</dt><dd id="system-overview-scheduler">—</dd><dt>Интерфейс</dt><dd id="system-overview-render">—</dd></dl><small>Счётчики этой сессии. Готовность систем отражает запуск, а не непрерывную проверку всех компонентов.</small></details>
   </section>
-  <section id="system-panel-cores" class="developer-only" data-system-panel="cores" hidden><ul class="system-compact-list" id="system-core-versions"></ul><details class="core-part" open><summary>Задачи модулей</summary><ul class="system-compact-list" id="system-task-list"></ul></details>    <details class="core-part" id="system-runtime"><summary>Состояние систем</summary><p id="system-runtime-summary"></p><ul id="system-runtime-list"></ul></details></section>
-  <section id="system-panel-speed" class="developer-only" data-system-panel="speed" hidden><dl><dt>Длительные задачи</dt><dd id="system-longtasks">—</dd><dt>Сетевые попытки</dt><dd id="system-request-count">—</dd><dt>Активные / очередь</dt><dd id="system-network-state">—</dd><dt>Фоновые задачи</dt><dd id="system-scheduler-state">—</dd><dt>Отрисовка</dt><dd id="system-render-state">—</dd></dl><button type="button" id="system-refresh-metrics">↻ Обновить показатели</button><div class="system-table-scroll"><table class="system-speed-table"><thead><tr><th>Операция</th><th>Последняя</th><th>Медиана</th><th>P95</th><th>Замеров</th><th>Ошибок</th></tr></thead><tbody id="system-speed-rows"></tbody></table></div><small>Замеры текущей сессии. P95 — 95-й процентиль. Сетевые операции измеряются не все; готовность не равна полной отрисовке.</small><details class="core-part"><summary>Последние запуски на устройстве</summary><ul class="system-compact-list" id="system-speed-history"></ul><small>Разные режимы, источники и условия запуска напрямую не сравниваются.</small></details></section>
+  <section id="system-panel-cores" class="diagnostics-only" data-system-panel="cores" hidden><ul class="system-compact-list" id="system-core-versions"></ul><details class="core-part" open><summary>Задачи модулей</summary><ul class="system-compact-list" id="system-task-list"></ul></details>    <details class="core-part" id="system-runtime"><summary>Состояние систем</summary><p id="system-runtime-summary"></p><ul id="system-runtime-list"></ul></details></section>
+  <section id="system-panel-speed" class="diagnostics-only" data-system-panel="speed" hidden><dl><dt>Длительные задачи</dt><dd id="system-longtasks">—</dd><dt>Сетевые попытки</dt><dd id="system-request-count">—</dd><dt>Активные / очередь</dt><dd id="system-network-state">—</dd><dt>Фоновые задачи</dt><dd id="system-scheduler-state">—</dd><dt>Отрисовка</dt><dd id="system-render-state">—</dd></dl><button type="button" id="system-refresh-metrics">↻ Обновить показатели</button><div class="system-table-scroll"><table class="system-speed-table"><thead><tr><th>Операция</th><th>Последняя</th><th>Медиана</th><th>P95</th><th>Замеров</th><th>Ошибок</th></tr></thead><tbody id="system-speed-rows"></tbody></table></div><small>Замеры текущей сессии. P95 — 95-й процентиль. Сетевые операции измеряются не все; готовность не равна полной отрисовке.</small><details class="core-part"><summary>Последние запуски на устройстве</summary><ul class="system-compact-list" id="system-speed-history"></ul><small>Разные режимы, источники и условия запуска напрямую не сравниваются.</small></details></section>
   <section id="system-panel-journal" class="developer-only" data-system-panel="journal" hidden><p id="system-journal-disabled" hidden>Журнал скрыт в настройках функций. Техническая запись продолжается локально.</p><details class="core-part" id="module-journal"><summary>Технический журнал</summary><p id="journal-count"></p><div class="journal-actions"><label>Система <select id="journal-system"><option value="">Все</option><option value="system">Система</option><option value="network">Сеть</option><option value="account">Аккаунты</option><option value="access">Доступ</option><option value="officer">Офицеры</option><option value="data">Данные</option><option value="integrity">Целостность</option><option value="roster">Состав</option><option value="workspace">Пространство</option><option value="release">Обновления</option><option value="history">История</option><option value="module">Модули</option><option value="cache">Кеш</option><option value="scheduler">Планировщик</option><option value="recovery">Восстановление</option><option value="render">Отрисовка</option></select></label><label>Уровень <select id="journal-level"><option value="">Все</option><option value="info">Информация</option><option value="ok">Успех</option><option value="warning">Предупреждения</option><option value="error">Ошибки</option></select></label></div><div class="journal-actions"><button type="button" id="journal-copy">Копировать</button><button type="button" id="journal-clear">Очистить</button></div><p id="journal-feedback" role="status"></p><textarea id="journal-fallback" readonly hidden></textarea><ul id="journal-list"></ul><small>Локально: до 7 дней, 1000 записей, 512 КБ. Показаны последние 100 по фильтру; копирование — все по фильтру.</small></details>
   </section>
-  <section id="system-panel-data" class="developer-only" data-system-panel="data" hidden>
+  <section id="system-panel-data" class="diagnostics-only" data-system-panel="data" hidden>
     <dl><dt>Последний замер</dt><dd id="system-data-snapshot">—</dd><dt>Строк отчёта</dt><dd id="system-data-rows">—</dd><dt>Источник</dt><dd id="system-data-source">—</dd></dl><details class="core-part" open><summary>Кеш публичных данных</summary><dl><dt>Попадания / чтения кеша</dt><dd id="system-cache-hits">—</dd><dt>Объём загруженных копий</dt><dd id="system-cache-size">—</dd><dt>Состояние кеша</dt><dd id="system-cache-status">—</dd></dl><small>Оценка размера загруженных копий текущего источника. Не весь объём хранилища и не память браузера.</small></details>
     <details class="core-part" open><summary>Целостность данных</summary><p id="core-audit-count"></p><ul id="core-checks"></ul></details>
   </section>
@@ -1534,7 +1535,8 @@ const StaffCore=(()=>{
  }
  return demoPeople.filter(p=>p.rosterLocal||(p.rosterCopy&&keys.has(RosterCore.nickKey(p.nick))&&!demoDeleted.has(RosterCore.nickKey(p.nick)))).map(p=>({id:p.id,nick:p.nick,rank:p.rank,active:p.active,profile_url:RosterCore.profileUrl(p.nick,p.profile_url)}));
  }
- return Object.freeze({init,decorate,matches,disable,previewRoster});
+ function canViewSystem(){return can("read")&&(demo()||(access.link?.active===true&&["Офицер","Заместитель командира","Командир"].includes(access.link.rank)));}
+ return Object.freeze({init,decorate,matches,disable,previewRoster,canViewSystem});
 })();
 // Minimal transparent app telemetry. No free text, search queries, URLs or player IDs.
 const ActivityCore=(()=>{
@@ -2117,8 +2119,9 @@ let centerTab="overview",centerTimer=null;
 const operationLabels={"cache.read":"Чтение кеша","cache.write":"Запись кеша","render.commit":"Обновление интерфейса","recovery.run":"Восстановление отчёта","scheduler.wait":"Ожидание фоновой задачи","scheduler.run":"Фоновая задача","network.queue":"Сетевая очередь","network.transport":"Сетевой обмен","startup.navigation":"Готовность приложения","startup.bootstrap":"Запуск систем","startup.accounts":"Аккаунты","startup.access":"Доступ","startup.interface":"Интерфейс","startup.staff":"Офицерский центр","startup.report":"Подготовка отчёта","startup.workspace":"Восстановление разделов","report.fetch":"Запрос отчёта","report.body":"Получение отчёта","report.parse":"Разбор отчёта","report.audit":"Проверка данных","report.render":"Построение состава","report.features":"Дополнительные разделы","report.cache":"Чтение кеша","network.account":"Запрос аккаунтов","network.rpc":"Серверный запрос","release.check":"Проверка версии","release.install":"Установка обновления","roster.draw":"Перерисовка состава"};
 const fmtMs=n=>typeof n==="number"&&Number.isFinite(n)?Number(n.toFixed(2)).toLocaleString("ru-RU")+" мс":"—";
 const ownerView=()=>typeof AccessCore!=="undefined"&&AccessCore.getRole()==="owner";
+const diagnosticView=()=>ownerView()||(typeof AccessCore!=="undefined"&&AccessCore.getRole()!=="guest"&&typeof StaffCore!=="undefined"&&StaffCore.canViewSystem?.()===true);
 function drawCenter(){
- const root=document.getElementById("system-core");if(!root?.open||!ownerView())return;
+ const root=document.getElementById("system-core");if(!root?.open||!diagnosticView())return;
  const h=runtimeHealth(),tasks=ModuleCore.taskSnapshot();
  const state=h.state==="error"?"Ошибка":h.state==="limited"?"Ограничен":h.state==="running"?"Готов":"Запуск";
  systemField("system-run-state",state);document.getElementById("system-run-state").dataset.state=h.state==="error"?"error":h.state==="limited"?"warning":h.state==="running"?"ok":"info";
@@ -2142,8 +2145,8 @@ function drawCenter(){
  else if(centerTab==="journal"){document.getElementById("system-journal-disabled").hidden=moduleEnabled("journal");try{JournalCore.refreshAccess();}catch{}}
 }
 function cancelCenter(){if(centerTimer!==null){clearTimeout(centerTimer);centerTimer=null;}}
-function scheduleCenter(){if(centerTimer!==null||document.hidden||centerTab==="version"||!document.getElementById("system-core")?.open||!ownerView()||typeof setTimeout!=="function")return;centerTimer=setTimeout(()=>{centerTimer=null;drawCenter();},500);}
-function refreshCenterAccess(){if(!ownerView()){cancelCenter();for(const id of ["system-core-versions","system-task-list","system-runtime-list","system-speed-rows","system-speed-history"]){const el=document.getElementById(id);if(el){el.replaceChildren();listSignatures.delete(el);}}for(const id of ["system-run-state","system-ready-count","system-start-ms","system-task-count","system-error-count","system-longtasks","system-request-count","system-network-state","system-cache-hits","system-cache-size","system-cache-status","system-scheduler-state","system-recovery-state","system-render-state","system-overview-network","system-overview-cache","system-overview-scheduler","system-overview-render"])systemField(id,"—");}selectSystemTab(ownerView()?centerTab:"version");}
+function scheduleCenter(){if(centerTimer!==null||document.hidden||centerTab==="version"||!document.getElementById("system-core")?.open||!diagnosticView()||typeof setTimeout!=="function")return;centerTimer=setTimeout(()=>{centerTimer=null;drawCenter();},500);}
+function refreshCenterAccess(){if(typeof document.documentElement!=="undefined")document.documentElement.dataset.systemAccess=diagnosticView()?"diagnostics":"updates";systemField("system-summary",diagnosticView()?"⚙️ Центр системы":"↻ Обновление приложения");if(!diagnosticView()){cancelCenter();for(const id of ["system-core-versions","system-task-list","system-runtime-list","system-speed-rows","system-speed-history"]){const el=document.getElementById(id);if(el){el.replaceChildren();listSignatures.delete(el);}}for(const id of ["system-run-state","system-ready-count","system-start-ms","system-task-count","system-error-count","system-longtasks","system-request-count","system-network-state","system-cache-hits","system-cache-size","system-cache-status","system-scheduler-state","system-recovery-state","system-render-state","system-overview-network","system-overview-cache","system-overview-scheduler","system-overview-render"])systemField(id,"—");}selectSystemTab(diagnosticView()?(centerTab==="version"?"overview":centerTab):"version");}
 
     function showSystemState(){
       const state=systemState,audit=state.audit;
@@ -2179,9 +2182,9 @@ function refreshSystemOverview(){
 function selectSystemTab(id){
   const valid=["overview","cores","speed","journal","data","version"];
   if(!valid.includes(id))id="overview";
-  if(typeof AccessCore!=="undefined"&&AccessCore.getRole()!=="owner")id="version";
+  if(!diagnosticView())id="version";else if(id==="journal"&&!ownerView())id="overview";
   cancelCenter();centerTab=id;
-  for(const button of document.querySelectorAll("[data-system-tab]"))button.setAttribute("aria-pressed",String(button.dataset.systemTab===id));
+  for(const button of document.querySelectorAll("[data-system-tab]")){button.hidden=!diagnosticView()?button.dataset.systemTab!=="version":button.dataset.systemTab==="journal"&&!ownerView();button.setAttribute("aria-pressed",String(button.dataset.systemTab===id));}
   for(const panel of document.querySelectorAll("[data-system-panel]"))panel.hidden=panel.dataset.systemPanel!==id;
   if(id==="journal"){document.getElementById("module-journal").open=true;}drawCenter();
 }
@@ -2199,6 +2202,8 @@ function initSystemCenter(){
   document.getElementById("system-core").addEventListener("toggle",()=>{if(!document.getElementById("system-core").open){cancelCenter();return;}refreshSystemOverview();drawCenter();});
   document.getElementById("system-refresh-metrics").addEventListener("click",drawCenter);
   if(typeof PerformanceCore!=="undefined")PerformanceCore.subscribe(scheduleCenter);
+  document.addEventListener?.("staff-refresh-view",refreshCenterAccess);
+  document.addEventListener?.("access-state-change",refreshCenterAccess);
   document.addEventListener?.("module-policy-change",scheduleCenter);
   document.addEventListener?.("module-task-change",scheduleCenter);
   document.addEventListener?.("scheduler-change",scheduleCenter);
@@ -2212,7 +2217,7 @@ function initSystemCenter(){
   const meta=INSTALLED_RELEASE;
   systemField("passport-digest",meta.moduleDigest||"—");
   systemField("passport-build-checks",meta.buildChecks?.join(" · ")||"Не указаны");
-  if(location.hash!=="#system-update")selectSystemTab("overview");refreshSystemOverview();
+  if(typeof document.documentElement!=="undefined")document.documentElement.dataset.systemAccess=diagnosticView()?"diagnostics":"updates";if(location.hash!=="#system-update")selectSystemTab("overview");refreshSystemOverview();
 }
 return Object.freeze({VERSION,createRegistry,boot,runtimeSnapshot,runtimeHealth,confirmReportRecovery:async()=>{const result=await runtime?.confirmRecovery("report");drawRuntime();scheduleCenter();return result;},refreshCenterAccess,showSystemState,refreshSystemOverview,selectSystemTab,initSystemCenter,openSystem});
 })();
