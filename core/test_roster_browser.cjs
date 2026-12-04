@@ -38,7 +38,7 @@ const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-sto
  const p=await c.newPage();p.on("pageerror",e=>errors.push(String(e)));p.setDefaultTimeout(20000);await p.goto(origin+"/");try{await p.waitForFunction(()=>document.getElementById("roster-sync-state").dataset.state==="live");}catch(e){console.error("Roster boot failure",role,await p.locator("#roster-sync-state").textContent(),await p.locator("#access-level").textContent(),calls,errors);throw e;}return {c,p,calls,errors};
  }
  const a=await device("officer",390),g=await device("guest",1280),p=a.p,q=g.p;
- const count=async(page,n)=>page.waitForFunction(n=>document.getElementById("report-meta").textContent.includes("Актуальный состав: "+n),n);
+ const count=async(page,n)=>page.waitForFunction(n=>{const meta=document.getElementById("report-meta").textContent;return meta.includes("Актуальный состав: "+n)&&!/(?:Игроков|Участников):\s*\d+/i.test(meta)&&document.getElementById("roster-count").textContent===String(n);},n);
  await count(p,2);await count(q,2);
  await p.locator("#players-section > summary").click();
  await p.locator("#filter-toggle").click();

@@ -103,6 +103,14 @@ def build():
         raise ValueError("Invalid release description")
     if not isinstance(meta.get("details"),list) or any(not isinstance(x.get("title"),str) or not isinstance(x.get("body"),str) for x in meta["details"]):
         raise ValueError("Invalid release details")
+    # Each new release states its type and whether it has a new tutorial.
+    # Older history is kept as-is.
+    if tuple(map(int,meta["version"].split("."))) >= (1,12,1):
+        if meta.get("releaseType") not in ("patch","feature","major") or "tutorial" not in meta:
+            raise ValueError("Declare releaseType and tutorial for new release")
+        tutorial=meta["tutorial"]
+        if tutorial not in (None,"roster-v1.12") or (meta["releaseType"]=="patch" and tutorial is not None):
+            raise ValueError("Invalid tutorial policy: patches have no new tutorial; new guides require implementation")
     history=meta.get("history")
     if history is not None:
         if not isinstance(history,list) or not history:
@@ -119,6 +127,8 @@ def build():
                 raise ValueError("Invalid history entry")
         if history[-1]["version"]!=meta["version"]:
             raise ValueError("Add history entry for the current version")
+        if "releaseType" in meta and (history[-1].get("releaseType") != meta["releaseType"] or "tutorial" not in history[-1] or history[-1]["tutorial"] != meta["tutorial"]):
+            raise ValueError("Current release history metadata mismatch")
     sources={name:read("core/"+name) for name in NAMES}
     module_hashes={name:digest(encode(text)) for name,text in sources.items() if name!="release.js"}
     module_hashes["accounts.js"]=digest(encode(read("core/accounts.js")))

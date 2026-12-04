@@ -11,7 +11,7 @@ function fixture(store,pathname="/war-thunder-squadron-stats/",appMode=false){
 const key="3bepb-whats-new-v1:web",current=meta.version;
 const countAfter=v=>meta.history.filter(x=>x.version.split(".").map(Number).reduce((a,b)=>a*1000+b,0)>v.split(".").map(Number).reduce((a,b)=>a*1000+b,0)).length;
 let s=new Map([[key,JSON.stringify({seen:"1.8.10"})]]),x=fixture(s);
-assert(x.dialog.open);assert(x.intro.textContent.includes("v1.8.10"));assert.equal(x.content.children.length,countAfter("1.8.10"));assert.equal(x.content.children[0].children[0].textContent,"v"+current+" — "+meta.history.at(-1).title);
+assert(x.dialog.open);assert(x.intro.textContent.includes("v1.8.10"));assert.equal(x.content.children.length,countAfter("1.8.10"));assert.equal(x.content.children[0].children[0].textContent, "v"+current+({patch:" · Исправления",feature:" · Функциональное обновление",major:" · Крупное обновление"}[meta.releaseType]||"")+" — "+meta.history.at(-1).title);
 assert.equal(JSON.parse(s.get(key)).seen,"1.8.10");x=fixture(s);assert(x.dialog.open);
 x.getElementById("whats-new-close").handlers.click();assert.equal(JSON.parse(s.get(key)).seen,current);x=fixture(s);assert(!x.dialog.open);
 x.getElementById("whats-new-history").handlers.click();assert(x.dialog.open);assert.equal(x.content.children.length,meta.history.length);x.dialog.close();assert.equal(JSON.parse(s.get(key)).seen,current);
