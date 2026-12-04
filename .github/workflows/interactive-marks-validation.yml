@@ -1,0 +1,22 @@
+name: Interactive marks validation
+on:
+  push:
+    branches: [interactive-staff-marks-1.12.3]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 core/build.py
+      - run: python3 core/build.py --check
+      - run: node core/test_staff.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: interactive-marks-1.12.3
+          path: |
+            index.html
+            core/release.js
+            build-info.json
+            version.json
