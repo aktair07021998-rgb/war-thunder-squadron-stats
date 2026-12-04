@@ -15,6 +15,7 @@
   </script>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <style>
+#roster-toolbar{position:sticky;top:0;z-index:4;background:var(--panel);padding:.55rem .1rem .5rem;margin-bottom:.6rem;border-bottom:1px solid var(--line);max-height:48vh;max-height:48dvh;overflow-y:auto;overscroll-behavior:contain;}#roster-toolbar .filters{margin-bottom:.4rem;}#roster-toolbar .sort{margin-bottom:.35rem;}#roster-toolbar .density{margin:.25rem 0 0;}#players-section #view .wide thead th{top:var(--roster-toolbar-height,0px);}#players-section #view article,#players-section #view tr,#players-section #view .search-empty{scroll-margin-top:calc(var(--roster-toolbar-height,0px) + 10px);}
 #staff-tabs[hidden]{display:none!important;}
 #system-core .system-tabs{grid-template-columns:repeat(6,minmax(0,1fr));}#system-core .system-tabs button{min-height:44px;}#system-core .system-compact-list,#system-runtime-list{list-style:none;padding:0;margin:.35rem 0;}#system-core .system-compact-list li,#system-runtime-list li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.3rem .8rem;border-bottom:1px solid var(--line);padding:.5rem 0;font-size:.85rem;}#system-core .system-compact-list small,#system-runtime-list small{color:var(--muted);overflow-wrap:anywhere;}#system-core [data-state="ok"] strong,#system-run-state[data-state="ok"]{color:var(--good);}#system-core [data-state="error"] strong,#system-run-state[data-state="error"]{color:var(--bad);}#system-run-state[data-state="warning"]{color:var(--section-table);}#system-core .system-table-scroll{overflow:auto;max-width:100%;margin:.5rem 0;}#system-core .system-speed-table{width:100%;min-width:36rem;border-collapse:collapse;font-size:.78rem;}#system-core .system-speed-table td,#system-core .system-speed-table th{padding:.4rem;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;}@media(max-width:42rem){#system-core .system-tabs{grid-template-columns:repeat(3,minmax(0,1fr));}}
 
@@ -608,6 +609,8 @@ html.workspace-unavailable-analytics #member-analytics,html.workspace-unavailabl
     <noscript>Для просмотра состава откройте таблицу на GitHub.</noscript>
     <p id="message" role="status">Загружаем состав…</p>
     <div id="report-recovery" hidden role="status"><span id="report-recovery-text"></span> <button type="button" id="report-recovery-reload" hidden>Обновить страницу</button></div>
+    <details id="players-section" class="players-section"><summary>👥 Состав участников</summary>
+      <div id="roster-toolbar">
     <div class="filters" id="filters" hidden>
       <form class="search-form" id="search-form" role="search"><label class="search" for="search">Поиск участника <input id="search" type="search" placeholder="Введите никнейм…" autocomplete="off" enterkeyhint="search"></label><button id="search-submit" type="submit">🔍 Найти</button></form>
       <button id="filter-toggle" type="button" aria-expanded="false" aria-controls="filter-options">Фильтры</button>
@@ -621,10 +624,9 @@ html.workspace-unavailable-analytics #member-analytics,html.workspace-unavailabl
       <span id="found" role="status" aria-live="polite"></span>
     </div>
 
-    <button id="focus-mode" type="button" aria-pressed="false" hidden>⛶ Только таблица</button>
     <label class="sort" id="sort-bar" hidden>Сортировка <select id="sort"></select></label>
     <fieldset id="density" class="density" hidden><legend>Вид списка</legend><label><input type="radio" name="density" value="short"> Кратко</label><label><input type="radio" name="density" value="full"> Подробно</label></fieldset>
-    <details id="players-section" class="players-section"><summary>👥 Состав участников</summary>
+      </div>
       <div id="view"></div>
     </details>
     <details class="players-section member-section" id="member-analytics"><summary>📊 Аналитика и участники</summary>
@@ -1977,7 +1979,6 @@ function selectSystemTab(id){
 }
 function openSystem(id,scroll=false){
   if(typeof ProfileShell!=="undefined")ProfileShell.openSettings();
-  const focus=document.getElementById("focus-mode");if(focus?.getAttribute("aria-pressed")==="true")focus.click();
   const root=document.getElementById("system-core");root.open=true;selectSystemTab(id);
   root.scrollIntoView({block:"start"});
 }
@@ -2064,7 +2065,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=AppearanceCore;
 
 // Workspace Core 1.0: local account/device view preferences, never grants.
 const WorkspaceCore=(()=>{
- const defs=[{id:"roster",name:"Состав участников",nodes:["filters","focus-mode","sort-bar","density","players-section"],detail:"players-section",required:true},{id:"analytics",name:"Аналитика и участники",nodes:["member-analytics"],detail:"member-analytics",permissions:["statistics","monitor","profile","ranks","csv"]},{id:"history",name:"История и архив",nodes:["member-history"],detail:"member-history",permissions:["history","archive","calendar"]},{id:"help",name:"Справка",nodes:["app-help"],detail:"app-help"}];
+ const defs=[{id:"roster",name:"Состав участников",nodes:["players-section"],detail:"players-section",required:true},{id:"analytics",name:"Аналитика и участники",nodes:["member-analytics"],detail:"member-analytics",permissions:["statistics","monitor","profile","ranks","csv"]},{id:"history",name:"История и архив",nodes:["member-history"],detail:"member-history",permissions:["history","archive","calendar"]},{id:"help",name:"Справка",nodes:["app-help"],detail:"app-help"}];
  const keys=defs.map(d=>d.id),$=id=>document.getElementById(id);
  function normalize(v){const order=Array.isArray(v?.order)?[...new Set(v.order.filter(x=>keys.includes(x)))]:[];for(const k of keys)if(!order.includes(k))order.push(k);return {order,hidden:[...new Set(Array.isArray(v?.hidden)?v.hidden.filter(x=>keys.includes(x)&&x!=="roster"):[])],remember:v?.remember===true,last:keys.includes(v?.last)?v.last:null};}
  function move(order,id,step,allowed=keys){const out=[...order],visible=out.filter(x=>allowed.includes(x)),i=visible.indexOf(id),j=i+step;if(i<0||j<0||j>=visible.length)return out;const a=out.indexOf(id),b=out.indexOf(visible[j]);[out[a],out[b]]=[out[b],out[a]];return out;}
@@ -2441,12 +2442,12 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
       const activity=document.getElementById("activity-filter");
       for(const [key,label] of Object.entries(activityLabels))activity.add(new Option(label+" ("+report.players.filter(row=>activityMatch(row,key)).length+")",key));
       activity.value=Object.hasOwn(activityLabels,query.get("activity")||"")?query.get("activity")||"":"";
-      const focus=document.getElementById("focus-mode"), main=document.querySelector("main");
-      function setFocus(on){main.classList.toggle("focus-mode",on);focus.textContent=on?"↩ Вернуть обычный вид":"⛶ Только таблица";focus.setAttribute("aria-pressed",String(on));if(on)playersSection.open=true;ModuleCore.refreshTasks();}
-      // Focus mode is an explicit action, never restored on launch.
+      // Remove legacy focus preference; no standalone focus mode.
       if(query.has("focus")){query.delete("focus");const u=new URL(location.href);u.searchParams.delete("focus");history.replaceState(null,"",u);AccountsCore.saveUrl(u);updateViewNav();}
-      focus.hidden=false;setFocus(false);
-      focus.addEventListener("click",()=>{const on=!main.classList.contains("focus-mode");setFocus(on);if(on)query.set("focus","1");else query.delete("focus");const u=new URL(location.href);u.search=query.toString();history.replaceState(null,"",u);AccountsCore.saveUrl(u);updateViewNav();});
+      const toolbar=document.getElementById("roster-toolbar");
+      const updateToolbarSize=()=>playersSection.style.setProperty("--roster-toolbar-height",toolbar.getBoundingClientRect().height+"px");
+      if(typeof ResizeObserver!=="undefined")new ResizeObserver(updateToolbarSize).observe(toolbar);
+      playersSection.addEventListener("toggle",updateToolbarSize);
       function renderStatsExtras(){
       const stats=document.getElementById("analytics-0");
       if(moduleEnabled("leaders")){const leaders=contributionPanel(report.players);leaders.classList.add("module-leaders");stats.append(leaders);}
