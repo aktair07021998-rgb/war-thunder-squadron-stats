@@ -2179,7 +2179,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
     function shortCard(cells, headings, expanded) {
       const article = node("article"); article.className = "short-card";
       const identity = node("div"); identity.className = "short-identity";
-      const nick = node("h2"); nick.append(value(cells[0])); StaffCore.decorate(nick,value(cells[0]).querySelector("a")?.textContent);
+      const nick = node("h2"); nick.append(value(cells[0])); StaffCore.decorate(nick,value(cells[0]).querySelector("a")?.textContent,RosterCore.rowIdentity(cells).rank==="Зам. ком."?"Заместитель командира":RosterCore.rowIdentity(cells).rank);
       const rank = node("div"); rank.className = "rank"; rank.append(value(cells[1]));
       identity.append(nick, rank); article.append(identity);
       for (const [index, mode] of [[6,"РБ"],[7,"СБ"]]) {
@@ -2207,7 +2207,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
       const article = node("article");
       const heading = node("div");
       heading.className = "player-heading";
-      const nick = node("h2"); nick.append(value(cells[0])); StaffCore.decorate(nick,value(cells[0]).querySelector("a")?.textContent);
+      const nick = node("h2"); nick.append(value(cells[0])); StaffCore.decorate(nick,value(cells[0]).querySelector("a")?.textContent,RosterCore.rowIdentity(cells).rank==="Зам. ком."?"Заместитель командира":RosterCore.rowIdentity(cells).rank);
       const rank = node("span"); rank.className = "rank"; rank.append(value(cells[1]));
       heading.append(nick, rank);
       const table = node("table"); table.className = "small";
@@ -2315,7 +2315,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
           const group = rankGroup(record);
           if (group !== lastGroup) { const divider = node("tr");items.push(divider); divider.className = "rank-divider"; const th = node("th",group); th.colSpan = report.headings.length; divider.append(th); lastGroup = group; }
         }
-        const create=()=>{const row=node("tr");for(const [index,datum] of record.entries()){const td=cell(row,"td",datum);if(isPlayer&&index===0)StaffCore.decorate(td,value(datum).querySelector("a")?.textContent);if(isPlayer&&(index===6||index===7)){const ratio=playerBar(record,index===6?"rb":"sb");if(ratio)td.append(ratio);}}return row;};
+        const create=()=>{const row=node("tr");for(const [index,datum] of record.entries()){const td=cell(row,"td",datum);if(isPlayer&&index===0)StaffCore.decorate(td,value(datum).querySelector("a")?.textContent,RosterCore.rowIdentity(record).rank==="Зам. ком."?"Заместитель командира":RosterCore.rowIdentity(record).rank);if(isPlayer&&(index===6||index===7)){const ratio=playerBar(record,index===6?"rb":"sb");if(ratio)td.append(ratio);}}return row;};
         const row=reuse?RenderCore.reuse(record,create):create();row.className=isPlayer?(playerIndex++%2?"stripe":""):"summary-row";if(record===report.average)row.id="itogi";items.push(row);
       }
       body.replaceChildren(...items);return table;
@@ -2577,7 +2577,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
       label.hidden=false;button.hidden=false;label.textContent="Состав: проверяем сервер; пока показан последний замер.";
       function projectMeasurement(source,payload){
         const members=RosterSyncCore.decodePublicRoster(payload,RosterCore);
-        const next=RosterCore.projectReport(source,members,order);
+        const next=RosterCore.projectReport(source,StaffCore.previewRoster(members),order);
         next.rosterSummary.archived=null;
         return next;
       }
@@ -2587,12 +2587,15 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
         apply,
         onState:({state,at})=>{
           label.dataset.state=state;
-          label.textContent=state==="live"?"Актуальный состав · "+new Date(at).toLocaleTimeString("ru-RU"):state==="stale"?"Состав: последняя серверная копия от "+new Date(at).toLocaleString("ru-RU")+". Синхронизация недоступна.":"Состав: последний ручной замер; актуальный реестр недоступен.";
+          label.textContent=state==="live"?(AccountsCore.previewRole()==="officer"?"Тестовая копия состава · ":"Актуальный состав · ")+new Date(at).toLocaleTimeString("ru-RU"):state==="stale"?"Состав: последняя серверная копия от "+new Date(at).toLocaleString("ru-RU")+". Синхронизация недоступна.":"Состав: последний ручной замер; актуальный реестр недоступен.";
         }
       });
       const refresh=()=>sync.refresh();
       button.addEventListener("click",()=>sync.refresh({invalidate:true}));
       document.addEventListener("roster-server-change",()=>sync.refresh({invalidate:true}));
+      const localProjection=()=>{try{sync.reproject(payload=>projectMeasurement(snapshot,payload));}catch{void sync.refresh({invalidate:true});}};
+      document.addEventListener("roster-demo-change",localProjection);
+      document.addEventListener("access-state-change",localProjection);
       window.addEventListener("offline",sync.offline);
       if(typeof SchedulerCore!=="undefined")SchedulerCore.register("roster.sync",{run:refresh,interval:30000,priority:1,resume:true});
       else{window.addEventListener("online",refresh);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});setInterval(()=>{if(!document.hidden&&navigator.onLine!==false)refresh();},30000);}
