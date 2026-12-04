@@ -155,7 +155,6 @@ function selectSystemTab(id){
 }
 function openSystem(id,scroll=false){
   if(typeof ProfileShell!=="undefined")ProfileShell.openSettings();
-  const focus=document.getElementById("focus-mode");if(focus?.getAttribute("aria-pressed")==="true")focus.click();
   const root=document.getElementById("system-core");root.open=true;selectSystemTab(id);
   root.scrollIntoView({block:"start"});
 }
