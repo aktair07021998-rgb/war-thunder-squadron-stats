@@ -525,6 +525,10 @@ html.notice-badge-off #staff-inbox-badge{display:none!important}.notice-toast{po
 .staff-quick-footer{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;padding:.6rem;border-top:1px solid var(--line);flex:none;}.staff-quick-footer button{min-height:44px;padding:.35rem;font-size:.8rem;}
 .staff-notice-target{outline:2px solid var(--accent);outline-offset:1px;scroll-margin:.5rem;}
 html.workspace-unavailable-analytics #member-analytics,html.workspace-unavailable-history #member-history{display:none!important}
+    .roster-nick-icon{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex:none;width:26px;height:26px;margin:0 .28rem 0 0;padding:0;border:1px solid currentColor;border-radius:6px;background:var(--panel);font:700 1rem/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;}
+    .roster-nick-icon[data-kind="new"]{color:#299c65}.roster-nick-icon[data-kind="developer"]{color:var(--bad)}.roster-nick-icon[data-kind="commander"]{color:#b8860b}.roster-nick-icon[data-kind="deputy"]{color:#a855f7}.roster-nick-icon[data-kind="officer"]{color:#3984d8}.roster-nick-icon[data-kind="sergeant"]{color:#299c65}.roster-nick-icon[data-kind="private"]{color:var(--muted)}
+    .roster-nick-icon:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+    .roster-icon-label{display:block;width:max-content;max-width:100%;margin:.22rem 0;font-size:.75rem;font-weight:500;white-space:normal;overflow-wrap:anywhere;color:var(--text);background:var(--band);border-radius:.3rem;padding:.2rem .4rem}.roster-icon-label[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -1217,6 +1221,10 @@ function createRosterCore(){
   if(nickKey(p.nick)===nickKey("Altair0702"))return defaultGroups[1];
   return ({"Командир":defaultGroups[2],"Заместитель":defaultGroups[3],"Заместитель командира":defaultGroups[3],"Зам. ком.":defaultGroups[3],"Офицер":defaultGroups[4],"Сержант":defaultGroups[5],"Рядовой":defaultGroups[6]})[p.rank];
  }
+ function rankIcon(row){
+  const group=defaultGroup(row),i=defaultGroups.indexOf(group);
+  return {key:["new","developer","commander","deputy","officer","sergeant","private"][i],symbol:["✦","⚙","★","◆","⬟","»","●"][i],label:["Новый участник","Разработчик","Командир","Заместитель командира","Офицер","Сержант","Рядовой"][i]};
+ }
  function defaultOrder(rows){
   return rows.map(row=>({row,nick:rowIdentity(row).nick,priority:defaultGroups.indexOf(defaultGroup(row))})).sort((a,b)=>a.priority-b.priority||a.nick.toLocaleLowerCase("ru").localeCompare(b.nick.toLocaleLowerCase("ru"),"ru")||a.nick.localeCompare(b.nick,"ru")).map(x=>x.row);
  }
@@ -1268,7 +1276,7 @@ function createRosterCore(){
  if(b<a)throw Error("Получен более старый замер. Текущие данные сохранены.");
  return JSON.stringify(previous)===JSON.stringify(next)?"same":"changed";
 }
- return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,defaultGroup,defaultOrder,seedFromReport,normalizeRoster,join,prepareAddition,canChangeStatus,prepareStatus,projectReport,rosterPermission,rosterEventName,measurementDate,measurementTransition,formatRosterMeta});
+ return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,defaultGroup,rankIcon,defaultOrder,seedFromReport,normalizeRoster,join,prepareAddition,canChangeStatus,prepareStatus,projectReport,rosterPermission,rosterEventName,measurementDate,measurementTransition,formatRosterMeta});
 }
 const RosterCore=createRosterCore();
 if(typeof module!=="undefined"&&module.exports)module.exports=RosterCore;
@@ -2380,6 +2388,18 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
       return content;
     }
 
+    function renderRosterIdentity(root,row){
+      const identity=RosterCore.rowIdentity(row),mark=RosterCore.rankIcon(row);
+      const icon=node("button",mark.symbol);icon.type="button";icon.className="roster-nick-icon";icon.dataset.kind=mark.key;icon.title=mark.label;icon.setAttribute("aria-label",mark.label);icon.setAttribute("aria-expanded","false");
+      const label=node("span",mark.label);label.className="roster-icon-label";label.hidden=true;
+      icon.addEventListener("click",()=>{label.hidden=!label.hidden;icon.setAttribute("aria-expanded",String(!label.hidden));});
+      icon.addEventListener("keydown",event=>{if(event.key==="Escape"){label.hidden=true;icon.setAttribute("aria-expanded","false");}});
+      const raw=String(row[0]),at=raw.indexOf("[");
+      const display=mark.key==="new"?raw.slice(0,at).replace(/🆕\s*/gu,"")+raw.slice(at):raw;
+      root.replaceChildren(icon,value(display),label);
+      StaffCore.decorate(root,identity.nick,identity.rank==="Зам. ком."?"Заместитель командира":identity.rank);
+    }
+
     function cell(row, tag, raw) {
       const result = node(tag);
       result.append(value(raw));
@@ -2415,7 +2435,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
     function shortCard(cells, headings, expanded) {
       const article = node("article"); article.className = "short-card";
       const identity = node("div"); identity.className = "short-identity";
-      const nick = node("h2"); nick.append(value(cells[0])); StaffCore.decorate(nick,value(cells[0]).querySelector("a")?.textContent,RosterCore.rowIdentity(cells).rank==="Зам. ком."?"Заместитель командира":RosterCore.rowIdentity(cells).rank);
+      const nick = node("h2"); renderRosterIdentity(nick,cells);
       const rank = node("div"); rank.className = "rank"; rank.append(value(cells[1]));
       identity.append(nick, rank); article.append(identity);
       for (const [index, mode] of [[6,"РБ"],[7,"СБ"]]) {
@@ -2443,7 +2463,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
       const article = node("article");
       const heading = node("div");
       heading.className = "player-heading";
-      const nick = node("h2"); nick.append(value(cells[0])); StaffCore.decorate(nick,value(cells[0]).querySelector("a")?.textContent,RosterCore.rowIdentity(cells).rank==="Зам. ком."?"Заместитель командира":RosterCore.rowIdentity(cells).rank);
+      const nick = node("h2"); renderRosterIdentity(nick,cells);
       const rank = node("span"); rank.className = "rank"; rank.append(value(cells[1]));
       heading.append(nick, rank);
       const table = node("table"); table.className = "small";
@@ -2552,7 +2572,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
           const group = rankGroup(record);
           if (group !== lastGroup) { const divider = node("tr");items.push(divider); divider.className = "rank-divider"; const th = node("th",group); th.colSpan = report.headings.length; divider.append(th); lastGroup = group; }
         }
-        const create=()=>{const row=node("tr");for(const [index,datum] of record.entries()){const td=cell(row,"td",datum);if(isPlayer&&index===0)StaffCore.decorate(td,value(datum).querySelector("a")?.textContent,RosterCore.rowIdentity(record).rank==="Зам. ком."?"Заместитель командира":RosterCore.rowIdentity(record).rank);if(isPlayer&&(index===6||index===7)){const ratio=playerBar(record,index===6?"rb":"sb");if(ratio)td.append(ratio);}}return row;};
+        const create=()=>{const row=node("tr");for(const [index,datum] of record.entries()){const td=cell(row,"td",datum);if(isPlayer&&index===0)renderRosterIdentity(td,record);if(isPlayer&&(index===6||index===7)){const ratio=playerBar(record,index===6?"rb":"sb");if(ratio)td.append(ratio);}}return row;};
         const row=reuse?RenderCore.reuse(record,create):create();row.className=isPlayer?(playerIndex++%2?"stripe":""):"summary-row";if(record===report.average)row.id="itogi";items.push(row);
       }
       body.replaceChildren(...items);return table;

@@ -41,6 +41,15 @@ const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-sto
  const count=async(page,n)=>page.waitForFunction(n=>{const meta=document.getElementById("report-meta").textContent;return meta.includes("Актуальный состав: "+n)&&!/(?:Игроков|Участников):\s*\d+/i.test(meta)&&document.getElementById("roster-count").textContent===String(n);},n);
  await count(p,2);await count(q,2);
  await p.locator("#players-section > summary").click();
+ await q.locator("#players-section > summary").click();
+ for(const devicePage of [p,q]){
+   const icon=devicePage.locator("#view .roster-nick-icon").first();
+   await icon.waitFor({state:"visible"});assert(await icon.getAttribute("aria-label"));assert.equal(await icon.getAttribute("aria-expanded"),"false");
+   const label=icon.locator("..").locator(".roster-icon-label");
+   await icon.click();assert(await label.isVisible());assert.equal(await icon.getAttribute("aria-expanded"),"true");
+   await icon.click();assert(await label.isHidden());assert.equal(await icon.getAttribute("aria-expanded"),"false");
+   assert.equal(await icon.locator("..").locator("a[href*='warthunder.com']").count(),1);
+ }
  await p.locator("#filter-toggle").click();
  await p.locator("#roster-pin").uncheck();assert.equal(await p.locator("#roster-toolbar").evaluate(e=>getComputedStyle(e).position),"static");
  await p.locator("#roster-pin").check();assert.equal(await p.locator("#roster-toolbar").evaluate(e=>getComputedStyle(e).position),"sticky");

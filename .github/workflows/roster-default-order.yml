@@ -19,6 +19,11 @@ jobs:
           node core/test_roster_projection.cjs /tmp/real-report.md
           node core/test_roster.cjs
           node core/test_roster_sync.cjs
+      - name: Browser regression (mock server)
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          node core/test_roster_browser.cjs /tmp/real-report.md
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
