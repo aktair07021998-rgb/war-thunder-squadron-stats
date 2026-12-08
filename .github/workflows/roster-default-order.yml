@@ -1,0 +1,28 @@
+name: Roster default order candidate
+on:
+  push:
+    branches: [roster-default-order]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    if: github.ref_name == 'roster-default-order'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 core/build.py
+          python3 core/build.py --check
+          git fetch origin main
+          git show 'FETCH_HEAD:Состав полка.md' > /tmp/real-report.md
+          node core/test_roster_projection.cjs /tmp/real-report.md
+          node core/test_roster.cjs
+          node core/test_roster_sync.cjs
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html core/release.js build-info.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Verify default roster order candidate build'
+          git push origin HEAD:refs/heads/roster-default-order
