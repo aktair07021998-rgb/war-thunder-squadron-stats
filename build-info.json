@@ -1,5 +1,5 @@
 {
-  "build": "20261204-staff-note-close-1.12.2",
+  "build": "20261208-roster-order-icons-1.13.0",
   "checks": [
     "Метаданные версии",
     "Синхронизация модулей",
@@ -31,7 +31,7 @@
     "core/performance.js": "064ae3206f70ac883cfba695611ad2ada3cf1b6283b07722a0e2637b54baa1a9",
     "core/profile.js": "5b37e72a3d7cde6d2993f79395bb3280b11467e4d132857bd96b38d147010e93",
     "core/recovery.js": "2d7b5646c2f8ddd5fab741f0b248690d087edf9d881d92b7d0c052ed4046a768",
-    "core/release.js": "3f39fff41be2b64c17e307ecc9eb6ab2cc74af096dc18ba2fe82775a126cac94",
+    "core/release.js": "25e52c4553315abad6b559c18085473a3b2d9f86392ef7612d0abbe71d2c6fcb",
     "core/render.js": "c81580612aa6faefb9a50eb0f97a98fd3aa9c7d48a5acce2fb91366b919102df",
     "core/roster.js": "9d570ce1d2fb264df13bb702cb55bbc0822d7d9b9f2b74c37e42c5aa0b72ad1c",
     "core/roster_sync.js": "f8fe1628650f8d984da13e2d4f11d5d5f2cccd018ff36f721173c854bcae4a03",
@@ -43,10 +43,10 @@
     "icon-512.png": "f8344b517cbef4ac22db413f3fd97ac44c4b7cd35abb5c109d2acda6bcf8ab2d",
     "icon-maskable.png": "a35cdf2515c51d57b422be39cfc5cafe92defcdfbde2d7bb49d32e91bab0230f",
     "icon.svg": "93b3e55145f54a556c218ef4007db87366540572d36eba2096eb8c009d4cc0ee",
-    "index.html": "26703bd7cef71e63bc8ee5d2723a070eacaa369b2cab7ce2c09d22ef7684835a",
+    "index.html": "673ba9940c44b57dfa7dab16f5145f70edf8e7cc0424ca83b767ed50a4739771",
     "manifest.webmanifest": "a37d0822ab06b03d00668a7da55b36a56d1e339196d980fff1842967de9079cc",
     "sw.js": "1d1559c38149959ca0acf153f99a5e8ad412eeda2487cbfaa9d9dab7a315eeba",
-    "version.json": "285ce9e1680e0421964b74781c11e1c7ef99f2d1a11aca31abb29e13edd30209"
+    "version.json": "0c6269715a00653c6efb3713445421b4af2a2077f9b7b8a0dceec1087b6968fe"
   },
-  "version": "1.12.2"
+  "version": "1.13.0"
 }
