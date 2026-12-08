@@ -9,6 +9,9 @@ function runProjectionTests(core,assert,report){
  assert(hierarchy.map(r=>core.rankIcon(r).key).join(",")==="private,officer,commander,deputy,developer,sergeant,new,new,private","rank icon types");
  assert(core.rankIcon(mk("Altair0702","Офицер",undefined,"🆕 ")).key==="new","new icon priority");
  assert(core.rankIcon(hierarchy[6]).symbol==="🆕","preserve original newcomer icon");
+ assert(core.sortDisplayRows(hierarchy,"alphabet").map(r=>core.rowIdentity(r).nick).join(",")==="Alpha,Altair0702,Commander,Deputy,NewA,NewZ,Officer,Sergeant,Zulu","alphabet");
+ assert(core.sortDisplayRows(hierarchy,"звание-убывание")[0][1]==="Командир","rank descending");
+ assert(core.sortDisplayRows(snapshot.players,"рб-за-месяц-убывание")[0][0].includes("Bravo"),"numeric descending");
  const original=JSON.stringify(hierarchy);
  assert(core.defaultOrder(hierarchy).map(r=>core.rowIdentity(r).nick).join(",")==="NewA,NewZ,Altair0702,Commander,Deputy,Officer,Sergeant,Alpha,Zulu","default hierarchy");
  assert(core.defaultGroup(hierarchy[4])==="Разработчик"&&core.rowIdentity(hierarchy[4]).rank==="Офицер","developer display only");

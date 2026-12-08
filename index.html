@@ -826,7 +826,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=AccountsCore;
     const requested = query.get("order") || (typeof previousKey === "string" ?
       previousKey + (query.get("dir") === "asc" ? "-возрастание" : "-убывание") : "");
     const order = requested === "alphabet" || /^[а-яё-]+-(возрастание|убывание)$/.test(requested) ? requested : "";
-    const path = order && order !== "alphabet" ? "Рабочие файлы/Сортировка/" + order + ".md" : "Состав полка.md";
+    const path = "Состав полка.md";
     const encoded = path.split("/").map(encodeURIComponent).join("/");
     document.getElementById("source").href = "https://github.com/" + repository + "/blob/" + branch + "/" + encoded;
 
@@ -849,7 +849,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=AccountsCore;
       if (compact) url.searchParams.set("layout", "compact");
       if (appMode) url.searchParams.set("mode","app"); else if(query.get("mode")==="web")url.searchParams.set("mode","web");
       if (analytics) url.searchParams.set("view", "analytics");
-      if (ordering) url.searchParams.set("order", ordering);
+      url.searchParams.set("order", ordering||"default");
       url.searchParams.set("show", "1");
       for (const key of ["q", "rank-filter", "new-only", "density", "activity", "focus"]) if (query.get(key)) url.searchParams.set(key, query.get(key));
       return url.href;
@@ -1225,6 +1225,14 @@ function createRosterCore(){
   const group=defaultGroup(row),i=defaultGroups.indexOf(group);
   return {key:["new","developer","commander","deputy","officer","sergeant","private"][i],symbol:["🆕","⚙","★","◆","⬟","»","●"][i],label:["Новый участник","Разработчик","Командир","Заместитель командира","Офицер","Сержант","Рядовой"][i]};
  }
+ function sortDisplayRows(rows,order=""){
+  if(!order||order==="default")return defaultOrder(rows);
+  const fields={"звание":1,"рб-первый-замер":2,"сб-первый-замер":3,"рб-второй-замер":4,"сб-второй-замер":5,"рб-за-месяц":6,"сб-за-месяц":7};
+  const weights={"Командир":5,"Заместитель командира":4,"Заместитель":4,"Зам. ком.":4,"Офицер":3,"Сержант":2,"Рядовой":1};
+  const match=String(order).match(/^(.+)-(возрастание|убывание)$/),field=match?fields[match[1]]:undefined,sign=match?.[2]==="убывание"?-1:1;
+  const num=raw=>{const n=String(raw).replace(/^\*\*|\*\*$/g,"").replace(/^\$\\color\{(?:red|green|gray)\}|\$/g,"").replace(/[{}\s]/g,"");return /^\d+$/.test(n)?Number(n):null;};
+  return rows.map(row=>({row,...rowIdentity(row)})).sort((a,b)=>{if(field!==undefined){const va=field===1?weights[a.rank]:num(a.row[field]),vb=field===1?weights[b.rank]:num(b.row[field]);if(va==null&&vb!=null)return 1;if(vb==null&&va!=null)return -1;if(va!=null&&vb!=null&&va!==vb)return sign*(va-vb);}return a.nick.toLocaleLowerCase("ru").localeCompare(b.nick.toLocaleLowerCase("ru"),"ru")||a.nick.localeCompare(b.nick,"ru");}).map(x=>x.row);
+ }
  function defaultOrder(rows){
   return rows.map(row=>({row,nick:rowIdentity(row).nick,priority:defaultGroups.indexOf(defaultGroup(row))})).sort((a,b)=>a.priority-b.priority||a.nick.toLocaleLowerCase("ru").localeCompare(b.nick.toLocaleLowerCase("ru"),"ru")||a.nick.localeCompare(b.nick,"ru")).map(x=>x.row);
  }
@@ -1276,7 +1284,7 @@ function createRosterCore(){
  if(b<a)throw Error("Получен более старый замер. Текущие данные сохранены.");
  return JSON.stringify(previous)===JSON.stringify(next)?"same":"changed";
 }
- return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,defaultGroup,rankIcon,defaultOrder,seedFromReport,normalizeRoster,join,prepareAddition,canChangeStatus,prepareStatus,projectReport,rosterPermission,rosterEventName,measurementDate,measurementTransition,formatRosterMeta});
+ return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,defaultGroup,rankIcon,defaultOrder,sortDisplayRows,seedFromReport,normalizeRoster,join,prepareAddition,canChangeStatus,prepareStatus,projectReport,rosterPermission,rosterEventName,measurementDate,measurementTransition,formatRosterMeta});
 }
 const RosterCore=createRosterCore();
 if(typeof module!=="undefined"&&module.exports)module.exports=RosterCore;
@@ -1418,6 +1426,9 @@ const StaffCore=(()=>{
  if(noticeSyncPending&&$("staff-dialog").open&&tab==="expiry"&&!editorOpen&&!Array.from($("staff-overview").querySelectorAll?.("textarea")||[]).some(t=>t.value.trim()||document.activeElement===t))await expiry();
  if(old!==JSON.stringify(access)||oldPeople!==JSON.stringify(people))document.dispatchEvent(new Event("staff-refresh-view"));}catch{if(g===generation)clear();}}
  function matches(nick){if(!can("read"))return true;const k=$("staff-filter").value;if(!k)return true;const p=people.find(p=>p.nick===nick);return !!p&&(k==="career"?(p.marks||[]).some(x=>["promote","demote","exclude"].includes(x)):(p.marks||[]).includes(k));}
+ const rosterIdentityRows=new Map();
+ function rememberRoster(rows){rosterIdentityRows.clear();for(const row of rows){const p=RosterCore.rowIdentity(row);rosterIdentityRows.set(RosterCore.nickKey(p.nick),row);}}
+ function rosterDossierHeading(p){const h=el("h3");if(!p){h.textContent="Личное дело";return h;}const row=rosterIdentityRows.get(RosterCore.nickKey(p.nick));const candidate=row?[row[0],p.rank,...row.slice(2)]:["["+p.nick.replace(/[&[\]]/g,c=>"&#"+c.charCodeAt(0)+";")+"]("+RosterCore.profileUrl(p.nick)+")",p.rank,"—","—","—","—","—","—"];try{const {icon,label}=createRosterIcon(RosterCore.rankIcon(candidate));h.append(icon,document.createTextNode(p.nick),label);}catch{h.textContent=p.nick;}return h;}
  function decorate(root,nick,rank=null){if(!can("read")||!nick)return;let p=people.find(p=>p.nick===nick);if(!p&&demo()){if(demoDeleted.has(RosterCore.nickKey(nick)))return;p=demoPeople.find(x=>x.nick===nick);if(!p){p={id:"demo-roster-"+(++demoSeq),nick,rank:rank||"Участник · тестовое дело",active:true,marks:[],rosterCopy:!!rank};demoPeople.push(p);}else if(rank&&p.rank==="Участник · тестовое дело"){p.rank=rank;p.rosterCopy=true;}people.push(p);}if(!p)return;const b=button("Дело "+(p.marks||[]).filter(x=>marks[x]).map(x=>marks[x]).join(""),async()=>{if(!can("read")||!openWindow("staff-dialog",b))return;switchTab("cases");$("staff-search").value="";fillPeople();$("staff-person").value=p.id;await dossier(p.id);});b.className="staff-mark";b.setAttribute("aria-label","Личное дело "+nick);root.append(b);}
  function record(r,withControls=true){const epoch=windowEpoch,d=el("div");d.className="staff-record";d.append(el("strong",(kinds[r.kind]||r.kind)+" · "+(r.kind==="comment"?"История":(states[r.effective_status]||r.status))),el("p",r.nick+" · "+r.author+" · "+fmt(r.created_at)),el("p",r.body));if(r.platform)d.append(el("small",r.platform));if(r.target_rank)d.append(el("p","Звание: "+r.target_rank));if(r.ends_at)d.append(el("p","С "+fmt(r.starts_at)+" до "+fmt(r.ends_at)));if(!withControls)return d;
  const actions=[];if(r.status==="open"&&(!self(r.person_id)||(r.kind==="leave"&&r.mine))){if(["warning","ban","mute"].includes(r.kind)&&(can("revoke-any")||(r.mine&&can("revoke-own"))))actions.push(["revoked","Снять"]);if(["promote","demote","exclude"].includes(r.kind)){if(can("career-decide"))actions.push(["approved","Одобрить"],["rejected","Отклонить"]);if(r.mine&&can("career"))actions.push(["withdrawn","Отозвать"]);}if(["review","leave","exemption","tag"].includes(r.kind)&&can(r.kind))actions.push(["closed","Закрыть"]);}
@@ -1436,7 +1447,7 @@ const StaffCore=(()=>{
  edit(label==="Заметка"?"Новая заметка":label,person,b,content,async()=>{if(!canAdd(id,k.value))throw Error("Это действие недоступно для выбранного личного дела.");if(["note","comment"].includes(k.value)&&!body.value.trim())throw Error("Введите текст записи.");let begins=null,ends=null;if(!dates.hidden){if(duration.value==="custom"){begins=start.value?new Date(start.value).toISOString():null;ends=end.value?new Date(end.value).toISOString():null;if(!ends)throw Error("Укажите окончание.");}else if(duration.value!=="permanent"){const now=Date.now();begins=new Date(now).toISOString();ends=new Date(now+(duration.value==="hour"?3600000:Number(duration.value)*86400000)).toISOString();}}if(ends&&Date.parse(ends)<= (begins?Date.parse(begins):Date.now()))throw Error("Окончание должно быть позже начала.");await rpc("add",{p_person:id,p_kind:k.value,p_body:body.value.trim()||"Без комментария",p_starts:begins,p_ends:ends,p_platform:pf.hidden?null:platform.value,p_target_rank:rf.hidden?null:rank.value});},required[opts[0][0]]);});root.append(b);}
  return root;
  }
- async function dossier(id){if(!can("read")||!$("staff-dialog").open)return;switchTab("cases");selected=id||null;if(id&&typeof ActivityCore!=="undefined")ActivityCore.visit("dossier");const root=$("staff-dossier");if(!id){resetCase();fillPeople();return;}dossierNavigation(true);$("staff-picker").hidden=true;$("staff-back").hidden=false;const g=generation,e=windowEpoch;root.replaceChildren(el("p","Загрузка личного дела…"));const r=await rpc("records",{p_person:id}),a=await rpc("audit",{p_person:id});if(g!==generation||!stillOpen(e)||selected!==id||tab!=="cases")return;const p=people.find(x=>x.id===id);root.replaceChildren(el("h3",p?.nick||"Личное дело"),el("small",(p?.rank||"")+(p?.active===false?" · Вне полка":"")),addForm(id),el("h4","Записи · "+r.length));const list=el("div"),filter=select([["","Все записи"],["notes","Заметки и комментарии"],["discipline","Наказания"],["absence","Отсутствие"],["career","Кадровые решения"],["tags","Отметки и рассмотрения"]]);const categories={notes:["note","comment"],discipline:["warning","ban","mute"],absence:["leave","exemption"],career:["promote","demote","exclude","rank"],tags:["tag","review"]};function drawRecords(){list.replaceChildren();const visible=r.filter(x=>!filter.value||categories[filter.value]?.includes(x.kind));for(const row of visible)list.append(record(row));if(!visible.length)list.append(el("p","Записей пока нет."));}filter.addEventListener("change",drawRecords);if(r.length){const label=field("Показать",filter);label.className="staff-record-filter";root.append(label);}root.append(list);drawRecords();const history=detail("История действий");for(const x of a)history.append(el("p",fmt(x.created_at)+" · "+x.author+" · "+actionName(x.action,x)+(x.detail?.reason?" · "+x.detail.reason:"")));root.append(history,rosterPromoteControl(p),rosterStatusControl(p));}
+ async function dossier(id){if(!can("read")||!$("staff-dialog").open)return;switchTab("cases");selected=id||null;if(id&&typeof ActivityCore!=="undefined")ActivityCore.visit("dossier");const root=$("staff-dossier");if(!id){resetCase();fillPeople();return;}dossierNavigation(true);$("staff-picker").hidden=true;$("staff-back").hidden=false;const g=generation,e=windowEpoch;root.replaceChildren(el("p","Загрузка личного дела…"));const r=await rpc("records",{p_person:id}),a=await rpc("audit",{p_person:id});if(g!==generation||!stillOpen(e)||selected!==id||tab!=="cases")return;const p=people.find(x=>x.id===id);root.replaceChildren(rosterDossierHeading(p),el("small",(p?.rank||"")+(p?.active===false?" · Вне полка":"")),addForm(id),el("h4","Записи · "+r.length));const list=el("div"),filter=select([["","Все записи"],["notes","Заметки и комментарии"],["discipline","Наказания"],["absence","Отсутствие"],["career","Кадровые решения"],["tags","Отметки и рассмотрения"]]);const categories={notes:["note","comment"],discipline:["warning","ban","mute"],absence:["leave","exemption"],career:["promote","demote","exclude","rank"],tags:["tag","review"]};function drawRecords(){list.replaceChildren();const visible=r.filter(x=>!filter.value||categories[filter.value]?.includes(x.kind));for(const row of visible)list.append(record(row));if(!visible.length)list.append(el("p","Записей пока нет."));}filter.addEventListener("change",drawRecords);if(r.length){const label=field("Показать",filter);label.className="staff-record-filter";root.append(label);}root.append(list);drawRecords();const history=detail("История действий");for(const x of a)history.append(el("p",fmt(x.created_at)+" · "+x.author+" · "+actionName(x.action,x)+(x.detail?.reason?" · "+x.detail.reason:"")));root.append(history,rosterPromoteControl(p),rosterStatusControl(p));}
  async function active(){if(!switchTab("active"))return;const g=generation,e=windowEpoch,r=await rpc("records",{p_active:true});if(g!==generation||!stillOpen(e)||tab!=="active")return;const root=$("staff-overview");root.replaceChildren(el("h3","Действующие и запланированные статусы"));renderFeedList(root,r,"Нет записей по выбранным условиям.",true);}
  const feedCategories={roster:["roster"],notes:["note","comment"],discipline:["warning","ban","mute"],absence:["leave","exemption"],career:["promote","demote","exclude","rank"],review:["review","tag"]};
  let feedFilter="",feedMine="all",feedSearch="",feedLimit=30;
@@ -1561,7 +1572,7 @@ const StaffCore=(()=>{
  return demoPeople.filter(p=>p.rosterLocal||(p.rosterCopy&&keys.has(RosterCore.nickKey(p.nick))&&!demoDeleted.has(RosterCore.nickKey(p.nick)))).map(p=>({id:p.id,nick:p.nick,rank:p.rank,active:p.active,profile_url:RosterCore.profileUrl(p.nick,p.profile_url)}));
  }
  function canViewSystem(){return realOwner()||(can("read")&&(demo()||(access.link?.active===true&&["Офицер","Заместитель командира","Командир"].includes(access.link.rank))));}
- return Object.freeze({init,decorate,matches,disable,previewRoster,canViewSystem});
+ return Object.freeze({init,decorate,rememberRoster,matches,disable,previewRoster,canViewSystem});
 })();
 // Minimal transparent app telemetry. No free text, search queries, URLs or player IDs.
 const ActivityCore=(()=>{
@@ -2388,12 +2399,15 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
       return content;
     }
 
-    function renderRosterIdentity(root,row){
-      const identity=RosterCore.rowIdentity(row),mark=RosterCore.rankIcon(row);
+    function createRosterIcon(mark){
       const icon=node("button",mark.symbol);icon.type="button";icon.className="roster-nick-icon";icon.dataset.kind=mark.key;icon.title=mark.label;icon.setAttribute("aria-label",mark.label);icon.setAttribute("aria-expanded","false");
       const label=node("span",mark.label);label.className="roster-icon-label";label.hidden=true;
       icon.addEventListener("click",()=>{label.hidden=!label.hidden;icon.setAttribute("aria-expanded",String(!label.hidden));});
       icon.addEventListener("keydown",event=>{if(event.key==="Escape"){label.hidden=true;icon.setAttribute("aria-expanded","false");}});
+      return {icon,label};
+    }
+    function renderRosterIdentity(root,row){
+      const identity=RosterCore.rowIdentity(row),mark=RosterCore.rankIcon(row),{icon,label}=createRosterIcon(mark);
       const raw=String(row[0]),at=raw.indexOf("[");
       const display=mark.key==="new"?raw.slice(0,at).replace(/🆕\s*/gu,"")+raw.slice(at):raw;
       root.replaceChildren(icon,value(display),label);
@@ -2662,7 +2676,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
 
     const systemState={source:"",loadedAt:null,audit:null,attempts:[],sourceType:"loading"};
     function render(report) {
-      if(!order)report.players=RosterCore.defaultOrder(report.players);
+      report.players=RosterCore.sortDisplayRows(report.players,order);StaffCore.rememberRoster(report.players);
       ModuleCore.clearTasks();
       document.getElementById("system-snapshot").textContent="Последний замер: "+report.headings[4].label.replace(/ РБ$/,"");document.getElementById("passport-snapshot").textContent=report.headings[4].label.replace(/ РБ$/,"");
       const meta = document.getElementById("report-meta"),rosterCount=document.getElementById("roster-count");
@@ -2696,7 +2710,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
       const view = document.getElementById("view");
       const playersSection = document.getElementById("players-section");
       // Always start with the roster collapsed, for every effective role.
-      playersSection.open = false;
+      playersSection.open = query.get("show")==="1";
       for (const link of document.querySelectorAll('a[href="#itogi"]')) link.addEventListener("click", () => { playersSection.open = true; });
       window.addEventListener("hashchange", () => { if (location.hash === "#itogi") { playersSection.open = true; document.getElementById("itogi")?.scrollIntoView(); } });
       const small = matchMedia(analytics ? "(max-width: 74rem)" : "(max-width: 51rem)");
@@ -2828,7 +2842,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
       draw();
       if (location.hash === "#itogi") document.getElementById("itogi")?.scrollIntoView();
       return (next,measurementChanged=false)=>{
-        Object.assign(report,next);if(!order)report.players=RosterCore.defaultOrder(report.players);report.rosterRevision=++rosterRevision;
+        Object.assign(report,next);report.players=RosterCore.sortDisplayRows(report.players,order);StaffCore.rememberRoster(report.players);report.rosterRevision=++rosterRevision;
         if(measurementChanged){
           report.measurementRevision=(report.measurementRevision||0)+1;
           document.getElementById("system-snapshot").textContent="Последний замер: "+report.headings[4].label.replace(/ РБ$/,"");

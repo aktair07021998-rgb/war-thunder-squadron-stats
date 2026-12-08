@@ -59,6 +59,14 @@ function createRosterCore(){
   const group=defaultGroup(row),i=defaultGroups.indexOf(group);
   return {key:["new","developer","commander","deputy","officer","sergeant","private"][i],symbol:["🆕","⚙","★","◆","⬟","»","●"][i],label:["Новый участник","Разработчик","Командир","Заместитель командира","Офицер","Сержант","Рядовой"][i]};
  }
+ function sortDisplayRows(rows,order=""){
+  if(!order||order==="default")return defaultOrder(rows);
+  const fields={"звание":1,"рб-первый-замер":2,"сб-первый-замер":3,"рб-второй-замер":4,"сб-второй-замер":5,"рб-за-месяц":6,"сб-за-месяц":7};
+  const weights={"Командир":5,"Заместитель командира":4,"Заместитель":4,"Зам. ком.":4,"Офицер":3,"Сержант":2,"Рядовой":1};
+  const match=String(order).match(/^(.+)-(возрастание|убывание)$/),field=match?fields[match[1]]:undefined,sign=match?.[2]==="убывание"?-1:1;
+  const num=raw=>{const n=String(raw).replace(/^\*\*|\*\*$/g,"").replace(/^\$\\color\{(?:red|green|gray)\}|\$/g,"").replace(/[{}\s]/g,"");return /^\d+$/.test(n)?Number(n):null;};
+  return rows.map(row=>({row,...rowIdentity(row)})).sort((a,b)=>{if(field!==undefined){const va=field===1?weights[a.rank]:num(a.row[field]),vb=field===1?weights[b.rank]:num(b.row[field]);if(va==null&&vb!=null)return 1;if(vb==null&&va!=null)return -1;if(va!=null&&vb!=null&&va!==vb)return sign*(va-vb);}return a.nick.toLocaleLowerCase("ru").localeCompare(b.nick.toLocaleLowerCase("ru"),"ru")||a.nick.localeCompare(b.nick,"ru");}).map(x=>x.row);
+ }
  function defaultOrder(rows){
   return rows.map(row=>({row,nick:rowIdentity(row).nick,priority:defaultGroups.indexOf(defaultGroup(row))})).sort((a,b)=>a.priority-b.priority||a.nick.toLocaleLowerCase("ru").localeCompare(b.nick.toLocaleLowerCase("ru"),"ru")||a.nick.localeCompare(b.nick,"ru")).map(x=>x.row);
  }
@@ -110,7 +118,7 @@ function createRosterCore(){
  if(b<a)throw Error("Получен более старый замер. Текущие данные сохранены.");
  return JSON.stringify(previous)===JSON.stringify(next)?"same":"changed";
 }
- return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,defaultGroup,rankIcon,defaultOrder,seedFromReport,normalizeRoster,join,prepareAddition,canChangeStatus,prepareStatus,projectReport,rosterPermission,rosterEventName,measurementDate,measurementTransition,formatRosterMeta});
+ return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,defaultGroup,rankIcon,defaultOrder,sortDisplayRows,seedFromReport,normalizeRoster,join,prepareAddition,canChangeStatus,prepareStatus,projectReport,rosterPermission,rosterEventName,measurementDate,measurementTransition,formatRosterMeta});
 }
 const RosterCore=createRosterCore();
 if(typeof module!=="undefined"&&module.exports)module.exports=RosterCore;
