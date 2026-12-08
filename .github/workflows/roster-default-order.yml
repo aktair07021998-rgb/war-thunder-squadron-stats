@@ -19,6 +19,11 @@ jobs:
           node core/test_roster_projection.cjs /tmp/real-report.md
           node core/test_roster.cjs
           node core/test_roster_sync.cjs
+      - name: Private support SQL permission regression
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres createdb support_test
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -d support_test -f supabase/test_auth_stub.sql -f supabase/001_account_privileges.sql -f supabase/016_private_support.sql -f supabase/test_private_support.sql
       - name: Browser regression (mock server)
         run: |
           npm install --no-save --package-lock=false playwright

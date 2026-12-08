@@ -48,16 +48,16 @@ function createRosterCore(){
  function profileUrl(nick,raw){const n=validateNick(nick);if(raw!==undefined&&raw!==null&&raw!==""){const m=String(raw).trim().match(/^https:\/\/(?:www\.)?warthunder\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?community\/userinfo\/?\?nick=([^&#\s]+)$/i);if(!m||nickKey(decodeURIComponent(m[1].replace(/\+/g," ")))!==nickKey(n))throw Error("Ссылка должна вести на официальный профиль указанного участника");}return "https://warthunder.com/ru/community/userinfo/?nick="+encodeURIComponent(n);}
  function rowIdentity(row){if(!Array.isArray(row)||row.length!==8)throw Error("Неверная строка замера");const m=String(row[0]).match(/\[([^\]]+)\]\(([^)]+)\)/);if(!m)throw Error("Отсутствует ссылка на профиль");const nick=validateNick(decode(m[1]));return {nick,rank:normalizeRank(row[1]),profile_url:profileUrl(nick,m[2])};}
  // UI-only roster priority. Developer nickname is a display identity, not an access grant.
- const defaultGroups=["Новые участники","Разработчик","Командир","Заместитель командира","Офицеры","Сержанты","Рядовые"];
+ const defaultGroups=["Разработчик","Новые участники","Командир","Заместитель командира","Офицеры","Сержанты","Рядовые"];
  function defaultGroup(row){
   const p=rowIdentity(row);
-  if(String(row[0]).split("[")[0].includes("🆕"))return defaultGroups[0];
-  if(nickKey(p.nick)===nickKey("Altair0702"))return defaultGroups[1];
+  if(nickKey(p.nick)===nickKey("Altair0702"))return defaultGroups[0];
+  if(String(row[0]).split("[")[0].includes("🆕"))return defaultGroups[1];
   return ({"Командир":defaultGroups[2],"Заместитель":defaultGroups[3],"Заместитель командира":defaultGroups[3],"Зам. ком.":defaultGroups[3],"Офицер":defaultGroups[4],"Сержант":defaultGroups[5],"Рядовой":defaultGroups[6]})[p.rank];
  }
  function rankIcon(row){
   const group=defaultGroup(row),i=defaultGroups.indexOf(group);
-  return {key:["new","developer","commander","deputy","officer","sergeant","private"][i],symbol:["🆕","⚙","★","◆","⬟","»","●"][i],label:["Новый участник","Разработчик","Командир","Заместитель командира","Офицер","Сержант","Рядовой"][i]};
+  return {key:["developer","new","commander","deputy","officer","sergeant","private"][i],symbol:["⚙","🆕","★","◆","⬟","»","●"][i],label:["Разработчик","Новый участник","Командир","Заместитель командира","Офицер","Сержант","Рядовой"][i]};
  }
  function sortDisplayRows(rows,order=""){
   if(!order||order==="default")return defaultOrder(rows);

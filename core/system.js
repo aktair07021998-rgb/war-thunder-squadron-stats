@@ -67,6 +67,7 @@ function boot({loadReport,checkRelease,mode,probeReport,applyRecovery}){
  add("notice",()=>NoticeCore.init(),{depends:["appearance","access"]});
  add("journalui",()=>initJournal(),{depends:["system","journal"]});
  add("activity",()=>ActivityCore.init(),{depends:["access"]});
+ add("support",()=>SupportCore.init(),{depends:["access","profile","scheduler"]});
  add("staff",()=>pa("startup.staff",()=>StaffCore.init()),{depends:["access","modules"],onFailure:()=>StaffCore.disable()});
  add("report",async()=>{await pa("startup.report",loadReport);return systemState.sourceType==="failed"?"error":systemState.sourceType==="cache"||systemState.audit?.warnings?"limited":undefined;},{required:true,depends:["access","modules","cache","render"],recoverable:true,confirmRecovery:()=>systemState.sourceType==="online"&&systemState.audit&&!systemState.audit.errors?(systemState.audit.warnings?"limited":"running"):false});
  add("restore",()=>pm("startup.workspace",()=>WorkspaceCore.restore()),{depends:["workspace","report"],resumeAfterRecovery:"report"});

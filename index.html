@@ -529,7 +529,7 @@ html.workspace-unavailable-analytics #member-analytics,html.workspace-unavailabl
     .roster-nick-icon[data-kind="new"]{border:0;background:transparent;color:inherit;width:auto;min-width:26px;font-size:1rem;}.roster-nick-icon[data-kind="developer"]{color:var(--bad)}.roster-nick-icon[data-kind="commander"]{color:#b8860b}.roster-nick-icon[data-kind="deputy"]{color:#a855f7}.roster-nick-icon[data-kind="officer"]{color:#3984d8}.roster-nick-icon[data-kind="sergeant"]{color:#299c65}.roster-nick-icon[data-kind="private"]{color:var(--muted)}
     .roster-nick-icon:focus-visible{outline:2px solid currentColor;outline-offset:2px}
     .roster-icon-label{display:block;width:max-content;max-width:100%;margin:.22rem 0;font-size:.75rem;font-weight:500;white-space:normal;overflow-wrap:anywhere;color:var(--text);background:var(--band);border-radius:.3rem;padding:.2rem .4rem}.roster-icon-label[hidden]{display:none!important}
-</style>
+.support-item{width:100%;text-align:left;display:grid;gap:.3rem;margin:.4rem 0;padding:.65rem!important;overflow-wrap:anywhere}.support-item small,.support-message small{display:block;color:var(--muted);font-size:.8rem}#support-dialog label{display:grid;gap:.3rem;margin:.6rem 0}#support-dialog input,#support-dialog textarea{width:100%;box-sizing:border-box;font:inherit;background:var(--control);color:var(--text);border:1px solid var(--line);border-radius:.4rem;padding:.5rem}#support-dialog button{min-height:44px}.support-message{border:1px solid var(--line);border-radius:.5rem;padding:.6rem;margin:.4rem 0;overflow-wrap:anywhere}.support-message p{white-space:pre-wrap;margin:.5rem 0}.support-pages{display:flex;gap:.5rem}#support-badge{background:var(--bad);color:white;border-radius:1rem;padding:.15rem .5rem;font-size:.8rem}#support-status{font-size:.85rem}#support-new[hidden],#support-thread[hidden],#support-launch[hidden],#support-badge[hidden]{display:none!important}</style>
 </head>
 <body>
   <main>
@@ -543,10 +543,11 @@ html.workspace-unavailable-analytics #member-analytics,html.workspace-unavailabl
     </header>
     <dialog id="profile-dialog" class="staff-dialog profile-dialog" aria-labelledby="profile-title"><div class="staff-dialog-head"><h2 id="profile-title">Профиль</h2><button id="profile-close" type="button" aria-label="Закрыть профиль">✕</button></div><div class="staff-dialog-body">
     <div class="profile-identity"><strong id="profile-name">Гость</strong><small id="profile-role">Гость</small></div>
-    <nav class="profile-menu" aria-label="Меню профиля"><button id="profile-menu-account" type="button">Аккаунт <span aria-hidden="true">›</span></button><button id="profile-menu-settings" type="button">Настройки приложения <span aria-hidden="true">›</span></button><button id="profile-menu-updates" type="button">Обновление приложения <span aria-hidden="true">›</span></button><button id="profile-menu-history" type="button">Что нового <span aria-hidden="true">›</span></button><button id="profile-menu-guide" type="button" hidden>Обучение <span aria-hidden="true">›</span></button><button id="profile-menu-developer" type="button" hidden>Режим разработчика <span aria-hidden="true">›</span></button></nav>
+    <nav class="profile-menu" aria-label="Меню профиля"><button id="profile-menu-account" type="button">Аккаунт <span aria-hidden="true">›</span></button><button id="profile-menu-settings" type="button">Настройки приложения <span aria-hidden="true">›</span></button><button id="profile-menu-updates" type="button">Обновление приложения <span aria-hidden="true">›</span></button><button id="support-launch" type="button" hidden>Обращения разработчику <span id="support-badge" hidden></span></button><button id="profile-menu-history" type="button">Что нового <span aria-hidden="true">›</span></button><button id="profile-menu-guide" type="button" hidden>Обучение <span aria-hidden="true">›</span></button><button id="profile-menu-developer" type="button" hidden>Режим разработчика <span aria-hidden="true">›</span></button></nav>
     <small class="profile-version" id="profile-version">.3BEPb.</small></div></dialog>
     
-    <dialog id="account-dialog" class="staff-dialog profile-dialog profile-subdialog" aria-labelledby="account-title"><div class="staff-dialog-head"><button id="account-back" class="profile-back" type="button" aria-label="Назад в меню">‹</button><h2 id="account-title">Мой профиль</h2><button id="account-close" type="button" aria-label="Закрыть окно">✕</button></div><div class="staff-dialog-body">    <details class="players-section" id="account-panel"><summary id="account-summary">👤 Войти / Создать аккаунт</summary>
+    <dialog id="support-dialog" class="staff-dialog" aria-labelledby="support-title"><div class="staff-dialog-head"><h2 id="support-title">Обращения разработчику</h2><button id="support-close" type="button" aria-label="Закрыть">✕</button></div><div class="staff-dialog-body"><p>Переписку видите только вы и разработчик.</p><p id="support-status" role="status"></p><form id="support-create-form"><div id="support-new" hidden><label>Тема ошибки<input id="support-title-input" maxlength="120" placeholder="Краткое описание"></label><label>Описание<textarea id="support-body-input" maxlength="4000" rows="4" placeholder="Что произошло и как повторить"></textarea></label><button id="support-send" type="submit">Отправить разработчику</button></div></form><h3>Обращения</h3><button id="support-refresh" type="button">Обновить</button><div id="support-list"></div><div class="support-pages"><button id="support-prev" type="button" disabled>Назад</button><button id="support-next" type="button" disabled>Далее</button></div><section id="support-thread" hidden><h3 id="support-thread-title"></h3><div id="support-messages"></div><form id="support-reply-form"><label>Ответ<textarea id="support-reply-input" maxlength="4000" rows="3"></textarea></label><button id="support-reply" type="submit">Отправить ответ</button></form></section></div></dialog>
+<dialog id="account-dialog" class="staff-dialog profile-dialog profile-subdialog" aria-labelledby="account-title"><div class="staff-dialog-head"><button id="account-back" class="profile-back" type="button" aria-label="Назад в меню">‹</button><h2 id="account-title">Мой профиль</h2><button id="account-close" type="button" aria-label="Закрыть окно">✕</button></div><div class="staff-dialog-body">    <details class="players-section" id="account-panel"><summary id="account-summary">👤 Войти / Создать аккаунт</summary>
       <p><strong id="access-level">Гость · уровень 0</strong></p><p id="access-note" role="status">Войдите в аккаунт для расширенных функций.</p>
       <p id="account-status" role="status" aria-live="polite"></p>
       <form id="account-form" novalidate style="display:grid;gap:.55rem;max-width:28rem">
@@ -777,9 +778,11 @@ const AccountsCore=(()=>{
   async function rpc(name,args={}){
     const staff=["staff_my_access","staff_challenge","staff_owner_data","staff_confirm","staff_unlink","staff_set_grants","staff_roster_update","staff_roster_add","staff_roster_promote","staff_roster_delete","staff_list","staff_records","staff_actions","staff_add","staff_close","staff_expiry","staff_ack","staff_audit","staff_audit_clear","staff_inbox","staff_inbox_read"];
     const activity=["app_activity_ping","app_activity_report"];
-    if(!["squadron_my_access","squadron_list_accounts","squadron_set_permissions",...staff,...activity].includes(name))throw Error("Неизвестная операция.");
+    const support=["support_list","support_read","support_create","support_reply","support_ack"];
+    if(!["squadron_my_access","squadron_list_accounts","squadron_set_permissions",...staff,...activity,...support].includes(name))throw Error("Неизвестная операция.");
     if(name==="staff_audit_clear"&&(typeof AccessCore==="undefined"||AccessCore.getRole()!=="owner"))throw Error("Очистка доступна только владельцу.");
     if(staff.includes(name)){if(previewRole()||typeof AccessCore==="undefined"||AccessCore.getRole()==="guest")throw Error("Служебные операции недоступны.");}
+    else if(support.includes(name)){if(previewRole()||typeof AccessCore==="undefined"||AccessCore.getRole()==="guest")throw Error("Обращения доступны только в действующем аккаунте.");}
     else if(activity.includes(name)){if(previewRole()||typeof AccessCore==="undefined"||AccessCore.getRole()==="guest"||(name==="app_activity_report"&&AccessCore.getRole()!=="owner"))throw Error("Операция недоступна.");}
     else if(name!=="squadron_my_access"&&typeof AccessCore!=="undefined"&&!AccessCore.can("manage-accounts"))throw Error("Административные операции недоступны в этом режиме.");
     const s=session;if(!s||s.expires<=Date.now()||!ready()||!navigator.onLine)throw Error("Требуется действующая сессия.");
@@ -1214,16 +1217,16 @@ function createRosterCore(){
  function profileUrl(nick,raw){const n=validateNick(nick);if(raw!==undefined&&raw!==null&&raw!==""){const m=String(raw).trim().match(/^https:\/\/(?:www\.)?warthunder\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?community\/userinfo\/?\?nick=([^&#\s]+)$/i);if(!m||nickKey(decodeURIComponent(m[1].replace(/\+/g," ")))!==nickKey(n))throw Error("Ссылка должна вести на официальный профиль указанного участника");}return "https://warthunder.com/ru/community/userinfo/?nick="+encodeURIComponent(n);}
  function rowIdentity(row){if(!Array.isArray(row)||row.length!==8)throw Error("Неверная строка замера");const m=String(row[0]).match(/\[([^\]]+)\]\(([^)]+)\)/);if(!m)throw Error("Отсутствует ссылка на профиль");const nick=validateNick(decode(m[1]));return {nick,rank:normalizeRank(row[1]),profile_url:profileUrl(nick,m[2])};}
  // UI-only roster priority. Developer nickname is a display identity, not an access grant.
- const defaultGroups=["Новые участники","Разработчик","Командир","Заместитель командира","Офицеры","Сержанты","Рядовые"];
+ const defaultGroups=["Разработчик","Новые участники","Командир","Заместитель командира","Офицеры","Сержанты","Рядовые"];
  function defaultGroup(row){
   const p=rowIdentity(row);
-  if(String(row[0]).split("[")[0].includes("🆕"))return defaultGroups[0];
-  if(nickKey(p.nick)===nickKey("Altair0702"))return defaultGroups[1];
+  if(nickKey(p.nick)===nickKey("Altair0702"))return defaultGroups[0];
+  if(String(row[0]).split("[")[0].includes("🆕"))return defaultGroups[1];
   return ({"Командир":defaultGroups[2],"Заместитель":defaultGroups[3],"Заместитель командира":defaultGroups[3],"Зам. ком.":defaultGroups[3],"Офицер":defaultGroups[4],"Сержант":defaultGroups[5],"Рядовой":defaultGroups[6]})[p.rank];
  }
  function rankIcon(row){
   const group=defaultGroup(row),i=defaultGroups.indexOf(group);
-  return {key:["new","developer","commander","deputy","officer","sergeant","private"][i],symbol:["🆕","⚙","★","◆","⬟","»","●"][i],label:["Новый участник","Разработчик","Командир","Заместитель командира","Офицер","Сержант","Рядовой"][i]};
+  return {key:["developer","new","commander","deputy","officer","sergeant","private"][i],symbol:["⚙","🆕","★","◆","⬟","»","●"][i],label:["Разработчик","Новый участник","Командир","Заместитель командира","Офицер","Сержант","Рядовой"][i]};
  }
  function sortDisplayRows(rows,order=""){
   if(!order||order==="default")return defaultOrder(rows);
@@ -2140,6 +2143,7 @@ function boot({loadReport,checkRelease,mode,probeReport,applyRecovery}){
  add("notice",()=>NoticeCore.init(),{depends:["appearance","access"]});
  add("journalui",()=>initJournal(),{depends:["system","journal"]});
  add("activity",()=>ActivityCore.init(),{depends:["access"]});
+ add("support",()=>SupportCore.init(),{depends:["access","profile","scheduler"]});
  add("staff",()=>pa("startup.staff",()=>StaffCore.init()),{depends:["access","modules"],onFailure:()=>StaffCore.disable()});
  add("report",async()=>{await pa("startup.report",loadReport);return systemState.sourceType==="failed"?"error":systemState.sourceType==="cache"||systemState.audit?.warnings?"limited":undefined;},{required:true,depends:["access","modules","cache","render"],recoverable:true,confirmRecovery:()=>systemState.sourceType==="online"&&systemState.audit&&!systemState.audit.errors?(systemState.audit.warnings?"limited":"running"):false});
  add("restore",()=>pm("startup.workspace",()=>WorkspaceCore.restore()),{depends:["workspace","report"],resumeAfterRecovery:"report"});
@@ -2360,6 +2364,28 @@ const NoticeCore=(()=>{
  return Object.freeze({normalize,tracker,init,observe,clear});
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
+// Support Core: private developer correspondence, no local storage and no staff grants.
+const SupportCore=(()=>{
+ const $=id=>document.getElementById(id);
+ const allowed=()=>AccessCore.getRole()!=="guest"&&!AccountsCore.previewRole()&&AccountsCore.hasSession();
+ const owner=()=>AccessCore.getRole()==="owner"&&!AccountsCore.previewRole();
+ const rpc=(name,args={})=>AccountsCore.rpc("support_"+name,args);
+ const el=(tag,txt)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n;};
+ let selected=null,epoch=0,busy=false,available=false,offset=0,flight=null;
+ const status=t=>{$("support-status").textContent=t;};
+ function visible(){return $("support-dialog").open;}
+ function reset(){epoch++;selected=null;offset=0;$("support-list").replaceChildren();$("support-messages").replaceChildren();$("support-title-input").value="";$("support-body-input").value="";$("support-reply-input").value="";$("support-thread-title").textContent="";$("support-thread").hidden=true;}
+ function close(){if(visible())$("support-dialog").close();reset();}
+ function gate(){const ok=allowed();$("support-launch").hidden=!ok;$("support-new").hidden=!ok||owner();if(!ok){close();$("support-badge").hidden=true;available=false;}return ok;}
+ function badge(n){const count=Number(n);$("support-badge").hidden=!(count>0);$("support-badge").textContent=count>99?"99+":String(count||0);}
+ function date(x){return new Date(x).toLocaleString("ru-RU");}
+ function drawThreads(data){const root=$("support-list"),items=data.threads||[];root.replaceChildren();for(const t of items){const b=el("button");b.type="button";b.className="support-item";b.append(el("strong",t.subject+(t.unread?" · "+t.unread+" новых":"")),el("small",(owner()?t.author+" · ":"")+date(t.updated_at)));b.addEventListener("click",()=>{selected=t.id;offset=0;epoch++;$("support-reply-input").value="";$("support-thread").hidden=false;$("support-messages").replaceChildren();void refresh();});root.append(b);}if(!items.length)root.append(el("p","Обращений пока нет."));$("support-prev").disabled=offset===0;$("support-next").disabled=!data.has_more;}
+ async function refresh(){if(!gate())return;if(flight)return flight;const g=epoch;flight=(async()=>{try{const data=await rpc("list",{p_offset:offset});if(g!==epoch||!allowed())return;available=true;badge(data.unread);if(!visible())return;drawThreads(data);status("");if(selected){const id=selected,detail=await rpc("read",{p_thread:id});if(g!==epoch||!allowed()||selected!==id||!visible())return;$("support-thread-title").textContent=detail.subject;$("support-thread").hidden=false;const root=$("support-messages"),sig=JSON.stringify(detail.messages);if(root.dataset.signature!==sig){root.replaceChildren();for(const m of detail.messages){const card=el("div");card.className="support-message";card.append(el("strong",m.author),el("small",date(m.created_at)),el("p",m.body));root.append(card);}root.dataset.signature=sig;}const ids=detail.messages.filter(m=>m.incoming&&!m.read_at).map(m=>m.id);if(ids.length){await rpc("ack",{p_thread:id,p_ids:ids});if(g===epoch&&allowed())badge(Math.max(0,Number(data.unread)-ids.length));}}}catch{if(g===epoch&&allowed()){available=false;if(visible())status("Нет связи с разделом обращений или серверный модуль ещё не установлен.");}}})().finally(()=>{flight=null;if(g!==epoch&&allowed()&&visible())void refresh();});return flight;}
+ async function send(kind){if(!allowed()||busy)return;const create=kind==="create",input=$(create?"support-body-input":"support-reply-input"),body=input.value.trim(),subject=$("support-title-input").value.trim();if(!body||body.length>4000||(create&&(!subject||subject.length>120))||(!create&&!selected)){status("Заполните сообщение и тему.");return;}const g=epoch;busy=true;$("support-send").disabled=$("support-reply").disabled=true;try{const args=create?{p_subject:subject,p_body:body,p_version:INSTALLED_RELEASE.version}:{p_thread:selected,p_body:body};const result=await rpc(kind,args);if(g!==epoch||!allowed())return;input.value="";if(create){$("support-title-input").value="";selected=result.id;offset=0;$("support-thread").hidden=false;}status("Отправлено.");if(flight)await flight;if(g===epoch)await refresh();}catch(e){if(g===epoch)status(e.message||"Не удалось отправить. Текст сохранён в поле.");}finally{busy=false;$("support-send").disabled=$("support-reply").disabled=false;}}
+ function init(){const launch=$("support-launch");launch.addEventListener("click",()=>{if(!gate())return;ProfileShell.openSettings();$("support-dialog").showModal();void refresh();});$("support-close").addEventListener("click",close);$("support-dialog").addEventListener("close",reset);$("support-create-form").addEventListener("submit",e=>{e.preventDefault();void send("create");});$("support-reply-form").addEventListener("submit",e=>{e.preventDefault();void send("reply");});$("support-refresh").addEventListener("click",()=>void refresh());for(const [id,delta] of [["support-prev",-25],["support-next",25]])$(id).addEventListener("click",()=>{offset=Math.max(0,offset+delta);epoch++;void refresh();});document.addEventListener("access-state-change",()=>{if(gate())void refresh();});SchedulerCore.register("support.refresh",{run:refresh,interval:30000,priority:2,allowed,resume:true});gate();void refresh();}
+ return Object.freeze({init});
+})();
+
 /* END BUNDLED MODULES */
     CacheCore.configureReport(branch,path);
     function value(raw) {
