@@ -530,7 +530,7 @@ html.workspace-unavailable-analytics #member-analytics,html.workspace-unavailabl
 .support-item{width:100%;text-align:left;display:grid;gap:.3rem;margin:.4rem 0;padding:.65rem!important;overflow-wrap:anywhere}.support-item small,.support-message small{display:block;color:var(--muted);font-size:.8rem}#support-dialog label{display:grid;gap:.3rem;margin:.6rem 0}#support-dialog input,#support-dialog textarea{width:100%;box-sizing:border-box;font:inherit;background:var(--control);color:var(--text);border:1px solid var(--line);border-radius:.4rem;padding:.5rem}#support-dialog button{min-height:44px}.support-message{border:1px solid var(--line);border-radius:.5rem;padding:.6rem;margin:.4rem 0;overflow-wrap:anywhere}.support-message p{white-space:pre-wrap;margin:.5rem 0}.support-pages{display:flex;gap:.5rem}#support-badge{background:var(--bad);color:white;border-radius:1rem;padding:.15rem .5rem;font-size:.8rem}#support-status{font-size:.85rem}#support-new[hidden],#support-thread[hidden],#support-launch[hidden],#support-badge[hidden]{display:none!important}#support-header-badge{position:absolute;top:-.25rem;right:-.3rem;min-width:1.15rem;min-height:1.15rem;display:grid;place-items:center;border-radius:1rem;background:var(--bad);color:white;font-size:.7rem;padding:.1rem .25rem;box-sizing:border-box}#support-header-badge[hidden]{display:none!important}#support-approval-panel[hidden]{display:none!important}#support-approval-panel{border:1px solid var(--line);border-radius:.5rem;padding:.65rem;margin:.5rem 0}#support-approval-panel summary{cursor:pointer;font-weight:650}#support-module[hidden],#support-module-badge[hidden]{display:none!important}#support-module-badge{display:inline-block;margin-left:.45rem;background:var(--bad);color:white;border-radius:1rem;padding:.1rem .5rem;font-size:.8rem}#support-module .support-module-content{display:grid;gap:.65rem;padding:.75rem}#support-module .support-module-content p{margin:0}#support-module .support-module-content small{color:var(--muted)}#support-module-open{min-height:44px;width:100%;font:inherit}</style>
 </head>
 <body>
-<div style="padding:.65rem;margin:.5rem 0;border:1px solid #ca923a;border-radius:.5rem;font-size:.85rem"><strong>ТЕСТОВАЯ ВЕРСИЯ · v1.14.0</strong><br>Тест обращений. В обычном режиме разработчик может переключать роли и проверять локальную демонстрационную переписку. <a href="?mode=web&amp;support=live">Реальная проверка Supabase</a> · <a href="../">Основная версия</a></div>
+<div style="padding:.65rem;margin:.5rem 0;border:1px solid #ca923a;border-radius:.5rem;font-size:.85rem"><strong>ТЕСТОВАЯ ВЕРСИЯ · v1.14.0</strong><br>Тест обращений · исправление 3. Разработчик проверяет роли в локальном демо; реальные аккаунты используют Supabase с обязательным подтверждением. <a href="?mode=web&amp;support=live">Реальная проверка Supabase</a> · <a href="../">Основная версия</a></div>
   <main>
     <header class="app-header">
       <h1>Состав .3BEPb.</h1>
@@ -777,7 +777,7 @@ const AccountsCore=(()=>{
   async function publicRoster(){if(!ready()||navigator.onLine===false)throw Error("Состав недоступен");const r=await measuredAccountFetch("network.rpc",config.url+"/rest/v1/rpc/roster_public",{method:"POST",headers:{apikey:config.key,"Content-Type":"application/json"},body:"{}",cache:"no-store"},()=>navigator.onLine!==false,1);if(!r.ok)throw Error("Состав недоступен: HTTP "+r.status);return r.json();}
   async function rpc(name,args={}){
     const readOnly=new Set(["squadron_my_access","squadron_list_accounts","staff_my_access","staff_owner_data","staff_list","staff_records","staff_actions","staff_expiry","staff_audit","staff_inbox","app_activity_report"]);
-    const liveSupport=new URLSearchParams(location.search).get("support")==="live"&&["support_list","support_read","support_create","support_reply","support_ack","support_accounts","support_set_approval"].includes(name);
+    const liveSupport=(new URLSearchParams(location.search).get("support")==="live"||(typeof AccessCore!=="undefined"&&AccessCore.getRealRole()==="member"&&!previewRole()))&&["support_list","support_read","support_create","support_reply","support_ack","support_accounts","support_set_approval"].includes(name);
     if(!readOnly.has(name)&&!liveSupport)throw Error("Тестовая версия: рабочие данные защищены.");
     const staff=["staff_my_access","staff_challenge","staff_owner_data","staff_confirm","staff_unlink","staff_set_grants","staff_roster_update","staff_roster_add","staff_roster_promote","staff_roster_delete","staff_list","staff_records","staff_actions","staff_add","staff_close","staff_expiry","staff_ack","staff_audit","staff_audit_clear","staff_inbox","staff_inbox_read"];
     const activity=["app_activity_ping","app_activity_report"];
@@ -2371,29 +2371,32 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NoticeCore;
 // Support Core: private developer correspondence, no local storage and no staff grants.
 const SupportCore=(()=>{
  const $=id=>document.getElementById(id);
- const live=()=>new URLSearchParams(location.search).get("support")==="live";
- const demo=()=>!live()&&AccessCore.getRealRole()==="owner"&&["officer",null].includes(AccountsCore.previewRole());
+ const live=()=>new URLSearchParams(location.search).get("support")==="live"||AccessCore.getRealRole()!=="owner";
+ const demo=()=>!live()&&AccessCore.getRealRole()==="owner"&&["member","officer",null].includes(AccountsCore.previewRole());
  const allowed=()=>AccessCore.getRole()!=="guest"&&AccountsCore.hasSession()&&(demo()||(live()&&!AccountsCore.previewRole()));
  const owner=()=>AccessCore.getRole()==="owner"&&!AccountsCore.previewRole();
  const demoKey="3bepb-support-preview-support-demo-v1";
  function demoRpc(name,args={}){
   if(!demo())throw Error("Тестовый доступ недоступен.");
-  const who=owner()?"developer":"officer",now=()=>new Date().toISOString();
+  const who=owner()?"developer":AccountsCore.previewRole()==="member"?"member":"officer",now=()=>new Date().toISOString();
+  const names={member:"Тестовый пользователь",officer:"Тестовый офицер",developer:"Разработчик"};
   let data;
   try{data=JSON.parse(sessionStorage.getItem(demoKey)||"null");}catch{}
-  if(!data||!Array.isArray(data.threads))data={approved:true,seq:0,threads:[]};
+  if(!data||!Array.isArray(data.threads))data={seq:0,threads:[]};
+  if(!data.approvals)data.approvals={officer:data.approved!==false,member:true};
+  for(const t of data.threads)if(!t.account)t.account="officer";
   const save=()=>sessionStorage.setItem(demoKey,JSON.stringify(data));
   const incoming=m=>m.sender!==who;
-  const permitted=owner()||data.approved;
-  const rows=permitted?data.threads:[];
-  if(name==="list")return {approved:permitted,unread:rows.flatMap(t=>t.messages).filter(m=>incoming(m)&&!m.read_at).length,has_more:false,threads:rows.map(t=>({id:t.id,subject:t.subject,author:"Тестовый офицер",updated_at:t.updated_at,unread:t.messages.filter(m=>incoming(m)&&!m.read_at).length}))};
-  if(name==="accounts"&&owner())return {has_more:false,accounts:"тестовый офицер".includes(String(args.p_query||"").toLowerCase())?[{user_id:"demo-officer",nickname:"Тестовый офицер",approved:data.approved}]:[]};
-  if(name==="set_approval"&&owner()&&args.p_user==="demo-officer"){data.approved=args.p_approved===true;save();return {approved:data.approved};}
+  const permitted=owner()||data.approvals[who]===true;
+  const rows=permitted?data.threads.filter(t=>owner()||t.account===who):[];
+  if(name==="list")return {approved:permitted,unread:rows.flatMap(t=>t.messages).filter(m=>incoming(m)&&!m.read_at).length,has_more:false,threads:rows.map(t=>({id:t.id,subject:t.subject,author:names[t.account],updated_at:t.updated_at,unread:t.messages.filter(m=>incoming(m)&&!m.read_at).length}))};
+  if(name==="accounts"&&owner())return {has_more:false,accounts:["member","officer"].map(a=>({user_id:"demo-"+a,nickname:names[a],approved:data.approvals[a]===true})).filter(a=>a.nickname.toLowerCase().includes(String(args.p_query||"").toLowerCase()))};
+  if(name==="set_approval"&&owner()&&["demo-officer","demo-member"].includes(args.p_user)){data.approvals[args.p_user.slice(5)]=args.p_approved===true;save();return {approved:args.p_approved===true};}
   if(!permitted)throw Error("Требуется подтверждение разработчика.");
-  if(name==="create"&&!owner()){const id="demo-"+(++data.seq);data.threads.unshift({id,subject:args.p_subject,app_version:args.p_version,updated_at:now(),messages:[{id:String(++data.seq),sender:who,author:"Тестовый офицер",body:args.p_body,created_at:now(),read_at:null}]});save();return {id};}
+  if(name==="create"&&!owner()){const id="demo-"+(++data.seq);data.threads.unshift({id,account:who,subject:args.p_subject,app_version:args.p_version,updated_at:now(),messages:[{id:String(++data.seq),sender:who,author:names[who],body:args.p_body,created_at:now(),read_at:null}]});save();return {id};}
   const t=rows.find(x=>x.id===args.p_thread);if(!t)throw Error("Тестовое обращение не найдено.");
   if(name==="read")return {...t,messages:t.messages.map(m=>({...m,incoming:incoming(m)}))};
-  if(name==="reply"){t.messages.push({id:String(++data.seq),sender:who,author:owner()?"Разработчик":"Тестовый офицер",body:args.p_body,created_at:now(),read_at:null});t.updated_at=now();save();return {id:t.id};}
+  if(name==="reply"){t.messages.push({id:String(++data.seq),sender:who,author:names[who],body:args.p_body,created_at:now(),read_at:null});t.updated_at=now();save();return {id:t.id};}
   if(name==="ack"){for(const m of t.messages)if(incoming(m)&&args.p_ids.includes(m.id))m.read_at=now();save();return {marked:args.p_ids.length};}
   throw Error("Операция недоступна.");
  }
