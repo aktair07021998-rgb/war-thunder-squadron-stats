@@ -30,9 +30,58 @@ alter table squadron_support.messages enable row level security;
 revoke all on all tables in schema squadron_support from public,anon,authenticated;
 revoke all on all sequences in schema squadron_support from public,anon,authenticated;
 
+create table if not exists squadron_support.approvals(
+ user_id uuid primary key references auth.users(id) on delete cascade,
+ approved boolean not null default false,
+ changed_by uuid not null references auth.users(id) on delete restrict,
+ changed_at timestamptz not null default now()
+);
+alter table squadron_support.approvals enable row level security;
+revoke all on squadron_support.approvals from public,anon,authenticated;
+create or replace function squadron_support.is_approved(p_who uuid)
+returns boolean language sql stable set search_path='' as $$
+ select squadron_access.is_account(p_who) and (squadron_access.is_owner(p_who) or exists(select 1 from squadron_support.approvals a where a.user_id=p_who and a.approved));
+$$;
+revoke all on function squadron_support.is_approved(uuid) from public,anon,authenticated;
+-- Serialize changes of permission and sends for each account.
+create or replace function squadron_support.require_sender(p_who uuid)
+returns void language plpgsql set search_path='' as $$
+begin
+ if not squadron_access.is_account(p_who) then raise exception 'account required' using errcode='42501';end if;
+ if squadron_access.is_owner(p_who) then return;end if;
+ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('support-approval:'||p_who::text,0));
+ if not squadron_support.is_approved(p_who) then raise exception 'developer approval required' using errcode='42501';end if;
+end;$$;
+revoke all on function squadron_support.require_sender(uuid) from public,anon,authenticated;
+create or replace function public.support_accounts(p_query text default '',p_offset integer default 0)
+returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin
+ if not squadron_access.is_owner(auth.uid()) then raise exception 'owner required' using errcode='42501';end if;
+ if p_query is null or char_length(p_query)>64 or p_offset is null or p_offset<0 then raise exception 'invalid filter' using errcode='22023';end if;
+ return jsonb_build_object('has_more',(select count(*)>p_offset::bigint+50 from auth.users u where squadron_access.is_account(u.id) and not squadron_access.is_owner(u.id) and strpos(split_part(u.email,'@',1),lower(trim(p_query)))>0),
+ 'accounts',(select coalesce(jsonb_agg(to_jsonb(q) order by q.nickname,q.user_id),'[]'::jsonb) from (
+ select u.id user_id,split_part(u.email,'@',1) nickname,coalesce(a.approved,false) approved,a.changed_at
+ from auth.users u left join squadron_support.approvals a on a.user_id=u.id
+ where squadron_access.is_account(u.id) and not squadron_access.is_owner(u.id) and strpos(split_part(u.email,'@',1),lower(trim(p_query)))>0
+ order by split_part(u.email,'@',1),u.id offset p_offset limit 50) q));
+end;$$;
+create or replace function public.support_set_approval(p_user uuid,p_approved boolean)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare who uuid:=auth.uid();
+begin
+ if not squadron_access.is_owner(who) then raise exception 'owner required' using errcode='42501';end if;
+ if not squadron_access.is_account(p_user) or squadron_access.is_owner(p_user) or p_approved is null then raise exception 'invalid account' using errcode='22023';end if;
+ perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('support-approval:'||p_user::text,0));
+ insert into squadron_support.approvals(user_id,approved,changed_by) values(p_user,p_approved,who)
+ on conflict(user_id) do update set approved=excluded.approved,changed_by=excluded.changed_by,changed_at=now();
+ return jsonb_build_object('approved',p_approved);
+end;$$;
+revoke all on function public.support_accounts(text,integer),public.support_set_approval(uuid,boolean) from public,anon,authenticated;
+grant execute on function public.support_accounts(text,integer),public.support_set_approval(uuid,boolean) to authenticated;
+
 create or replace function squadron_support.allowed(p_thread uuid,p_who uuid)
 returns boolean language sql stable set search_path='' as $$
- select squadron_access.is_account(p_who) and exists(
+ select squadron_support.is_approved(p_who) and exists(
  select 1 from squadron_support.threads t where t.id=p_thread and
  (t.author_id=p_who or (t.owner_id=p_who and squadron_access.is_owner(p_who))));
 $$;
@@ -43,6 +92,7 @@ returns jsonb language plpgsql security definer set search_path='' as $$
 declare who uuid:=auth.uid(); target uuid; tid uuid;
 begin
  if not squadron_access.is_account(who) or squadron_access.is_owner(who) then raise exception 'member required' using errcode='42501';end if;
+ perform squadron_support.require_sender(who);
  select o.user_id into target from squadron_access.owner_account o where squadron_access.is_owner(o.user_id);
  if target is null then raise exception 'developer unavailable' using errcode='55000';end if;
  if p_subject is null or char_length(trim(p_subject)) not between 1 and 120 or p_body is null or char_length(trim(p_body)) not between 1 and 4000 or p_version is null or char_length(p_version)>32 then raise exception 'invalid report' using errcode='22023';end if;
@@ -57,7 +107,8 @@ begin
  if not squadron_access.is_account(who) then raise exception 'account required' using errcode='42501';end if;
  if p_offset is null or p_offset<0 then raise exception 'invalid offset' using errcode='22023';end if;
  own:=squadron_access.is_owner(who);
- return jsonb_build_object('unread',(select count(*) from squadron_support.messages m join squadron_support.threads t on t.id=m.thread_id where m.recipient_id=who and m.read_at is null and (t.author_id=who or (own and t.owner_id=who))),
+ if not squadron_support.is_approved(who) then return jsonb_build_object('approved',false,'unread',0,'has_more',false,'threads','[]'::jsonb);end if;
+ return jsonb_build_object('approved',true,'unread',(select count(*) from squadron_support.messages m join squadron_support.threads t on t.id=m.thread_id where m.recipient_id=who and m.read_at is null and (t.author_id=who or (own and t.owner_id=who))),
  'has_more',(select count(*)>p_offset::bigint+25 from squadron_support.threads t where t.author_id=who or (own and t.owner_id=who)),
  'threads',(select coalesce(jsonb_agg(to_jsonb(q) order by q.updated_at desc,q.id),'[]'::jsonb) from (
  select t.id,t.subject,t.app_version,t.updated_at,split_part(u.email,'@',1) author,
@@ -81,6 +132,7 @@ returns jsonb language plpgsql security definer set search_path='' as $$
 declare who uuid:=auth.uid(); t squadron_support.threads%rowtype; target uuid;
 begin
  if not squadron_support.allowed(p_thread,who) then raise exception 'access denied' using errcode='42501';end if;
+ perform squadron_support.require_sender(who);
  if p_body is null or char_length(trim(p_body)) not between 1 and 4000 then raise exception 'invalid message' using errcode='22023';end if;
  select * into strict t from squadron_support.threads where id=p_thread for update;
  if not squadron_access.is_owner(t.owner_id) then raise exception 'developer unavailable' using errcode='55000';end if;
