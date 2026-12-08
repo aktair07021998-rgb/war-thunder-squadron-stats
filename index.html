@@ -526,7 +526,7 @@ html.notice-badge-off #staff-inbox-badge{display:none!important}.notice-toast{po
 .staff-notice-target{outline:2px solid var(--accent);outline-offset:1px;scroll-margin:.5rem;}
 html.workspace-unavailable-analytics #member-analytics,html.workspace-unavailable-history #member-history{display:none!important}
     .roster-nick-icon{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex:none;width:26px;height:26px;margin:0 .28rem 0 0;padding:0;border:1px solid currentColor;border-radius:6px;background:var(--panel);font:700 1rem/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;}
-    .roster-nick-icon[data-kind="new"]{color:#299c65}.roster-nick-icon[data-kind="developer"]{color:var(--bad)}.roster-nick-icon[data-kind="commander"]{color:#b8860b}.roster-nick-icon[data-kind="deputy"]{color:#a855f7}.roster-nick-icon[data-kind="officer"]{color:#3984d8}.roster-nick-icon[data-kind="sergeant"]{color:#299c65}.roster-nick-icon[data-kind="private"]{color:var(--muted)}
+    .roster-nick-icon[data-kind="new"]{border:0;background:transparent;color:inherit;width:auto;min-width:26px;font-size:1rem;}.roster-nick-icon[data-kind="developer"]{color:var(--bad)}.roster-nick-icon[data-kind="commander"]{color:#b8860b}.roster-nick-icon[data-kind="deputy"]{color:#a855f7}.roster-nick-icon[data-kind="officer"]{color:#3984d8}.roster-nick-icon[data-kind="sergeant"]{color:#299c65}.roster-nick-icon[data-kind="private"]{color:var(--muted)}
     .roster-nick-icon:focus-visible{outline:2px solid currentColor;outline-offset:2px}
     .roster-icon-label{display:block;width:max-content;max-width:100%;margin:.22rem 0;font-size:.75rem;font-weight:500;white-space:normal;overflow-wrap:anywhere;color:var(--text);background:var(--band);border-radius:.3rem;padding:.2rem .4rem}.roster-icon-label[hidden]{display:none!important}
 </style>
@@ -1223,7 +1223,7 @@ function createRosterCore(){
  }
  function rankIcon(row){
   const group=defaultGroup(row),i=defaultGroups.indexOf(group);
-  return {key:["new","developer","commander","deputy","officer","sergeant","private"][i],symbol:["✦","⚙","★","◆","⬟","»","●"][i],label:["Новый участник","Разработчик","Командир","Заместитель командира","Офицер","Сержант","Рядовой"][i]};
+  return {key:["new","developer","commander","deputy","officer","sergeant","private"][i],symbol:["🆕","⚙","★","◆","⬟","»","●"][i],label:["Новый участник","Разработчик","Командир","Заместитель командира","Офицер","Сержант","Рядовой"][i]};
  }
  function defaultOrder(rows){
   return rows.map(row=>({row,nick:rowIdentity(row).nick,priority:defaultGroups.indexOf(defaultGroup(row))})).sort((a,b)=>a.priority-b.priority||a.nick.toLocaleLowerCase("ru").localeCompare(b.nick.toLocaleLowerCase("ru"),"ru")||a.nick.localeCompare(b.nick,"ru")).map(x=>x.row);

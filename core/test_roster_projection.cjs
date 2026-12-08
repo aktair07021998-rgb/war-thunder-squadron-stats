@@ -8,6 +8,7 @@ function runProjectionTests(core,assert,report){
  const hierarchy=[mk("Zulu"),mk("Officer","Офицер"),mk("Commander","Командир"),mk("Deputy","Зам. ком."),mk("Altair0702","Офицер"),mk("Sergeant","Сержант"),mk("NewZ","Рядовой",undefined,"🆕 "),mk("NewA","Рядовой",undefined,"🆕 "),mk("Alpha")];
  assert(hierarchy.map(r=>core.rankIcon(r).key).join(",")==="private,officer,commander,deputy,developer,sergeant,new,new,private","rank icon types");
  assert(core.rankIcon(mk("Altair0702","Офицер",undefined,"🆕 ")).key==="new","new icon priority");
+ assert(core.rankIcon(hierarchy[6]).symbol==="🆕","preserve original newcomer icon");
  const original=JSON.stringify(hierarchy);
  assert(core.defaultOrder(hierarchy).map(r=>core.rowIdentity(r).nick).join(",")==="NewA,NewZ,Altair0702,Commander,Deputy,Officer,Sergeant,Alpha,Zulu","default hierarchy");
  assert(core.defaultGroup(hierarchy[4])==="Разработчик"&&core.rowIdentity(hierarchy[4]).rank==="Офицер","developer display only");

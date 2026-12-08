@@ -57,7 +57,7 @@ function createRosterCore(){
  }
  function rankIcon(row){
   const group=defaultGroup(row),i=defaultGroups.indexOf(group);
-  return {key:["new","developer","commander","deputy","officer","sergeant","private"][i],symbol:["✦","⚙","★","◆","⬟","»","●"][i],label:["Новый участник","Разработчик","Командир","Заместитель командира","Офицер","Сержант","Рядовой"][i]};
+  return {key:["new","developer","commander","deputy","officer","sergeant","private"][i],symbol:["🆕","⚙","★","◆","⬟","»","●"][i],label:["Новый участник","Разработчик","Командир","Заместитель командира","Офицер","Сержант","Рядовой"][i]};
  }
  function defaultOrder(rows){
   return rows.map(row=>({row,nick:rowIdentity(row).nick,priority:defaultGroups.indexOf(defaultGroup(row))})).sort((a,b)=>a.priority-b.priority||a.nick.toLocaleLowerCase("ru").localeCompare(b.nick.toLocaleLowerCase("ru"),"ru")||a.nick.localeCompare(b.nick,"ru")).map(x=>x.row);
