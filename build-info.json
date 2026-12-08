@@ -8,12 +8,12 @@
     "PWA и иконки"
   ],
   "core": "3.0.0",
-  "moduleDigest": "a5b8641b032614141843b6e1129bd16b49ef4d521f0955a888f088f1c2dbecb7",
+  "moduleDigest": "0bab17a1a1b99eab01cfa2a21180603ce46e3d843fec58fa9e649aebc37ca357",
   "schema": 1,
   "sha256": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "core/access.js": "5f3de50c24bd4c36333060f8a75c3a380440ed8d7a6b87a9acc8fd43c5a3c436",
-    "core/accounts.js": "ea34bc99aadea056ef8e0238d912269fa7449118f12c278b6cbf31b7636f7132",
+    "core/accounts.js": "86ced9529b1c8960af445968b5eb8bba34797d375c3334ee6a1c4a74ead53f26",
     "core/activity.js": "e6e3a3c7e8646f24d4c999eaa0774685ebe7bb5790e4fee2b78095adda8e7479",
     "core/appearance.js": "1df07376b69264639ecfa7ddb07227e4adc6b3cdbed5ab89c1d50cf4e6540947",
     "core/build.py": "cefbebf13afb5455f03e6719767f8c6bf8a4c5c9be1720618fbac7627f079457",
@@ -31,23 +31,23 @@
     "core/performance.js": "064ae3206f70ac883cfba695611ad2ada3cf1b6283b07722a0e2637b54baa1a9",
     "core/profile.js": "5b37e72a3d7cde6d2993f79395bb3280b11467e4d132857bd96b38d147010e93",
     "core/recovery.js": "2d7b5646c2f8ddd5fab741f0b248690d087edf9d881d92b7d0c052ed4046a768",
-    "core/release.js": "4a3098b107edabcb076edf5d985decc14fad029cc90e4e1a108590353cca8be1",
+    "core/release.js": "10462d93009e732e178d0d0ea914ff1efa2eee68d4ffef284d5b334d1c45e373",
     "core/render.js": "c81580612aa6faefb9a50eb0f97a98fd3aa9c7d48a5acce2fb91366b919102df",
     "core/roster.js": "ab0fafb9b5145b9f98cb584ac31fe01a44d7a0ee142da0b6723460ee7e97aaf9",
     "core/roster_sync.js": "f8fe1628650f8d984da13e2d4f11d5d5f2cccd018ff36f721173c854bcae4a03",
     "core/scheduler.js": "1a9a4432ed36bd2a0b34de5bb88d61da38e26631db3116dfe14b7c16f733484f",
     "core/staff.js": "ffb8d145ff3e9bb8bb7bd50cdb67e4ae4b02c479182a415908f0435533f73aef",
-    "core/support.js": "6f1f5ea7f3ffb4e72fd675ed0fce6c24db8af4375ec0d22700c152c12df33fb7",
+    "core/support.js": "b70da4a94871c358f2b939ae33d2a72fa477b74bd151991a16003853298f578d",
     "core/system.js": "c1d578222fdc98f3b536c7e7c234088525bbb63d73c372e81c4f8e5c2cc6b230",
     "core/workspace.js": "2bec85314914846531b19d3b55359a504681a9993dfd5857bfee35bfdd33305d",
     "icon-192.png": "a25f1001c738c814afef0f771759d11326c9ae28915aa176d37c64caa422518a",
     "icon-512.png": "f8344b517cbef4ac22db413f3fd97ac44c4b7cd35abb5c109d2acda6bcf8ab2d",
     "icon-maskable.png": "a35cdf2515c51d57b422be39cfc5cafe92defcdfbde2d7bb49d32e91bab0230f",
     "icon.svg": "93b3e55145f54a556c218ef4007db87366540572d36eba2096eb8c009d4cc0ee",
-    "index.html": "9ccec571e58a1149147f5602d834d32d188724be6d848f650e7bcf669806881e",
+    "index.html": "9af0085b6dc0f38f16bdc84922bb35b64588fdaf60d6cf415b5b08085c682419",
     "manifest.webmanifest": "a37d0822ab06b03d00668a7da55b36a56d1e339196d980fff1842967de9079cc",
     "sw.js": "1d1559c38149959ca0acf153f99a5e8ad412eeda2487cbfaa9d9dab7a315eeba",
-    "version.json": "882a3d8def424c761071f38252002ac7fcbfad0d47844a8f3df13ec6309116f7"
+    "version.json": "813804a4da84030b8e3672f7e6fc0194df172950aadf4555fd3e5bae6c8a5dd8"
   },
   "version": "1.14.0"
 }
