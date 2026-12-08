@@ -41,9 +41,9 @@ const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-sto
  const a=await device("officer",390),g=await device("guest",1280),p=a.p,q=g.p;
  const count=async(page,n)=>page.waitForFunction(n=>{const meta=document.getElementById("report-meta").textContent;return meta.includes("Актуальный состав: "+n)&&!/(?:Игроков|Участников):\s*\d+/i.test(meta)&&document.getElementById("roster-count").textContent===String(n);},n);
  await count(p,2);await count(q,2);
- assert(await q.locator("#support-launch").isHidden());
+ assert(await q.locator("#support-launch").isHidden());assert(await q.locator("#support-module").isHidden());await p.locator("#support-module summary").waitFor({state:"visible"});
  assert(!g.calls.some(x=>x.startsWith("support_")));
- await p.locator("#profile-launch").click();await p.locator("#support-launch").click();
+ await p.locator("#support-module summary").click();await p.locator("#support-module-open").click();
  await p.locator("#support-status").getByText("Доступ к обращениям ожидает подтверждения разработчиком.").waitFor();
  assert(await p.locator("#support-new").isHidden());
  const dev=await device("owner",1280),dp=dev.p;
