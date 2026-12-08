@@ -7,7 +7,7 @@ const sample=core.seedFromReport(ctx.read(report)).filter(p=>p.rank==="Рядо�
 assert.equal(sample.length,2);
 const people=sample.map((p,i)=>({...p,id:"fixture-"+i,marks:[]}));
 const uid="11111111-1111-4111-8111-111111111111",pid="officer-fixture";
-const perms=Object.keys(require("./access.js").labels),events=[],readByAccount=new Map();
+const perms=Object.keys(require("./access.js").labels),events=[],readByAccount=new Map();const supportThreads=[];let supportSequence=0;const approvedAccounts=new Set(["outsider"]);
 const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-store");if(req.url.endsWith("version.json")){res.setHeader("Content-Type","application/json");return res.end(fs.readFileSync("version.json"));}res.setHeader("Content-Type","text/html; charset=utf-8");res.end(shell);});
 (async()=>{let b;await new Promise(ok=>server.listen(0,"127.0.0.1",ok));try{
  b=await chromium.launch({headless:true});const origin="http://127.0.0.1:"+server.address().port;
@@ -19,9 +19,10 @@ const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-sto
  if(name==="roster_public")v={schema:1,members:people.filter(x=>x.active).map(({nick,rank,profile_url})=>({nick,rank,profile_url}))};
  else if(role==="guest"){status=403;v={message:"fixture forbidden"};}
  else if(u.pathname==="/auth/v1/user")v={id:uid,email:"tester@accounts.example.com"};
- else if(name==="squadron_my_access")v={role:role==="demo"?"owner":"member",permissions:perms};
+ else if(name==="squadron_my_access")v={role:["demo","owner"].includes(role)?"owner":"member",permissions:perms};
  else if(name==="staff_my_access")v={owner:false,grants:["read","roster-add","roster-status"],link:{person_id:pid,nick:"Tester",rank:"Офицер",active:true}};
  else if(name==="staff_list")v=people;
+ else if(name.startsWith("support_")){const own=role==="owner",allowedThreads=supportThreads.filter(t=>own||t.account===role),thread=allowedThreads.find(t=>t.id===a.p_thread),incoming=m=>own?m.sender!=="owner":m.sender==="owner";if(name==="support_accounts"&&own){v={has_more:false,accounts:[{user_id:"officer",nickname:"officer",approved:approvedAccounts.has("officer")}]};}else if(name==="support_set_approval"&&own){if(a.p_approved)approvedAccounts.add(a.p_user);else approvedAccounts.delete(a.p_user);v={approved:a.p_approved};}else if(!own&&!approvedAccounts.has(role)){if(name==="support_list")v={approved:false,unread:0,has_more:false,threads:[]};else{status=403;v={message:"approval required"};}}else if(name==="support_list"){v={approved:true,unread:allowedThreads.flatMap(t=>t.messages).filter(m=>incoming(m)&&!m.read_at).length,has_more:false,threads:allowedThreads.map(t=>({id:t.id,subject:t.subject,author:t.account,updated_at:t.updated_at,unread:t.messages.filter(m=>incoming(m)&&!m.read_at).length}))};}else if(name==="support_create"&&!own){const t={id:"thread-"+(++supportSequence),account:role,subject:a.p_subject,app_version:a.p_version,updated_at:new Date().toISOString(),messages:[{id:String(++supportSequence),author:role,sender:role,body:a.p_body,created_at:new Date().toISOString(),read_at:null}]};supportThreads.push(t);v={id:t.id};}else if(thread&&name==="support_read"){v={subject:thread.subject,app_version:thread.app_version,messages:thread.messages.map(m=>({...m,incoming:incoming(m)}))};}else if(thread&&name==="support_reply"){thread.messages.push({id:String(++supportSequence),author:own?"Разработчик":role,sender:role,body:a.p_body,created_at:new Date().toISOString(),read_at:null});v={id:thread.id};}else if(thread&&name==="support_ack"){for(const m of thread.messages)if(incoming(m)&&a.p_ids.includes(m.id))m.read_at=new Date().toISOString();v={marked:a.p_ids.length};}else{status=403;v={message:"denied"};}}
  else if(name==="staff_inbox"){const account=role==="receiver"?"receiver":"officer";const read=readByAccount.get(account)||new Set();const items=events.filter(e=>["add","delete"].includes(e.operation)).map(e=>({...e,id:String(e.event_id),read_at:read.has(String(e.event_id))?"2026-12-04T10:00:00Z":null}));v={unread:items.filter(x=>!x.read_at).length,items:a.p_unread?items.filter(x=>!x.read_at):items};}
  else if(name==="staff_inbox_read"){const account=role==="receiver"?"receiver":"officer";const read=readByAccount.get(account)||new Set();for(const id of a.p_ids)read.add(id);readByAccount.set(account,read);v={marked:a.p_ids.length};}
  else if(["staff_expiry","staff_records"].includes(name))v=[];
@@ -40,7 +41,35 @@ const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-sto
  const a=await device("officer",390),g=await device("guest",1280),p=a.p,q=g.p;
  const count=async(page,n)=>page.waitForFunction(n=>{const meta=document.getElementById("report-meta").textContent;return meta.includes("Актуальный состав: "+n)&&!/(?:Игроков|Участников):\s*\d+/i.test(meta)&&document.getElementById("roster-count").textContent===String(n);},n);
  await count(p,2);await count(q,2);
+ assert(await q.locator("#support-launch").isHidden());await q.locator("#support-module summary").click();await q.locator("#support-module-guest").getByText("Для отправки обращений необходимо зарегистрироваться и подтвердить свой аккаунт у разработчика.").waitFor({state:"visible"});assert(await q.locator("#support-module-open").isHidden());assert(await q.locator("#support-dialog").isHidden());await q.locator("#support-module summary").click();await p.locator("#support-module summary").waitFor({state:"visible"});
+ assert(!g.calls.some(x=>x.startsWith("support_")));
+ await p.locator("#support-module summary").click();await p.locator("#support-module-open").click();
+ await p.locator("#support-status").getByText("Доступ к обращениям ожидает подтверждения разработчиком.").waitFor();
+ assert(await p.locator("#support-new").isHidden());
+ const dev=await device("owner",1280),dp=dev.p;
+ await dp.locator("#profile-launch").click();await dp.locator("#support-launch").click();
+ await dp.locator("#support-approval-panel summary").click();
+ await dp.locator("#support-accounts-list").getByRole("button",{name:"Подтвердить",exact:true}).click();
+ await dp.locator("#support-accounts-list").getByText("Подтверждён",{exact:true}).waitFor();
+ await dp.locator("#support-close").click();
+ await p.locator("#support-refresh").click();
+ await p.locator("#support-title-input").fill("Test private report");await p.locator("#support-body-input").fill("Only developer sees this");
+ await p.locator("#support-send").click();await p.locator("#support-messages").getByText("Only developer sees this",{exact:true}).waitFor();
+ await dp.evaluate(()=>document.dispatchEvent(new Event("access-state-change")));await dp.locator("#support-header-badge").waitFor({state:"visible"});await dp.locator("#profile-launch").click();await dp.locator("#support-launch").click();
+ await dp.locator("#support-list button").filter({hasText:"Test private report"}).click();
+ await dp.locator("#support-messages").getByText("Only developer sees this",{exact:true}).waitFor();await dp.locator("#support-reply-input").fill("Fixed in next release");await dp.locator("#support-reply").click();await dp.locator("#support-messages").getByText("Fixed in next release",{exact:true}).waitFor();
+ await p.locator("#support-refresh").click();await p.locator("#support-messages").getByText("Fixed in next release",{exact:true}).waitFor();
+ const outsider=await device("outsider",390);await outsider.p.locator("#profile-launch").click();await outsider.p.locator("#support-launch").click();await outsider.p.locator("#support-list").getByText("Обращений пока нет.").waitFor();await outsider.c.close();await dev.c.close();await p.locator("#support-close").click();
  await p.locator("#players-section > summary").click();
+ await q.locator("#players-section > summary").click();
+ for(const devicePage of [p,q]){
+   const icon=devicePage.locator("#view .roster-nick-icon").first();
+   await icon.waitFor({state:"visible"});assert(await icon.getAttribute("aria-label"));assert.equal(await icon.getAttribute("aria-expanded"),"false");
+   const label=icon.locator("..").locator(".roster-icon-label");
+   await icon.click();assert(await label.isVisible());assert.equal(await icon.getAttribute("aria-expanded"),"true");
+   await icon.click();assert(await label.isHidden());assert.equal(await icon.getAttribute("aria-expanded"),"false");
+   assert.equal(await icon.locator("..").locator("a[href*='warthunder.com']").count(),1);
+ }
  await p.locator("#filter-toggle").click();
  await p.locator("#roster-pin").uncheck();assert.equal(await p.locator("#roster-toolbar").evaluate(e=>getComputedStyle(e).position),"static");
  await p.locator("#roster-pin").check();assert.equal(await p.locator("#roster-toolbar").evaluate(e=>getComputedStyle(e).position),"sticky");
@@ -55,6 +84,7 @@ const server=http.createServer((req,res)=>{res.setHeader("Cache-Control","no-sto
  await editor.getByRole("button",{name:"Сохранить",exact:true}).click();
  await count(p,3);await q.locator("#roster-sync-refresh").click();await count(q,3);
  await p.locator("#staff-person").selectOption("new-fixture-1");
+ await p.locator("#staff-dossier h3 .roster-nick-icon").waitFor({state:"visible"});assert.equal(await p.locator("#staff-dossier h3 .roster-nick-icon").textContent(),"🆕");
  await p.locator("#staff-tabs").waitFor({state:"hidden"});assert.equal(await p.locator("#staff-dialog-title").textContent(),"Личное дело");
  await p.locator("#staff-back").click();await p.locator("#staff-tabs").waitFor({state:"visible"});assert.equal(await p.locator("#staff-dialog-title").textContent(),"Офицерский центр");
  await p.locator("#staff-person").selectOption("new-fixture-1");await p.getByRole("button",{name:"Исключить из состава",exact:true}).click();

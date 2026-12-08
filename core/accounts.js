@@ -73,9 +73,11 @@ const AccountsCore=(()=>{
   async function rpc(name,args={}){
     const staff=["staff_my_access","staff_challenge","staff_owner_data","staff_confirm","staff_unlink","staff_set_grants","staff_roster_update","staff_roster_add","staff_roster_promote","staff_roster_delete","staff_list","staff_records","staff_actions","staff_add","staff_close","staff_expiry","staff_ack","staff_audit","staff_audit_clear","staff_inbox","staff_inbox_read"];
     const activity=["app_activity_ping","app_activity_report"];
-    if(!["squadron_my_access","squadron_list_accounts","squadron_set_permissions",...staff,...activity].includes(name))throw Error("Неизвестная операция.");
+    const support=["support_list","support_read","support_create","support_reply","support_ack","support_accounts","support_set_approval"];
+    if(!["squadron_my_access","squadron_list_accounts","squadron_set_permissions",...staff,...activity,...support].includes(name))throw Error("Неизвестная операция.");
     if(name==="staff_audit_clear"&&(typeof AccessCore==="undefined"||AccessCore.getRole()!=="owner"))throw Error("Очистка доступна только владельцу.");
     if(staff.includes(name)){if(previewRole()||typeof AccessCore==="undefined"||AccessCore.getRole()==="guest")throw Error("Служебные операции недоступны.");}
+    else if(support.includes(name)){if(previewRole()||typeof AccessCore==="undefined"||AccessCore.getRole()==="guest")throw Error("Обращения доступны только в действующем аккаунте.");if(["support_accounts","support_set_approval"].includes(name)&&AccessCore.getRole()!=="owner")throw Error("Подтверждение доступно только разработчику.");}
     else if(activity.includes(name)){if(previewRole()||typeof AccessCore==="undefined"||AccessCore.getRole()==="guest"||(name==="app_activity_report"&&AccessCore.getRole()!=="owner"))throw Error("Операция недоступна.");}
     else if(name!=="squadron_my_access"&&typeof AccessCore!=="undefined"&&!AccessCore.can("manage-accounts"))throw Error("Административные операции недоступны в этом режиме.");
     const s=session;if(!s||s.expires<=Date.now()||!ready()||!navigator.onLine)throw Error("Требуется действующая сессия.");
