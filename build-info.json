@@ -8,7 +8,7 @@
     "PWA и иконки"
   ],
   "core": "3.0.0",
-  "moduleDigest": "4c4e6f2009e76dc5cf4d83d1a343d64cbb8d78b9c7b99df1305bef94f688eb10",
+  "moduleDigest": "80561884b2f5d92adc7fed0328c200f2908326438dc04bac04cb923af433e9ba",
   "schema": 1,
   "sha256": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -31,9 +31,9 @@
     "core/performance.js": "064ae3206f70ac883cfba695611ad2ada3cf1b6283b07722a0e2637b54baa1a9",
     "core/profile.js": "5b37e72a3d7cde6d2993f79395bb3280b11467e4d132857bd96b38d147010e93",
     "core/recovery.js": "2d7b5646c2f8ddd5fab741f0b248690d087edf9d881d92b7d0c052ed4046a768",
-    "core/release.js": "09c22fcf054c53744f2ef6293ec16552989978d880b55bf8ceecfc3be973d317",
+    "core/release.js": "3f39fff41be2b64c17e307ecc9eb6ab2cc74af096dc18ba2fe82775a126cac94",
     "core/render.js": "c81580612aa6faefb9a50eb0f97a98fd3aa9c7d48a5acce2fb91366b919102df",
-    "core/roster.js": "421d3c97dd5936f9c3aa91a7c38895d7a7a99bbb91233f0f4260ca9be3da42df",
+    "core/roster.js": "9d570ce1d2fb264df13bb702cb55bbc0822d7d9b9f2b74c37e42c5aa0b72ad1c",
     "core/roster_sync.js": "f8fe1628650f8d984da13e2d4f11d5d5f2cccd018ff36f721173c854bcae4a03",
     "core/scheduler.js": "1a9a4432ed36bd2a0b34de5bb88d61da38e26631db3116dfe14b7c16f733484f",
     "core/staff.js": "480dcef9a712fc76ed2af5a4f6fb63aa7b2254cb70ab838981646f2b493beb4a",
@@ -43,7 +43,7 @@
     "icon-512.png": "f8344b517cbef4ac22db413f3fd97ac44c4b7cd35abb5c109d2acda6bcf8ab2d",
     "icon-maskable.png": "a35cdf2515c51d57b422be39cfc5cafe92defcdfbde2d7bb49d32e91bab0230f",
     "icon.svg": "93b3e55145f54a556c218ef4007db87366540572d36eba2096eb8c009d4cc0ee",
-    "index.html": "5e6cb1b6107eacfe888ab41f4aeb6e0c72441695617ebaba89c4ce25f9463abf",
+    "index.html": "26703bd7cef71e63bc8ee5d2723a070eacaa369b2cab7ce2c09d22ef7684835a",
     "manifest.webmanifest": "a37d0822ab06b03d00668a7da55b36a56d1e339196d980fff1842967de9079cc",
     "sw.js": "1d1559c38149959ca0acf153f99a5e8ad412eeda2487cbfaa9d9dab7a315eeba",
     "version.json": "285ce9e1680e0421964b74781c11e1c7ef99f2d1a11aca31abb29e13edd30209"
