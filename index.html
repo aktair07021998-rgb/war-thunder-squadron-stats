@@ -1187,7 +1187,7 @@ function createProjection(roster){
  return entries.slice().sort((a,b)=>{if(field!==undefined){const va=field===1?rankWeight[a.rank]:battle(a.row[field]),vb=field===1?rankWeight[b.rank]:battle(b.row[field]);if(va===null||va===undefined){if(vb!==null&&vb!==undefined)return 1;}else if(vb===null||vb===undefined)return -1;else if(va!==vb)return sign*(va-vb);}return a.nick.toLocaleLowerCase("ru").localeCompare(b.nick.toLocaleLowerCase("ru"),"ru")||a.nick.localeCompare(b.nick,"ru");});}
  function project(report,records,order=""){
   const joined=roster.join(report,records),byNick=new Map(report.players.map(row=>[roster.nickKey(roster.rowIdentity(row).nick),row]));
-  const entries=joined.active.map(p=>{const old=byNick.get(roster.nickKey(p.nick));let mark=old?prefix(old):"🆕 ";if(p.rank==="Сержант")mark=mark.replace(/❗/gu,"").trimStart();const row=[mark+"["+escapeNick(p.nick)+"]("+safeUrl(p.profile_url)+")",rankCell(p.rank),...p.measurement];return {...p,row};});
+  const entries=joined.active.map(p=>{const old=byNick.get(roster.nickKey(p.nick));let mark=old?prefix(old):"🆕 ";if(p.rank==="Сержант")mark=mark.replace(/❗/gu,"").trimStart();const dateNote=old?(String(old[0]).match(/ <sub>\d{2}\.\d{2}\.\d{4}<\/sub>$/u)||[])[0]||"":"";const row=[mark+"["+escapeNick(p.nick)+"]("+safeUrl(p.profile_url)+")"+dateNote,rankCell(p.rank),...p.measurement];return {...p,row};});
   const players=sortRows(entries,order).map(p=>p.row),numbers=players.map(r=>r.slice(2).map(battle));
   const cols=Array.from({length:6},(_,i)=>numbers.map(r=>r[i]).filter(n=>n!==null));
   const sums=cols.map(c=>c.reduce((a,b)=>a+b,0)),means=cols.map((c,i)=>mean(sums[i],c.length));
@@ -2436,9 +2436,9 @@ const SupportCore=(()=>{
     }
     function renderRosterIdentity(root,row){
       const identity=RosterCore.rowIdentity(row),mark=RosterCore.rankIcon(row),{icon,label}=createRosterIcon(mark);
-      const raw=String(row[0]),at=raw.indexOf("[");
+      const source=String(row[0]),note=source.match(/ <sub>(\d{2}\.\d{2}\.\d{4})<\/sub>$/u),raw=note?source.slice(0,note.index):source,at=raw.indexOf("[");
       const display=mark.key==="new"?raw.slice(0,at).replace(/🆕\s*/gu,"")+raw.slice(at):raw;
-      root.replaceChildren(icon,value(display),label);
+      root.replaceChildren(icon,value(display),label);if(note){const date=node("small"," "+note[1]);date.style.opacity="0.7";date.style.whiteSpace="nowrap";date.title="Дата индивидуального замера";root.append(date);}
       StaffCore.decorate(root,identity.nick,identity.rank==="Зам. ком."?"Заместитель командира":identity.rank);
     }
 
