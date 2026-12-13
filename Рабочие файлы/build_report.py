@@ -183,13 +183,31 @@ def escape_nick(nick):
     return re.sub(r"[|\\\x60*_~@!\[\]()$]", lambda m: f"&#{ord(m[0])};", html.escape(nick))
 
 
+def late_first_measurements(players, period):
+    """First readings of new members taken after the last regular measurement."""
+    regular = [day for history in players.values()
+               if any(month < period for month in history)
+               for day in history.get(period, {}).get("замеры", {})]
+    if not regular:
+        return {}
+    cutoff = max(regular)
+    return {key: next(iter(history[period]["замеры"]))
+            for key, history in players.items()
+            if period in history and min(history) == period
+            and len(history[period]["замеры"]) == 1
+            and next(iter(history[period]["замеры"])) > cutoff}
+
+
 def column_title(players, period, mode, fallback):
     if not period:
         return f"{fallback} {mode}"
     if isinstance(period, date):
         return f"{period:%d.%m.%Y} {mode}"
     dates = set()
-    for history in players.values():
+    individual = late_first_measurements(players, period)
+    for key, history in players.items():
+        if key in individual:
+            continue
         reading = history.get(period, {}).get(mode)
         if reading:
             dates.add(reading[0])
@@ -553,9 +571,14 @@ def build(root=ROOT, publish=False):
                 newcomers={key for key, history in players.items()
                            if len(months) > 1 and period in history and min(history) == period}
             )
+            individual = late_first_measurements(players, period)
+            for record, row in zip(records, rich[1:-1]):
+                day = individual.get(record[0].casefold())
+                if day:
+                    row[0] += f" <sub>{day:%d.%m.%Y}</sub>"
             links = sort_headers(headers, prefix=f"{SORT_DIR}/")
             table = markdown_table(headers, rich, linked_headers=links)
-            latest = max((day for history in players.values()
+            latest = max((day for key, history in players.items() if key not in individual
                           for day in history.get(period, {}).get("замеры", {})), default=None)
             count = sum(latest in history.get(period, {}).get("замеры", {}) for history in players.values()) if latest else 0
             date_label = latest.strftime("%d.%m") if latest else DASH
