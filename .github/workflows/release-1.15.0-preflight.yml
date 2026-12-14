@@ -20,7 +20,9 @@ jobs:
           python3 'Рабочие файлы/build_report.py'
           cp 'Состав полка.md' /tmp/generated-report.md
       - name: Deterministic production build
-        run: python3 core/build.py --check
+        run: |
+          python3 core/build.py
+          python3 core/build.py --check
       - name: Run offline application regressions
         run: |
           set -eu
@@ -38,6 +40,6 @@ jobs:
       - name: Isolated browser smoke tests
         run: |
           npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
           node core/test_insights_browser.cjs analytics-test/index.html /tmp/reference-report.md
           node core/test_release_report_browser.cjs analytics-test/index.html /tmp/reference-report.md

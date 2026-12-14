@@ -26,8 +26,12 @@ const opt={...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{}
       });
       const snap=async name=>{if(screens)await p.screenshot({path:screens+"/"+w+"-"+name+".png"});};
       const check=async()=>{const overflow=await p.evaluate(()=>[document.documentElement,...document.querySelectorAll("#ix-root *")].filter(e=>
-          e.clientWidth&&e.scrollWidth-e.clientWidth>2&&e.tagName!=="svg").map(e=>[e.className,e.scrollWidth,e.clientWidth]));
-        assert.deepEqual(overflow,[]);};
+          e instanceof HTMLElement&&e.clientWidth&&e.scrollWidth-e.clientWidth>2).map(e=>[e.className,e.scrollWidth,e.clientWidth]));
+        assert.deepEqual(overflow,[]);
+        const labels=await p.evaluate(()=>Array.from(document.querySelectorAll("#ix-root .ix-flow svg text")).filter(e=>{
+          const b=e.getBoundingClientRect(),v=e.ownerSVGElement.getBoundingClientRect();return b.left<v.left-2||b.right>v.right+2||b.top<v.top-2||b.bottom>v.bottom+2;
+        }).map(e=>e.textContent));
+        assert.deepEqual(labels,[],"SVG labels must stay inside chart");};
       const at=s=>p.locator(s);
       try{
         await p.goto(url+"?demo="+mode+(w<600?"&layout=compact":"")+"#"+hash);
