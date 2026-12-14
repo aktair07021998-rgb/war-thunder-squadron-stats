@@ -8,6 +8,12 @@ function makeNode(tag,text){return {tag,style:{},textContent:text||"",children:[
  const ctx=vm.createContext({document:{getElementById,dispatchEvent(){},addEventListener(){}},window:{addEventListener(){}},setInterval(){},Event:function(){},node:makeNode,AccessCore:{getRole:()=>scenario.role},AccountsCore:{previewRole:()=>scenario.preview||null,rpc:async(n)=>{calls.push(n);if(n==="staff_inbox")return {unread:0,items:[]};if(n==="staff_my_access")return {owner:!!scenario.owner,grants:scenario.grants};if(n==="staff_list")return [{id:"p",nick:"Exact",rank:"Офицер",active:true,marks:["note"]}];if(n==="staff_expiry")return [{id:"n"}];if(n==="staff_records"||n==="staff_audit")return [];throw Error("unexpected RPC");}}});
  vm.runInContext(fs.readFileSync("core/roster.js","utf8"),ctx);vm.runInContext(code,ctx);await vm.runInContext("StaffCore.init()",ctx);
  const eligible=scenario.role!=="guest"&&!scenario.preview,read=eligible&&scenario.grants.includes("read");
+ const legend=vm.runInContext("StaffCore.markLegend()",ctx);
+ assert.equal(legend.length,read?11:0);
+ if(read){
+   assert.equal(legend.map(m=>m.symbol).join(""),"📝⚠⛔🔇📋📅🛡↑↓×•");
+   assert(legend.every(m=>m.label&&Object.keys(m).join(",")==="key,symbol,label"));
+ }
  assert.equal(getElementById("staff-center").hidden,!read);assert.equal(getElementById("staff-inbox-launch").hidden,!read);
  assert.equal(getElementById("staff-owner").hidden,!(eligible&&scenario.owner));
  if(!eligible)assert.deepEqual(calls,[]);
