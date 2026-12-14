@@ -12,7 +12,7 @@ assert.equal(signature(reference),signature(generated));
 for(const r of [reference,generated]){
   const a=ctx.integrity.auditReport(r);assert.equal(a.errors,0);assert.equal(a.rb,2845);assert.equal(a.sb,5006);assert.equal(r.players.length,90);
   const s=render(r);assert.match(s,/ТОП-3 СБ/);assert.match(s,/АКТИВНОСТЬ РБ/);assert(s.indexOf("ТОП-3 СБ")<s.indexOf("АКТИВНОСТЬ РБ"));
-  assert.match(s,/CXK114514/);assert.match(s,/VorloGer/);assert.match(s,/55,62/);assert.match(s,/31,61/);
+  assert.match(s,/CXK114514/);assert.match(s,/VorloGer/);assert.match(s,/55,62/);assert.match(s,/31,61/);assert.match(s,/63,8%/);assert.match(s,/36,2%/);assert(!/% боёв режима/.test(s));assert.equal((s.match(/боёв за период/g)||[]).length,6);
   assert(!/\*\*|^#{1,3} |^-# |ТОП-3 РБ|NaN/m.test(s));
 }
 console.log("Competitive reports verified against regenerated data");

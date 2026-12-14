@@ -1,5 +1,5 @@
 {
-  "build": "20261214-analytics-clean-report-1.15.0",
+  "build": "20261214-report-period-1.15.1",
   "checks": [
     "Метаданные версии",
     "Синхронизация модулей",
@@ -32,7 +32,7 @@
     "core/performance.js": "064ae3206f70ac883cfba695611ad2ada3cf1b6283b07722a0e2637b54baa1a9",
     "core/profile.js": "5b37e72a3d7cde6d2993f79395bb3280b11467e4d132857bd96b38d147010e93",
     "core/recovery.js": "2d7b5646c2f8ddd5fab741f0b248690d087edf9d881d92b7d0c052ed4046a768",
-    "core/release.js": "c010acb4cda1a029aebe1ae7e12306877dcac50d9eb4b31adebfb3be0efbc859",
+    "core/release.js": "a7f209a0d5903fba8d2bec75fe589bfe7665754c2b05881dc2523f6c124f90b8",
     "core/render.js": "c81580612aa6faefb9a50eb0f97a98fd3aa9c7d48a5acce2fb91366b919102df",
     "core/roster.js": "d3058153136d001d8350a20e3fae3945ae0b738aba586df7fffe7b3ce3619535",
     "core/roster_sync.js": "f8fe1628650f8d984da13e2d4f11d5d5f2cccd018ff36f721173c854bcae4a03",
@@ -45,10 +45,10 @@
     "icon-512.png": "f8344b517cbef4ac22db413f3fd97ac44c4b7cd35abb5c109d2acda6bcf8ab2d",
     "icon-maskable.png": "a35cdf2515c51d57b422be39cfc5cafe92defcdfbde2d7bb49d32e91bab0230f",
     "icon.svg": "93b3e55145f54a556c218ef4007db87366540572d36eba2096eb8c009d4cc0ee",
-    "index.html": "949a54328bc1dde7e64786d9ac96ca8effd2299f02c901e13db8386f6d14ec6e",
+    "index.html": "7d4dfe0acf1ea3d49a9e9b17a993a35e9a601f2f08375f9697f9ab44e591dbe4",
     "manifest.webmanifest": "a37d0822ab06b03d00668a7da55b36a56d1e339196d980fff1842967de9079cc",
     "sw.js": "1d1559c38149959ca0acf153f99a5e8ad412eeda2487cbfaa9d9dab7a315eeba",
-    "version.json": "753c478b837c996273ed4b88ee9996845c8d6e4a482a3c3a4a0c9badecdf62f5"
+    "version.json": "196106ea9fedf5e67f49defeb1105dc926142120ce26f0ef6a40f61ea40aad58"
   },
-  "version": "1.15.0"
+  "version": "1.15.1"
 }
