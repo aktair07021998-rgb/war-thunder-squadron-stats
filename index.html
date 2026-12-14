@@ -3598,19 +3598,29 @@ const SupportCore=(()=>{
       const comparable=rb.known>0&&sb.known>0,total=comparable?rb.total+sb.total:null;
       const pct=(n,den)=>den>0?fmt(100*n/den,1)+"%":"—";
       const start=report.headings[2].label.replace(/ РБ$/,""),end=report.headings[4].label.replace(/ РБ$/,"");
-      const lines=["🏆 Соревновательный отчёт .3BEPb.","Период: "+start+" → "+end,"Участников в составе: "+report.players.length,"",
-        "⚔️ Бои за период","🔴 РБ: "+fmt(rb.known?rb.total:null)+" · "+pct(rb.total,total),
-        "🟡 СБ: "+fmt(sb.known?sb.total:null)+" · "+pct(sb.total,total),"Всего: "+fmt(total),
-        "Разница СБ − РБ: "+(comparable?(sb.total>rb.total?"+":"")+fmt(sb.total-rb.total):"—"),
-        "Среднее РБ на участника: "+fmt(rb.known?rb.total/rb.known:null,2),
-        "Среднее СБ на участника: "+fmt(sb.known?sb.total/sb.known:null,2),
-        "Участников с данными: РБ "+rb.known+" / "+report.players.length+" · СБ "+sb.known+" / "+report.players.length];
-      for(const [label,color,mode] of [["РБ","🔴",rb],["СБ","🟡",sb]]){
-        lines.push("",color+" ТОП-3 "+label);
-        if(!mode.leaders.length)lines.push("Нет известных боёв за период.");
-        mode.leaders.forEach((p,i)=>lines.push(color+" "+(i+1)+". "+p.nick+" — "+fmt(p.n)+" боёв ("+fmt(p.percent,1)+"%)"));
+      const safeNick=s=>String(s).replace(/([\\*_~|`\[\]<>])/g,"\\$1").replace(/@/g,"@\u200b").replace(/[\r\n]/g," ");
+      const count=report.players.length;
+      const lines=["# 🏆 .3BEPb. | Итоги периода","**"+start+" — "+end+"** · 👥 "+count+" участников","",
+        "## ⚔️ Боевая активность","**"+fmt(total)+"** — всего боёв"];
+      if(total>0){
+        const red=Math.round(10*rb.total/total);
+        lines.push("🟥".repeat(red)+"🟨".repeat(10-red));
       }
-      lines.push("","Рейтинг по приросту боёв за период; доля от известных боёв режима. При равенстве — по нику. Нулевые результаты не входят в ТОП. Средние включают известные нули, но не отсутствующие замеры. У новичков период может быть короче.");
+      for(const [label,color,mode] of [["РБ","🔴",rb],["СБ","🟡",sb]]){
+        lines.push(color+" **"+label+": "+fmt(mode.known?mode.total:null)+"** боёв · "+pct(mode.total,total),
+          "↳ Среднее на участника: **"+fmt(mode.known?mode.total/mode.known:null,2)+"**");
+      }
+      if(comparable){
+        const diff=sb.total-rb.total;
+        if(diff!==0)lines.push("", "📈 **Преимущество "+(diff>0?"СБ":"РБ")+": +"+fmt(Math.abs(diff))+"**");
+      }
+      for(const [label,color,mode] of [["РБ","🔴",rb],["СБ","🟡",sb]]){
+        lines.push("","## "+color+" ТОП-3 · "+label);
+        if(!mode.leaders.length)lines.push("Нет известных боёв за период.");
+        mode.leaders.forEach((p,i)=>lines.push(["🥇","🥈","🥉"][i]+" **"+safeNick(p.nick)+"** — **"+fmt(p.n)+"** боёв · "+fmt(p.percent,1)+"%"));
+      }
+      lines.push("",count===rb.known&&count===sb.known?"-# Замеры: "+count+" из "+count+" участников. Доля лидера — от всех боёв его режима.":"-# Замеры: РБ "+rb.known+"/"+count+" · СБ "+sb.known+"/"+count+". Доля лидера — от известных боёв его режима.",
+        "-# Средние по известным замерам, включая нули. У новичков период может быть короче.");
       return lines.join("\n");
     }
     // Keep a single selection by nickname, including when filtered rows are recycled.
