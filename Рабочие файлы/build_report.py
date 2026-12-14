@@ -4,6 +4,7 @@ import argparse
 import csv
 import html
 import io
+import json
 import re
 from calendar import monthrange
 from datetime import date
@@ -27,6 +28,7 @@ SQUAD_URL = "https://warthunder.com/ru/community/claninfo/The%20organized%20gang
 COMPETING_RANKS = {"Рядовой", "Сержант"}
 TRIAL_TABLE = "Проверка таблицы.csv"
 SOURCE = "Рабочие файлы/История замеров.csv"
+INTERVALS = "Рабочие файлы/Интервалы замеров.json"
 MARKER = f"<!-- Сформировано по файлу «{SOURCE}». -->"
 MODES = ("РБ", "СБ")
 FIELDS = ("месяц", "дата", "игрок", "РБ_бои", "СБ_бои")
@@ -241,6 +243,40 @@ def monthly_results(players, start, end):
     return headers, records
 
 
+def interval_results(players, period, end, spec, monthly, individual):
+    """Сравнение двух общих замеров внутри месяца. Архив и месячная планка не меняются."""
+    start = parse_day(spec["начало"])
+    if start >= end or start.strftime("%Y-%m") != period:
+        raise ValueError("Проверьте начало интервала замеров.")
+    actual = {nick.casefold(): parse_day(day)
+              for nick, day in spec.get("фактические_даты_старта", {}).items()}
+    headers = ["Игрок", "Звание"]
+    headers.extend(f"{day:%d.%m.%Y} {mode}" for day in (start, end) for mode in MODES)
+    headers.extend(f"{mode} за период" for mode in MODES)
+    notes = individual.copy()
+    records = []
+    for nick, snapshots, _, _ in monthly:
+        key = nick.casefold()
+        days = players[key].get(period, {}).get("замеры", {})
+        if end not in days and key not in individual:
+            continue
+        # У вступившего позже исходным служит его первый индивидуальный замер.
+        first = min((day for day in days if start <= day < end), default=None)
+        before = days.get(first, {})
+        after = days[individual.get(key, end)]
+        if first is not None:
+            measured = actual.pop(key, first)
+            if not start <= measured < end:
+                raise ValueError(f"Проверьте дату стартового замера {nick}.")
+            if measured != start:
+                notes[key] = measured
+        cells = [snapshots[0], *snapshot_cells(before), *snapshot_cells(after)]
+        records.append(player_result(nick, before, after, cells))
+    if actual:
+        raise ValueError("Не найден стартовый замер для " + ", ".join(sorted(actual)))
+    return headers, records, notes
+
+
 def trial_results(by_day, end, previous_dates):
     headers = ["Игрок", "Предыдущий замер (РБ / СБ)", f"{end:%d.%m.%Y} (РБ / СБ)",
                "РБ за период", "СБ за период"]
@@ -388,7 +424,7 @@ def compact_heading(title):
     if title.endswith((" РБ", " СБ")) and title.count(".") == 2:
         day, month, year = title[:-3].split(".")
         return f"{day}.{month}<br>{title[-2:]}"
-    if title in ("РБ за месяц", "СБ за месяц"):
+    if title in ("РБ за месяц", "СБ за месяц", "РБ за период", "СБ за период"):
         return "Итог<br>" + title[:2]
     first, space, last = title.rpartition(" ")
     return f"{first}<br>{last}" if space else title
@@ -485,7 +521,7 @@ LEGEND = """<details>
 </details>"""
 
 
-def analytics_sections(records, rich, players, by_day, trials, count, threshold):
+def analytics_sections(records, rich, players, by_day, trials, count, threshold, full_dates=()):
     def section(title, lines):
         return "<details>\n<summary>" + title + "</summary>\n\n" + "\n".join("- " + line for line in lines) + "\n\n</details>"
     pairs = [(rb, sb) for _, _, rb, sb in records if rb is not None and sb is not None]
@@ -519,10 +555,14 @@ def analytics_sections(records, rich, players, by_day, trials, count, threshold)
             kind = "тестовый" if key in trials.get(day,{}) else "основной"
             days[(day,kind)] = days.get((day,kind),0)+1
     max_main = max((n for (day,kind),n in days.items() if kind=="основной"),default=0)
-    archive = section("🕘 История замеров", [
-        ("🧪" if kind=="тестовый" else "🗂️" if n<max_main else "📅") + f" **{day:%d.%m.%Y}** — {n} игрок(ов) · {kind}" + (" (частичный)" if kind=="основной" and n<max_main else "")
-        for (day,kind),n in sorted(days.items(),reverse=True)
-    ] + ["ℹ️ Тестовые замеры не участвуют в месячных итогах."])
+    archive_rows = []
+    for (day, kind), n in sorted(days.items(), reverse=True):
+        partial = kind == "основной" and n < max_main and day not in full_dates
+        icon = "🧪" if kind == "тестовый" else "🗂️" if partial else "📅"
+        suffix = " (частичный)" if partial else ""
+        archive_rows.append(f"{icon} **{day:%d.%m.%Y}** — {n} игрок(ов) · {kind}{suffix}")
+    archive_rows.append("ℹ️ Тестовые замеры не участвуют в месячных итогах.")
+    archive = section("🕘 История замеров", archive_rows)
     return "\n\n".join((stats, activity, archive))
 
 
@@ -565,25 +605,38 @@ def build(root=ROOT, publish=False):
         start = adjacent(period, -1)
         headers, records = monthly_results(players, start, period)
         if period == displayed:
+            individual = late_first_measurements(players, period)
+            latest = max((day for key, history in players.items() if key not in individual
+                          for day in history.get(period, {}).get("замеры", {})), default=None)
+            count = sum(latest in history.get(period, {}).get("замеры", {}) for history in players.values()) if latest else 0
+            config = root / INTERVALS
+            intervals = {}
+            if config.exists():
+                raw = json.loads(config.read_text(encoding="utf-8"))
+                intervals = {parse_day(day): spec for day, spec in raw.items()}
+            notes = individual
+            if latest in intervals:
+                spec = intervals[latest]
+                if count != spec["участников"]:
+                    raise ValueError(f"Замер {latest} содержит {count} строк при ожидаемых {spec['участников']}.")
+                headers, records, notes = interval_results(players, period, latest, spec, records, individual)
             marks = {key: inactivity_badge(history, period) for key, history in players.items()}
             _, rich, _ = result_table(
                 headers, records, monthly_totals.get(start, (0, 0)), link_profiles=True, inactivity=marks,
                 newcomers={key for key, history in players.items()
                            if len(months) > 1 and period in history and min(history) == period}
             )
-            individual = late_first_measurements(players, period)
             for record, row in zip(records, rich[1:-1]):
-                day = individual.get(record[0].casefold())
+                day = notes.get(record[0].casefold())
                 if day:
                     row[0] += f" <sub>{day:%d.%m.%Y}</sub>"
             links = sort_headers(headers, prefix=f"{SORT_DIR}/")
             table = markdown_table(headers, rich, linked_headers=links)
-            latest = max((day for key, history in players.items() if key not in individual
-                          for day in history.get(period, {}).get("замеры", {})), default=None)
-            count = sum(latest in history.get(period, {}).get("замеры", {}) for history in players.values()) if latest else 0
+            if latest in intervals and notes:
+                table = "Дата рядом с ником обозначает индивидуальный стартовый замер.\n\n" + table
             date_label = latest.strftime("%d.%m") if latest else DASH
             coverage = f"{month_name(period).capitalize()} · Игроков: {count} · Замер {date_label}"
-            sections = analytics_sections(records, rich, players, by_day, trials, count, monthly_totals.get(start, (0, 0)))
+            sections = analytics_sections(records, rich, players, by_day, trials, count, monthly_totals.get(start, (0, 0)), intervals)
             outputs[root / SQUAD_TABLE] = squad_report(table, coverage=coverage, sections=sections)
             outputs.update(sorted_reports(root, headers, records, rich, coverage, sections))
         else:
