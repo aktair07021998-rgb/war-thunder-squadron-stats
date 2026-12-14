@@ -39,7 +39,7 @@ const moduleDefinitions=Object.freeze([
       {id:"statistics",name:"Общая статистика",required:false},
       {id:"monitor",name:"Мониторинг активности",required:false},
       {id:"history",name:"История замеров",required:false},
-      {id:"leaders",name:"Рейтинги топ-10",required:false,parent:"statistics"},
+      {id:"leaders",name:"Рейтинги топ-3",required:false,parent:"statistics"},
       {id:"charts",name:"Графики аналитики",required:false},
       {id:"ratios",name:"Полоски РБ / СБ",required:false},
       {id:"csv",name:"Экспорт CSV",required:false},

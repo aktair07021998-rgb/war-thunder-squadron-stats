@@ -27,8 +27,8 @@ function createProjection(roster){
   const historical=report.sections[0].find(s=>s.includes("**Игроков в последнем замере**")||s.includes("**Участников в последнем замере**"));
   const plan=report.sections[1].find(s=>s.includes("**Планка СБ**"));
   const share=n=>nr&&ns&&total?format(100*n/total,1)+"%":dash;
-  const stats=["👥 **Участников в актуальном составе**: "+players.length,...(historical?[historical]:[]),"🔎 **Сопоставимых по обоим режимам**: "+pairs.length,"🟠 **РБ**: "+(nr?rb:dash)+" · 🔵 **СБ**: "+(ns?sb:dash)+" · ⚔️ **Всего**: "+(nr&&ns?total:dash),"🟠 **Доля РБ**: "+share(rb)+" · 🔵 **Доля СБ**: "+share(sb),"🟠 **Среднее РБ**: "+format(means[4])+" · 🔵 **Среднее СБ**: "+format(means[5]),"**Общее среднее на участника**: "+format(combined),"ℹ️ Текущие показатели рассчитаны по активному составу и доступным ручным замерам. Отсутствие замера не равно нулю."];
-  const monitor=["✅ **Активные**: "+activity.active+" · ⚪ **Без боёв**: "+activity.idle,"🔵 **Преимущественно СБ**: "+activity.sb+" · 🟠 **Преимущественно РБ**: "+activity.rb,"⚖️ **РБ и СБ поровну (не ноль)**: "+activity.equal,"🚫 **Без боёв в СБ**: "+activity.noSB,"❔ **Нет полного сравнения**: "+activity.unknown,"🆕 **Новые участники**: "+activity.new,"❗ **Предупреждения**: "+activity.warning+" · ❗❗ **На рассмотрении**: "+activity.review,...(plan?[plan]:[])];
+  const stats=["👥 **Участников в актуальном составе**: "+players.length,...(historical?[historical]:[]),"🔎 **Сопоставимых по обоим режимам**: "+pairs.length,"🟠 **РБ**: "+(nr?rb:dash)+" · 🔵 **СБ**: "+(ns?sb:dash)+" · ⚔️ **Всего**: "+(nr&&ns?total:dash),"🟠 **Доля РБ**: "+share(rb)+" · 🔵 **Доля СБ**: "+share(sb),"🟠 **Среднее РБ**: "+format(means[4])+" · 🔵 **Среднее СБ**: "+format(means[5]),"ℹ️ Текущие показатели рассчитаны по активному составу и доступным ручным замерам. Отсутствие замера не равно нулю."];
+  const monitor=["✅ **Активные**: "+activity.active+" · ⚪ **Без боёв**: "+activity.idle,"🔵 **Преимущественно СБ**: "+activity.sb+" · 🟠 **Преимущественно РБ**: "+activity.rb,"🚫 **Без боёв в СБ**: "+activity.noSB,"❔ **Нет полного сравнения**: "+activity.unknown,"🆕 **Новые участники**: "+activity.new,"❗ **Предупреждения**: "+activity.warning+" · ❗❗ **На рассмотрении**: "+activity.review,...(plan?[plan]:[])];
   const meta=formatRosterMeta(report.meta,players.length);
   return {...report,players,average:[report.average[0],report.average[1],...means.map(displayMean)],target:report.target.slice(),sections:[stats,monitor,report.sections[2].slice()],meta,rosterSummary:{active:players.length,archived:joined.archive.length,unmatched:joined.unmatchedMeasurements.slice(),comparable:pairs.length,knownRB:nr,knownSB:ns,rb:nr?rb:null,sb:ns?sb:null,combined,activity}};
  }
@@ -55,10 +55,17 @@ function createRosterCore(){
   if(String(row[0]).split("[")[0].includes("🆕"))return defaultGroups[1];
   return ({"Командир":defaultGroups[2],"Заместитель":defaultGroups[3],"Заместитель командира":defaultGroups[3],"Зам. ком.":defaultGroups[3],"Офицер":defaultGroups[4],"Сержант":defaultGroups[5],"Рядовой":defaultGroups[6]})[p.rank];
  }
- function rankIcon(row){
-  const group=defaultGroup(row),i=defaultGroups.indexOf(group);
-  return {key:["developer","new","commander","deputy","officer","sergeant","private"][i],symbol:["⚙","🆕","★","◆","⬟","»","●"][i],label:["Разработчик","Новый участник","Командир","Заместитель командира","Офицер","Сержант","Рядовой"][i]};
- }
+ // The roster, dossier and help all use these same labels and glyphs.
+ const rankIcons=Object.freeze([
+  {key:"developer",symbol:"⚙",label:"Разработчик"},
+  {key:"new",symbol:"🆕",label:"Новый участник"},
+  {key:"commander",symbol:"★",label:"Командир"},
+  {key:"deputy",symbol:"◆",label:"Заместитель командира"},
+  {key:"officer",symbol:"⬟",label:"Офицер"},
+  {key:"sergeant",symbol:"»",label:"Сержант"},
+  {key:"private",symbol:"●",label:"Рядовой"}
+ ].map(Object.freeze));
+ function rankIcon(row){return rankIcons[defaultGroups.indexOf(defaultGroup(row))];}
  function sortDisplayRows(rows,order=""){
   if(!order||order==="default")return defaultOrder(rows);
   const fields={"звание":1,"рб-первый-замер":2,"сб-первый-замер":3,"рб-второй-замер":4,"сб-второй-замер":5,"рб-за-месяц":6,"сб-за-месяц":7};
@@ -118,7 +125,7 @@ function createRosterCore(){
  if(b<a)throw Error("Получен более старый замер. Текущие данные сохранены.");
  return JSON.stringify(previous)===JSON.stringify(next)?"same":"changed";
 }
- return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,defaultGroup,rankIcon,defaultOrder,sortDisplayRows,seedFromReport,normalizeRoster,join,prepareAddition,canChangeStatus,prepareStatus,projectReport,rosterPermission,rosterEventName,measurementDate,measurementTransition,formatRosterMeta});
+ return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,defaultGroup,rankIcon,rankIcons,defaultOrder,sortDisplayRows,seedFromReport,normalizeRoster,join,prepareAddition,canChangeStatus,prepareStatus,projectReport,rosterPermission,rosterEventName,measurementDate,measurementTransition,formatRosterMeta});
 }
 const RosterCore=createRosterCore();
 if(typeof module!=="undefined"&&module.exports)module.exports=RosterCore;

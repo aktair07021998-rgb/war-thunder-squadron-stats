@@ -48,7 +48,7 @@ const StaffCore=(()=>{
  if(n==="audit"&&a.p_person)return copy(demoEvents.filter(x=>x.action==="roster"&&x.person_id===a.p_person).map(x=>({...x,id:x.event_id,detail:{operation:x.operation,reason:x.body}})));
  if(n==="expiry")return [];
  if(n==="inbox")return {unread:demoInbox.filter(x=>!x.read_at).length,items:copy(demoInbox.filter(x=>!a.p_unread||!x.read_at))};
- if(n==="inbox_read"){for(const x of demoInbox)if(a.p_ids.includes(x.id))x.read_at=new Date().toISOString();return {marked:1};}
+ if(n==="inbox_read"){let marked=0;for(const x of demoInbox)if(!x.read_at&&a.p_ids.includes(x.id)){x.read_at=new Date().toISOString();marked++;}return {marked};}
  if(n==="add"){const p=demoPeople.find(x=>x.id===a.p_person);if(!p||!canAdd(a.p_person,a.p_kind)||!a.p_body?.trim())throw Error("Действие недоступно.");const id="demo-new-"+(++demoSeq);demoRows.push({id,person_id:p.id,nick:p.nick,kind:a.p_kind,body:a.p_body,author:"Я (тест)",created_at:new Date().toISOString(),starts_at:a.p_starts||new Date().toISOString(),ends_at:a.p_ends,platform:a.p_platform,target_rank:a.p_target_rank,parent_id:a.p_parent,status:"open",mine:true});const r=demoRows.at(-1),parent=demoRows.find(x=>x.id===r.parent_id);demoEvents.push({...r,event_id:100+demoSeq,record_id:id,action:"add:"+r.kind,parent_kind:parent?.kind,parent_author:parent?.author});return {id};}
  if(n==="close"){const r=demoRows.find(x=>x.id===a.p_record);if(!r||r.status!=="open"||!a.p_reason?.trim()||(self(r.person_id)&&!(r.kind==="leave"&&r.mine&&a.p_status==="closed")))throw Error("Действие недоступно.");const ok=(["warning","ban","mute"].includes(r.kind)&&r.mine&&a.p_status==="revoked")||(["promote","demote","exclude"].includes(r.kind)&&r.mine&&a.p_status==="withdrawn")||(r.kind==="note"&&r.mine&&a.p_status==="closed")||(["review","leave","tag"].includes(r.kind)&&a.p_status==="closed");if(!ok)throw Error("Недостаточно полномочий.");r.status=a.p_status;demoEvents.push({...r,event_id:100+(++demoSeq),record_id:r.id,action:"close:"+a.p_status,body:a.p_reason,author:"Я (тест)",mine:true,created_at:new Date().toISOString()});return {id:r.id};}
  throw Error("Действие недоступно в тестовом виде.");
@@ -80,7 +80,9 @@ const StaffCore=(()=>{
  function resetCase(){selected=null;dossierNavigation(false);$("staff-person").value="";$("staff-search").value="";$("staff-player-results").replaceChildren();$("staff-picker").hidden=false;$("staff-back").hidden=true;$("staff-dossier").replaceChildren(el("p","Выберите участника из списка или нажмите «Дело» рядом с его ником в таблице."));}
  function openWindow(id,trigger){const d=$(id);if(d.open)return true;if(typeof d.showModal!=="function"){showStatus("Браузер не поддерживает всплывающие окна. Обновите браузер.");return false;}if(id==="staff-dialog"){windowEpoch++;returnFocus=trigger||document.activeElement;}else{ownerEpoch++;ownerReturn=trigger||document.activeElement;}d.showModal();const body=d.querySelector?.(".staff-dialog-body");if(body)body.scrollTop=0;return true;}
  function stillOpen(e){return $("staff-dialog").open&&e===windowEpoch&&can("read");}
- function homeSummary(notifications=[],inbox=null){const n=notifications.length+(inbox?.unread||0);$("staff-center-summary").textContent="Дела полка";$("staff-home-notifications").textContent=notifications.length?"Новые уведомления: "+n:n?"Новые уведомления: "+n:"";$("staff-inbox-badge").textContent=n>99?"99+":String(n);$("staff-inbox-launch").setAttribute("data-unread",String(n>0));$("staff-inbox-launch").setAttribute("aria-label",n?"Уведомления офицеров: "+n+" непрочитанных":"Уведомления офицеров");quickCount=n;quickAvailable=!!inbox;quickRows=[...(inbox?.items||[]).filter(x=>!x.read_at).map(x=>({kind:"inbox",id:x.id,item:x,time:x.created_at})),...notifications.map(x=>({kind:"expiry",id:x.id,item:x,time:x.ends_at}))].sort((a,b)=>(Date.parse(b.time)||0)-(Date.parse(a.time)||0));if($("staff-quick-dialog").open)drawQuick();}
+ function homeSummary(notifications=[],inbox=null){
+ if(!arguments.length){quickRevision++;quickBusy=false;quickFeedback();}
+ const n=notifications.length+(inbox?.unread||0);$("staff-center-summary").textContent="Дела полка";$("staff-home-notifications").textContent=notifications.length?"Новые уведомления: "+n:n?"Новые уведомления: "+n:"";$("staff-inbox-badge").textContent=n>99?"99+":String(n);$("staff-inbox-launch").setAttribute("data-unread",String(n>0));$("staff-inbox-launch").setAttribute("aria-label",n?"Уведомления офицеров: "+n+" непрочитанных":"Уведомления офицеров");quickCount=n;quickAvailable=!!inbox;quickRows=[...(inbox?.items||[]).filter(x=>!x.read_at).map(x=>({kind:"inbox",id:x.id,item:x,time:x.created_at})),...notifications.map(x=>({kind:"expiry",id:x.id,item:x,time:x.ends_at}))].sort((a,b)=>(Date.parse(b.time)||0)-(Date.parse(a.time)||0));if($("staff-quick-dialog").open)drawQuick();}
  async function getInbox(unread=false){try{return await rpc("inbox",{p_unread:unread});}catch(e){if(e.status===401||e.status===403)throw e;return null;}}
  function clear(){noticeSyncPending=false;closeQuick();if(typeof NoticeCore!=="undefined")NoticeCore.clear();homeSummary();closeWindow("staff-dialog");closeWindow("staff-owner-dialog");windowEpoch++;ownerEpoch++;access={grants:[]};people=[];selected=null;syncRosterButton();for(const id of ["staff-center","staff-owner","staff-identity","staff-filter-wrap","staff-inbox-launch"])$(id).hidden=true;for(const id of ["staff-dossier","staff-overview","staff-owner-body","staff-person","staff-player-results"])$(id).replaceChildren();$("staff-code-result").textContent="";$("staff-filter").value="";document.dispatchEvent(new Event("staff-refresh-view"));}
  function fillPeople(){const s=$("staff-person"),needle=$("staff-search").value.trim().toLocaleLowerCase("ru"),old=selected||s.value;const placeholder=el("option","Выберите участника");placeholder.value="";s.replaceChildren(placeholder);const visible=people.filter(p=>p.id===old||p.nick.toLocaleLowerCase("ru").includes(needle));for(const p of visible){const o=el("option",p.nick+" · "+p.rank+(p.active?"":" · Вне полка"));o.value=p.id;s.append(o);}s.value=visible.some(p=>p.id===old)?old:"";const root=$("staff-player-results");root.replaceChildren();if(!needle)return;for(const p of visible.filter(x=>x.nick.toLocaleLowerCase("ru").includes(needle)).slice(0,20)){const row=el("div"),info=el("div");row.className="staff-player-result";info.append(el("strong",p.nick),el("small",p.rank+(p.active?"":" · Вне полка")));row.append(info,button("Дело",async()=>{if(!can("read"))return;s.value=p.id;await dossier(p.id);}));root.append(row);}if(!root.children.length)root.append(el("p","Никого не найдено."));}
@@ -88,7 +90,7 @@ const StaffCore=(()=>{
  function actionName(x,event=null){if(x==="roster"&&typeof RosterCore!=="undefined")return RosterCore.rosterEventName(event||{action:x})||"Изменён состав";if(x.startsWith("add:"))return "Добавлено: "+(kinds[x.slice(4)]||x.slice(4));if(x.startsWith("close:"))return "Решение: "+(states[x.slice(6)]||x.slice(6));return ({confirm:"Личность подтверждена",unlink:"Подтверждение отменено",grants:"Изменены права",roster:"Изменён состав"})[x]||x;}
  function showStatus(text){$("staff-status").textContent=text;}
  async function refresh(){const g=++generation;if(!permitted()){clear();return;}try{const a=await rpc("my_access");if(g!==generation||!permitted())return;const old=JSON.stringify(access),oldPeople=JSON.stringify(people);access=a;syncRosterButton();const show=can("read"),owner=a.owner&&AccessCore.getRole()==="owner";if(!owner&&AccessCore.getRole()==="member")$("access-level").textContent=demo()?"Офицер · тестовый вид":a.link?(a.link.active?a.link.rank:"Вне состава"):"Пользователь";$("staff-identity").hidden=owner||demo();$("staff-identity-state").textContent=a.link?"Подтверждён: "+a.link.nick+" · "+a.link.rank:"Не подтверждён. Получите код и назовите владельцу в Discord.";$("staff-code").hidden=!!a.link;$("staff-center").hidden=!show;if(!show)$("staff-inbox-launch").hidden=true;$("staff-owner").hidden=!owner;$("staff-filter-wrap").hidden=!show;$("staff-audit").hidden=!can("audit");
- if(!owner){closeWindow("staff-owner-dialog");$("staff-owner-body").replaceChildren();}if(!show){closeQuick();if(typeof NoticeCore!=="undefined")NoticeCore.clear();closeWindow("staff-dialog");tab="cases";$("staff-case-panel").hidden=false;$("staff-overview").hidden=true;homeSummary();people=[];selected=null;$("staff-dossier").replaceChildren();$("staff-overview").replaceChildren();$("staff-filter").value="";}else{const ps=await rpc("list");if(g!==generation||!can("read"))return;people=ps;fillPeople();const notifications=await rpc("expiry"),inbox=await getInbox(true);if(g!==generation||!can("read"))return;const oldNotice=JSON.stringify(quickRows.map(x=>[x.kind,x.id,x.item?.read_at]));const oldCount=quickCount;homeSummary(notifications,inbox);if(inbox&&(oldCount!==quickCount||oldNotice!==JSON.stringify(quickRows.map(x=>[x.kind,x.id,x.item?.read_at]))))noticeSyncPending=true;$("staff-inbox-launch").hidden=false;if(typeof NoticeCore!=="undefined")NoticeCore.observe(notifications,inbox);if(old!==JSON.stringify(access)){discardEditor(true);$("staff-dossier").replaceChildren();$("staff-overview").replaceChildren();if($("staff-dialog").open&&selected&&tab==="cases")await dossier(selected);else if(tab==="audit"&&!can("audit"))switchTab("cases");else if($("staff-dialog").open&&tab==="feed")await feed();}}
+ if(!owner){closeWindow("staff-owner-dialog");$("staff-owner-body").replaceChildren();}if(!show){closeQuick();if(typeof NoticeCore!=="undefined")NoticeCore.clear();closeWindow("staff-dialog");tab="cases";$("staff-case-panel").hidden=false;$("staff-overview").hidden=true;homeSummary();people=[];selected=null;$("staff-dossier").replaceChildren();$("staff-overview").replaceChildren();$("staff-filter").value="";}else{const ps=await rpc("list");if(g!==generation||!can("read"))return;people=ps;fillPeople();const revision=quickRevision,notifications=await rpc("expiry"),inbox=await getInbox(true);if(g!==generation||!can("read"))return;if(!quickBusy&&revision===quickRevision){const oldNotice=JSON.stringify(quickRows.map(x=>[x.kind,x.id,x.item?.read_at]));const oldCount=quickCount;homeSummary(notifications,inbox);if(inbox&&(oldCount!==quickCount||oldNotice!==JSON.stringify(quickRows.map(x=>[x.kind,x.id,x.item?.read_at]))))noticeSyncPending=true;$("staff-inbox-launch").hidden=false;if(typeof NoticeCore!=="undefined")NoticeCore.observe(notifications,inbox);}if(old!==JSON.stringify(access)){discardEditor(true);$("staff-dossier").replaceChildren();$("staff-overview").replaceChildren();if($("staff-dialog").open&&selected&&tab==="cases")await dossier(selected);else if(tab==="audit"&&!can("audit"))switchTab("cases");else if($("staff-dialog").open&&tab==="feed")await feed();}}
  if(noticeSyncPending&&$("staff-dialog").open&&tab==="expiry"&&!editorOpen&&!Array.from($("staff-overview").querySelectorAll?.("textarea")||[]).some(t=>t.value.trim()||document.activeElement===t))await expiry();
  if(old!==JSON.stringify(access)||oldPeople!==JSON.stringify(people))document.dispatchEvent(new Event("staff-refresh-view"));}catch{if(g===generation)clear();}}
  function matches(nick){if(!can("read"))return true;const k=$("staff-filter").value;if(!k)return true;const p=people.find(p=>p.nick===nick);return !!p&&(k==="career"?(p.marks||[]).some(x=>["promote","demote","exclude"].includes(x)):(p.marks||[]).includes(k));}
@@ -146,8 +148,115 @@ const StaffCore=(()=>{
  function noticeTitle(x){if(x.action==="confirm")return "Личность подтверждена";if(x.action==="grants")return "Ваши офицерские права изменены";if(x.action==="roster")return x.operation==="add"?"Участник добавлен в состав":x.operation==="delete"?"Участник исключён из состава":"Изменена запись состава";if(x.action.startsWith("add:"))return "Добавлено: "+(kinds[x.kind]||kinds[x.action.slice(4)]||"Запись");if(x.action.startsWith("close:"))return (kinds[x.kind]||"Запись")+" — "+(states[x.action.slice(6)]||"Статус изменён");return "Служебное изменение";}
  function closeQuick(){const d=$("staff-quick-dialog");if(d.open)d.close();$("staff-quick-list").replaceChildren();$("staff-inbox-launch").setAttribute("aria-expanded","false");}
  function openFullNotice(target=null){if(!can("read")){closeQuick();return;}closeQuick();if(!openWindow("staff-dialog",$("staff-inbox-launch")))return;inboxUnreadOnly=!!target;noticeTarget=target;return safe(expiry);}
- function drawQuick(){const root=$("staff-quick-list");root.replaceChildren();if(!can("read"))return;$("staff-quick-count").textContent=quickCount+" непрочитанных";if(!quickAvailable)root.append(el("small","Часть уведомлений недоступна. Попробуйте открыть полный список."));if(!quickRows.length)root.append(el("p",quickAvailable?"Нет непрочитанных уведомлений.":"Нет доступных событий."));for(const row of quickRows.slice(0,5)){const x=row.item,d=el("div");d.className="staff-quick-item";d.append(el("strong",row.kind==="expiry"?"Срок истёк: "+(kinds[x.kind]||"Наказание"):noticeTitle(x)));const who=[x.author,x.reply_to,x.nick,x.action==="roster"?x.rank:null].filter(Boolean).join(" · ");if(who)d.append(el("small",who));if(typeof x.body==="string"&&x.body)d.append(el("p",x.body.length>160?x.body.slice(0,160)+"…":x.body));if(row.time)d.append(el("small",fmt(row.time)));d.append(button("Открыть",async()=>openFullNotice({kind:row.kind,id:row.id})));root.append(d);}if(quickCount>5)root.append(el("small","Показано до 5 последних событий. Остальные — в полном списке."));}
- function openQuick(){if(!can("read"))return;const d=$("staff-quick-dialog");if(d.open){closeQuick();return;}const rect=$("staff-inbox-launch").getBoundingClientRect?.();if(rect&&d.style){const w=window.innerWidth||360,h=window.innerHeight||640;d.style.setProperty("--quick-top",Math.max(8,Math.min(rect.bottom+8,h*.28))+"px");d.style.setProperty("--quick-right",Math.max(8,w-( $("profile-launch").getBoundingClientRect?.()?.right||rect.right))+"px");}drawQuick();d.showModal();$("staff-inbox-launch").setAttribute("aria-expanded","true");}
+ // The quick window shows five items. The badge counts the entire unread inbox
+ // plus expiry reminders, which are acknowledged through a separate endpoint.
+ let quickBusy=false,quickRevision=0;
+ function quickControls(){
+  const blocked=quickBusy||!can("read");
+  $("staff-quick-list").setAttribute("aria-busy",String(quickBusy));
+  $("staff-quick-read-all").disabled=blocked||!quickCount||!quickAvailable;
+  $("staff-quick-all").disabled=blocked;
+  $("staff-quick-cases").disabled=blocked;
+  for(const b of $("staff-quick-list").querySelectorAll?.("button")||[])b.disabled=blocked;
+  $("staff-quick-count").textContent=quickBusy?"Отмечаем…":"Непрочитанные · "+quickCount;
+ }
+ function quickFeedback(message=""){
+  const status=$("staff-quick-feedback");
+  status.textContent=message;
+  status.hidden=!message;
+ }
+ function drawQuick(){
+  const root=$("staff-quick-list"),scroll=root.scrollTop;
+  root.replaceChildren();
+  if(!can("read"))return;
+  if(!quickAvailable)root.append(el("small","Часть уведомлений недоступна. Попробуй открыть полный список."));
+  if(!quickRows.length)root.append(el("p",quickAvailable?"Нет непрочитанных уведомлений.":"Нет доступных событий."));
+  for(const row of quickRows.slice(0,5)){
+   const x=row.item,d=el("div"),actions=el("div");
+   d.className="staff-quick-item";
+   const title=row.kind==="expiry"?"Срок истёк: "+(kinds[x.kind]||"Наказание"):noticeTitle(x);
+   d.append(el("strong",title));
+   const who=[x.author,x.reply_to,x.nick,x.action==="roster"?x.rank:null].filter(Boolean).join(" · ");
+   if(who)d.append(el("small",who));
+   if(typeof x.body==="string"&&x.body)d.append(el("p",x.body.length>160?x.body.slice(0,160)+"…":x.body));
+   if(row.time)d.append(el("small",fmt(row.time)));
+   actions.className="staff-quick-actions";
+   actions.setAttribute("role","group");
+   actions.setAttribute("aria-label",title+(who?" · "+who:""));
+   const read=button("Прочитать",()=>readQuick(row));
+   read.className="staff-quick-read";
+   actions.append(button("Открыть",async()=>openFullNotice({kind:row.kind,id:row.id})),read);
+   d.append(actions);root.append(d);
+  }
+  if(quickCount>5)root.append(el("small","Показаны 5 последних. «Прочитать все» охватывает все непрочитанные уведомления."));
+  root.scrollTop=scroll||0;
+  quickControls();
+ }
+ async function readQuick(row=null){
+  const dialog=$("staff-quick-dialog");
+  if(!dialog.open||quickBusy||!can("read")||!quickCount)return;
+  if(row?!quickRows.includes(row):!quickAvailable)return;
+  const snapshot=row?[row]:quickRows.slice();
+  const expired=snapshot.filter(x=>x.kind==="expiry");
+  const messages=snapshot.filter(x=>x.kind==="inbox");
+  const total=row?messages.length:quickCount-expired.length;
+  const index=row?quickRows.indexOf(row):-1;
+  const revision=++quickRevision;
+  const valid=()=>revision===quickRevision&&can("read");
+  quickBusy=true;quickFeedback();quickControls();
+  let failed=false;
+  try{
+   // Use only IDs present at the click. For inboxes larger than one server
+   // page fetch older unread pages and leave later arrivals untouched.
+   const seen=new Set(),latest=messages.reduce((t,m)=>Math.max(t,Date.parse(m.time)||0),0)||Date.now();
+   let page=messages.map(m=>m.item);
+   while(valid()&&seen.size<total){
+    if(!page.length){
+     const result=await rpc("inbox",{p_unread:true});
+     if(!valid())return;
+     page=result.items.filter(x=>!x.read_at&&(Date.parse(x.created_at)||0)<=latest);
+    }
+    const ids=[...new Set(page.filter(x=>x.id!=null&&!seen.has(String(x.id))).map(x=>x.id))].slice(0,Math.min(100,total-seen.size));
+    if(!ids.length)break;
+    await rpc("inbox_read",{p_ids:ids});
+    ids.forEach(id=>seen.add(String(id)));
+    page=[];
+   }
+   for(const event of expired){
+    if(!valid())return;
+    await rpc("ack",{p_record:event.id});
+   }
+  }catch(e){
+   if(!valid())return;
+   if(e.status===401||e.status===403){clear();return;}
+   failed=true;
+  }finally{
+   if(valid()){
+    // Always reconcile the badge, even after only some writes succeeded.
+    let latest=null;
+    try{
+     const [expiryItems,inbox]=await Promise.all([rpc("expiry"),rpc("inbox",{p_unread:true})]);
+     if(Array.isArray(expiryItems)&&Array.isArray(inbox?.items))latest={expiryItems,inbox};
+    }catch(e){if(valid()&&(e.status===401||e.status===403))clear();}
+    if(valid()){
+     ++quickRevision;quickBusy=false;
+     if(latest){
+      homeSummary(latest.expiryItems,latest.inbox);
+      const left=new Set(quickRows.map(x=>x.kind+":"+x.id));
+      failed=failed||snapshot.some(x=>left.has(x.kind+":"+x.id));
+     }else drawQuick();
+     if(dialog.open){
+      if(!latest)quickFeedback("Не удалось обновить список. Проверь подключение и повтори попытку.");
+      else if(failed)quickFeedback("Часть уведомлений осталась непрочитанной. Попробуй ещё раз.");
+      const next=$("staff-quick-list").querySelectorAll?.(".staff-quick-read")||[];
+      const focus=next[Math.min(index,next.length-1)]||($("staff-quick-read-all").disabled?$("staff-quick-close"):$("staff-quick-read-all"));
+      focus.focus?.({preventScroll:true});
+     }
+    }
+   }
+  }
+ }
+ function openQuick(){if(!can("read"))return;const d=$("staff-quick-dialog");if(d.open){closeQuick();return;}const rect=$("staff-inbox-launch").getBoundingClientRect?.();if(rect&&d.style){const w=window.innerWidth||360,h=window.innerHeight||640;d.style.setProperty("--quick-top",Math.max(8,Math.min(rect.bottom+8,h*.28))+"px");d.style.setProperty("--quick-right",Math.max(8,w-( $("profile-launch").getBoundingClientRect?.()?.right||rect.right))+"px");}quickFeedback();drawQuick();d.showModal();$("staff-inbox-launch").setAttribute("aria-expanded","true");}
  function focusNotice(d,kind,id){if(noticeTarget?.kind===kind&&String(noticeTarget.id)===String(id)){d.className+=" staff-notice-target";noticeTarget=null;return true;}return false;}
  async function expiry(){
  if(!switchTab("expiry"))return;const load=++noticeLoad,e=windowEpoch,root=$("staff-overview");root.replaceChildren(el("p","Загружаем уведомления…"));
@@ -224,7 +333,7 @@ const StaffCore=(()=>{
  if(!ownerAllowed()||ownerBusy)return;const e=ownerEpoch,revision=++ownerRevision;ownerMessage("Загрузка…");const [d,ordinary]=await Promise.all([rpc("owner_data"),OwnerCore.list()]);if(e!==ownerEpoch||revision!==ownerRevision||!ownerAllowed())return;ownerData={...d,ordinary};ownerRender();ownerMessage(message||"");
  }
  async function safe(fn){try{await fn();}catch(e){$("staff-status").textContent=e.message;$("staff-owner-status").textContent=e.message;}}
- async function init(){rosterAddButton=button("+ Добавить участника",async()=>addRosterForm());rosterAddButton.hidden=true;$("staff-picker").append(rosterAddButton);$("roster-add-main")?.addEventListener("click",()=>safe(async()=>{if(!canRosterAdd()||!openWindow("staff-dialog",$("roster-add-main")))return;switchTab("cases");resetCase();fillPeople();addRosterForm($("roster-add-main"));}));await refresh();$("staff-code").addEventListener("click",()=>safe(async()=>{const r=await rpc("challenge");if(permitted())$("staff-code-result").textContent=r.code+" · до "+fmt(r.expires_at)+" · назовите только владельцу."; }));$("staff-owner").addEventListener("click",()=>{if(access.owner&&permitted()&&openWindow("staff-owner-dialog",$("staff-owner"))){ownerPage="accounts";ownerSearch="";ownerFilter="all";safe(owner);}});$("staff-owner-close").addEventListener("click",()=>closeWindow("staff-owner-dialog",false));$("staff-owner-dialog").addEventListener("cancel",e=>{if(!ownerLeave())e.preventDefault();});$("staff-owner-dialog").addEventListener("close",()=>{ownerEpoch++;ownerRevision++;ownerData=null;ownerBusy=false;ownerDirty=false;$("staff-owner-body").replaceChildren();$("staff-owner-status").textContent="";ownerReturn?.focus?.();ownerReturn=null;});$("staff-owner-refresh").addEventListener("click",()=>{if(ownerLeave())safe(owner);});$("staff-person").addEventListener("change",()=>safe(()=>dossier($("staff-person").value)));$("staff-search").addEventListener("input",fillPeople);$("staff-cases").addEventListener("click",()=>safe(()=>dossier(selected||$("staff-person").value)));$("staff-center").addEventListener("click",()=>{if(can("read")&&openWindow("staff-dialog",$("staff-center"))){resetCase();fillPeople();feedFilter="";feedMine="all";feedSearch="";feedLimit=30;safe(feed);}});$("staff-inbox-launch").addEventListener("click",openQuick);$("staff-quick-close").addEventListener("click",closeQuick);$("staff-quick-dialog").addEventListener("close",()=>{if(!$("staff-quick-dialog").open){$("staff-quick-list").replaceChildren();$("staff-inbox-launch").setAttribute("aria-expanded","false");}});$("staff-quick-dialog").addEventListener("click",event=>{if(event.target!==$("staff-quick-dialog"))return;const r=event.target.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeQuick();});$("staff-quick-all").addEventListener("click",()=>openFullNotice());$("staff-quick-cases").addEventListener("click",()=>{if(!can("read")){closeQuick();return;}closeQuick();if(openWindow("staff-dialog",$("staff-inbox-launch"))){resetCase();fillPeople();feedFilter="";feedMine="all";feedSearch="";feedLimit=30;safe(feed);}});$("staff-feed").addEventListener("click",()=>safe(feed));$("staff-dialog-close").addEventListener("click",()=>closeWindow("staff-dialog",false));$("staff-dialog").addEventListener("cancel",e=>{if(editorOpen){e.preventDefault();discardEditor();}});$("staff-dialog").addEventListener("close",()=>{noticeTarget=null;discardEditor(true);windowEpoch++;resetCase();$("staff-overview").replaceChildren();feedSearch="";feedFilter="";feedMine="all";feedLimit=30;showStatus("");const target=returnFocus;returnFocus=null;if(target?.isConnected)target.focus?.({preventScroll:true});});$("staff-back").addEventListener("click",()=>{resetCase();fillPeople();});$("staff-refresh").addEventListener("click",()=>safe(async()=>{await refresh();if(can("read")){if(tab==="feed")await feed();else if(tab==="active")await active();else if(tab==="expiry")await expiry();else if(tab==="audit")await audit();else await dossier(selected||$("staff-person").value);}}));$("staff-active").addEventListener("click",()=>safe(active));$("staff-expiry").addEventListener("click",()=>safe(expiry));$("staff-audit").addEventListener("click",()=>safe(audit));window.addEventListener("offline",()=>{generation++;clear();});if(typeof SchedulerCore!=="undefined"){SchedulerCore.register("staff.refresh",{run:refresh,interval:30000,priority:1,allowed:permitted,resume:true});document.addEventListener("access-state-change",()=>{if(!permitted()){generation++;clear();}else SchedulerCore.trigger("staff.refresh");});}else{window.addEventListener("online",refresh);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});setInterval(()=>{if(!document.hidden)refresh();},30000);}}
+ async function init(){rosterAddButton=button("+ Добавить участника",async()=>addRosterForm());rosterAddButton.hidden=true;$("staff-picker").append(rosterAddButton);$("roster-add-main")?.addEventListener("click",()=>safe(async()=>{if(!canRosterAdd()||!openWindow("staff-dialog",$("roster-add-main")))return;switchTab("cases");resetCase();fillPeople();addRosterForm($("roster-add-main"));}));await refresh();$("staff-code").addEventListener("click",()=>safe(async()=>{const r=await rpc("challenge");if(permitted())$("staff-code-result").textContent=r.code+" · до "+fmt(r.expires_at)+" · назовите только владельцу."; }));$("staff-owner").addEventListener("click",()=>{if(access.owner&&permitted()&&openWindow("staff-owner-dialog",$("staff-owner"))){ownerPage="accounts";ownerSearch="";ownerFilter="all";safe(owner);}});$("staff-owner-close").addEventListener("click",()=>closeWindow("staff-owner-dialog",false));$("staff-owner-dialog").addEventListener("cancel",e=>{if(!ownerLeave())e.preventDefault();});$("staff-owner-dialog").addEventListener("close",()=>{ownerEpoch++;ownerRevision++;ownerData=null;ownerBusy=false;ownerDirty=false;$("staff-owner-body").replaceChildren();$("staff-owner-status").textContent="";ownerReturn?.focus?.();ownerReturn=null;});$("staff-owner-refresh").addEventListener("click",()=>{if(ownerLeave())safe(owner);});$("staff-person").addEventListener("change",()=>safe(()=>dossier($("staff-person").value)));$("staff-search").addEventListener("input",fillPeople);$("staff-cases").addEventListener("click",()=>safe(()=>dossier(selected||$("staff-person").value)));$("staff-center").addEventListener("click",()=>{if(can("read")&&openWindow("staff-dialog",$("staff-center"))){resetCase();fillPeople();feedFilter="";feedMine="all";feedSearch="";feedLimit=30;safe(feed);}});$("staff-inbox-launch").addEventListener("click",openQuick);$("staff-quick-close").addEventListener("click",closeQuick);$("staff-quick-dialog").addEventListener("close",()=>{if(!$("staff-quick-dialog").open){$("staff-quick-list").replaceChildren();$("staff-inbox-launch").setAttribute("aria-expanded","false");}});$("staff-quick-dialog").addEventListener("click",event=>{if(event.target!==$("staff-quick-dialog"))return;const r=event.target.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeQuick();});$("staff-quick-read-all").addEventListener("click",()=>readQuick());$("staff-quick-all").addEventListener("click",()=>openFullNotice());$("staff-quick-cases").addEventListener("click",()=>{if(!can("read")){closeQuick();return;}closeQuick();if(openWindow("staff-dialog",$("staff-inbox-launch"))){resetCase();fillPeople();feedFilter="";feedMine="all";feedSearch="";feedLimit=30;safe(feed);}});$("staff-feed").addEventListener("click",()=>safe(feed));$("staff-dialog-close").addEventListener("click",()=>closeWindow("staff-dialog",false));$("staff-dialog").addEventListener("cancel",e=>{if(editorOpen){e.preventDefault();discardEditor();}});$("staff-dialog").addEventListener("close",()=>{noticeTarget=null;discardEditor(true);windowEpoch++;resetCase();$("staff-overview").replaceChildren();feedSearch="";feedFilter="";feedMine="all";feedLimit=30;showStatus("");const target=returnFocus;returnFocus=null;if(target?.isConnected)target.focus?.({preventScroll:true});});$("staff-back").addEventListener("click",()=>{resetCase();fillPeople();});$("staff-refresh").addEventListener("click",()=>safe(async()=>{await refresh();if(can("read")){if(tab==="feed")await feed();else if(tab==="active")await active();else if(tab==="expiry")await expiry();else if(tab==="audit")await audit();else await dossier(selected||$("staff-person").value);}}));$("staff-active").addEventListener("click",()=>safe(active));$("staff-expiry").addEventListener("click",()=>safe(expiry));$("staff-audit").addEventListener("click",()=>safe(audit));window.addEventListener("offline",()=>{generation++;clear();});if(typeof SchedulerCore!=="undefined"){SchedulerCore.register("staff.refresh",{run:refresh,interval:30000,priority:1,allowed:permitted,resume:true});document.addEventListener("access-state-change",()=>{if(!permitted()){generation++;clear();}else SchedulerCore.trigger("staff.refresh");});}else{window.addEventListener("online",refresh);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});setInterval(()=>{if(!document.hidden)refresh();},30000);}}
  function disable(){disabled=true;generation++;try{clear();}catch{access={grants:[]};people=[];selected=null;syncRosterButton();for(const id of ["staff-center","staff-owner","staff-identity","staff-filter-wrap","staff-inbox-launch"])try{$(id).hidden=true;}catch{}}}
  function previewRoster(members){
  if(!demo())return members;
@@ -238,5 +347,9 @@ const StaffCore=(()=>{
  return demoPeople.filter(p=>p.rosterLocal||(p.rosterCopy&&keys.has(RosterCore.nickKey(p.nick))&&!demoDeleted.has(RosterCore.nickKey(p.nick)))).map(p=>({id:p.id,nick:p.nick,rank:p.rank,active:p.active,profile_url:RosterCore.profileUrl(p.nick,p.profile_url)}));
  }
  function canViewSystem(){return realOwner()||(can("read")&&(demo()||(access.link?.active===true&&["Офицер","Заместитель командира","Командир"].includes(access.link.rank))));}
- return Object.freeze({init,decorate,rememberRoster,matches,disable,previewRoster,canViewSystem});
+ function markLegend(){
+  if(!can("read"))return [];
+  return Object.entries(marks).map(([key,symbol])=>({key,symbol,label:kinds[key]}));
+ }
+ return Object.freeze({init,decorate,rememberRoster,matches,disable,previewRoster,canViewSystem,markLegend});
 })();

@@ -22,9 +22,9 @@ const FeaturesCore=(()=>{
   function initFeatures(report){
     const $=id=>document.getElementById(id),profile=$("profile-select"),search=$("profile-search"),out=$("profile-content"),month=$("archive-month"),cal=$("calendar-month");
     let records=[],historySource="",rows=null,historyResult=null,flight=null,historyRevision=0,forceHistory=false;const consumers=new Set();
-    function useHistory(callback){
+    function useHistory(callback,force=false){
       const revision=report.measurementRevision||0;
-      if(revision!==historyRevision){
+      if(force||revision!==historyRevision){
         historyRevision=revision;forceHistory=true;historyResult=null;records=[];historySource="Обновление истории";
         if(flight){const old=flight;flight=null;old.controller.abort();}
       }
@@ -51,6 +51,12 @@ const FeaturesCore=(()=>{
       const release=useHistory(result=>{label.textContent=result.source;const months=[...new Set(records.map(e=>e.month))].sort().reverse();select.replaceChildren();for(const m of months)select.add(new Option(m,m));onChange();});
       return ()=>{release();select.removeEventListener("change",onChange);select.replaceChildren();root.replaceChildren();label.textContent="История не загружена.";};}
     const clear=id=>()=>$(id).replaceChildren();
+    const insightPrefs={};
+    ModuleCore.registerTask("charts",{
+      section:"activity-insights",group:"member-analytics",
+      key:()=>[report.rosterRevision||0,report.measurementRevision||0,moduleEnabled("monitor"),moduleEnabled("history")].join(":"),
+      mount:()=>timed(()=>InsightsCore.mount(report,$("ix-root"),useHistory,insightPrefs)),reset:clear("ix-root")
+    });
     ModuleCore.registerTask("profile",{section:"module-profile",group:"member-analytics",key:()=>report.rosterRevision||0,mount:mountProfile,reset:clear("profile-content")});
     ModuleCore.registerTask("ranks",{section:"module-ranks",group:"member-analytics",key:()=>report.rosterRevision||0,mount:()=>{timed(()=>renderRanks(report));return clear("ranks-content");},reset:clear("ranks-content")});
     ModuleCore.registerTask("archive",{section:"module-archive",group:"member-history",key:()=>report.measurementRevision||0,mount:()=>mountHistory("archive",month,drawArchive),reset:clear("archive-content")});

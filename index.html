@@ -9,7 +9,7 @@
   <link rel="icon" href="./icon-192.png?v=1.1.3" type="image/png">
   <link rel="apple-touch-icon" href="./icon-192.png?v=1.1.3">
   <meta name="theme-color" content="#09090b">
-  <meta name="app-version" content="1.14.1">
+  <meta name="app-version" content="1.15.0">
   <script>
   (()=>{const u=new URL(location.href);if(!u.searchParams.has("mode")&&(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)){u.searchParams.set("mode","app");location.replace(u.href);}})();
   </script>
@@ -139,6 +139,44 @@
     .player-extra { grid-column:1/-1; min-width:0; padding-top:.35rem; border-top:1px solid var(--line); }
     .wide tbody tr.stripe > td { background:var(--band); }
     .wide tbody tr.rank-divider > th { text-align:left; background:var(--summary); font-size:.85rem; }
+    /* Only the desktop roster renders this table. Keep the gaps outside the hit targets. */
+    @media screen {
+      #view > table.wide {border-spacing:0 3mm;background:transparent}
+      #view > .wide tr[data-player] {--row-base:var(--panel);cursor:pointer}
+      #view > .wide tr[data-player].stripe {--row-base:var(--band)}
+      #view > .wide tr[data-player] > td {
+        background-color:var(--row-fill,var(--row-base));
+        border-block:1px solid var(--row-edge,var(--line));
+      }
+      #view > .wide tr[data-player] > td:first-child {border-radius:.32rem 0 0 .32rem}
+      #view > .wide tr[data-player] > td:last-child {border-radius:0 .32rem .32rem 0}
+      #view > .wide tr[data-player]:focus-visible {
+        outline:2px solid var(--accent-text);outline-offset:2px;
+      }
+      #view > .wide tr[data-player]:is(:focus-visible,[aria-current="true"]) {
+        --row-fill:var(--group-current);--row-edge:var(--accent-text);
+      }
+      @media (hover:hover) and (pointer:fine) {
+        #view > .wide tr[data-player]:hover {
+          --row-fill:var(--group-current);--row-edge:var(--accent-text);
+        }
+      }
+      @supports (background:color-mix(in srgb,red,blue)) {
+        #view > .wide tr[data-player]:focus-visible {
+          --row-fill:color-mix(in srgb,var(--accent-text) 15%,var(--panel));
+        }
+        @media (hover:hover) and (pointer:fine) {
+          #view > .wide tr[data-player]:hover {
+            --row-fill:color-mix(in srgb,var(--accent-text) 15%,var(--panel));
+          }
+        }
+        #view > .wide tr[data-player][aria-current="true"] {
+          --row-fill:color-mix(in srgb,var(--accent-text) 22%,var(--panel));
+        }
+      }
+      #view > .wide tr[data-player][aria-current="true"] > td:first-child {box-shadow:inset 4px 0 var(--accent-text)}
+      #view > .wide tr[data-player][aria-current="true"] > td:last-child {box-shadow:inset -4px 0 var(--accent-text)}
+    }
     .rank-group { font-size:.9rem; margin:.9rem 0 .25rem; padding:.3rem .4rem; border-bottom:1px solid var(--line); color:var(--muted); }
     #back-top { position:fixed; bottom:1rem; right:1rem; z-index:5; border:1px solid var(--line); border-radius:50%; width:2.6rem; height:2.6rem; background:var(--panel); color:var(--link); font:inherit; cursor:pointer; box-shadow:0 2px 6px #0002; }
       .players-section { margin: .75rem 0; border-top: 1px solid var(--line); }
@@ -148,11 +186,19 @@
       .legend,.players-section { border:1px solid var(--line); border-radius:.55rem; background:var(--panel); margin:.6rem 0; padding:0 .65rem; }
     .legend > summary,.players-section > summary { color:var(--text); font-weight:650; font-size:1rem; padding:.7rem 0; }
     .legend[open]>summary,.players-section[open]>summary { border-bottom:1px solid var(--line); }
-    .legend-group { padding:.35rem 0; border-bottom:1px solid var(--line); }
-    .legend-group:last-child { border-bottom:0; }
-    .legend-group h3 { font-size:.9rem; margin:.4rem 0; color:var(--text); }
-    .legend-group ul { list-style:none; padding:0; } .legend-group li { padding:.18rem 0; }
-    .legend-group li b { font-weight:650; }
+    #app-help .legend {padding:0 .7rem;border-inline-start:1px solid var(--line);background:var(--panel)}
+    #app-help .legend>summary {min-height:44px;font-size:.94rem;overflow-wrap:anywhere}
+    #app-help .legend>p {font-size:.875rem;line-height:1.5;margin:.65rem 0;overflow-wrap:anywhere}
+    #app-help .help-list {list-style:none;padding:0;margin:.4rem 0;font-size:.875rem;line-height:1.45}
+    #app-help .help-list li {display:grid;grid-template-columns:2.5rem minmax(0,1fr);align-items:baseline;gap:.45rem;padding:.45rem 0;overflow-wrap:anywhere}
+    #app-help .help-list li+li {border-top:1px solid var(--line)}
+    #app-help .help-list b {font-weight:620}
+    #app-help .help-list span {justify-self:center;white-space:nowrap;font-weight:650}
+    #app-help .help-ranks,#app-help .help-staff-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.15rem .8rem}
+    #app-help :is(.help-ranks,.help-staff-list) li {align-items:center;padding:.3rem 0;border:0}
+    #app-help .help-rank {cursor:default;margin:0}
+    #app-help .help-note {padding:.6rem .7rem;border-radius:.45rem;background:var(--band)}
+    #app-help .quick-nav a {display:inline-flex;align-items:center;min-height:40px;font-size:.89rem}
     .analytics-list { list-style:none; padding:0; margin:.6rem 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.4rem; }
     .analytics-list .analytic-metric { background:var(--band); border-radius:.35rem; padding:.5rem .6rem; display:flex; flex-direction:column; gap:.2rem; }
     .metric-label { font-size:.8rem; color:var(--muted); } .metric-number { font-size:1.05rem; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
@@ -200,6 +246,13 @@
     #focus-mode { margin:0 0 .65rem; } .metric-action { font-size:.75rem; align-self:flex-start; margin-top:.2rem; }
     main.focus-mode>header,main.focus-mode>#report-meta,main.focus-mode>.legend,main.focus-mode>details:not(#players-section) { display:none; }
     main.focus-mode #focus-mode { position:sticky; top:.2rem; z-index:6; }
+    .competitive-report-head {display:flex;flex-direction:column;gap:.1rem;margin:0 0 .75rem;}
+    .competitive-report-head h3 {margin:0;font-size:1.04rem;}
+    .competitive-report-head small {color:var(--muted);font-size:.77rem;}
+    .competitive-card-image {display:block;width:100%;height:auto;max-width:760px;margin:0 auto;border-radius:12px;border:1px solid var(--line);background:#10151e;}
+    .competitive-report-tools {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.5rem;max-width:760px;margin:.75rem auto 0;}
+    .competitive-report-tools button {min-height:44px;}
+    .competitive-report-tools button:disabled {opacity:.5;cursor:default;}
     .report-copy { width:100%; } .analytics-visual textarea { width:100%; min-height:10rem; font:inherit; } .analytics-visual p[role=status] { font-size:.8rem;margin:.25rem 0 0; }
       .leaders-layout { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr)); gap:1rem; }
     .leader-group { min-width:0; } .leader-heading { display:flex; align-items:baseline; justify-content:space-between; gap:.3rem; margin:.4rem 0; }
@@ -211,6 +264,18 @@
     .leaders-table th:nth-child(3),.leaders-table th:nth-child(4) { width:20%; }
     .leaders-table td:nth-child(2),.leaders-table th:nth-child(2) { text-align:left; overflow-wrap:anywhere; }
     .leaders-panel > small { display:block; margin-top:.7rem; }
+    .competition-mark-sb {color:#16803c!important;white-space:nowrap} .competition-mark-rb {color:#e5484d!important} html[data-theme="dark"] .competition-mark-sb {color:#4ade80!important} @media(prefers-color-scheme:dark){html:not([data-theme="light"]) .competition-mark-sb{color:#4ade80!important}}
+    .leader-group.competition-rb { --competition-color:#b91c1c; }
+    .leader-group.competition-sb { --competition-color:#896000; }
+    .leader-group .leader-heading h4,.leader-group .leaders-table tbody td,.leader-group .leaders-table tbody a { color:var(--competition-color); }
+    .leader-group .leaders-table tbody tr { background:color-mix(in srgb,var(--competition-color) 8%,transparent); }
+    .leader-group .leaders-table tbody tr:first-child { font-weight:700; }
+    .leader-group .leaders-table tbody td:first-child { font-weight:700; }
+    @media(prefers-color-scheme:dark) { .leader-group.competition-rb { --competition-color:#ff8585; } .leader-group.competition-sb { --competition-color:#f5ca62; } }
+    html[data-theme="dark"] .leader-group.competition-rb { --competition-color:#ff8585; }
+    html[data-theme="dark"] .leader-group.competition-sb { --competition-color:#f5ca62; }
+    html[data-theme="light"] .leader-group.competition-rb { --competition-color:#b91c1c; }
+    html[data-theme="light"] .leader-group.competition-sb { --competition-color:#896000; }
   
     /* Tactical Crimson: visual overrides only. */
     :root {
@@ -521,16 +586,164 @@ html.notice-badge-off #staff-inbox-badge{display:none!important}.notice-toast{po
 #staff-quick-dialog::backdrop{background:#0003;}#staff-quick-count{font-size:.77rem;color:var(--muted);}
 #staff-quick-list{padding:.35rem .7rem;overflow:auto;min-height:0;}
 .staff-quick-item{display:grid;gap:.25rem;padding:.6rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere;}.staff-quick-item:last-child{border-bottom:0;}
-.staff-quick-item strong{font-size:.9rem;}.staff-quick-item small{font-size:.76rem;color:var(--muted);}.staff-quick-item p{margin:0;font-size:.85rem;line-height:1.35;white-space:pre-wrap;}.staff-quick-item button{justify-self:start;min-height:44px;padding:.3rem .6rem;font-size:.8rem;}
+.staff-quick-item strong{font-size:.9rem;}.staff-quick-item small{font-size:.76rem;color:var(--muted);}.staff-quick-item p{margin:0;font-size:.85rem;line-height:1.35;white-space:pre-wrap;}
+#staff-quick-dialog .staff-dialog-head{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;padding:.5rem .7rem;gap:.45rem;overflow-wrap:anywhere}
+#staff-quick-dialog .staff-dialog-head h2{font-size:1rem}
+#staff-quick-dialog button{min-height:44px;touch-action:manipulation;cursor:pointer}
+#staff-quick-dialog button:disabled{opacity:.55;cursor:default}
+#staff-quick-read-all,#staff-quick-dialog .staff-quick-read{color:var(--accent-text);font-weight:650}
+#staff-quick-dialog #staff-quick-read-all{padding:.35rem .55rem;font-size:.82rem;border-color:var(--accent-text);color:var(--accent-text);background:var(--panel)}
+#staff-quick-close{font-size:1.28rem}
+#staff-quick-feedback{font-size:.84rem;margin:0;padding:.4rem .7rem;color:var(--bad);background:var(--band)}
+.staff-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin-top:.25rem}
+.staff-quick-actions button{font-size:.86rem;padding:.3rem;overflow-wrap:anywhere}
+@media (max-width:22rem){
+ #staff-quick-dialog .staff-dialog-head{grid-template-columns:minmax(0,1fr) 44px}
+ #staff-quick-close{grid-area:1/2}
+ #staff-quick-read-all{grid-area:2/1/3/3}
+}
+@media(max-height:27rem){#staff-quick-dialog{max-height:calc(100dvh - var(--quick-top,4rem) - .5rem)}}
+
 .staff-quick-footer{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;padding:.6rem;border-top:1px solid var(--line);flex:none;}.staff-quick-footer button{min-height:44px;padding:.35rem;font-size:.8rem;}
 .staff-notice-target{outline:2px solid var(--accent);outline-offset:1px;scroll-margin:.5rem;}
 html.workspace-unavailable-analytics #member-analytics,html.workspace-unavailable-history #member-history{display:none!important}
-    .roster-nick-icon{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex:none;width:26px;height:26px;margin:0 .28rem 0 0;padding:0;border:1px solid currentColor;border-radius:6px;background:var(--panel);font:700 1rem/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;}
-    .roster-nick-icon[data-kind="new"]{border:0;background:transparent;color:inherit;width:auto;min-width:26px;font-size:1rem;}.roster-nick-icon[data-kind="developer"]{color:var(--bad)}.roster-nick-icon[data-kind="commander"]{color:#b8860b}.roster-nick-icon[data-kind="deputy"]{color:#a855f7}.roster-nick-icon[data-kind="officer"]{color:#3984d8}.roster-nick-icon[data-kind="sergeant"]{color:#299c65}.roster-nick-icon[data-kind="private"]{color:var(--muted)}
+    :is(.roster-nick-icon,.help-rank){display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex:none;width:26px;height:26px;margin:0 .28rem 0 0;padding:0;border:1px solid currentColor;border-radius:6px;background:var(--panel);font:700 1rem/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;}
+    :is(.roster-nick-icon,.help-rank)[data-kind="new"]{border:0;background:transparent;color:inherit;width:auto;min-width:26px;font-size:1rem;}:is(.roster-nick-icon,.help-rank)[data-kind="developer"]{color:var(--bad)}:is(.roster-nick-icon,.help-rank)[data-kind="commander"]{color:#b8860b}:is(.roster-nick-icon,.help-rank)[data-kind="deputy"]{color:#a855f7}:is(.roster-nick-icon,.help-rank)[data-kind="officer"]{color:#3984d8}:is(.roster-nick-icon,.help-rank)[data-kind="sergeant"]{color:#299c65}:is(.roster-nick-icon,.help-rank)[data-kind="private"]{color:var(--muted)}
     .roster-nick-icon:focus-visible{outline:2px solid currentColor;outline-offset:2px}
     .roster-joined{display:inline-block;white-space:nowrap;margin-right:.22rem;vertical-align:middle;color:var(--muted);font:500 .78rem/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums}
     .roster-icon-label{display:block;width:max-content;max-width:100%;margin:.22rem 0;font-size:.75rem;font-weight:500;white-space:normal;overflow-wrap:anywhere;color:var(--text);background:var(--band);border-radius:.3rem;padding:.2rem .4rem}.roster-icon-label[hidden]{display:none!important}
-.support-item{width:100%;text-align:left;display:grid;gap:.3rem;margin:.4rem 0;padding:.65rem!important;overflow-wrap:anywhere}.support-item small,.support-message small{display:block;color:var(--muted);font-size:.8rem}#support-dialog label{display:grid;gap:.3rem;margin:.6rem 0}#support-dialog input,#support-dialog textarea{width:100%;box-sizing:border-box;font:inherit;background:var(--control);color:var(--text);border:1px solid var(--line);border-radius:.4rem;padding:.5rem}#support-dialog button{min-height:44px}.support-message{border:1px solid var(--line);border-radius:.5rem;padding:.6rem;margin:.4rem 0;overflow-wrap:anywhere}.support-message p{white-space:pre-wrap;margin:.5rem 0}.support-pages{display:flex;gap:.5rem}#support-badge{background:var(--bad);color:white;border-radius:1rem;padding:.15rem .5rem;font-size:.8rem}#support-status{font-size:.85rem}#support-new[hidden],#support-thread[hidden],#support-launch[hidden],#support-badge[hidden]{display:none!important}#support-header-badge{position:absolute;top:-.25rem;right:-.3rem;min-width:1.15rem;min-height:1.15rem;display:grid;place-items:center;border-radius:1rem;background:var(--bad);color:white;font-size:.7rem;padding:.1rem .25rem;box-sizing:border-box}#support-header-badge[hidden]{display:none!important}#support-approval-panel[hidden]{display:none!important}#support-approval-panel{border:1px solid var(--line);border-radius:.5rem;padding:.65rem;margin:.5rem 0}#support-approval-panel summary{cursor:pointer;font-weight:650}#support-module-guest[hidden],#support-module-member[hidden],#support-module[hidden],#support-module-badge[hidden]{display:none!important}#support-module-badge{display:inline-block;margin-left:.45rem;background:var(--bad);color:white;border-radius:1rem;padding:.1rem .5rem;font-size:.8rem}#support-module .support-module-content{display:grid;gap:.65rem;padding:.75rem}#support-module .support-module-content p{margin:0}#support-module .support-module-content small{color:var(--muted)}#support-module-open{min-height:44px;width:100%;font:inherit}</style>
+.support-item{width:100%;text-align:left;display:grid;gap:.3rem;margin:.4rem 0;padding:.65rem!important;overflow-wrap:anywhere}.support-item small,.support-message small{display:block;color:var(--muted);font-size:.8rem}#support-dialog label{display:grid;gap:.3rem;margin:.6rem 0}#support-dialog input,#support-dialog textarea{width:100%;box-sizing:border-box;font:inherit;background:var(--control);color:var(--text);border:1px solid var(--line);border-radius:.4rem;padding:.5rem}#support-dialog button{min-height:44px}.support-message{border:1px solid var(--line);border-radius:.5rem;padding:.6rem;margin:.4rem 0;overflow-wrap:anywhere}.support-message p{white-space:pre-wrap;margin:.5rem 0}.support-pages{display:flex;gap:.5rem}#support-badge{background:var(--bad);color:white;border-radius:1rem;padding:.15rem .5rem;font-size:.8rem}#support-status{font-size:.85rem}#support-new[hidden],#support-thread[hidden],#support-launch[hidden],#support-badge[hidden]{display:none!important}#support-header-badge{position:absolute;top:-.25rem;right:-.3rem;min-width:1.15rem;min-height:1.15rem;display:grid;place-items:center;border-radius:1rem;background:var(--bad);color:white;font-size:.7rem;padding:.1rem .25rem;box-sizing:border-box}#support-header-badge[hidden]{display:none!important}#support-approval-panel[hidden]{display:none!important}#support-approval-panel{border:1px solid var(--line);border-radius:.5rem;padding:.65rem;margin:.5rem 0}#support-approval-panel summary{cursor:pointer;font-weight:650}#support-module-guest[hidden],#support-module-member[hidden],#support-module[hidden],#support-module-badge[hidden]{display:none!important}#support-module-badge{display:inline-block;margin-left:.45rem;background:var(--bad);color:white;border-radius:1rem;padding:.1rem .5rem;font-size:.8rem}#support-module .support-module-content{display:grid;gap:.65rem;padding:.75rem}#support-module .support-module-content p{margin:0}#support-module .support-module-content small{color:var(--muted)}#support-module-open{min-height:44px;width:100%;font:inherit}/* Activity insights. The same colors identify the two modes across all views. */
+#activity-insights {--section-accent:var(--section-stats);scroll-margin-top:.45rem}
+html.module-off-monitor #activity-insights,html.module-off-charts #activity-insights,
+html.module-off-monitor #help-insights,html.module-off-charts #help-insights,html.module-off-history #help-insights-trends {display:none!important}
+#ix-root {font-variant-numeric:tabular-nums;max-width:64rem;margin:auto;overflow-wrap:anywhere;line-height:1.35;
+  --ix-sb:#0d9996;--ix-both:#8664d9;--ix-rb:#dc8226;--ix-idle:#8494a9;--ix-good:#219560;--ix-tray:var(--band)}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) #ix-root{--ix-sb:#32d9c7;--ix-both:#b499fd;--ix-rb:#ffb455;--ix-idle:#91a1b5;--ix-good:#48cd96}}
+html[data-theme=dark] #ix-root{--ix-sb:#32d9c7;--ix-both:#b499fd;--ix-rb:#ffb455;--ix-idle:#91a1b5;--ix-good:#48cd96}
+#ix-root [hidden],#help-insights[hidden] {display:none!important}
+#ix-root :is(.ix-sb,.ix-back){--ink:var(--ix-sb)}
+#ix-root :is(.ix-both,.ix-level,.ix-tie){--ink:var(--ix-both)}
+#ix-root :is(.ix-rb,.ix-down){--ink:var(--ix-rb)}
+#ix-root .ix-up{--ink:var(--ix-good)}
+#ix-root .ix-stop{--ink:var(--bad)}
+#ix-root .ix-idle{--ink:var(--ix-idle)}
+#ix-root button {cursor:pointer;border:none;font:inherit;min-height:44px;background:transparent;color:inherit;padding:0;min-width:0;touch-action:manipulation;border-radius:.48rem}
+#ix-root button:disabled {cursor:default}
+#ix-root :is(button,summary,h4,ol):focus-visible {outline:2px solid var(--link);outline-offset:1px}
+#ix-root .ix-tabs {display:grid;grid-template-columns:1fr 1fr;gap:.22rem;padding:.23rem;border-radius:.72rem;
+  max-width:32rem;margin:.75rem auto;background:var(--band);border:1px solid var(--line);font-size:.91rem}
+#ix-root .ix-tabs button {font-weight:620;color:var(--muted)}
+#ix-root .ix-tabs button[aria-pressed=true]{color:var(--text);background:var(--panel);box-shadow:0 1px 5px #03122520}
+#ix-root .ix-tabs button[aria-pressed=true]::before {content:"";display:inline-block;width:.44rem;height:.44rem;
+  background:var(--ix-sb);border-radius:100%;margin:0 .4rem .1rem 0}
+#ix-root .ix-body {margin:.7rem 0}
+#ix-root .ix-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));align-items:start;gap:.8rem}
+#ix-root .ix-box {min-width:0;padding:.85rem;border:1px solid var(--line);border-radius:.95rem;background:var(--panel)}
+#ix-root .ix-heading {font-size:1.02rem;line-height:1.3;margin:0;font-weight:710;letter-spacing:-.02em;color:var(--text)}
+#ix-root .ix-top {display:flex;align-items:baseline;gap:.25rem .4rem;justify-content:space-between;flex-wrap:wrap}
+#ix-root .ix-date {color:var(--muted);font-size:.77rem;white-space:nowrap}
+#ix-root .ix-hero,#ix-root .ix-pace {background:radial-gradient(ellipse at 18% 0%,#21435b33,transparent 58%),
+ linear-gradient(120deg,#102439,#122039 60%,#1d2242);color:#fff;border-radius:.82rem;margin:.76rem 0 .45rem;
+ --ix-sb:#38e1cf;--ix-rb:#ffb455;--ix-both:#b29afa;--ix-idle:#8496af}
+#ix-root .ix-hero{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(0,1fr);align-items:center;gap:.48rem;padding:.6rem .72rem .6rem .45rem}
+#ix-root .ix-dial{position:relative;width:100%;max-width:13rem;justify-self:center;line-height:1}
+#ix-root .ix-dial svg{display:block;width:100%;height:auto;overflow:visible}
+#ix-root .ix-sector{stroke:var(--ink);cursor:pointer;transition:stroke-width .14s,filter .14s}
+#ix-root .ix-sector:hover{stroke-width:20;filter:brightness(1.1)}
+#ix-root .ix-center{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:.24rem;pointer-events:none}
+#ix-root .ix-center strong {font-size:1.43rem;font-weight:750;letter-spacing:-.065em}
+#ix-root .ix-center span{color:#d7e4f3;font-size:.81rem}
+#ix-root .ix-center small {font-size:.7rem;color:#b4c5db;margin-top:.17rem}
+#ix-root .ix-score {display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;padding:.45rem 0}
+#ix-root .ix-score+.ix-score{border-top:1px solid #ffffff24;padding-top:.7rem}
+#ix-root .ix-score span {font-size:.76rem;color:#e3eaf5}
+#ix-root .ix-score strong {font-size:1.65rem;letter-spacing:-.04em;margin-top:.15rem;font-weight:680}
+#ix-root .ix-dot{display:inline-block;flex:none;width:.55rem;height:.55rem;border-radius:50%;background:var(--ink);vertical-align:.04em}
+#ix-root span>.ix-dot,#ix-root b>.ix-dot {margin-right:.32rem}
+#ix-root .ix-legend,#ix-root .ix-flows{font-size:.88rem;margin:.24rem 0 0}
+#ix-root :is(.ix-row,.ix-route,.ix-missing) {display:grid;align-items:center;gap:.47rem;text-align:start;width:100%;padding:.4rem .25rem;
+  min-height:46px;grid-template-columns:auto minmax(0,1fr) max-content minmax(2.95rem,auto) auto}
+#ix-root .ix-row+.ix-row,#ix-root .ix-route+.ix-route{border-top:1px solid var(--line);border-radius:0}
+#ix-root :is(.ix-route,.ix-missing) {grid-template-columns:auto minmax(0,1fr) max-content auto}
+#ix-root .ix-missing {grid-template-columns:minmax(0,1fr) auto auto}
+#ix-root .ix-share {color:var(--muted);font-size:.81rem;text-align:right}
+#ix-root .ix-arrow{font-size:1.35rem;line-height:.9;color:var(--muted);transition:transform .15s}
+#ix-root button[aria-expanded=true]{background:var(--ix-tray);border-radius:.5rem}
+#ix-root button[aria-expanded=true] .ix-arrow {transform:rotate(90deg)}
+#ix-root button:disabled .ix-arrow{visibility:hidden}
+#ix-root .ix-note{font-size:.8rem;line-height:1.42;color:var(--muted);margin:.55rem 0 0}
+#ix-root .ix-axis,#ix-root .ix-band{display:grid;grid-template-columns:minmax(0,1fr) 4.35rem minmax(0,1fr);align-items:center;text-align:center}
+#ix-root .ix-axis{margin:1rem 0 .25rem;font-size:.8rem}
+#ix-root .ix-axis b:first-child{text-align:left}
+#ix-root .ix-axis b:nth-child(2){color:var(--muted);font-weight:520}
+#ix-root .ix-axis b:last-child{text-align:right}
+#ix-root .ix-bin {font-size:.8rem;font-weight:530;white-space:nowrap}
+#ix-root .ix-bar {display:flex;align-items:center;gap:.3rem;font-size:.84rem;padding:.15rem .12rem}
+#ix-root .ix-bar.ix-rb{flex-direction:row-reverse}
+#ix-root .ix-bar strong{min-width:1.25rem}
+#ix-root .ix-track {display:flex;flex:1;background:var(--ix-tray);border-radius:.26rem;height:.93rem;overflow:hidden}
+#ix-root .ix-track i{height:100%;background:var(--ink);border-radius:inherit}
+#ix-root .ix-bar.ix-sb .ix-track{justify-content:end}
+#ix-root .ix-result{border:1px solid var(--line);background:var(--panel);border-radius:.64rem;overflow:hidden;margin-top:.5rem}
+#ix-root .ix-list-head {display:flex;align-items:center;justify-content:space-between;gap:.2rem;background:var(--band);padding:.2rem .25rem .2rem .64rem}
+#ix-root .ix-list-head h4 {font-size:.87rem;margin:0}
+#ix-root .ix-close {flex:none;min-width:44px;font-size:1.55rem;color:var(--text)}
+#ix-root .ix-list {max-height:20rem;max-height:min(20rem,44dvh);overflow:auto;padding:0 .62rem;margin:0;list-style:none}
+#ix-root .ix-person {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.17rem .42rem;padding:.6rem 0}
+#ix-root .ix-person+.ix-person {border-top:1px solid var(--line)}
+#ix-root .ix-person b {font-weight:650;font-size:.84rem;grid-column:1/-1}
+#ix-root .ix-pair {display:flex;align-items:center;flex-wrap:wrap;gap:.22rem .7rem;font-size:.79rem}
+#ix-root .ix-person small {font-size:.73rem;color:var(--muted)}
+#ix-root .ix-person .ix-strip {grid-column:1/-1;height:.28rem;background:var(--band);margin-top:.2rem}
+#ix-root .ix-pace {padding:.9rem}
+#ix-root .ix-pace .ix-top {font-size:.87rem}
+#ix-root .ix-pace .ix-top strong {font-size:1.08rem;color:#fff}
+#ix-root .ix-strip{display:flex;height:1rem;background:#ffffff1a;border-radius:.28rem;overflow:hidden}
+#ix-root .ix-strip i{background:var(--ink)}
+#ix-root .ix-pace .ix-strip{margin:.35rem 0 .4rem}
+#ix-root .ix-pace .ix-pair{color:#e0eaf8}
+#ix-root .ix-pace .ix-top:not(:first-child){border-top:1px solid #ffffff22;padding-top:.8rem;margin-top:.85rem}
+#ix-root .ix-flow{font-size:.82rem;margin:.65rem 0 .25rem}
+#ix-root .ix-flow .ix-top{color:var(--muted);font-weight:600}
+#ix-root .ix-flow svg{display:block;width:100%;font-size:13px;letter-spacing:-.02em;fill:var(--text);height:auto;margin:.35rem 0;overflow:visible}
+#ix-root .ix-flow .ix-value{fill:var(--text);font-weight:750;font-size:14px}
+#ix-root .ix-tag{display:inline-block;font-size:.73rem;font-weight:620;letter-spacing:0;border:1px solid var(--ix-both);border-radius:1em;padding:.1rem .42rem;margin-left:.45rem;vertical-align:.1em;color:var(--text);background:var(--band)}
+#ix-root .ix-flow stop{stop-color:var(--ink)}
+#ix-root .ix-flow rect{fill:var(--ink)}
+#ix-root .ix-ribbon{opacity:.59;cursor:pointer;transition:opacity .15s}
+#ix-root .ix-emphasis .ix-ribbon{opacity:.21}
+#ix-root .ix-ribbon:is(:hover,.ix-focus){opacity:.95}
+#ix-root .ix-rest summary {font-weight:600;font-size:.85rem;min-height:44px;padding:.7rem .22rem;color:var(--link)}
+#ix-root :is(.ix-example,.ix-demo-cta,.ix-pending){max-width:33rem;margin:0 auto}
+#ix-root .ix-example{display:grid;text-align:center;gap:.18rem;border:1px dashed var(--ix-both);border-radius:.65rem;
+  padding:.55rem;margin-bottom:.75rem;background:var(--panel);font-size:.82rem}
+#ix-root .ix-example strong{font-size:.95rem}
+#ix-root .ix-try{font-size:.89rem;font-weight:630;width:100%;color:var(--link);border:1px solid var(--line);margin-top:.7rem;background:var(--panel)}
+#ix-root .ix-timeline{display:flex;justify-content:space-between;position:relative;margin:1.2rem .4rem .8rem}
+#ix-root .ix-timeline::before {content:"";position:absolute;inset:.33rem 0 auto;height:3px;background:linear-gradient(to right,var(--ix-sb) 50%,transparent 50%),repeating-linear-gradient(to right,var(--line) 0 6px,transparent 6px 11px);margin:0 1.4rem}
+#ix-root .ix-timeline span{display:grid;min-width:2.8rem;justify-items:center;gap:.48rem;z-index:1;font-size:.82rem;font-weight:650}
+#ix-root .ix-timeline i{width:.85rem;height:.85rem;border-radius:50%;border:2px solid var(--ix-sb);background:var(--ix-sb);box-shadow:0 0 0 3px var(--panel)}
+#ix-root .ix-timeline .ix-future i{border-color:var(--group-line);background:var(--panel)}
+@media(hover:hover){#ix-root :is(.ix-route,.ix-missing,.ix-row,.ix-bar,.ix-close,.ix-try):enabled:hover{background:var(--band)}}
+@container ix (max-width:19rem){
+  #ix-root .ix-box{padding:.62rem}
+  #ix-root .ix-hero{gap:.3rem;padding:.5rem .3rem}
+  #ix-root .ix-center strong{font-size:1.13rem}
+  #ix-root .ix-center span,#ix-root .ix-score span{font-size:.7rem}
+  #ix-root .ix-center small{font-size:.66rem}
+  #ix-root .ix-person {grid-template-columns:1fr}
+  #ix-root .ix-row{gap:.32rem;font-size:.83rem}
+  #ix-root .ix-pace{padding:.7rem}
+}
+#activity-insights{container:ix / inline-size}
+@media(prefers-reduced-motion:no-preference){
+  #ix-root :is(.ix-hero,.ix-pace,.ix-flow,.ix-result){animation:ix-appear .26s ease-out}
+  #ix-root :is(.ix-track,.ix-strip) i{animation:ix-grow .35s ease-out;transform-origin:left}
+  #ix-root .ix-sb .ix-track i{transform-origin:right}
+  @keyframes ix-appear{from{opacity:.25;transform:translateY(3px)}to{opacity:1;transform:none}}
+  @keyframes ix-grow{from{transform:scaleX(0)}to{transform:none}}
+}
+</style>
 </head>
 <body>
   <main>
@@ -639,7 +852,8 @@ html.workspace-unavailable-analytics #member-analytics,html.workspace-unavailabl
       <div id="view"></div>
     </details>
     <details class="players-section member-section" id="member-analytics"><summary>📊 Аналитика и участники</summary>
-    <details class="players-section" id="module-statistics"><summary>📊 Общая статистика состава</summary><ul id="analytics-0" class="analytics-list"><li>Нет данных.</li></ul></details>
+    <details class="players-section" id="activity-insights"><summary>📈 Структура и динамика</summary><div id="ix-root"></div></details>
+    <details class="players-section" id="module-statistics"><summary>🧮 Общая статистика состава</summary><ul id="analytics-0" class="analytics-list"><li>Нет данных.</li></ul></details>
     <details class="players-section" id="module-monitor"><summary>🚦 Мониторинг активности</summary><ul id="analytics-1" class="analytics-list"><li>Нет данных.</li></ul></details>
 
     <details class="players-section" id="module-profile"><summary>👤 Карточка участника</summary><div class="profile-layout"><div class="profile-controls"><label>Поиск по нику <input id="profile-search" type="search" placeholder="Введите никнейм…" autocomplete="off"></label><label>Участник <select id="profile-select"></select></label></div><div id="profile-content" class="feature-card">Загрузка…</div></div></details>
@@ -649,13 +863,82 @@ html.workspace-unavailable-analytics #member-analytics,html.workspace-unavailabl
     <details class="export-tools" id="export-tools" hidden><summary>📥 Экспорт CSV</summary><div class="export-actions"><button type="button" id="csv-all">Весь состав</button><button type="button" id="csv-filtered">Выбранные участники</button></div><small id="csv-count"></small></details>
     </details>
     <details class="players-section member-section" id="member-history"><summary>🕘 История и архив</summary>
-    <details class="players-section" id="module-history"><summary>🕘 История замеров</summary><ul id="analytics-2" class="analytics-list"><li>Нет данных.</li></ul></details>
+    <details class="players-section" id="module-history"><summary>📜 История замеров</summary><ul id="analytics-2" class="analytics-list"><li>Нет данных.</li></ul></details>
     <details class="players-section" id="module-archive"><summary>🗂️ Архив месяцев</summary><label>Месяц <select id="archive-month"></select></label><p id="archive-source">Загрузка истории…</p><small>Счётчики на дату замера, не число боёв за месяц. Частичные и тестовые замеры сохраняются.</small><div id="archive-content"></div></details>
     <details class="players-section" id="module-calendar"><summary>📅 Календарь активности</summary><label>Месяц <select id="calendar-month"></select></label><p id="calendar-source">Загрузка истории…</p><small>Бирюзовый — обычный замер; фиолетовый — только тест. Серый — нет данных, не отсутствие боёв. Прирост за интервал, не обязательно за сутки.</small><div id="calendar-content"></div></details>
     </details>
     <details class="players-section" id="app-help"><summary>ℹ️ Справка</summary>
-      <nav class="quick-nav" aria-label="Дополнительные ссылки"><a class="developer-only" id="source" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md">📋 Состав на GitHub</a><a id="phone-view" href="?layout=compact">📱 Телефон</a><a id="pc-view" href="?">🖥️ ПК</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F.md">📘 Инструкция</a><a class="developer-only" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.md">📝 Обновления</a><a href="#itogi">📊 Итоги ↓</a><button type="button" id="install-app">📲 Установить</button></nav><p id="install-help" hidden role="status"></p>
-    <details class="legend"><summary>🧭 Обозначения и управление</summary><section class="legend-group"><h3>🔗 Управление</h3><ul><li>🔗 <b>Ник</b> — профиль на официальном сайте War Thunder.</li><li>↕️ <b>Заголовок столбца</b> — смена сортировки.</li><li>📱 <b>Телефон / ПК</b> — поиск, фильтры, краткий и подробный виды.</li><li>📊 <b>Итоги</b> — переход к средним.</li><li>👥 <b>Состав участников</b> — нажмите на заголовок, чтобы открыть список.</li><li>▾ <b>Стрелка карточки</b> — раскрыть замеры в HTML.</li><li>🎖️ <b>Сортировка по званиям</b> — группировка в HTML.</li></ul></section><section class="legend-group"><h3>🚦 Статус участника</h3><ul><li>🆕 Новый ник в текущем месяце.</li><li>🟢 Планка СБ выполнена.</li><li>🔴 Планка СБ не выполнена.</li><li>❗ Предупреждение.</li><li>❗❗ На рассмотрении.</li></ul></section><section class="legend-group"><h3>📈 Статистика</h3><ul><li>🟠 <b>РБ</b> — реалистичные бои.</li><li>🔵 <b>СБ</b> — симуляторные бои.</li><li>📌 <b>Планка СБ</b> — среднее предыдущего периода.</li><li>🟢 Зелёное число — преимущество СБ.</li><li>🔴 Красное число — преимущество РБ.</li><li>⚪ Серый ноль — боёв нет; <b>—</b> нет данных.</li><li><b>Жирное число</b> — прирост счётчика.</li><li>🔹 Бирюзовые числа — средние по составу.</li></ul></section><section class="legend-group"><h3>🎖️ Звания</h3><ul><li>🟡 Командир · 🟣 Зам. ком. · 🔵 Офицер</li><li>🟢 Сержант · ⚪ Рядовой</li></ul></section></details>
+      <details class="legend" id="help-identity" open>
+        <summary>Значки у ника</summary>
+        <p>Нажми на значок в составе, чтобы узнать его значение. Сам ник открывает профиль War Thunder.</p>
+        <ul class="help-list help-ranks" id="help-rank-list"></ul>
+        <p class="help-note">Дата у значка новичка показывает, когда он вступил в полк. Если дата неизвестна, виден только значок. Прирост считается от первого замера, который мог пройти позже.</p>
+      </details>
+      <details class="legend" id="help-activity">
+        <summary>Планка и предупреждения</summary>
+        <p>Цветной кружок перед ником показывает, достиг ли участник планки СБ. Это среднее число СБ на игрока за предыдущий месяц. Планка указана над списком.</p>
+        <ul class="help-list">
+          <li><span>🟢</span><div><b>Планка выполнена.</b> Число СБ равно планке или выше.</div></li>
+          <li><span>🔴</span><div><b>Ниже планки.</b> Число СБ ниже среднего за прошлый месяц.</div></li>
+          <li><span>❗</span><div><b>Предупреждение.</b> За полный месяц нет боёв ни в РБ, ни в СБ.</div></li>
+          <li><span>❗❗</span><div><b>На рассмотрении.</b> Два полных месяца подряд без боёв в обоих режимах. Решение об исключении принимают офицеры.</div></li>
+        </ul>
+        <p>Если планка или результат СБ неизвестны, кружка нет. Две недели без боёв сами по себе не дают предупреждения. Один бой в любом из режимов прерывает серию. Сержантам эти отметки за неактивность не ставятся.</p>
+      </details>
+      <details class="legend" id="help-measurements">
+        <summary>Как читать замеры РБ и СБ</summary>
+        <p>Под датами стоят накопленные счётчики завершённых миссий. В колонке <b>«За период»</b> показана разница между двумя замерами для каждого режима.</p>
+        <ul class="help-list">
+          <li><span class="mode-rb">РБ</span><div>Реалистичные бои. На полосе под ником их доля показана оранжевым.</div></li>
+          <li><span class="mode-sb">СБ</span><div>Симуляторные бои. Их доля показана бирюзовым.</div></li>
+          <li><span class="zero">0</span><div>За период счётчик не вырос.</div></li>
+          <li><span>—</span><div>Нет данных для сравнения или счётчик уменьшился.</div></li>
+        </ul>
+        <p>В составе <b class="red">красное число РБ</b> означает, что больше боёв сыграно в РБ. <b class="green">Зелёное число СБ</b> означает, что больше боёв сыграно в СБ. При равенстве или неполных данных цветом ничего не выделяется.</p>
+        <p>Жирный счётчик под датой вырос с прошлого замера. Внизу таблицы бирюзовым показаны средние по составу. Нули входят в расчёт, пропуски исключаются.</p>
+      </details>
+      <details class="legend" id="help-insights" hidden>
+        <summary>Структура и динамика</summary>
+        <p>Открой «Аналитика и участники» → «Структура и динамика». Кольцо делит состав на четыре группы. В центре указана доля тех, кто сыграл хотя бы один бой. В числе участников каждого режима учтены и те, кто играл в обоих.</p>
+        <p>На графике диапазонов слева показаны СБ, справа РБ. Нажми на полосу, сектор или строку, чтобы посмотреть ники и результаты. Если одного из двух итогов нет, участник попадает в отдельный список.</p>
+        <div id="help-insights-trends" hidden>
+          <p>Для динамики нужны три полных замера. Сравниваем только участников с данными за оба периода. Темп равен сумме РБ и СБ, делённой на число дней между замерами. Частичные и тестовые замеры, короткие личные периоды и уменьшение счётчиков исключаем.</p>
+          <p>Возвращение означает, что после нуля в обоих режимах появился хотя бы один бой. Пауза означает обратное. На лентах показан переход между режимами по числу боёв. «Поровну» означает одинаковое положительное число боёв. Списки не влияют на предупреждения.</p>
+        </div>
+      </details>
+      <details class="legend" id="help-filters">
+        <summary>Фильтры активности</summary>
+        <p>Открой фильтры рядом с кнопкой «Найти» и выбери «Активность». Для сравнения режимов нужны оба итога за период.</p>
+        <ul class="help-list" id="help-filter-list"></ul>
+        <p id="help-balance">В мониторинге знак ⚖️ означает равное число боёв в обоих режимах, больше нуля. Один участник может попадать в несколько групп.</p>
+      </details>
+      <details class="legend" id="help-staff" hidden>
+        <summary>Служебные отметки</summary>
+        <p>Действующие отметки видны на кнопке «Дело» рядом с ником. Нажми её, чтобы открыть записи офицеров.</p>
+        <ul class="help-list help-staff-list" id="help-staff-list"></ul>
+        <p>Предупреждение на кнопке «Дело» добавляет офицер. Предупреждение за неактивность рядом с ником рассчитывается по замерам.</p>
+        <p>Колокольчик показывает пять последних непрочитанных уведомлений. «Прочитать» убирает из этого окна одно событие, «Прочитать все» отмечает и остальные, включая те, что за пределами пятёрки. «Открыть» показывает подробности и сохраняет статус уведомления.</p>
+      </details>
+      <details class="legend" id="help-history" hidden>
+        <summary>Метки в истории и календаре</summary>
+        <ul class="help-list" id="help-history-list">
+          <li><span>📅</span><div>Основной замер состава.</div></li>
+          <li><span>🗂️</span><div>Частичный замер. Данные записаны для части участников.</div></li>
+          <li><span>🧪</span><div>Тестовый замер. На месячные итоги не влияет.</div></li>
+        </ul>
+        <p id="help-archive">В архиве месяцев указаны накопленные счётчики на дату замера. Прирост за период смотри в составе.</p>
+        <p id="help-calendar">В календаре бирюзовый день содержит обычный замер, фиолетовый — только тестовые замеры. Серый день означает, что записей нет.</p>
+        <p id="help-chart">На графике в карточке участника пустой кружок ○ обозначает тестовый замер. Разрыв линии означает, что для сравнения не хватает данных.</p>
+      </details>
+      <details class="legend" id="help-controls">
+        <summary>Управление и обновления</summary>
+        <p><b>На телефоне</b> в кратком виде стрелка справа раскрывает замеры. В фильтрах можно перейти на подробный вид, выбрать сортировку и закрепить поиск. Число на кнопке фильтров показывает, сколько условий включено.</p>
+        <p><b>На ПК</b> нажми заголовок столбца для сортировки. Стрелка ↑ означает порядок по возрастанию, ↓ по убыванию.</p>
+        <p>Наведи курсор на строку участника, чтобы подсветить её целиком. Нажми на число или свободное место в строке, чтобы закрепить подсветку. Повторный клик снимает её. С клавиатуры используй Enter или пробел, для сброса — Esc. Цвет можно выбрать в персонализации.</p>
+        <p><b>Обновить состав</b> загружает список игроков и звания. <b>Обновить замеры</b> загружает последний опубликованный отчёт. Новую версию самого приложения можно проверить через «Профиль» → «Обновление приложения».</p>
+        <p id="help-replies" hidden>Счётчик у профиля или раздела «Отчётность и обращения» показывает непрочитанные сообщения в обращениях.</p>
+      </details>
+      <nav class="quick-nav" aria-label="Дополнительные ссылки"><a class="developer-only" id="source" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%A1%D0%BE%D1%81%D1%82%D0%B0%D0%B2%20%D0%BF%D0%BE%D0%BB%D0%BA%D0%B0.md">📋 Состав на GitHub</a><a id="phone-view" href="?layout=compact">📱 Телефон</a><a id="pc-view" href="?">🖥️ ПК</a><a href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F.md">📘 Инструкция</a><a class="developer-only" href="https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/blob/main/%D0%98%D0%B7%D0%BC%D0%B5%D0%BD%D0%B5%D0%BD%D0%B8%D1%8F%20%D0%B8%20%D0%BE%D0%B1%D0%BD%D0%BE%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D1%8F.md">📝 Обновления</a><a href="#itogi">К итогам ↓</a><button type="button" id="install-app">📲 Установить</button></nav><p id="install-help" hidden role="status"></p>
     </details>
     <details class="players-section system-core" id="system-core"><summary id="system-summary">⚙️ Центр системы</summary>
 <div class="system-dashboard" aria-label="Центр управления системой"><p class="simple-system" id="simple-system-version">Версия приложения: —</p>
@@ -685,16 +968,25 @@ html.workspace-unavailable-analytics #member-analytics,html.workspace-unavailabl
         <div class="update-actions"><button type="button" id="update-check">↻ Проверить обновления</button><button type="button" id="update-apply" hidden>Обновить</button><button type="button" id="whats-new-history">История обновлений</button><button type="button" id="roster-guide-open" hidden>Обучение · v1.12</button></div>
         <p id="update-status" role="status" aria-live="polite"></p><details id="update-description" hidden><summary>Что нового в доступной версии</summary><div id="update-changes"></div></details>
       </section></div>
-    <details class="core-part developer-only" open><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.14.1</dd><dt>Ядро</dt><dd id="passport-core">v3.0.0</dd><dt>Сборка</dt><dd id="passport-build">20261214-period-1.14.1</dd><dt>Дата выпуска</dt><dd id="passport-date">14.12.2026</dd><dt>Формат данных</dt><dd id="passport-format">Markdown / CSV</dd><dt>Отпечаток модулей</dt><dd id="passport-digest">—</dd><dt>Проверки сборки</dt><dd id="passport-build-checks">—</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
+    <details class="core-part developer-only" open><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.15.0</dd><dt>Ядро</dt><dd id="passport-core">v3.0.0</dd><dt>Сборка</dt><dd id="passport-build">20261214-analytics-clean-report-1.15.0</dd><dt>Дата выпуска</dt><dd id="passport-date">14.12.2026</dd><dt>Формат данных</dt><dd id="passport-format">Markdown / CSV</dd><dt>Отпечаток модулей</dt><dd id="passport-digest">—</dd><dt>Проверки сборки</dt><dd id="passport-build-checks">—</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
     <details class="core-part developer-only"><summary>Описание установленной версии</summary><div id="installed-release"></div></details>
   </section>
 </div>
     </details>
     <details class="players-section" id="support-module" hidden><summary>📩 Отчётность и обращения <span id="support-module-badge" hidden></span></summary><div id="support-module-guest" class="support-module-content"><p>Для отправки обращений необходимо зарегистрироваться и подтвердить свой аккаунт у разработчика.</p></div><div id="support-module-member" class="support-module-content" hidden><p>Сообщить об ошибке, предложить улучшение или получить ответ разработчика.</p><button id="support-module-open" type="button">Открыть обращения</button><small>Доступ после подтверждения аккаунта разработчиком.</small></div></details>
-    <footer class="system-info"><span class="developer-only"><span id="release-mode">Система</span> <strong>v1.14.1</strong></span><span class="footer-build developer-only">Интерфейс: <span id="footer-release-date">14.12.2026</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a class="developer-only" href="#system-core" id="system-open-link">Настройки и система</a></footer>
+    <footer class="system-info"><span class="developer-only"><span id="release-mode">Система</span> <strong>v1.15.0</strong></span><span class="footer-build developer-only">Интерфейс: <span id="footer-release-date">14.12.2026</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a class="developer-only" href="#system-core" id="system-open-link">Настройки и система</a></footer>
     <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
   </main>
-  <dialog id="staff-quick-dialog" class="staff-dialog staff-quick-dialog" aria-labelledby="staff-quick-title"><div class="staff-dialog-head"><div><h2 id="staff-quick-title">Уведомления</h2><small id="staff-quick-count"></small></div><button id="staff-quick-close" type="button" aria-label="Закрыть уведомления">×</button></div><div class="staff-dialog-body" id="staff-quick-list"></div><div class="staff-quick-footer"><button id="staff-quick-all" type="button">Все уведомления</button><button id="staff-quick-cases" type="button">Дела полка</button></div></dialog>
+  <dialog id="staff-quick-dialog" class="staff-dialog staff-quick-dialog" aria-labelledby="staff-quick-title">
+    <div class="staff-dialog-head">
+      <div><h2 id="staff-quick-title">Уведомления</h2><small id="staff-quick-count" aria-live="polite"></small></div>
+      <button id="staff-quick-read-all" type="button" disabled>Прочитать все</button>
+      <button id="staff-quick-close" type="button" aria-label="Закрыть уведомления" autofocus>×</button>
+    </div>
+    <p id="staff-quick-feedback" role="status" hidden></p>
+    <div class="staff-dialog-body" id="staff-quick-list"></div>
+    <div class="staff-quick-footer"><button id="staff-quick-all" type="button">Все уведомления</button><button id="staff-quick-cases" type="button">Дела полка</button></div>
+  </dialog>
   <aside id="notice-toast" class="notice-toast" hidden aria-label="Новое уведомление"><div><strong id="notice-toast-title">Новые уведомления</strong><p id="notice-toast-text" role="status" aria-live="polite"></p></div><button id="notice-toast-open" type="button">Открыть</button><button id="notice-toast-close" type="button" aria-label="Закрыть уведомление">×</button></aside>
   <dialog id="roster-guide-dialog" class="staff-dialog whats-new-dialog" aria-labelledby="roster-guide-title"><div class="staff-dialog-head"><h2 id="roster-guide-title">Краткое обучение</h2></div><div class="staff-dialog-body"><p id="roster-guide-count" class="guide-count"></p><h3 id="roster-guide-heading"></h3><p id="roster-guide-path" class="guide-path"></p><p id="roster-guide-text"></p></div><div class="guide-actions"><button type="button" id="roster-guide-skip">Пропустить</button><button type="button" id="roster-guide-prev">← Назад</button><button type="button" id="roster-guide-next">Далее →</button></div></dialog>
   <dialog id="whats-new-dialog" class="staff-dialog whats-new-dialog" aria-labelledby="whats-new-title"><div class="staff-dialog-head"><h2 id="whats-new-title">Что нового</h2></div><div class="staff-dialog-body"><p id="whats-new-intro"></p><div id="whats-new-content"></div></div><div class="whats-new-footer"><button type="button" id="whats-new-close">Понятно</button></div></dialog>
@@ -1109,7 +1401,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports=RenderCore;
 // Access Control 1.1 candidate: server-derived roles and feature grants.
 const AccessCore=(()=>{
   const publicPermissions=Object.freeze(["data","integrity","roster","system","updates","accounts","access","ratios"]);
-  const labels=Object.freeze({statistics:"Общая статистика",monitor:"Мониторинг активности",history:"История замеров",leaders:"Рейтинги ТОП-10",charts:"Графики",csv:"Экспорт CSV",copy:"Копирование отчёта",journal:"Технический журнал",profile:"Карточки участников",archive:"Архив месяцев",ranks:"Аналитика по званиям",calendar:"Календарь активности","module-settings":"Менеджер модулей","personal-profile":"Персональные функции"});
+  const labels=Object.freeze({statistics:"Общая статистика",monitor:"Мониторинг активности",history:"История замеров",leaders:"Рейтинги ТОП-3",charts:"Графики",csv:"Экспорт CSV",copy:"Копирование отчёта",journal:"Технический журнал",profile:"Карточки участников",archive:"Архив месяцев",ranks:"Аналитика по званиям",calendar:"Календарь активности","module-settings":"Менеджер модулей","personal-profile":"Персональные функции"});
   const memberPermissions=Object.freeze(Object.keys(labels));
   const policies=Object.freeze({guest:publicPermissions,member:Object.freeze([...publicPermissions,...memberPermissions]),owner:Object.freeze([...publicPermissions,...memberPermissions,"manage-accounts"])});
   function allows(role,permission){return Object.hasOwn(policies,role)&&policies[role].includes(permission);}
@@ -1198,8 +1490,8 @@ function createProjection(roster){
   const historical=report.sections[0].find(s=>s.includes("**Игроков в последнем замере**")||s.includes("**Участников в последнем замере**"));
   const plan=report.sections[1].find(s=>s.includes("**Планка СБ**"));
   const share=n=>nr&&ns&&total?format(100*n/total,1)+"%":dash;
-  const stats=["👥 **Участников в актуальном составе**: "+players.length,...(historical?[historical]:[]),"🔎 **Сопоставимых по обоим режимам**: "+pairs.length,"🟠 **РБ**: "+(nr?rb:dash)+" · 🔵 **СБ**: "+(ns?sb:dash)+" · ⚔️ **Всего**: "+(nr&&ns?total:dash),"🟠 **Доля РБ**: "+share(rb)+" · 🔵 **Доля СБ**: "+share(sb),"🟠 **Среднее РБ**: "+format(means[4])+" · 🔵 **Среднее СБ**: "+format(means[5]),"**Общее среднее на участника**: "+format(combined),"ℹ️ Текущие показатели рассчитаны по активному составу и доступным ручным замерам. Отсутствие замера не равно нулю."];
-  const monitor=["✅ **Активные**: "+activity.active+" · ⚪ **Без боёв**: "+activity.idle,"🔵 **Преимущественно СБ**: "+activity.sb+" · 🟠 **Преимущественно РБ**: "+activity.rb,"⚖️ **РБ и СБ поровну (не ноль)**: "+activity.equal,"🚫 **Без боёв в СБ**: "+activity.noSB,"❔ **Нет полного сравнения**: "+activity.unknown,"🆕 **Новые участники**: "+activity.new,"❗ **Предупреждения**: "+activity.warning+" · ❗❗ **На рассмотрении**: "+activity.review,...(plan?[plan]:[])];
+  const stats=["👥 **Участников в актуальном составе**: "+players.length,...(historical?[historical]:[]),"🔎 **Сопоставимых по обоим режимам**: "+pairs.length,"🟠 **РБ**: "+(nr?rb:dash)+" · 🔵 **СБ**: "+(ns?sb:dash)+" · ⚔️ **Всего**: "+(nr&&ns?total:dash),"🟠 **Доля РБ**: "+share(rb)+" · 🔵 **Доля СБ**: "+share(sb),"🟠 **Среднее РБ**: "+format(means[4])+" · 🔵 **Среднее СБ**: "+format(means[5]),"ℹ️ Текущие показатели рассчитаны по активному составу и доступным ручным замерам. Отсутствие замера не равно нулю."];
+  const monitor=["✅ **Активные**: "+activity.active+" · ⚪ **Без боёв**: "+activity.idle,"🔵 **Преимущественно СБ**: "+activity.sb+" · 🟠 **Преимущественно РБ**: "+activity.rb,"🚫 **Без боёв в СБ**: "+activity.noSB,"❔ **Нет полного сравнения**: "+activity.unknown,"🆕 **Новые участники**: "+activity.new,"❗ **Предупреждения**: "+activity.warning+" · ❗❗ **На рассмотрении**: "+activity.review,...(plan?[plan]:[])];
   const meta=formatRosterMeta(report.meta,players.length);
   return {...report,players,average:[report.average[0],report.average[1],...means.map(displayMean)],target:report.target.slice(),sections:[stats,monitor,report.sections[2].slice()],meta,rosterSummary:{active:players.length,archived:joined.archive.length,unmatched:joined.unmatchedMeasurements.slice(),comparable:pairs.length,knownRB:nr,knownSB:ns,rb:nr?rb:null,sb:ns?sb:null,combined,activity}};
  }
@@ -1226,10 +1518,17 @@ function createRosterCore(){
   if(String(row[0]).split("[")[0].includes("🆕"))return defaultGroups[1];
   return ({"Командир":defaultGroups[2],"Заместитель":defaultGroups[3],"Заместитель командира":defaultGroups[3],"Зам. ком.":defaultGroups[3],"Офицер":defaultGroups[4],"Сержант":defaultGroups[5],"Рядовой":defaultGroups[6]})[p.rank];
  }
- function rankIcon(row){
-  const group=defaultGroup(row),i=defaultGroups.indexOf(group);
-  return {key:["developer","new","commander","deputy","officer","sergeant","private"][i],symbol:["⚙","🆕","★","◆","⬟","»","●"][i],label:["Разработчик","Новый участник","Командир","Заместитель командира","Офицер","Сержант","Рядовой"][i]};
- }
+ // The roster, dossier and help all use these same labels and glyphs.
+ const rankIcons=Object.freeze([
+  {key:"developer",symbol:"⚙",label:"Разработчик"},
+  {key:"new",symbol:"🆕",label:"Новый участник"},
+  {key:"commander",symbol:"★",label:"Командир"},
+  {key:"deputy",symbol:"◆",label:"Заместитель командира"},
+  {key:"officer",symbol:"⬟",label:"Офицер"},
+  {key:"sergeant",symbol:"»",label:"Сержант"},
+  {key:"private",symbol:"●",label:"Рядовой"}
+ ].map(Object.freeze));
+ function rankIcon(row){return rankIcons[defaultGroups.indexOf(defaultGroup(row))];}
  function sortDisplayRows(rows,order=""){
   if(!order||order==="default")return defaultOrder(rows);
   const fields={"звание":1,"рб-первый-замер":2,"сб-первый-замер":3,"рб-второй-замер":4,"сб-второй-замер":5,"рб-за-месяц":6,"сб-за-месяц":7};
@@ -1289,7 +1588,7 @@ function createRosterCore(){
  if(b<a)throw Error("Получен более старый замер. Текущие данные сохранены.");
  return JSON.stringify(previous)===JSON.stringify(next)?"same":"changed";
 }
- return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,defaultGroup,rankIcon,defaultOrder,sortDisplayRows,seedFromReport,normalizeRoster,join,prepareAddition,canChangeStatus,prepareStatus,projectReport,rosterPermission,rosterEventName,measurementDate,measurementTransition,formatRosterMeta});
+ return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,defaultGroup,rankIcon,rankIcons,defaultOrder,sortDisplayRows,seedFromReport,normalizeRoster,join,prepareAddition,canChangeStatus,prepareStatus,projectReport,rosterPermission,rosterEventName,measurementDate,measurementTransition,formatRosterMeta});
 }
 const RosterCore=createRosterCore();
 if(typeof module!=="undefined"&&module.exports)module.exports=RosterCore;
@@ -1387,7 +1686,7 @@ const StaffCore=(()=>{
  if(n==="audit"&&a.p_person)return copy(demoEvents.filter(x=>x.action==="roster"&&x.person_id===a.p_person).map(x=>({...x,id:x.event_id,detail:{operation:x.operation,reason:x.body}})));
  if(n==="expiry")return [];
  if(n==="inbox")return {unread:demoInbox.filter(x=>!x.read_at).length,items:copy(demoInbox.filter(x=>!a.p_unread||!x.read_at))};
- if(n==="inbox_read"){for(const x of demoInbox)if(a.p_ids.includes(x.id))x.read_at=new Date().toISOString();return {marked:1};}
+ if(n==="inbox_read"){let marked=0;for(const x of demoInbox)if(!x.read_at&&a.p_ids.includes(x.id)){x.read_at=new Date().toISOString();marked++;}return {marked};}
  if(n==="add"){const p=demoPeople.find(x=>x.id===a.p_person);if(!p||!canAdd(a.p_person,a.p_kind)||!a.p_body?.trim())throw Error("Действие недоступно.");const id="demo-new-"+(++demoSeq);demoRows.push({id,person_id:p.id,nick:p.nick,kind:a.p_kind,body:a.p_body,author:"Я (тест)",created_at:new Date().toISOString(),starts_at:a.p_starts||new Date().toISOString(),ends_at:a.p_ends,platform:a.p_platform,target_rank:a.p_target_rank,parent_id:a.p_parent,status:"open",mine:true});const r=demoRows.at(-1),parent=demoRows.find(x=>x.id===r.parent_id);demoEvents.push({...r,event_id:100+demoSeq,record_id:id,action:"add:"+r.kind,parent_kind:parent?.kind,parent_author:parent?.author});return {id};}
  if(n==="close"){const r=demoRows.find(x=>x.id===a.p_record);if(!r||r.status!=="open"||!a.p_reason?.trim()||(self(r.person_id)&&!(r.kind==="leave"&&r.mine&&a.p_status==="closed")))throw Error("Действие недоступно.");const ok=(["warning","ban","mute"].includes(r.kind)&&r.mine&&a.p_status==="revoked")||(["promote","demote","exclude"].includes(r.kind)&&r.mine&&a.p_status==="withdrawn")||(r.kind==="note"&&r.mine&&a.p_status==="closed")||(["review","leave","tag"].includes(r.kind)&&a.p_status==="closed");if(!ok)throw Error("Недостаточно полномочий.");r.status=a.p_status;demoEvents.push({...r,event_id:100+(++demoSeq),record_id:r.id,action:"close:"+a.p_status,body:a.p_reason,author:"Я (тест)",mine:true,created_at:new Date().toISOString()});return {id:r.id};}
  throw Error("Действие недоступно в тестовом виде.");
@@ -1419,7 +1718,9 @@ const StaffCore=(()=>{
  function resetCase(){selected=null;dossierNavigation(false);$("staff-person").value="";$("staff-search").value="";$("staff-player-results").replaceChildren();$("staff-picker").hidden=false;$("staff-back").hidden=true;$("staff-dossier").replaceChildren(el("p","Выберите участника из списка или нажмите «Дело» рядом с его ником в таблице."));}
  function openWindow(id,trigger){const d=$(id);if(d.open)return true;if(typeof d.showModal!=="function"){showStatus("Браузер не поддерживает всплывающие окна. Обновите браузер.");return false;}if(id==="staff-dialog"){windowEpoch++;returnFocus=trigger||document.activeElement;}else{ownerEpoch++;ownerReturn=trigger||document.activeElement;}d.showModal();const body=d.querySelector?.(".staff-dialog-body");if(body)body.scrollTop=0;return true;}
  function stillOpen(e){return $("staff-dialog").open&&e===windowEpoch&&can("read");}
- function homeSummary(notifications=[],inbox=null){const n=notifications.length+(inbox?.unread||0);$("staff-center-summary").textContent="Дела полка";$("staff-home-notifications").textContent=notifications.length?"Новые уведомления: "+n:n?"Новые уведомления: "+n:"";$("staff-inbox-badge").textContent=n>99?"99+":String(n);$("staff-inbox-launch").setAttribute("data-unread",String(n>0));$("staff-inbox-launch").setAttribute("aria-label",n?"Уведомления офицеров: "+n+" непрочитанных":"Уведомления офицеров");quickCount=n;quickAvailable=!!inbox;quickRows=[...(inbox?.items||[]).filter(x=>!x.read_at).map(x=>({kind:"inbox",id:x.id,item:x,time:x.created_at})),...notifications.map(x=>({kind:"expiry",id:x.id,item:x,time:x.ends_at}))].sort((a,b)=>(Date.parse(b.time)||0)-(Date.parse(a.time)||0));if($("staff-quick-dialog").open)drawQuick();}
+ function homeSummary(notifications=[],inbox=null){
+ if(!arguments.length){quickRevision++;quickBusy=false;quickFeedback();}
+ const n=notifications.length+(inbox?.unread||0);$("staff-center-summary").textContent="Дела полка";$("staff-home-notifications").textContent=notifications.length?"Новые уведомления: "+n:n?"Новые уведомления: "+n:"";$("staff-inbox-badge").textContent=n>99?"99+":String(n);$("staff-inbox-launch").setAttribute("data-unread",String(n>0));$("staff-inbox-launch").setAttribute("aria-label",n?"Уведомления офицеров: "+n+" непрочитанных":"Уведомления офицеров");quickCount=n;quickAvailable=!!inbox;quickRows=[...(inbox?.items||[]).filter(x=>!x.read_at).map(x=>({kind:"inbox",id:x.id,item:x,time:x.created_at})),...notifications.map(x=>({kind:"expiry",id:x.id,item:x,time:x.ends_at}))].sort((a,b)=>(Date.parse(b.time)||0)-(Date.parse(a.time)||0));if($("staff-quick-dialog").open)drawQuick();}
  async function getInbox(unread=false){try{return await rpc("inbox",{p_unread:unread});}catch(e){if(e.status===401||e.status===403)throw e;return null;}}
  function clear(){noticeSyncPending=false;closeQuick();if(typeof NoticeCore!=="undefined")NoticeCore.clear();homeSummary();closeWindow("staff-dialog");closeWindow("staff-owner-dialog");windowEpoch++;ownerEpoch++;access={grants:[]};people=[];selected=null;syncRosterButton();for(const id of ["staff-center","staff-owner","staff-identity","staff-filter-wrap","staff-inbox-launch"])$(id).hidden=true;for(const id of ["staff-dossier","staff-overview","staff-owner-body","staff-person","staff-player-results"])$(id).replaceChildren();$("staff-code-result").textContent="";$("staff-filter").value="";document.dispatchEvent(new Event("staff-refresh-view"));}
  function fillPeople(){const s=$("staff-person"),needle=$("staff-search").value.trim().toLocaleLowerCase("ru"),old=selected||s.value;const placeholder=el("option","Выберите участника");placeholder.value="";s.replaceChildren(placeholder);const visible=people.filter(p=>p.id===old||p.nick.toLocaleLowerCase("ru").includes(needle));for(const p of visible){const o=el("option",p.nick+" · "+p.rank+(p.active?"":" · Вне полка"));o.value=p.id;s.append(o);}s.value=visible.some(p=>p.id===old)?old:"";const root=$("staff-player-results");root.replaceChildren();if(!needle)return;for(const p of visible.filter(x=>x.nick.toLocaleLowerCase("ru").includes(needle)).slice(0,20)){const row=el("div"),info=el("div");row.className="staff-player-result";info.append(el("strong",p.nick),el("small",p.rank+(p.active?"":" · Вне полка")));row.append(info,button("Дело",async()=>{if(!can("read"))return;s.value=p.id;await dossier(p.id);}));root.append(row);}if(!root.children.length)root.append(el("p","Никого не найдено."));}
@@ -1427,7 +1728,7 @@ const StaffCore=(()=>{
  function actionName(x,event=null){if(x==="roster"&&typeof RosterCore!=="undefined")return RosterCore.rosterEventName(event||{action:x})||"Изменён состав";if(x.startsWith("add:"))return "Добавлено: "+(kinds[x.slice(4)]||x.slice(4));if(x.startsWith("close:"))return "Решение: "+(states[x.slice(6)]||x.slice(6));return ({confirm:"Личность подтверждена",unlink:"Подтверждение отменено",grants:"Изменены права",roster:"Изменён состав"})[x]||x;}
  function showStatus(text){$("staff-status").textContent=text;}
  async function refresh(){const g=++generation;if(!permitted()){clear();return;}try{const a=await rpc("my_access");if(g!==generation||!permitted())return;const old=JSON.stringify(access),oldPeople=JSON.stringify(people);access=a;syncRosterButton();const show=can("read"),owner=a.owner&&AccessCore.getRole()==="owner";if(!owner&&AccessCore.getRole()==="member")$("access-level").textContent=demo()?"Офицер · тестовый вид":a.link?(a.link.active?a.link.rank:"Вне состава"):"Пользователь";$("staff-identity").hidden=owner||demo();$("staff-identity-state").textContent=a.link?"Подтверждён: "+a.link.nick+" · "+a.link.rank:"Не подтверждён. Получите код и назовите владельцу в Discord.";$("staff-code").hidden=!!a.link;$("staff-center").hidden=!show;if(!show)$("staff-inbox-launch").hidden=true;$("staff-owner").hidden=!owner;$("staff-filter-wrap").hidden=!show;$("staff-audit").hidden=!can("audit");
- if(!owner){closeWindow("staff-owner-dialog");$("staff-owner-body").replaceChildren();}if(!show){closeQuick();if(typeof NoticeCore!=="undefined")NoticeCore.clear();closeWindow("staff-dialog");tab="cases";$("staff-case-panel").hidden=false;$("staff-overview").hidden=true;homeSummary();people=[];selected=null;$("staff-dossier").replaceChildren();$("staff-overview").replaceChildren();$("staff-filter").value="";}else{const ps=await rpc("list");if(g!==generation||!can("read"))return;people=ps;fillPeople();const notifications=await rpc("expiry"),inbox=await getInbox(true);if(g!==generation||!can("read"))return;const oldNotice=JSON.stringify(quickRows.map(x=>[x.kind,x.id,x.item?.read_at]));const oldCount=quickCount;homeSummary(notifications,inbox);if(inbox&&(oldCount!==quickCount||oldNotice!==JSON.stringify(quickRows.map(x=>[x.kind,x.id,x.item?.read_at]))))noticeSyncPending=true;$("staff-inbox-launch").hidden=false;if(typeof NoticeCore!=="undefined")NoticeCore.observe(notifications,inbox);if(old!==JSON.stringify(access)){discardEditor(true);$("staff-dossier").replaceChildren();$("staff-overview").replaceChildren();if($("staff-dialog").open&&selected&&tab==="cases")await dossier(selected);else if(tab==="audit"&&!can("audit"))switchTab("cases");else if($("staff-dialog").open&&tab==="feed")await feed();}}
+ if(!owner){closeWindow("staff-owner-dialog");$("staff-owner-body").replaceChildren();}if(!show){closeQuick();if(typeof NoticeCore!=="undefined")NoticeCore.clear();closeWindow("staff-dialog");tab="cases";$("staff-case-panel").hidden=false;$("staff-overview").hidden=true;homeSummary();people=[];selected=null;$("staff-dossier").replaceChildren();$("staff-overview").replaceChildren();$("staff-filter").value="";}else{const ps=await rpc("list");if(g!==generation||!can("read"))return;people=ps;fillPeople();const revision=quickRevision,notifications=await rpc("expiry"),inbox=await getInbox(true);if(g!==generation||!can("read"))return;if(!quickBusy&&revision===quickRevision){const oldNotice=JSON.stringify(quickRows.map(x=>[x.kind,x.id,x.item?.read_at]));const oldCount=quickCount;homeSummary(notifications,inbox);if(inbox&&(oldCount!==quickCount||oldNotice!==JSON.stringify(quickRows.map(x=>[x.kind,x.id,x.item?.read_at]))))noticeSyncPending=true;$("staff-inbox-launch").hidden=false;if(typeof NoticeCore!=="undefined")NoticeCore.observe(notifications,inbox);}if(old!==JSON.stringify(access)){discardEditor(true);$("staff-dossier").replaceChildren();$("staff-overview").replaceChildren();if($("staff-dialog").open&&selected&&tab==="cases")await dossier(selected);else if(tab==="audit"&&!can("audit"))switchTab("cases");else if($("staff-dialog").open&&tab==="feed")await feed();}}
  if(noticeSyncPending&&$("staff-dialog").open&&tab==="expiry"&&!editorOpen&&!Array.from($("staff-overview").querySelectorAll?.("textarea")||[]).some(t=>t.value.trim()||document.activeElement===t))await expiry();
  if(old!==JSON.stringify(access)||oldPeople!==JSON.stringify(people))document.dispatchEvent(new Event("staff-refresh-view"));}catch{if(g===generation)clear();}}
  function matches(nick){if(!can("read"))return true;const k=$("staff-filter").value;if(!k)return true;const p=people.find(p=>p.nick===nick);return !!p&&(k==="career"?(p.marks||[]).some(x=>["promote","demote","exclude"].includes(x)):(p.marks||[]).includes(k));}
@@ -1485,8 +1786,115 @@ const StaffCore=(()=>{
  function noticeTitle(x){if(x.action==="confirm")return "Личность подтверждена";if(x.action==="grants")return "Ваши офицерские права изменены";if(x.action==="roster")return x.operation==="add"?"Участник добавлен в состав":x.operation==="delete"?"Участник исключён из состава":"Изменена запись состава";if(x.action.startsWith("add:"))return "Добавлено: "+(kinds[x.kind]||kinds[x.action.slice(4)]||"Запись");if(x.action.startsWith("close:"))return (kinds[x.kind]||"Запись")+" — "+(states[x.action.slice(6)]||"Статус изменён");return "Служебное изменение";}
  function closeQuick(){const d=$("staff-quick-dialog");if(d.open)d.close();$("staff-quick-list").replaceChildren();$("staff-inbox-launch").setAttribute("aria-expanded","false");}
  function openFullNotice(target=null){if(!can("read")){closeQuick();return;}closeQuick();if(!openWindow("staff-dialog",$("staff-inbox-launch")))return;inboxUnreadOnly=!!target;noticeTarget=target;return safe(expiry);}
- function drawQuick(){const root=$("staff-quick-list");root.replaceChildren();if(!can("read"))return;$("staff-quick-count").textContent=quickCount+" непрочитанных";if(!quickAvailable)root.append(el("small","Часть уведомлений недоступна. Попробуйте открыть полный список."));if(!quickRows.length)root.append(el("p",quickAvailable?"Нет непрочитанных уведомлений.":"Нет доступных событий."));for(const row of quickRows.slice(0,5)){const x=row.item,d=el("div");d.className="staff-quick-item";d.append(el("strong",row.kind==="expiry"?"Срок истёк: "+(kinds[x.kind]||"Наказание"):noticeTitle(x)));const who=[x.author,x.reply_to,x.nick,x.action==="roster"?x.rank:null].filter(Boolean).join(" · ");if(who)d.append(el("small",who));if(typeof x.body==="string"&&x.body)d.append(el("p",x.body.length>160?x.body.slice(0,160)+"…":x.body));if(row.time)d.append(el("small",fmt(row.time)));d.append(button("Открыть",async()=>openFullNotice({kind:row.kind,id:row.id})));root.append(d);}if(quickCount>5)root.append(el("small","Показано до 5 последних событий. Остальные — в полном списке."));}
- function openQuick(){if(!can("read"))return;const d=$("staff-quick-dialog");if(d.open){closeQuick();return;}const rect=$("staff-inbox-launch").getBoundingClientRect?.();if(rect&&d.style){const w=window.innerWidth||360,h=window.innerHeight||640;d.style.setProperty("--quick-top",Math.max(8,Math.min(rect.bottom+8,h*.28))+"px");d.style.setProperty("--quick-right",Math.max(8,w-( $("profile-launch").getBoundingClientRect?.()?.right||rect.right))+"px");}drawQuick();d.showModal();$("staff-inbox-launch").setAttribute("aria-expanded","true");}
+ // The quick window shows five items. The badge counts the entire unread inbox
+ // plus expiry reminders, which are acknowledged through a separate endpoint.
+ let quickBusy=false,quickRevision=0;
+ function quickControls(){
+  const blocked=quickBusy||!can("read");
+  $("staff-quick-list").setAttribute("aria-busy",String(quickBusy));
+  $("staff-quick-read-all").disabled=blocked||!quickCount||!quickAvailable;
+  $("staff-quick-all").disabled=blocked;
+  $("staff-quick-cases").disabled=blocked;
+  for(const b of $("staff-quick-list").querySelectorAll?.("button")||[])b.disabled=blocked;
+  $("staff-quick-count").textContent=quickBusy?"Отмечаем…":"Непрочитанные · "+quickCount;
+ }
+ function quickFeedback(message=""){
+  const status=$("staff-quick-feedback");
+  status.textContent=message;
+  status.hidden=!message;
+ }
+ function drawQuick(){
+  const root=$("staff-quick-list"),scroll=root.scrollTop;
+  root.replaceChildren();
+  if(!can("read"))return;
+  if(!quickAvailable)root.append(el("small","Часть уведомлений недоступна. Попробуй открыть полный список."));
+  if(!quickRows.length)root.append(el("p",quickAvailable?"Нет непрочитанных уведомлений.":"Нет доступных событий."));
+  for(const row of quickRows.slice(0,5)){
+   const x=row.item,d=el("div"),actions=el("div");
+   d.className="staff-quick-item";
+   const title=row.kind==="expiry"?"Срок истёк: "+(kinds[x.kind]||"Наказание"):noticeTitle(x);
+   d.append(el("strong",title));
+   const who=[x.author,x.reply_to,x.nick,x.action==="roster"?x.rank:null].filter(Boolean).join(" · ");
+   if(who)d.append(el("small",who));
+   if(typeof x.body==="string"&&x.body)d.append(el("p",x.body.length>160?x.body.slice(0,160)+"…":x.body));
+   if(row.time)d.append(el("small",fmt(row.time)));
+   actions.className="staff-quick-actions";
+   actions.setAttribute("role","group");
+   actions.setAttribute("aria-label",title+(who?" · "+who:""));
+   const read=button("Прочитать",()=>readQuick(row));
+   read.className="staff-quick-read";
+   actions.append(button("Открыть",async()=>openFullNotice({kind:row.kind,id:row.id})),read);
+   d.append(actions);root.append(d);
+  }
+  if(quickCount>5)root.append(el("small","Показаны 5 последних. «Прочитать все» охватывает все непрочитанные уведомления."));
+  root.scrollTop=scroll||0;
+  quickControls();
+ }
+ async function readQuick(row=null){
+  const dialog=$("staff-quick-dialog");
+  if(!dialog.open||quickBusy||!can("read")||!quickCount)return;
+  if(row?!quickRows.includes(row):!quickAvailable)return;
+  const snapshot=row?[row]:quickRows.slice();
+  const expired=snapshot.filter(x=>x.kind==="expiry");
+  const messages=snapshot.filter(x=>x.kind==="inbox");
+  const total=row?messages.length:quickCount-expired.length;
+  const index=row?quickRows.indexOf(row):-1;
+  const revision=++quickRevision;
+  const valid=()=>revision===quickRevision&&can("read");
+  quickBusy=true;quickFeedback();quickControls();
+  let failed=false;
+  try{
+   // Use only IDs present at the click. For inboxes larger than one server
+   // page fetch older unread pages and leave later arrivals untouched.
+   const seen=new Set(),latest=messages.reduce((t,m)=>Math.max(t,Date.parse(m.time)||0),0)||Date.now();
+   let page=messages.map(m=>m.item);
+   while(valid()&&seen.size<total){
+    if(!page.length){
+     const result=await rpc("inbox",{p_unread:true});
+     if(!valid())return;
+     page=result.items.filter(x=>!x.read_at&&(Date.parse(x.created_at)||0)<=latest);
+    }
+    const ids=[...new Set(page.filter(x=>x.id!=null&&!seen.has(String(x.id))).map(x=>x.id))].slice(0,Math.min(100,total-seen.size));
+    if(!ids.length)break;
+    await rpc("inbox_read",{p_ids:ids});
+    ids.forEach(id=>seen.add(String(id)));
+    page=[];
+   }
+   for(const event of expired){
+    if(!valid())return;
+    await rpc("ack",{p_record:event.id});
+   }
+  }catch(e){
+   if(!valid())return;
+   if(e.status===401||e.status===403){clear();return;}
+   failed=true;
+  }finally{
+   if(valid()){
+    // Always reconcile the badge, even after only some writes succeeded.
+    let latest=null;
+    try{
+     const [expiryItems,inbox]=await Promise.all([rpc("expiry"),rpc("inbox",{p_unread:true})]);
+     if(Array.isArray(expiryItems)&&Array.isArray(inbox?.items))latest={expiryItems,inbox};
+    }catch(e){if(valid()&&(e.status===401||e.status===403))clear();}
+    if(valid()){
+     ++quickRevision;quickBusy=false;
+     if(latest){
+      homeSummary(latest.expiryItems,latest.inbox);
+      const left=new Set(quickRows.map(x=>x.kind+":"+x.id));
+      failed=failed||snapshot.some(x=>left.has(x.kind+":"+x.id));
+     }else drawQuick();
+     if(dialog.open){
+      if(!latest)quickFeedback("Не удалось обновить список. Проверь подключение и повтори попытку.");
+      else if(failed)quickFeedback("Часть уведомлений осталась непрочитанной. Попробуй ещё раз.");
+      const next=$("staff-quick-list").querySelectorAll?.(".staff-quick-read")||[];
+      const focus=next[Math.min(index,next.length-1)]||($("staff-quick-read-all").disabled?$("staff-quick-close"):$("staff-quick-read-all"));
+      focus.focus?.({preventScroll:true});
+     }
+    }
+   }
+  }
+ }
+ function openQuick(){if(!can("read"))return;const d=$("staff-quick-dialog");if(d.open){closeQuick();return;}const rect=$("staff-inbox-launch").getBoundingClientRect?.();if(rect&&d.style){const w=window.innerWidth||360,h=window.innerHeight||640;d.style.setProperty("--quick-top",Math.max(8,Math.min(rect.bottom+8,h*.28))+"px");d.style.setProperty("--quick-right",Math.max(8,w-( $("profile-launch").getBoundingClientRect?.()?.right||rect.right))+"px");}quickFeedback();drawQuick();d.showModal();$("staff-inbox-launch").setAttribute("aria-expanded","true");}
  function focusNotice(d,kind,id){if(noticeTarget?.kind===kind&&String(noticeTarget.id)===String(id)){d.className+=" staff-notice-target";noticeTarget=null;return true;}return false;}
  async function expiry(){
  if(!switchTab("expiry"))return;const load=++noticeLoad,e=windowEpoch,root=$("staff-overview");root.replaceChildren(el("p","Загружаем уведомления…"));
@@ -1563,7 +1971,7 @@ const StaffCore=(()=>{
  if(!ownerAllowed()||ownerBusy)return;const e=ownerEpoch,revision=++ownerRevision;ownerMessage("Загрузка…");const [d,ordinary]=await Promise.all([rpc("owner_data"),OwnerCore.list()]);if(e!==ownerEpoch||revision!==ownerRevision||!ownerAllowed())return;ownerData={...d,ordinary};ownerRender();ownerMessage(message||"");
  }
  async function safe(fn){try{await fn();}catch(e){$("staff-status").textContent=e.message;$("staff-owner-status").textContent=e.message;}}
- async function init(){rosterAddButton=button("+ Добавить участника",async()=>addRosterForm());rosterAddButton.hidden=true;$("staff-picker").append(rosterAddButton);$("roster-add-main")?.addEventListener("click",()=>safe(async()=>{if(!canRosterAdd()||!openWindow("staff-dialog",$("roster-add-main")))return;switchTab("cases");resetCase();fillPeople();addRosterForm($("roster-add-main"));}));await refresh();$("staff-code").addEventListener("click",()=>safe(async()=>{const r=await rpc("challenge");if(permitted())$("staff-code-result").textContent=r.code+" · до "+fmt(r.expires_at)+" · назовите только владельцу."; }));$("staff-owner").addEventListener("click",()=>{if(access.owner&&permitted()&&openWindow("staff-owner-dialog",$("staff-owner"))){ownerPage="accounts";ownerSearch="";ownerFilter="all";safe(owner);}});$("staff-owner-close").addEventListener("click",()=>closeWindow("staff-owner-dialog",false));$("staff-owner-dialog").addEventListener("cancel",e=>{if(!ownerLeave())e.preventDefault();});$("staff-owner-dialog").addEventListener("close",()=>{ownerEpoch++;ownerRevision++;ownerData=null;ownerBusy=false;ownerDirty=false;$("staff-owner-body").replaceChildren();$("staff-owner-status").textContent="";ownerReturn?.focus?.();ownerReturn=null;});$("staff-owner-refresh").addEventListener("click",()=>{if(ownerLeave())safe(owner);});$("staff-person").addEventListener("change",()=>safe(()=>dossier($("staff-person").value)));$("staff-search").addEventListener("input",fillPeople);$("staff-cases").addEventListener("click",()=>safe(()=>dossier(selected||$("staff-person").value)));$("staff-center").addEventListener("click",()=>{if(can("read")&&openWindow("staff-dialog",$("staff-center"))){resetCase();fillPeople();feedFilter="";feedMine="all";feedSearch="";feedLimit=30;safe(feed);}});$("staff-inbox-launch").addEventListener("click",openQuick);$("staff-quick-close").addEventListener("click",closeQuick);$("staff-quick-dialog").addEventListener("close",()=>{if(!$("staff-quick-dialog").open){$("staff-quick-list").replaceChildren();$("staff-inbox-launch").setAttribute("aria-expanded","false");}});$("staff-quick-dialog").addEventListener("click",event=>{if(event.target!==$("staff-quick-dialog"))return;const r=event.target.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeQuick();});$("staff-quick-all").addEventListener("click",()=>openFullNotice());$("staff-quick-cases").addEventListener("click",()=>{if(!can("read")){closeQuick();return;}closeQuick();if(openWindow("staff-dialog",$("staff-inbox-launch"))){resetCase();fillPeople();feedFilter="";feedMine="all";feedSearch="";feedLimit=30;safe(feed);}});$("staff-feed").addEventListener("click",()=>safe(feed));$("staff-dialog-close").addEventListener("click",()=>closeWindow("staff-dialog",false));$("staff-dialog").addEventListener("cancel",e=>{if(editorOpen){e.preventDefault();discardEditor();}});$("staff-dialog").addEventListener("close",()=>{noticeTarget=null;discardEditor(true);windowEpoch++;resetCase();$("staff-overview").replaceChildren();feedSearch="";feedFilter="";feedMine="all";feedLimit=30;showStatus("");const target=returnFocus;returnFocus=null;if(target?.isConnected)target.focus?.({preventScroll:true});});$("staff-back").addEventListener("click",()=>{resetCase();fillPeople();});$("staff-refresh").addEventListener("click",()=>safe(async()=>{await refresh();if(can("read")){if(tab==="feed")await feed();else if(tab==="active")await active();else if(tab==="expiry")await expiry();else if(tab==="audit")await audit();else await dossier(selected||$("staff-person").value);}}));$("staff-active").addEventListener("click",()=>safe(active));$("staff-expiry").addEventListener("click",()=>safe(expiry));$("staff-audit").addEventListener("click",()=>safe(audit));window.addEventListener("offline",()=>{generation++;clear();});if(typeof SchedulerCore!=="undefined"){SchedulerCore.register("staff.refresh",{run:refresh,interval:30000,priority:1,allowed:permitted,resume:true});document.addEventListener("access-state-change",()=>{if(!permitted()){generation++;clear();}else SchedulerCore.trigger("staff.refresh");});}else{window.addEventListener("online",refresh);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});setInterval(()=>{if(!document.hidden)refresh();},30000);}}
+ async function init(){rosterAddButton=button("+ Добавить участника",async()=>addRosterForm());rosterAddButton.hidden=true;$("staff-picker").append(rosterAddButton);$("roster-add-main")?.addEventListener("click",()=>safe(async()=>{if(!canRosterAdd()||!openWindow("staff-dialog",$("roster-add-main")))return;switchTab("cases");resetCase();fillPeople();addRosterForm($("roster-add-main"));}));await refresh();$("staff-code").addEventListener("click",()=>safe(async()=>{const r=await rpc("challenge");if(permitted())$("staff-code-result").textContent=r.code+" · до "+fmt(r.expires_at)+" · назовите только владельцу."; }));$("staff-owner").addEventListener("click",()=>{if(access.owner&&permitted()&&openWindow("staff-owner-dialog",$("staff-owner"))){ownerPage="accounts";ownerSearch="";ownerFilter="all";safe(owner);}});$("staff-owner-close").addEventListener("click",()=>closeWindow("staff-owner-dialog",false));$("staff-owner-dialog").addEventListener("cancel",e=>{if(!ownerLeave())e.preventDefault();});$("staff-owner-dialog").addEventListener("close",()=>{ownerEpoch++;ownerRevision++;ownerData=null;ownerBusy=false;ownerDirty=false;$("staff-owner-body").replaceChildren();$("staff-owner-status").textContent="";ownerReturn?.focus?.();ownerReturn=null;});$("staff-owner-refresh").addEventListener("click",()=>{if(ownerLeave())safe(owner);});$("staff-person").addEventListener("change",()=>safe(()=>dossier($("staff-person").value)));$("staff-search").addEventListener("input",fillPeople);$("staff-cases").addEventListener("click",()=>safe(()=>dossier(selected||$("staff-person").value)));$("staff-center").addEventListener("click",()=>{if(can("read")&&openWindow("staff-dialog",$("staff-center"))){resetCase();fillPeople();feedFilter="";feedMine="all";feedSearch="";feedLimit=30;safe(feed);}});$("staff-inbox-launch").addEventListener("click",openQuick);$("staff-quick-close").addEventListener("click",closeQuick);$("staff-quick-dialog").addEventListener("close",()=>{if(!$("staff-quick-dialog").open){$("staff-quick-list").replaceChildren();$("staff-inbox-launch").setAttribute("aria-expanded","false");}});$("staff-quick-dialog").addEventListener("click",event=>{if(event.target!==$("staff-quick-dialog"))return;const r=event.target.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeQuick();});$("staff-quick-read-all").addEventListener("click",()=>readQuick());$("staff-quick-all").addEventListener("click",()=>openFullNotice());$("staff-quick-cases").addEventListener("click",()=>{if(!can("read")){closeQuick();return;}closeQuick();if(openWindow("staff-dialog",$("staff-inbox-launch"))){resetCase();fillPeople();feedFilter="";feedMine="all";feedSearch="";feedLimit=30;safe(feed);}});$("staff-feed").addEventListener("click",()=>safe(feed));$("staff-dialog-close").addEventListener("click",()=>closeWindow("staff-dialog",false));$("staff-dialog").addEventListener("cancel",e=>{if(editorOpen){e.preventDefault();discardEditor();}});$("staff-dialog").addEventListener("close",()=>{noticeTarget=null;discardEditor(true);windowEpoch++;resetCase();$("staff-overview").replaceChildren();feedSearch="";feedFilter="";feedMine="all";feedLimit=30;showStatus("");const target=returnFocus;returnFocus=null;if(target?.isConnected)target.focus?.({preventScroll:true});});$("staff-back").addEventListener("click",()=>{resetCase();fillPeople();});$("staff-refresh").addEventListener("click",()=>safe(async()=>{await refresh();if(can("read")){if(tab==="feed")await feed();else if(tab==="active")await active();else if(tab==="expiry")await expiry();else if(tab==="audit")await audit();else await dossier(selected||$("staff-person").value);}}));$("staff-active").addEventListener("click",()=>safe(active));$("staff-expiry").addEventListener("click",()=>safe(expiry));$("staff-audit").addEventListener("click",()=>safe(audit));window.addEventListener("offline",()=>{generation++;clear();});if(typeof SchedulerCore!=="undefined"){SchedulerCore.register("staff.refresh",{run:refresh,interval:30000,priority:1,allowed:permitted,resume:true});document.addEventListener("access-state-change",()=>{if(!permitted()){generation++;clear();}else SchedulerCore.trigger("staff.refresh");});}else{window.addEventListener("online",refresh);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});setInterval(()=>{if(!document.hidden)refresh();},30000);}}
  function disable(){disabled=true;generation++;try{clear();}catch{access={grants:[]};people=[];selected=null;syncRosterButton();for(const id of ["staff-center","staff-owner","staff-identity","staff-filter-wrap","staff-inbox-launch"])try{$(id).hidden=true;}catch{}}}
  function previewRoster(members){
  if(!demo())return members;
@@ -1577,8 +1985,13 @@ const StaffCore=(()=>{
  return demoPeople.filter(p=>p.rosterLocal||(p.rosterCopy&&keys.has(RosterCore.nickKey(p.nick))&&!demoDeleted.has(RosterCore.nickKey(p.nick)))).map(p=>({id:p.id,nick:p.nick,rank:p.rank,active:p.active,profile_url:RosterCore.profileUrl(p.nick,p.profile_url)}));
  }
  function canViewSystem(){return realOwner()||(can("read")&&(demo()||(access.link?.active===true&&["Офицер","Заместитель командира","Командир"].includes(access.link.rank))));}
- return Object.freeze({init,decorate,rememberRoster,matches,disable,previewRoster,canViewSystem});
+ function markLegend(){
+  if(!can("read"))return [];
+  return Object.entries(marks).map(([key,symbol])=>({key,symbol,label:kinds[key]}));
+ }
+ return Object.freeze({init,decorate,rememberRoster,matches,disable,previewRoster,canViewSystem,markLegend});
 })();
+
 // Minimal transparent app telemetry. No free text, search queries, URLs or player IDs.
 const ActivityCore=(()=>{
  const $=id=>document.getElementById(id);
@@ -1759,7 +2172,7 @@ function auditReport(report) {
         (!sum||!columns[4].length||!columns[5].length||[["Доля РБ",rb],["Доля СБ",sb]].every(([k,n])=>Number.isFinite(stats[k])&&Math.abs(stats[k]-100*n/sum)<=.050000001));
       add("Суммы и общая аналитика",statsOK,"РБ: "+rb+" · СБ: "+sb);
       const expected={"Активные":pairs.filter(r=>r[4]+r[5]>0).length,"Без боёв":pairs.filter(r=>r[4]+r[5]===0).length,"Преимущественно СБ":pairs.filter(r=>r[5]>r[4]).length,"Преимущественно РБ":pairs.filter(r=>r[4]>r[5]).length,"РБ и СБ поровну (не ноль)":pairs.filter(r=>r[4]===r[5]&&r[4]>0).length,"Без боёв в СБ":pairs.filter(r=>r[5]===0).length,"Нет полного сравнения":rows.length-pairs.length,"Предупреждения":rows.filter(r=>activityMatch(r,"warning")).length,"На рассмотрении":rows.filter(r=>activityMatch(r,"review")).length};
-      add("Мониторинг активности",Object.entries(expected).every(([k,n])=>activity[k]===n));
+      add("Мониторинг активности",Object.entries(expected).every(([k,n])=>(k==="РБ и СБ поровну (не ноль)"&&activity[k]===undefined)||activity[k]===n));
       const ranks=new Set(["Рядовой","Сержант","Офицер","Заместитель","Заместитель командира","Зам. ком.","Командир"]);
       const unknownRanks=rows.filter(r=>!ranks.has(r[1].replace(/^\$\\color\{#[0-9a-f]{6}\}\\text\{([^}]+)\}\$/i,"$1"))).length;
       add("Звания",unknownRanks===0,unknownRanks?"Неизвестных: "+unknownRanks:"","warning");
@@ -1839,7 +2252,7 @@ const moduleDefinitions=Object.freeze([
       {id:"statistics",name:"Общая статистика",required:false},
       {id:"monitor",name:"Мониторинг активности",required:false},
       {id:"history",name:"История замеров",required:false},
-      {id:"leaders",name:"Рейтинги топ-10",required:false,parent:"statistics"},
+      {id:"leaders",name:"Рейтинги топ-3",required:false,parent:"statistics"},
       {id:"charts",name:"Графики аналитики",required:false},
       {id:"ratios",name:"Полоски РБ / СБ",required:false},
       {id:"csv",name:"Экспорт CSV",required:false},
@@ -1876,7 +2289,7 @@ const {initModules,moduleEnabled,parseModulePreferences,moduleDefinitions}=Modul
 
 const ReleaseCore=(()=>{
 
-const INSTALLED_RELEASE=Object.freeze({"version":"1.14.1","core":"3.0.0","date":"2026-12-14","build":"20261214-period-1.14.1","dataFormat":"Markdown / CSV","changes":["В карточках участников и средних значениях итог подписан «За период».","Рядом с 🆕 видна дата вступления в полк. В раскрытой карточке указаны даты замеров."],"details":[{"title":"Даты в составе","body":"Метка у ника показывает, с какого дня новичок в полку. Прирост РБ и СБ считается от его первого замера."}],"history":[{"version":"1.0.0","title":"Первое приложение","changes":["Выпущен устанавливаемый веб-интерфейс с версией, экспортом CSV и иконками."]},{"version":"1.1.0","title":"Ручные обновления","changes":["Добавлена проверка доступной версии и ручная установка обновлений приложения."]},{"version":"1.1.1","title":"Сайт и приложение","changes":["Разделены актуальная версия сайта и установленный интерфейс приложения."]},{"version":"1.1.2","title":"Подписи","changes":["Упрощены названия состава и участников."]},{"version":"1.1.3","title":"Иконка полка","changes":["Добавлена фирменная иконка «ЗВЕРЬ»."]},{"version":"1.2.0","title":"Состояние системы","changes":["Добавлены диагностика, проверка целостности и сведения о состоянии данных."]},{"version":"1.3.0","title":"Модули","changes":["Добавлены модульное ядро, управление функциями, описание выпуска и паспорт приложения."]},{"version":"1.3.1","title":"Эксперимент StatShark","changes":["Пробный модуль статистики с ручным вводом. Эксперимент прекращён, изменения отменены; в текущей версии модуль отсутствует."]},{"version":"1.4.0","title":"История и аналитика","changes":["Добавлены журнал, история замеров и дополнительные аналитические функции."]},{"version":"1.4.1","title":"Карточки игроков","changes":["Обновлены карточки участников: звание, статус, статистика, график и история."]},{"version":"1.4.2","title":"Компактная карточка","changes":["Убрана лишняя таблица замеров из карточки игрока."]},{"version":"1.6.0","title":"Управление приложением","changes":["Обновлён раздел системы: обзор, данные, модули и версия. Улучшена проверка обновлений."]},{"version":"1.7.0","title":"Тестирование аккаунтов","changes":["Начата тестовая интеграция аккаунтов и локальных личных настроек; сервер ещё не был подключён."]},{"version":"1.7.1","title":"Разграничение доступа","changes":["Добавлены гостевой и зарегистрированный режимы, проверка сессии перед открытием расширенных функций."]},{"version":"1.7.2","title":"Компактный интерфейс","changes":["Состав и поиск доступны гостям; аналитика, история, справка и система сгруппированы в сворачиваемые разделы."]},{"version":"1.7.3","title":"Уникальный ник","changes":["Добавлена понятная ошибка повторной регистрации, защита уникального ника на сервере; подготовлены индивидуальные полномочия."]},{"version":"1.7.4","title":"Аккаунты","changes":["Вход и регистрация по уникальному нику и паролю.","Настройки сохраняются отдельно для каждого аккаунта на устройстве.","Владелец управляет доступными функциями."]},{"version":"1.7.5","title":"Предпросмотр ролей","changes":["Владелец может посмотреть приложение глазами гостя или пользователя."]},{"version":"1.7.6","title":"Настройки профиля","changes":["Управление доступными функциями перенесено в профиль."]},{"version":"1.7.7","title":"Раздел разработчика","changes":["Переключатель ролей перенесён внутрь профиля."]},{"version":"1.7.8","title":"Компактный состав","changes":["Список участников свёрнут при запуске."]},{"version":"1.8.0","title":"Офицерский центр","changes":["Добавлены личные дела, заметки, комментарии, предупреждения, учёт банов и мутов, отпуска, рекомендации и служебные отметки.","Владелец подтверждает личность и назначает офицерские права."]},{"version":"1.8.1","title":"Быстрые действия","changes":["Упрощены вкладки, поиск игроков, выбор действий и сроков наказания."]},{"version":"1.8.2","title":"Вход в аккаунт","changes":["Добавлены понятные сообщения об ошибках и возможность показать пароль."]},{"version":"1.8.3","title":"Всплывающие окна","changes":["Офицерский центр, личные дела и управление правами открываются в отдельных окнах."]},{"version":"1.8.4","title":"Работа с записями","changes":["Формы заметок, комментариев и решений отделены от просмотра личного дела.","Добавлены фильтры истории и предупреждение о несохранённом тексте."]},{"version":"1.8.5","title":"Управление пользователями","changes":["Объединены управление аккаунтами, подтверждение личности и выдача прав."]},{"version":"1.8.6","title":"Работа офицеров","changes":["Добавлены общая лента записей, сводка, поиск по автору и фильтры."]},{"version":"1.8.7","title":"Главный экран","changes":["Офицерский центр расположен сразу после профиля."]},{"version":"1.8.8","title":"Уведомления","changes":["Добавлен отдельный центр служебных уведомлений с персональным счётчиком прочитанных. Требуется подключение серверной части."]},{"version":"1.8.9","title":"Упрощение интерфейса","changes":["Обычные пользователи и офицеры видят необходимые функции. Технические разделы оставлены владельцу."]},{"version":"1.8.10","title":"Отчётность","changes":["Владелец может просматривать последние входы и посещения разделов после подключения серверной части."]},{"version":"1.8.11","title":"Вид офицера","changes":["Владелец может безопасно проверить интерфейс обычного офицера с тестовыми данными."]},{"version":"1.8.12","title":"Действия офицеров","changes":["Общая история: кто, когда, что сделал и в отношении какого игрока.","Снятие наказаний и решения отображаются отдельными событиями. Комментарии связаны с исходной записью. Требуется подключение серверной части.","Сводка и фильтры свёрнуты."]},{"version":"1.8.13","title":"Что нового","changes":["После обновления появляется одноразовое окно «Что нового».","Показываются изменения всех пропущенных версий, а не только последней.","История обновлений доступна вручную. Сайт и установленное приложение запоминают версии отдельно."]},{"version":"1.8.14","title":"Помощь с регистрацией","changes":["Проверка формата ника и длины пароля с подсветкой полей.","Помощь с регистрацией и диагностикой подключения к серверу аккаунтов.","Пароль не очищается при неудачной попытке; ошибки входа и регистрации показываются возле кнопок."]},{"version":"1.8.15","title":"Информативные уведомления","changes":["Полный текст уведомлений и исходной записи без сокращений.","Автор, адресат ответа и участник личного дела указаны отдельно.","Ответ непосредственно из уведомления с сохранением в личном деле; отметка прочтения остаётся отдельной."]},{"version":"1.8.16","title":"Очистка журнала офицеров","changes":["Владелец может очистить общий журнал офицеров с подтверждением.","Исходные служебные события, личные дела, уведомления и наказания сохраняются."]},{"version":"1.8.17","title":"Карточки журнала офицеров","changes":["Журнал офицеров: карточки событий, группировка по датам, поиск и фильтры.","Отдельные поля автора, игрока, текста и причины; переход в личное дело.","Очистка журнала вынесена в отдельный блок управления."]},{"version":"1.8.18","title":"Минималистичный журнал","changes":["Компактный минималистичный журнал: короткие заголовки, время и автор/игрок в отдельных колонках.","Упрощённые фильтры, группировка Сегодня/Вчера, аккуратный блок управления и удобные мобильные кнопки."]},{"version":"1.8.19","title":"Запрет служебных действий над собой","changes":["Запрещены наказания, рассмотрения, заметки, отметки и кадровые решения в собственном личном деле.","Разрешены собственное отсутствие и комментарии к существующим записям; закрыть можно только собственную увольнительную.","Запрет проверяется сервером по подтверждённой личности, а не по нику."]},{"version":"1.9.0","title":"Новая шапка и меню профиля","changes":["Первый этап обновления интерфейса: профиль в верхнем углу, колокольчик уведомлений и компактное пользовательское меню.","Настройки приложения, обновления, история версий и режим разработчика доступны из меню.","Существующие права доступа, авторизация и служебные функции сохранены."]},{"version":"1.9.1","title":"Отдельные окна профиля","changes":["Профиль, настройки и режим разработчика открываются в отдельных окнах без вложенных блоков под меню.","Добавлена кнопка возврата к меню профиля и упрощено оформление списка."]},{"version":"1.9.2","title":"Выравнивание колокольчика","changes":["Исправлено смещение колокольчика: иконка центрируется внутри круглой кнопки независимо от счётчика уведомлений."]},{"version":"1.9.3","title":"Персонализация и собственный аватар","changes":["Персонализация: светлая, тёмная и системная темы, шесть акцентных цветов, размер текста, плотность и скругления.","Изменения применяются сразу, есть предварительный просмотр и сброс оформления.","Локальный собственный аватар с обработкой изображения; настройки оформления раздельны для телефона и ПК и аккаунтов."]},{"version":"1.9.4","title":"Персонализация в шапке","changes":["Персонализация вынесена в отдельную круглую кнопку с палитрой между уведомлениями и профилем.","Сохранены центрирование иконок, мобильные размеры кнопок и отдельное всплывающее окно."]},{"version":"1.9.5","title":"Персональное рабочее пространство","changes":["В персонализации появились вкладки «Оформление» и «Рабочее пространство».","Настройка порядка и видимости основных разделов, запоминание последнего открытого раздела по желанию.","Менеджер дополнительных функций перенесён в рабочее пространство; настройки аккаунта и устройства сохраняются автоматически."]},{"version":"1.9.6","title":"Уведомления и звуки","changes":["Настройки уведомлений: звук, два сигнала с прослушиванием, всплывающие сообщения и счётчик.","Новые события обнаруживаются при существующем обновлении данных; старые события не воспроизводятся повторно.","Настройки сохраняются отдельно для аккаунта и телефона/ПК."]},{"version":"1.9.7","title":"Быстрые уведомления и дела полка","changes":["Колокольчик открывает компактное окно последних пяти непрочитанных уведомлений с переходом к конкретной записи.","Полный список уведомлений и дела полка доступны из мини-окна; кнопка дел на главной стала компактной.","Открытие уведомления не отмечает его прочитанным; права, звуки и серверные данные сохранены."]},{"version":"1.9.8","title":"Финальная проверка интерфейса","changes":["Финальная проверка большого обновления интерфейса, персонализации и уведомлений.","Исправлены приоритет окна «Что нового», гонка загрузки уведомлений, пустые недоступные разделы и обработка ошибок аватара.","Добавлена сквозная браузерная проверка мобильного и настольного интерфейса и ручного обновления PWA.","Отметка «Понятно» сохраняется сразу, даже при мгновенной перезагрузке после закрытия истории обновления."]},{"version":"1.10.0","title":"Technical Upgrade 1.0 — модернизация системы","changes":["System Core 3.0: единый запуск 18 задач, контроль зависимостей, совместимость ядер и ограниченный режим при сбоях.","Module Core 2.0: семь необязательных разделов запускаются по требованию; закрытые разделы освобождают ресурсы. Общий кеш истории и отмена ненужных запросов.","Journal Core 2.0: локальные технические события, длительность операций, фильтры, группировка, экспорт и ротация истории.","Performance Core 1.0: реальные замеры запуска, запросов и вычислений, медиана, P95 и история запусков.","Центр системы перенесён на главный экран под справку. Владелец видит шесть вкладок диагностики, остальные пользователи — обновления.","Улучшено восстановление при ошибках источника отчёта, проверено ручное обновление PWA с 1.9.8 и офлайн-кеш. Права, данные и Daily Engine сохранены."]},{"version":"1.11.0","title":"Technical Upgrade 2.0 — сетевая инфраструктура и оптимизация","changes":["Network Core 1.0 — единая очередь сетевых запросов, приоритеты, тайм-ауты и отмена. Защита критических проверок доступа при перегрузке.","Cache Core 1.0 — проверенный кеш состава и истории, повторное использование истории в течение пяти минут, сохранение офлайн-копии.","Scheduler Core 1.0 — общий планировщик фоновых задач с приостановкой при скрытии вкладки и потере сети.","Recovery Core 1.0 — ограниченное автоматическое восстановление публичного отчёта, резервный источник и защита от бесконечных повторов.","Render Core 1.0 — объединение быстрого ввода, повторное использование строк и карточек, пропуск неизменившихся результатов.","Центр системы: диагностика девяти ядер, показатели сети, кеша, фоновых задач, восстановления и отрисовки, новые фильтры журнала.","Нагрузочные и регрессионные проверки, сохранение прав доступа, совместимость PWA и существующих данных. Daily Engine не изменён."]},{"version":"1.12.0","title":"Roster Core 1.0","changes":["Roster Core 1.0: актуальный серверный состав, ручное добавление и окончательное исключение участников без архива.","Кадровые полномочия: офицеры с разрешением могут назначить сержанта, разработчик управляет старшими званиями и правами.","Автоматический пересчёт статистики и синхронизация состава; ручные замеры независимы от реестра.","Кадровые уведомления и журнал действий: автор, участник, причина и индивидуальное прочтение.","Компактный поиск внутри состава, сворачиваемые фильтры, закрепление панели, отдельные личные дела.","Центр системы для офицеров, обновление отчёта активности и одноразовое обучение после окна «Что нового»."],"releaseType":"feature","tutorial":"roster-v1.12"},{"version":"1.12.1","title":"Исправление счётчиков и таблицы быстродействия","changes":["В шапке показывается только актуальное количество участников из серверного реестра, без старого числа из ручного замера.","В заголовке раздела «Состав участников» отображается актуальное число участников, синхронизируемое при изменении состава.","Исправлена мобильная таблица быстродействия: названия операций переносятся внутри своей ячейки, числовые показатели не перекрываются, все шесть столбцов доступны горизонтальной прокруткой."],"releaseType":"patch","tutorial":null},{"version":"1.12.2","title":"Исправление служебных отметок","changes":["Служебные заметки можно закрывать с сохранением истории; закрытые заметки не формируют активную отметку.","Причина и комментарий при наказаниях, закрытии записей и кадровых действиях необязательны.","Уточнён доступ разработчика к центру системы без переключения роли."],"releaseType":"patch","tutorial":null},{"version":"1.13.0","title":"Порядок состава и значки званий","changes":["Новый порядок состава по умолчанию: новые участники, разработчик, командир, заместитель командира, офицеры, сержанты, рядовые.","Рядом с никами отображаются интерактивные значки званий. Для новых участников сохранён прежний значок 🆕.","Сортировка по алфавиту и прежние ручные сортировки доступны отдельно. Серверный состав, права и замеры не меняются."],"releaseType":"feature","tutorial":null},{"version":"1.14.0","title":"Обращения разработчику","changes":["Разработчик первым в составе, далее новые участники и звания.","Приватные обращения разработчику: двусторонняя переписка, непрочитанные и синхронизация.","Гостям обращения недоступны; требуется установка серверной миграции 016.","Отправка обращений доступна только аккаунтам, вручную подтверждённым разработчиком; доступ можно отозвать."],"releaseType":"feature","tutorial":null},{"version":"1.14.1","title":"Период замера и даты вступления","changes":["В карточках участников и средних значениях итог подписан «За период».","Рядом с 🆕 видна дата вступления в полк. В раскрытой карточке указаны даты замеров."],"releaseType":"patch","tutorial":null}],"performanceCore":"1.0.0","journalCore":"2.0.0","moduleCore":"2.0.0","networkCore":"1.0.0","cacheCore":"1.0.0","schedulerCore":"1.0.0","recoveryCore":"1.0.0","renderCore":"1.0.0","releaseType":"patch","tutorial":null,"moduleDigest":"a32ca61cb40c539e00172a70cf2921994533a3b6d526917522479fba6a2228a6","buildChecks":["Метаданные версии","Синхронизация модулей","Синтаксис JS","HTML и ID","PWA и иконки"]});
+const INSTALLED_RELEASE=Object.freeze({"version":"1.15.0","core":"3.0.0","date":"2026-12-14","build":"20261214-analytics-clean-report-1.15.0","dataFormat":"Markdown / CSV","changes":["В «Аналитике» появились интерактивное кольцо активности и график распределения боёв. Нажми на категорию или полосу, чтобы увидеть участников.","Во вкладке «Динамика» сравниваются темп игры и переходы между режимами за два периода. Для расчёта нужны три полных замера.","На ПК между строками состава появился небольшой зазор. Наведение подсвечивает строку целиком, а клик закрепляет выделение.","У общей статистики и истории замеров теперь свои значки.","В справке можно посмотреть значки у ников, пометки активности и значения цветов. Офицерам доступна расшифровка отметок на кнопке «Дело».","В окне колокольчика можно прочитать одно уведомление или сразу все, оставаясь в этом окне.","Соревновательный отчёт: золотой ТОП-3 СБ с зелёными флагами, затем нейтральная статистика трёх активных участников РБ с красными восклицательными знаками. Количество боёв, доли и средние по режимам. Добавлена оформленная карточка итогов с экспортом PNG и копированием чистого текста без Markdown-разметки."],"details":[{"title":"Структура и динамика","body":"В «Аналитике» открой «Структура и динамика». Выбери сегмент кольца или диапазон боёв, чтобы раскрыть список. Темп и переходы появятся, когда будут доступны два сопоставимых периода."},{"title":"Подсветка строки на ПК","body":"Наведи курсор на игрока. Чтобы оставить подсветку, нажми на число или свободное место в строке. Нажми ещё раз, чтобы снять её. Цвет соответствует выбранному в персонализации."},{"title":"Справка","body":"Открой нужный раздел справки, чтобы сравнить обозначения с теми, которые видишь в составе. Дата вступления и начало замера объяснены отдельно."},{"title":"Уведомления офицеров","body":"Нажми «Прочитать» у нужного события или «Прочитать все» вверху окна. Кнопка «Открыть» по-прежнему ведёт к подробностям."},{"title":"Соревновательный отчёт","body":"Сначала ТОП-3 СБ с зелёными флагами, затем активность РБ с красными восклицательными знаками, без призовых мест. Отчёт копируется в Discord; все показатели относятся к сыгранным боям, а не победам. Открой карточку отчёта, чтобы скачать готовое изображение PNG или скопировать чистый текст без служебных символов."}],"history":[{"version":"1.0.0","title":"Первое приложение","changes":["Выпущен устанавливаемый веб-интерфейс с версией, экспортом CSV и иконками."]},{"version":"1.1.0","title":"Ручные обновления","changes":["Добавлена проверка доступной версии и ручная установка обновлений приложения."]},{"version":"1.1.1","title":"Сайт и приложение","changes":["Разделены актуальная версия сайта и установленный интерфейс приложения."]},{"version":"1.1.2","title":"Подписи","changes":["Упрощены названия состава и участников."]},{"version":"1.1.3","title":"Иконка полка","changes":["Добавлена фирменная иконка «ЗВЕРЬ»."]},{"version":"1.2.0","title":"Состояние системы","changes":["Добавлены диагностика, проверка целостности и сведения о состоянии данных."]},{"version":"1.3.0","title":"Модули","changes":["Добавлены модульное ядро, управление функциями, описание выпуска и паспорт приложения."]},{"version":"1.3.1","title":"Эксперимент StatShark","changes":["Пробный модуль статистики с ручным вводом. Эксперимент прекращён, изменения отменены; в текущей версии модуль отсутствует."]},{"version":"1.4.0","title":"История и аналитика","changes":["Добавлены журнал, история замеров и дополнительные аналитические функции."]},{"version":"1.4.1","title":"Карточки игроков","changes":["Обновлены карточки участников: звание, статус, статистика, график и история."]},{"version":"1.4.2","title":"Компактная карточка","changes":["Убрана лишняя таблица замеров из карточки игрока."]},{"version":"1.6.0","title":"Управление приложением","changes":["Обновлён раздел системы: обзор, данные, модули и версия. Улучшена проверка обновлений."]},{"version":"1.7.0","title":"Тестирование аккаунтов","changes":["Начата тестовая интеграция аккаунтов и локальных личных настроек; сервер ещё не был подключён."]},{"version":"1.7.1","title":"Разграничение доступа","changes":["Добавлены гостевой и зарегистрированный режимы, проверка сессии перед открытием расширенных функций."]},{"version":"1.7.2","title":"Компактный интерфейс","changes":["Состав и поиск доступны гостям; аналитика, история, справка и система сгруппированы в сворачиваемые разделы."]},{"version":"1.7.3","title":"Уникальный ник","changes":["Добавлена понятная ошибка повторной регистрации, защита уникального ника на сервере; подготовлены индивидуальные полномочия."]},{"version":"1.7.4","title":"Аккаунты","changes":["Вход и регистрация по уникальному нику и паролю.","Настройки сохраняются отдельно для каждого аккаунта на устройстве.","Владелец управляет доступными функциями."]},{"version":"1.7.5","title":"Предпросмотр ролей","changes":["Владелец может посмотреть приложение глазами гостя или пользователя."]},{"version":"1.7.6","title":"Настройки профиля","changes":["Управление доступными функциями перенесено в профиль."]},{"version":"1.7.7","title":"Раздел разработчика","changes":["Переключатель ролей перенесён внутрь профиля."]},{"version":"1.7.8","title":"Компактный состав","changes":["Список участников свёрнут при запуске."]},{"version":"1.8.0","title":"Офицерский центр","changes":["Добавлены личные дела, заметки, комментарии, предупреждения, учёт банов и мутов, отпуска, рекомендации и служебные отметки.","Владелец подтверждает личность и назначает офицерские права."]},{"version":"1.8.1","title":"Быстрые действия","changes":["Упрощены вкладки, поиск игроков, выбор действий и сроков наказания."]},{"version":"1.8.2","title":"Вход в аккаунт","changes":["Добавлены понятные сообщения об ошибках и возможность показать пароль."]},{"version":"1.8.3","title":"Всплывающие окна","changes":["Офицерский центр, личные дела и управление правами открываются в отдельных окнах."]},{"version":"1.8.4","title":"Работа с записями","changes":["Формы заметок, комментариев и решений отделены от просмотра личного дела.","Добавлены фильтры истории и предупреждение о несохранённом тексте."]},{"version":"1.8.5","title":"Управление пользователями","changes":["Объединены управление аккаунтами, подтверждение личности и выдача прав."]},{"version":"1.8.6","title":"Работа офицеров","changes":["Добавлены общая лента записей, сводка, поиск по автору и фильтры."]},{"version":"1.8.7","title":"Главный экран","changes":["Офицерский центр расположен сразу после профиля."]},{"version":"1.8.8","title":"Уведомления","changes":["Добавлен отдельный центр служебных уведомлений с персональным счётчиком прочитанных. Требуется подключение серверной части."]},{"version":"1.8.9","title":"Упрощение интерфейса","changes":["Обычные пользователи и офицеры видят необходимые функции. Технические разделы оставлены владельцу."]},{"version":"1.8.10","title":"Отчётность","changes":["Владелец может просматривать последние входы и посещения разделов после подключения серверной части."]},{"version":"1.8.11","title":"Вид офицера","changes":["Владелец может безопасно проверить интерфейс обычного офицера с тестовыми данными."]},{"version":"1.8.12","title":"Действия офицеров","changes":["Общая история: кто, когда, что сделал и в отношении какого игрока.","Снятие наказаний и решения отображаются отдельными событиями. Комментарии связаны с исходной записью. Требуется подключение серверной части.","Сводка и фильтры свёрнуты."]},{"version":"1.8.13","title":"Что нового","changes":["После обновления появляется одноразовое окно «Что нового».","Показываются изменения всех пропущенных версий, а не только последней.","История обновлений доступна вручную. Сайт и установленное приложение запоминают версии отдельно."]},{"version":"1.8.14","title":"Помощь с регистрацией","changes":["Проверка формата ника и длины пароля с подсветкой полей.","Помощь с регистрацией и диагностикой подключения к серверу аккаунтов.","Пароль не очищается при неудачной попытке; ошибки входа и регистрации показываются возле кнопок."]},{"version":"1.8.15","title":"Информативные уведомления","changes":["Полный текст уведомлений и исходной записи без сокращений.","Автор, адресат ответа и участник личного дела указаны отдельно.","Ответ непосредственно из уведомления с сохранением в личном деле; отметка прочтения остаётся отдельной."]},{"version":"1.8.16","title":"Очистка журнала офицеров","changes":["Владелец может очистить общий журнал офицеров с подтверждением.","Исходные служебные события, личные дела, уведомления и наказания сохраняются."]},{"version":"1.8.17","title":"Карточки журнала офицеров","changes":["Журнал офицеров: карточки событий, группировка по датам, поиск и фильтры.","Отдельные поля автора, игрока, текста и причины; переход в личное дело.","Очистка журнала вынесена в отдельный блок управления."]},{"version":"1.8.18","title":"Минималистичный журнал","changes":["Компактный минималистичный журнал: короткие заголовки, время и автор/игрок в отдельных колонках.","Упрощённые фильтры, группировка Сегодня/Вчера, аккуратный блок управления и удобные мобильные кнопки."]},{"version":"1.8.19","title":"Запрет служебных действий над собой","changes":["Запрещены наказания, рассмотрения, заметки, отметки и кадровые решения в собственном личном деле.","Разрешены собственное отсутствие и комментарии к существующим записям; закрыть можно только собственную увольнительную.","Запрет проверяется сервером по подтверждённой личности, а не по нику."]},{"version":"1.9.0","title":"Новая шапка и меню профиля","changes":["Первый этап обновления интерфейса: профиль в верхнем углу, колокольчик уведомлений и компактное пользовательское меню.","Настройки приложения, обновления, история версий и режим разработчика доступны из меню.","Существующие права доступа, авторизация и служебные функции сохранены."]},{"version":"1.9.1","title":"Отдельные окна профиля","changes":["Профиль, настройки и режим разработчика открываются в отдельных окнах без вложенных блоков под меню.","Добавлена кнопка возврата к меню профиля и упрощено оформление списка."]},{"version":"1.9.2","title":"Выравнивание колокольчика","changes":["Исправлено смещение колокольчика: иконка центрируется внутри круглой кнопки независимо от счётчика уведомлений."]},{"version":"1.9.3","title":"Персонализация и собственный аватар","changes":["Персонализация: светлая, тёмная и системная темы, шесть акцентных цветов, размер текста, плотность и скругления.","Изменения применяются сразу, есть предварительный просмотр и сброс оформления.","Локальный собственный аватар с обработкой изображения; настройки оформления раздельны для телефона и ПК и аккаунтов."]},{"version":"1.9.4","title":"Персонализация в шапке","changes":["Персонализация вынесена в отдельную круглую кнопку с палитрой между уведомлениями и профилем.","Сохранены центрирование иконок, мобильные размеры кнопок и отдельное всплывающее окно."]},{"version":"1.9.5","title":"Персональное рабочее пространство","changes":["В персонализации появились вкладки «Оформление» и «Рабочее пространство».","Настройка порядка и видимости основных разделов, запоминание последнего открытого раздела по желанию.","Менеджер дополнительных функций перенесён в рабочее пространство; настройки аккаунта и устройства сохраняются автоматически."]},{"version":"1.9.6","title":"Уведомления и звуки","changes":["Настройки уведомлений: звук, два сигнала с прослушиванием, всплывающие сообщения и счётчик.","Новые события обнаруживаются при существующем обновлении данных; старые события не воспроизводятся повторно.","Настройки сохраняются отдельно для аккаунта и телефона/ПК."]},{"version":"1.9.7","title":"Быстрые уведомления и дела полка","changes":["Колокольчик открывает компактное окно последних пяти непрочитанных уведомлений с переходом к конкретной записи.","Полный список уведомлений и дела полка доступны из мини-окна; кнопка дел на главной стала компактной.","Открытие уведомления не отмечает его прочитанным; права, звуки и серверные данные сохранены."]},{"version":"1.9.8","title":"Финальная проверка интерфейса","changes":["Финальная проверка большого обновления интерфейса, персонализации и уведомлений.","Исправлены приоритет окна «Что нового», гонка загрузки уведомлений, пустые недоступные разделы и обработка ошибок аватара.","Добавлена сквозная браузерная проверка мобильного и настольного интерфейса и ручного обновления PWA.","Отметка «Понятно» сохраняется сразу, даже при мгновенной перезагрузке после закрытия истории обновления."]},{"version":"1.10.0","title":"Technical Upgrade 1.0 — модернизация системы","changes":["System Core 3.0: единый запуск 18 задач, контроль зависимостей, совместимость ядер и ограниченный режим при сбоях.","Module Core 2.0: семь необязательных разделов запускаются по требованию; закрытые разделы освобождают ресурсы. Общий кеш истории и отмена ненужных запросов.","Journal Core 2.0: локальные технические события, длительность операций, фильтры, группировка, экспорт и ротация истории.","Performance Core 1.0: реальные замеры запуска, запросов и вычислений, медиана, P95 и история запусков.","Центр системы перенесён на главный экран под справку. Владелец видит шесть вкладок диагностики, остальные пользователи — обновления.","Улучшено восстановление при ошибках источника отчёта, проверено ручное обновление PWA с 1.9.8 и офлайн-кеш. Права, данные и Daily Engine сохранены."]},{"version":"1.11.0","title":"Technical Upgrade 2.0 — сетевая инфраструктура и оптимизация","changes":["Network Core 1.0 — единая очередь сетевых запросов, приоритеты, тайм-ауты и отмена. Защита критических проверок доступа при перегрузке.","Cache Core 1.0 — проверенный кеш состава и истории, повторное использование истории в течение пяти минут, сохранение офлайн-копии.","Scheduler Core 1.0 — общий планировщик фоновых задач с приостановкой при скрытии вкладки и потере сети.","Recovery Core 1.0 — ограниченное автоматическое восстановление публичного отчёта, резервный источник и защита от бесконечных повторов.","Render Core 1.0 — объединение быстрого ввода, повторное использование строк и карточек, пропуск неизменившихся результатов.","Центр системы: диагностика девяти ядер, показатели сети, кеша, фоновых задач, восстановления и отрисовки, новые фильтры журнала.","Нагрузочные и регрессионные проверки, сохранение прав доступа, совместимость PWA и существующих данных. Daily Engine не изменён."]},{"version":"1.12.0","title":"Roster Core 1.0","changes":["Roster Core 1.0: актуальный серверный состав, ручное добавление и окончательное исключение участников без архива.","Кадровые полномочия: офицеры с разрешением могут назначить сержанта, разработчик управляет старшими званиями и правами.","Автоматический пересчёт статистики и синхронизация состава; ручные замеры независимы от реестра.","Кадровые уведомления и журнал действий: автор, участник, причина и индивидуальное прочтение.","Компактный поиск внутри состава, сворачиваемые фильтры, закрепление панели, отдельные личные дела.","Центр системы для офицеров, обновление отчёта активности и одноразовое обучение после окна «Что нового»."],"releaseType":"feature","tutorial":"roster-v1.12"},{"version":"1.12.1","title":"Исправление счётчиков и таблицы быстродействия","changes":["В шапке показывается только актуальное количество участников из серверного реестра, без старого числа из ручного замера.","В заголовке раздела «Состав участников» отображается актуальное число участников, синхронизируемое при изменении состава.","Исправлена мобильная таблица быстродействия: названия операций переносятся внутри своей ячейки, числовые показатели не перекрываются, все шесть столбцов доступны горизонтальной прокруткой."],"releaseType":"patch","tutorial":null},{"version":"1.12.2","title":"Исправление служебных отметок","changes":["Служебные заметки можно закрывать с сохранением истории; закрытые заметки не формируют активную отметку.","Причина и комментарий при наказаниях, закрытии записей и кадровых действиях необязательны.","Уточнён доступ разработчика к центру системы без переключения роли."],"releaseType":"patch","tutorial":null},{"version":"1.13.0","title":"Порядок состава и значки званий","changes":["Новый порядок состава по умолчанию: новые участники, разработчик, командир, заместитель командира, офицеры, сержанты, рядовые.","Рядом с никами отображаются интерактивные значки званий. Для новых участников сохранён прежний значок 🆕.","Сортировка по алфавиту и прежние ручные сортировки доступны отдельно. Серверный состав, права и замеры не меняются."],"releaseType":"feature","tutorial":null},{"version":"1.14.0","title":"Обращения разработчику","changes":["Разработчик первым в составе, далее новые участники и звания.","Приватные обращения разработчику: двусторонняя переписка, непрочитанные и синхронизация.","Гостям обращения недоступны; требуется установка серверной миграции 016.","Отправка обращений доступна только аккаунтам, вручную подтверждённым разработчиком; доступ можно отозвать."],"releaseType":"feature","tutorial":null},{"version":"1.14.1","title":"Период замера и даты вступления","changes":["В карточках участников и средних значениях итог подписан «За период».","Рядом с 🆕 видна дата вступления в полк. В раскрытой карточке указаны даты замеров."],"releaseType":"patch","tutorial":null},{"version":"1.15.0","title":"Структура активности, динамика и уведомления","changes":["В «Аналитике» появились интерактивное кольцо активности и график распределения боёв. Нажми на категорию или полосу, чтобы увидеть участников.","Во вкладке «Динамика» сравниваются темп игры и переходы между режимами за два периода. Для расчёта нужны три полных замера.","На ПК между строками состава появился небольшой зазор. Наведение подсвечивает строку целиком, а клик закрепляет выделение.","У общей статистики и истории замеров теперь свои значки.","В справке можно посмотреть значки у ников, пометки активности и значения цветов. Офицерам доступна расшифровка отметок на кнопке «Дело».","В окне колокольчика можно прочитать одно уведомление или сразу все, оставаясь в этом окне.","Соревновательный отчёт: золотой ТОП-3 СБ с зелёными флагами, затем нейтральная статистика трёх активных участников РБ с красными восклицательными знаками. Количество боёв, доли и средние по режимам. Добавлена оформленная карточка итогов с экспортом PNG и копированием чистого текста без Markdown-разметки."],"releaseType":"feature","tutorial":null}],"performanceCore":"1.0.0","journalCore":"2.0.0","moduleCore":"2.0.0","networkCore":"1.0.0","cacheCore":"1.0.0","schedulerCore":"1.0.0","recoveryCore":"1.0.0","renderCore":"1.0.0","releaseType":"feature","tutorial":null,"moduleDigest":"65ccba7b902c1f00402f3e08444e5e121c210ba952843b7ec7979e1ab7dc40af","buildChecks":["Метаданные версии","Синхронизация модулей","Синтаксис JS","HTML и ID","PWA и иконки"]});
 const releaseTypeLabel=type=>({patch:"Исправления",feature:"Функциональное обновление",major:"Крупное обновление"})[type]||"";
 let missedRosterGuide=false;
     function renderReleaseDescription(container,info){container.replaceChildren();container.append(node("strong","v"+info.version+(releaseTypeLabel(info.releaseType)?" · "+releaseTypeLabel(info.releaseType):"")+(info.date?" · "+info.date:"")));const details=Array.isArray(info.details)?info.details:[];if(details.length){for(const item of details){if(typeof item?.title!=="string"||typeof item?.body!=="string")continue;const div=node("div");div.className="release-entry";div.append(node("strong",item.title),node("p",item.body));container.append(div);}}else if(Array.isArray(info.changes)){const ul=node("ul");for(const item of info.changes)if(typeof item==="string")ul.append(node("li",item));container.append(ul);}}
@@ -2044,6 +2457,498 @@ const HistoryCore=(()=>{
   return Object.freeze({parseHistory,snapshots,intervals,loadHistory});
 })();const {parseHistory,snapshots,intervals,loadHistory}=HistoryCore;
 
+// Read-only views of the projected roster. No stored selections or changes to badges.
+const InsightsCore=(()=>{
+  const modes=[["sb","Только СБ"],["both","Оба режима"],["rb","Только РБ"],["idle","Без боёв"]];
+  const directions=[["up","Стали играть больше"],["down","Стали играть меньше"],["back","Вернулись в игру"],
+    ["stop","Перестали играть"],["level","Тот же темп"],["idle","Без боёв оба периода"]];
+  const bands=[0,1,10,30,50,100,200];
+  const key=s=>s.trim().normalize("NFC").toLowerCase();
+  const valid=n=>Number.isSafeInteger(n)&&n>=0;
+  const num=(n,d=0)=>n==null?"—":n.toLocaleString("ru-RU",{maximumFractionDigits:d});
+  const percent=(n,total)=>total?num(n*100/total,1)+"%":"—";
+  const iso=s=>{
+    const d=String(s).split(".").reverse().join("-");
+    return /^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d?d:null;
+  };
+  const display=d=>d?d.split("-").reverse().join("."):"—";
+  const short=d=>d?display(d).slice(0,5):"—";
+  const range=(a,b)=>a&&b?(a.slice(0,4)===b.slice(0,4)?short(a)+" – "+short(b):display(a)+" – "+display(b)):"Даты не указаны";
+  const days=(a,b)=>(Date.parse(b)-Date.parse(a))/86400000;
+  const category=(rb,sb)=>!valid(rb)||!valid(sb)?"unknown":rb?(sb?"both":"rb"):(sb?"sb":"idle");
+  const lead=(rb,sb)=>rb===sb?(rb?"tie":"idle"):(rb>sb?"rb":"sb");
+  const labelBand=(lo,i)=>i===0?"0":i===bands.length-1?lo+"+":lo+"–"+(bands[i+1]-1);
+  function structure(report){
+    const date=i=>iso((report.headings[i]?.label||"").split(" ")[0]);
+    const start=date(2),end=date(4),rows=report.players.map(row=>{
+      const nick=decode((row[0].match(/\[([^\]]+)\]/)||[])[1]||row[0]);
+      const [rb0,sb0,rb1,sb1,rb,sb]=row.slice(2).map(battleNumber);
+      const from=iso(DataCore.measurementStart(report,row))||start;
+      return {nick,from,rb0,sb0,rb1,sb1,rb,sb,group:category(rb,sb)};
+    });
+    const groups=Object.fromEntries([...modes,["unknown"]].map(([id])=>[id,rows.filter(r=>r.group===id)]));
+    const known=rows.filter(r=>r.group!=="unknown");
+    const bins=bands.map((lo,i)=>{
+      const within=n=>n>=lo&&n<(bands[i+1]??Infinity);
+      return {label:labelBand(lo,i),sb:known.filter(r=>within(r.sb)),rb:known.filter(r=>within(r.rb))};
+    });
+    return {start,end,rows,known,groups,bins,active:known.length-groups.idle.length,
+      late:known.filter(r=>r.from&&r.from!==start).length};
+  }
+
+  // Only the report can certify a full measurement. Do not equate a large
+  // partial sample with a full one, or infer periods from adjacent CSV dates.
+  function fullDates(report){
+    const dates=new Map();
+    for(const line of report.sections[2]||[]){
+      const m=line.match(/^📅\s+\*\*(\d\d\.\d\d\.\d{4})\*\*\s+—\s+(\d+)\b.*·\s*основной\s*$/u);
+      if(m&&iso(m[1]))dates.set(iso(m[1]),Number(m[2]));
+    }
+    return dates;
+  }
+  function windows(report,model){
+    const dates=fullDates(report),all=[...dates.keys()].filter(d=>d<=model.end).sort();
+    const [a,b,c]=all.slice(-3);
+    if(!model.start||!model.end||model.start>=model.end||all.at(-1)!==model.end||
+       all.at(-2)!==model.start)return {state:"unmatched",dates:all};
+    if(!c)return {state:"first",dates:all};
+    return {state:"ready",dates:[a,b,c],sizes:[a,b,c].map(d=>dates.get(d))};
+  }
+  function change(before,now,d1,d2){
+    if(!before&&!now)return "idle";
+    if(!before)return "back";
+    if(!now)return "stop";
+    const diff=now*d1-before*d2;
+    return diff===0?"level":diff>0?"up":"down";
+  }
+  function rollup(dates,pairs){
+    const [a,b,c]=dates,d1=days(a,b),d2=days(b,c);
+    const rows=pairs.map(p=>{
+      const prev=p.oldRB+p.oldSB,next=p.rb+p.sb;
+      return {...p,prev,next,prior:lead(p.oldRB,p.oldSB),current:lead(p.rb,p.sb),
+        pace:change(prev,next,d1,d2),delta:next/d2-prev/d1};
+    });
+    const totals={};
+    for(const k of ["rb","sb","oldRB","oldSB"])totals[k]=rows.reduce((n,r)=>n+r[k],0);
+    return {dates,d1,d2,rows,totals,state:rows.length?"ready":"empty"};
+  }
+  function compare(model,window,records,metadata){
+    if(window.state!=="ready")return window;
+    const [a,b,c]=window.dates;
+    const snapshots=window.dates.map(d=>new Map());
+    for(const r of records){
+      const i=window.dates.indexOf(r.date);
+      if(i<0||r.trial)continue;
+      const k=key(r.nick);
+      if(snapshots[i].has(k))return {state:"stale"};
+      snapshots[i].set(k,r);
+    }
+    if(snapshots.some((s,i)=>s.size!==window.sizes[i]))return {state:"stale"};
+    // Some original CSV counters were entered under the squadron's nominal
+    // date. Check the per-player interval overrides for both windows.
+    if(!metadata||typeof metadata!=="object"||Array.isArray(metadata))return {state:"stale"};
+    const shorter=new Set();
+    for(const [from,to] of [[a,b],[b,c]]){
+      const spec=metadata[to];
+      if(!spec)continue;
+      if(spec["начало"]!==from)return {state:"unmatched"};
+      const starts=spec["фактические_даты_старта"]||{};
+      for(const [name,day] of Object.entries(starts))if(day!==from)shorter.add(key(name));
+    }
+    const pairs=[];
+    for(const p of model.known){
+      const id=key(p.nick);
+      if(p.from!==b||shorter.has(id))continue;
+      const [x,y,z]=snapshots.map(s=>s.get(id));
+      if(!x||!y||!z||![x.rb,x.sb,y.rb,y.sb,z.rb,z.sb].every(valid))continue;
+      if(x.rb>y.rb||x.sb>y.sb||y.rb>z.rb||y.sb>z.sb)continue;
+      if(y.rb!==p.rb0||y.sb!==p.sb0||z.rb!==p.rb1||z.sb!==p.sb1||
+         z.rb-y.rb!==p.rb||z.sb-y.sb!==p.sb)return {state:"stale"};
+      pairs.push({nick:p.nick,oldRB:y.rb-x.rb,oldSB:y.sb-x.sb,rb:p.rb,sb:p.sb});
+    }
+    const result=rollup(window.dates,pairs);
+    result.excluded=model.rows.length-pairs.length;
+    return result;
+  }
+
+  // A teaching example exists only in the isolated web build.
+  const example=null;
+  const el=(tag,cls,value)=>{const e=node(tag,value);if(cls)e.className=cls;return e;};
+  const button=(cls,label,fn)=>{
+    const e=el("button",cls,label);e.type="button";e.addEventListener("click",fn);return e;
+  };
+  const svg=(tag,attrs={})=>{
+    const e=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));
+    return e;
+  };
+  const dot=id=>el("i","ix-dot ix-"+id);
+  function title(text,training=false){
+    const heading=el("h3","ix-heading",text);
+    if(training)heading.append(el("span","ix-tag","Пример"));
+    return heading;
+  }
+  const note=text=>el("p","ix-note",text);
+  const moveFocus=e=>{e.tabIndex=-1;e.focus({preventScroll:true});e.scrollIntoView({block:"nearest"});};
+  function ring(model,choose){
+    const n=model.known.length,hero=el("div","ix-hero"),dial=el("div","ix-dial");
+    const graph=svg("svg",{viewBox:"0 0 168 168","aria-hidden":true});
+    const ticks=svg("g",{stroke:"#acccdf","stroke-opacity":.42});
+    for(let i=0;i<60;i++)ticks.append(svg("line",{x1:84,y1:2,x2:84,y2:i%5?4:7,transform:"rotate("+6*i+" 84 84)"}));
+    graph.append(ticks,svg("circle",{cx:84,cy:84,r:64,fill:"none",stroke:"#304355","stroke-width":16}));
+    let cursor=0;
+    for(const [id] of modes){
+      const count=model.groups[id].length;
+      if(!count)continue;
+      const fraction=count/n,len=fraction*2*Math.PI*64;
+      const gap=fraction===1?0:Math.min(len*.28,5);
+      const part=svg("circle",{class:"ix-sector ix-"+id,cx:84,cy:84,r:64,fill:"none",
+        "stroke-width":16,"stroke-dasharray":(len-gap)+" 500",transform:"rotate("+(cursor*360-90+gap*90/(Math.PI*64))+" 84 84)"});
+      part.addEventListener("click",()=>choose(id));
+      graph.append(part);cursor+=fraction;
+    }
+    const caption=el("div","ix-center");
+    caption.append(el("strong","",percent(model.active,n)),el("span","","играли"),el("small","",model.active+" из "+n));
+    dial.append(graph,caption);
+    const side=el("div","ix-side");
+    for(const [id,label] of [["sb","Играли в СБ"],["rb","Играли в РБ"]]){
+      const group=el("div","ix-score ix-"+id),count=model.groups[id].length+model.groups.both.length;
+      const name=el("span");name.append(dot(id),label);
+      group.append(name,el("strong","",num(count)));side.append(group);
+    }
+    hero.append(dial,side);
+    return hero;
+  }
+
+  // The drill-down stays in the chart, separate from search and filters in the roster.
+  function picker(root,id,trend=null){
+    const detail=el("section","ix-result");
+    detail.id="ix-list-"+id;detail.hidden=true;root.append(detail);
+    const triggers=new Map();let selected=null,returnTo=null;
+    function close(){
+      if(selected)triggers.get(selected)?.setAttribute("aria-expanded","false");
+      detail.replaceChildren();detail.hidden=true;selected=null;
+    }
+    function restore(){
+      close();
+      const target=returnTo?.closest?.("details:not([open])")?.querySelector("summary")||returnTo;
+      target?.focus({preventScroll:true});target?.scrollIntoView({block:"nearest"});
+    }
+    function select(code){
+      const trigger=triggers.get(code);
+      if(trigger&&!trigger.disabled)trigger.click();
+    }
+    function choice(code,label,items,cls){
+      const b=button(cls,undefined,()=>{
+        const same=selected===code;close();if(same)return;
+        selected=code;returnTo=b;b.setAttribute("aria-expanded","true");
+        const head=el("div","ix-list-head");
+        const heading=el("h4","",label+" · "+items.length);
+        const back=button("ix-close","×",restore);
+        back.setAttribute("aria-label","Закрыть список участников");
+        head.append(heading,back);
+        const list=el("ol","ix-list");list.tabIndex=0;
+        list.setAttribute("aria-label",label);
+        const ordered=items.slice().sort((x,y)=>trend?Math.abs(y.delta)-Math.abs(x.delta)||x.nick.localeCompare(y.nick,"ru"):
+          (y.sb||0)+(y.rb||0)-(x.sb||0)-(x.rb||0)||x.nick.localeCompare(y.nick,"ru"));
+        const max=Math.max(1,...ordered.map(p=>(p.sb||0)+(p.rb||0)));
+        for(const p of ordered){
+          const li=el("li","ix-person");
+          const name=el("b","",p.nick);name.dir="auto";
+          li.append(name);
+          if(trend){
+            const d=el("div","ix-pair");
+            d.append(el("span","","СБ "+p.oldSB+" → "+p.sb),el("span","","РБ "+p.oldRB+" → "+p.rb));
+            const metric=el("small","","В день · "+num(p.prev/trend.d1,2)+" → "+num(p.next/trend.d2,2));
+            li.append(d,metric);
+          }else{
+            const pair=el("div","ix-pair");
+            for(const [mode,tag] of [["sb","СБ"],["rb","РБ"]]){
+              const part=el("span");part.append(dot(mode),tag+" "+num(p[mode]));pair.append(part);
+            }
+            li.append(pair);
+            if(p.from)li.append(el("small","","С "+display(p.from)));
+            if(p.group!=="unknown"&&p.sb+p.rb){
+              const strip=el("div","ix-strip");strip.setAttribute("aria-hidden","true");
+              for(const m of ["sb","rb"]){const seg=el("i","ix-"+m);seg.style.width=p[m]*100/max+"%";strip.append(seg);}
+              li.append(strip);
+            }
+          }
+          list.append(li);
+        }
+        detail.replaceChildren(head,list);
+        detail.hidden=false;
+        moveFocus(heading);detail.scrollIntoView({block:"nearest"});
+      });
+      b.disabled=!items.length;
+      b.setAttribute("aria-controls",detail.id);b.setAttribute("aria-expanded","false");
+      b.setAttribute("aria-label",label+" · "+items.length);
+      b.dataset.ixChoice=code;triggers.set(code,b);
+      return b;
+    }
+    detail.addEventListener("keydown",ev=>{if(ev.key==="Escape")restore();});
+    return {choice,select,detail};
+  }
+  function legendRow(select,id,label,rows,total,color=id){
+    const b=select.choice(id,label,rows,"ix-row");
+    b.append(dot(color),el("span","ix-category",label),el("strong","",num(rows.length)),
+      el("span","ix-share",percent(rows.length,total)),el("span","ix-arrow","›"));
+    return b;
+  }
+  function paintStructure(root,model){
+    const {rows,groups,known,bins,late}=model;
+    const main=el("section","ix-box"),graph=el("section","ix-box");
+    const hdr=el("div","ix-top");
+    hdr.append(title("Участие в боях"),el("span","ix-date",range(model.start,model.end)));
+    main.append(hdr);
+    if(!rows.length){root.append(note("В составе пока нет участников."));return;}
+    const legend=el("div","ix-legend"),p=picker(main,"group");
+    if(known.length){
+      main.insertBefore(ring(model,id=>p.select(id)),p.detail);
+      for(const [id,label] of modes)legend.append(legendRow(p,id,label,groups[id],known.length));
+    }
+    if(groups.unknown.length){
+      const b=p.choice("unknown","Нет полного замера",groups.unknown,"ix-missing");
+      b.append(el("span","","Нет полного замера"),el("strong","",groups.unknown.length),el("span","ix-arrow","›"));legend.append(b);
+    }
+    main.insertBefore(legend,p.detail);
+    if(known.length)main.append(note("Нажми на сектор или строку, чтобы увидеть участников.")); 
+    if(groups.unknown.length)main.append(note("Без двух счётчиков участник не входит в проценты и графики."));
+    if(late)main.append(note("Участников с более поздним первым замером — "+late+". В списках указаны их даты."));
+    root.append(main);
+    if(!known.length)return;
+
+    const chart=el("div","ix-pyramid"),axis=el("div","ix-axis");
+    for(const [mode,label] of [["sb","СБ"],["","Бои"],["rb","РБ"]]){
+      const head=el("b");if(mode)head.append(dot(mode));head.append(label);axis.append(head);
+    }
+    graph.append(title("Сколько боёв сыграли"),note("Числа по краям показывают, сколько участников попало в каждый диапазон."),axis,chart);
+    const peak=Math.max(1,...bins.flatMap(v=>[v.sb.length,v.rb.length]));
+    const binPicker=picker(graph,"bin");
+    for(const [i,bin] of bins.entries()){
+      const line=el("div","ix-band");
+      for(const m of ["sb","rb"]){
+        if(m==="rb")line.append(el("span","ix-bin",bin.label));
+        const values=bin[m],label=m==="sb"?"СБ":"РБ";
+        const b=binPicker.choice(m+i,label+" · "+bin.label+" боёв",values,"ix-bar ix-"+m);
+        const track=el("span","ix-track"),bar=el("i");
+        bar.style.width=values.length*100/peak+"%";track.append(bar);
+        b.append(el("strong","",num(values.length)),track);
+        line.append(b);
+      }
+      chart.append(line);
+    }
+    graph.append(note("Нажми на полосу, чтобы раскрыть список. В каждом режиме учтены все участники с полным замером."));
+    root.append(graph);
+  }
+
+  function pacePanel(result,training){
+    const {totals:t,d1,d2,dates:[a,b,c]}=result;
+    const panel=el("section","ix-box");
+    panel.append(title("Бои в день",training),note("Сравнение одной группы за два периода. Участников в группе — "+result.rows.length+"."));
+    const bars=el("div","ix-pace"),max=Math.max(.001,(t.oldRB+t.oldSB)/d1,(t.rb+t.sb)/d2);
+    for(const [label,rb,sb,n] of [[range(a,b),t.oldRB,t.oldSB,d1],[range(b,c),t.rb,t.sb,d2]]){
+      const top=el("div","ix-top");top.append(el("span","",label),el("strong","",num((rb+sb)/n,1)));
+      const strip=el("div","ix-strip");
+      const legend=el("div","ix-pair");
+      for(const [m,k,v] of [["sb","СБ",sb],["rb","РБ",rb]]){
+        const seg=el("i","ix-"+m);seg.style.width=v/n*100/max+"%";strip.append(seg);
+        const part=el("span");part.append(dot(m),k+" "+num(v/n,1));legend.append(part);
+      }
+      bars.append(top,strip,legend);
+    }
+    panel.append(bars);
+    const cats=el("div","ix-legend");panel.append(cats);
+    const dr=picker(panel,"pace",result);
+    for(const [id,label] of directions)cats.append(legendRow(dr,id,label,result.rows.filter(p=>p.pace===id),result.rows.length));
+    panel.append(note("Темп — сумма РБ и СБ за день между датами замеров. Возвращение и пауза учитываются отдельно от роста и снижения."));
+    return panel;
+  }
+
+  // Alluvial chart. Both edges share one scale and every ribbon accounts
+  // for the same people at the two ends. Dots and labels remain accessible via buttons.
+  function flowPanel(result,training){
+    const panel=el("section","ix-box");
+    const {rows,dates:[a,b,c]}=result;
+    const types=[["sb","СБ"],["rb","РБ"],["tie","Поровну"],["idle","Без боёв"]];
+    const flow=el("div","ix-flow");
+    panel.append(title("Смена режима",training),note("Показан режим, в котором участник сыграл больше боёв за период."),flow);
+    const head=el("div","ix-top");head.append(el("span","",range(a,b)),el("span","",range(b,c)));
+    const matrix=types.map(([first])=>types.map(([second])=>rows.filter(r=>r.prior===first&&r.current===second)));
+    const ns=types.map((_,i)=>[matrix[i].flat().length,matrix.reduce((sum,row)=>sum+row[i].length,0)]);
+    const scale=142/rows.length;
+    const positions=[0,1].map(side=>{
+      let acc=0;
+      return ns.map(([left,right],i)=>{
+        const n=side?right:left;
+        const height=n*scale;
+        const pos=acc+22*(i+.5)+3;
+        acc+=height;return {top:pos,center:pos+height/2,height,offset:pos};
+      });
+    });
+    const graph=svg("svg",{viewBox:"0 0 310 236","aria-hidden":"true"});
+    const gradients=svg("defs");graph.append(gradients);
+    const chartKey="ix-flow-";
+    const choices=el("div","ix-flows");
+    flow.append(head,graph);
+    panel.append(choices);
+    const pick=picker(panel,"flow",result);
+    const buttons=[];
+    types.forEach(([from,source],i)=>types.forEach(([to,target],j)=>{
+      const people=matrix[i][j];if(!people.length)return;
+      const l=positions[0][i],r=positions[1][j],a=l.offset,b=r.offset,h=people.length*scale,code=from+"-"+to;
+      l.offset+=h;r.offset+=h;
+      const g=svg("linearGradient",{id:chartKey+code,x1:"0%",x2:"100%"});
+      for(const [k,id] of [[0,from],[1,to]])g.append(svg("stop",{offset:k,class:"ix-"+id}));
+      gradients.append(g);
+      const path=svg("path",{d:"M68 "+a+" C153 "+a+" 157 "+b+" 242 "+b+" v"+h+
+        " C157 "+(b+h)+" 153 "+(a+h)+" 68 "+(a+h)+"Z",fill:"url(#"+chartKey+code+")",class:"ix-ribbon"});
+      path.addEventListener("click",()=>pick.select(code));graph.append(path);
+      const link=pick.choice(code,source+" → "+target,people,"ix-route");
+      link.append(dot(from),el("span","",source+" → "+target),el("strong","",people.length),el("span","ix-arrow","›"));
+      const active=()=>{graph.classList.add("ix-emphasis");path.classList.add("ix-focus");};
+      const off=()=>{graph.classList.remove("ix-emphasis");path.classList.remove("ix-focus");};
+      for(const [event,fn] of [["pointerenter",active],["pointerleave",off],["focus",active],["blur",off]])link.addEventListener(event,fn);
+      buttons.push({link,from,to});
+    }));
+    for(const side of [0,1])types.forEach(([id,label],i)=>{
+      const {top,center,height}=positions[side][i];
+      if(height)graph.append(svg("rect",{x:side?242:62,y:top,width:6,height,rx:Math.min(height/2,2),class:"ix-"+id}));
+      const line=svg("text",{x:side?252:58,y:center-3,"text-anchor":side?"start":"end"});
+      line.textContent=label;graph.append(line);
+      const value=svg("text",{x:side?252:58,y:center+11,"text-anchor":side?"start":"end",class:"ix-value"});
+      value.textContent=ns[i][side];graph.append(value);
+    });
+    const main=["sb-rb","rb-sb"];
+    for(const code of main){
+      const link=buttons.find(b=>b.from+"-"+b.to===code)?.link;
+      if(link)choices.append(link);
+      else{
+        const [from,to]=code.split("-");
+        const label=k=>types.find(t=>t[0]===k)[1];
+        choices.append(legendRow(pick,code,label(from)+" → "+label(to),[],rows.length,from));
+      }
+    }
+    const more=el("details","ix-rest");
+    more.append(el("summary","","Остальные переходы"));
+    for(const {link,from,to} of buttons)if(!main.includes(from+"-"+to))more.append(link);
+    if(more.children.length>1)choices.append(more);
+    panel.append(note("Нажми на ленту или название перехода, чтобы увидеть участников. Чем шире лента, тем их больше."));
+    return panel;
+  }
+
+  function pending(root,model,state,onRetry){
+    const first=state==="first";
+    const panel=el("section","ix-box ix-pending");
+    panel.append(title(first?"Первый период записан":"Сравнение пока недоступно"));
+    if(first){
+      const timeline=el("div","ix-timeline");
+      for(const date of [model.start,model.end,null]){
+        const point=el("span",date?"":"ix-future");
+        point.append(el("i"),date?short(date):"Далее");timeline.append(point);
+      }
+      panel.append(timeline,note("Для сравнения нужен следующий полный замер. Частичные и тестовые замеры пропускаем."));
+    }else{
+      const msg={unmatched:"Нет двух соседних полных периодов с общей датой. Когда они появятся в отчёте, здесь будет сравнение.",
+        empty:"Никто в текущем составе пока не имеет трёх сопоставимых замеров по обоим режимам.",
+        stale:"История расходится с отчётом. Обнови замеры и повтори попытку.",
+        error:"Не удалось загрузить историю и даты. Проверь подключение."};
+      panel.append(note(msg[state]||msg.error));
+      if(state==="error"||state==="stale")panel.append(button("ix-try","Повторить",onRetry));
+    }
+    if(model.known.length){
+      const baseline=el("div","ix-pace"),totals=["sb","rb"].map(m=>model.known.reduce((sum,p)=>sum+p[m],0));
+      const total=totals[0]+totals[1],strip=el("div","ix-strip"),legend=el("div","ix-pair");
+      const head=el("div","ix-top");head.append(el("span","",range(model.start,model.end)),el("strong","","Всего · "+num(total)));
+      totals.forEach((v,i)=>{
+        const m=i?"rb":"sb",part=el("span");
+        const seg=el("i","ix-"+m);seg.style.width=(total?v*100/total:0)+"%";strip.append(seg);
+        part.append(dot(m),(i?"РБ ":"СБ ")+num(v));legend.append(part);
+      });
+      baseline.append(head,strip,legend);
+      panel.append(baseline,note("Итоги по участникам с известными результатами в обоих режимах. У новичков отсчёт с первого замера."));
+    }
+    root.append(panel);
+  }
+  async function starts(signal){
+    const url="https://raw.githubusercontent.com/aktair07021998-rgb/war-thunder-squadron-stats/refs/heads/main/"+
+      encodeURIComponent("Рабочие файлы")+"/"+encodeURIComponent("Интервалы замеров.json");
+    const response=await NetworkCore.request(url,{cache:"no-cache",credentials:"omit",signal},{kind:"history",priority:2,timeoutMs:8000});
+    if(!response.ok)throw Error("intervals");
+    return response.json();
+  }
+  function mount(report,root,useHistory,prefs){
+    if(!moduleEnabled("monitor"))return ()=>root.replaceChildren();
+    const allowed=moduleEnabled("history");
+    const model=structure(report);
+    const tabs=el("div","ix-tabs"),body=el("div","ix-body");
+    tabs.setAttribute("role","group");tabs.setAttribute("aria-label","Вид аналитики");
+    let last=null,stop=null,revision=0,controller=null;
+    const structureBtn=button("","Структура",()=>switchTo("structure"));
+    const trendBtn=button("","Динамика",()=>switchTo("trend"));
+    function cancel(){
+      ++revision;stop?.();stop=null;controller?.abort();controller=null;
+    }
+    function displayResult(result,training=false,source=""){
+      if(!allowed||!moduleEnabled("history")||!moduleEnabled("monitor"))return;
+      body.replaceChildren();
+      const grid=el("div","ix-grid");
+      if(training){
+        const cue=el("div","ix-example");
+        cue.append(el("strong","","Учебный пример"),el("span","","Все имена и результаты условные."),
+          button("ix-try","К замерам полка",()=>displayResult(last.result,false,last.source)));
+        body.append(cue);
+      }else last={result,source};
+      if(result.state==="ready"){
+        grid.append(pacePanel(result,training),flowPanel(result,training));body.append(grid);
+        if(!training){
+          if(result.excluded)body.append(note("Вне сравнения — "+result.excluded+". Для каждого участника нужны три полных замера без пропусков и уменьшения счётчиков."));
+          if(source)body.append(note(source));
+        }
+      }else{
+        pending(body,model,result.state,()=>switchTo("trend",true));
+        if(example){
+          const sample=el("div","ix-demo-cta");
+          sample.append(button("ix-try","Посмотреть учебный пример",()=>displayResult(example(),true)),
+            note("Покажем график темпа и переходы между режимами на вымышленных данных."));
+          body.append(sample);
+        }
+      }
+    }
+    function switchTo(tab,force=false){
+      if(!moduleEnabled("monitor")||!moduleEnabled("charts"))return;
+      if(tab==="trend"&&(!allowed||!moduleEnabled("history")))tab="structure";
+      if(!force&&prefs.tab===tab&&body.childElementCount)return;
+      cancel();prefs.tab=tab;
+      structureBtn.setAttribute("aria-pressed",String(tab==="structure"));
+      trendBtn.setAttribute("aria-pressed",String(tab==="trend"));
+      body.replaceChildren();
+      if(tab==="structure"){
+        const grid=el("div","ix-grid");
+        paintStructure(grid,model);body.append(grid);return;
+      }
+      const win=windows(report,model);
+      if(win.state!=="ready"){displayResult(win);return;}
+      const epoch=revision;
+      controller=new AbortController();
+      const {signal}=controller;
+      const loading=note("Сверяем три замера…");loading.setAttribute("role","status");body.append(loading);
+      const intervals=starts(signal).catch(()=>null);
+      stop=useHistory(async result=>{
+        const specs=await intervals;
+        if(epoch!==revision||signal.aborted||!moduleEnabled("charts")||!moduleEnabled("monitor")||!moduleEnabled("history"))return;
+        if(!specs||!result.records?.length){displayResult({state:"error"});return;}
+        try{displayResult(compare(model,win,result.records,specs),false,result.source);}
+        catch{displayResult({state:"error"});}
+      },force);
+    }
+    if(allowed){tabs.append(structureBtn,trendBtn);root.append(tabs);}
+    root.append(body);switchTo(prefs.tab||"structure");
+    return ()=>{cancel();root.replaceChildren();};
+  }
+  return Object.freeze({structure,windows,compare,rollup,mount});
+})();
+
 const FeaturesCore=(()=>{
   const fmt=n=>n===null||n===undefined?"—":Number(n).toLocaleString("ru-RU",{maximumFractionDigits:2});
   const nickOf=r=>decode((r[0].match(/\[([^\]]+)\]/)||[])[1]||r[0]);
@@ -2068,9 +2973,9 @@ const FeaturesCore=(()=>{
   function initFeatures(report){
     const $=id=>document.getElementById(id),profile=$("profile-select"),search=$("profile-search"),out=$("profile-content"),month=$("archive-month"),cal=$("calendar-month");
     let records=[],historySource="",rows=null,historyResult=null,flight=null,historyRevision=0,forceHistory=false;const consumers=new Set();
-    function useHistory(callback){
+    function useHistory(callback,force=false){
       const revision=report.measurementRevision||0;
-      if(revision!==historyRevision){
+      if(force||revision!==historyRevision){
         historyRevision=revision;forceHistory=true;historyResult=null;records=[];historySource="Обновление истории";
         if(flight){const old=flight;flight=null;old.controller.abort();}
       }
@@ -2097,6 +3002,12 @@ const FeaturesCore=(()=>{
       const release=useHistory(result=>{label.textContent=result.source;const months=[...new Set(records.map(e=>e.month))].sort().reverse();select.replaceChildren();for(const m of months)select.add(new Option(m,m));onChange();});
       return ()=>{release();select.removeEventListener("change",onChange);select.replaceChildren();root.replaceChildren();label.textContent="История не загружена.";};}
     const clear=id=>()=>$(id).replaceChildren();
+    const insightPrefs={};
+    ModuleCore.registerTask("charts",{
+      section:"activity-insights",group:"member-analytics",
+      key:()=>[report.rosterRevision||0,report.measurementRevision||0,moduleEnabled("monitor"),moduleEnabled("history")].join(":"),
+      mount:()=>timed(()=>InsightsCore.mount(report,$("ix-root"),useHistory,insightPrefs)),reset:clear("ix-root")
+    });
     ModuleCore.registerTask("profile",{section:"module-profile",group:"member-analytics",key:()=>report.rosterRevision||0,mount:mountProfile,reset:clear("profile-content")});
     ModuleCore.registerTask("ranks",{section:"module-ranks",group:"member-analytics",key:()=>report.rosterRevision||0,mount:()=>{timed(()=>renderRanks(report));return clear("ranks-content");},reset:clear("ranks-content")});
     ModuleCore.registerTask("archive",{section:"module-archive",group:"member-history",key:()=>report.measurementRevision||0,mount:()=>mountHistory("archive",month,drawArchive),reset:clear("archive-content")});
@@ -2457,6 +3368,63 @@ const SupportCore=(()=>{
       return content;
     }
 
+    // Build the legend from the same public badges, activity labels and
+    // permission-checked mark definitions used by the roster.
+    function initRosterHelp(){
+      const get=id=>document.getElementById(id);
+      const help=get("app-help"),staff=get("help-staff");
+      function entry(symbol,label,description="",kind=""){
+        const li=node("li"),sign=node("span",symbol),body=node("div");
+        sign.setAttribute("aria-hidden","true");
+        if(kind){sign.className="help-rank";sign.dataset.kind=kind;}
+        body.append(node("b",label));
+        if(description)body.append(". "+description);
+        li.append(sign,body);
+        return li;
+      }
+      const filters={
+        active:"Есть хотя бы один бой в РБ или СБ.",
+        idle:"Оба счётчика остались без изменений.",
+        sb:"В СБ сыграно больше боёв, чем в РБ.",
+        rb:"В РБ сыграно больше боёв, чем в СБ.",
+        noSB:"В СБ ноль боёв, в РБ может быть любой результат.",
+        new:"Участники со значком новичка.",
+        unknown:"Не удалось посчитать прирост хотя бы в одном режиме.",
+        warning:"Участники с предупреждением за месяц без боёв.",
+        review:"Участники на рассмотрении за два месяца без боёв."
+      };
+      const staffLabels={promote:"Рекомендация повысить",demote:"Рекомендация понизить",exclude:"Рекомендация исключить",tag:"Служебная отметка"};
+      function sync(){
+        const marks=StaffCore.markLegend();
+        staff.hidden=!marks.length;
+        if(staff.hidden)staff.open=false;
+        get("help-staff-list").replaceChildren(...marks.map(m=>entry(m.symbol,staffLabels[m.key]||m.label)));
+        get("help-replies").hidden=AccessCore.getRole()==="guest"||get("support-launch").hidden;
+        get("help-balance").hidden=!AccessCore.can("monitor");
+        get("help-insights").hidden=!AccessCore.can("monitor")||!AccessCore.can("charts");
+        get("help-insights-trends").hidden=!AccessCore.can("history");
+        const sections=[["help-history-list","history"],["help-archive","archive"],["help-calendar","calendar"],["help-chart","profile"]];
+        for(const [id,permission] of sections)get(id).hidden=!AccessCore.can(permission);
+        get("help-history").hidden=sections.every(([id])=>get(id).hidden);
+      }
+      let ready=false;
+      function populate(){
+        if(!help.open)return;
+        if(!ready){
+          get("help-rank-list").replaceChildren(...RosterCore.rankIcons.map(m=>entry(m.symbol,m.label,"",m.key)));
+          get("help-filter-list").replaceChildren(...Object.entries(DataCore.activityLabels).filter(([key])=>key).map(([key,title])=>{
+            const split=title.indexOf(" ");
+            return entry(title.slice(0,split),title.slice(split+1),filters[key]);
+          }));
+          ready=true;
+        }
+        sync();
+      }
+      help.addEventListener("toggle",populate);
+      for(const event of ["access-state-change","staff-refresh-view"])document.addEventListener(event,()=>{if(ready)sync();});
+      populate();
+    }
+
     function createRosterIcon(mark){
       const icon=node("button",mark.symbol);icon.type="button";icon.className="roster-nick-icon";icon.dataset.kind=mark.key;icon.title=mark.label;icon.setAttribute("aria-label",mark.label);icon.setAttribute("aria-expanded","false");
       const label=node("span",mark.label);label.className="roster-icon-label";label.hidden=true;
@@ -2477,6 +3445,7 @@ const SupportCore=(()=>{
         root.replaceChildren(icon,date," ",value(display),label);
       }else root.replaceChildren(icon,value(display),label);
       StaffCore.decorate(root,identity.nick,identity.rank==="Зам. ком."?"Заместитель командира":identity.rank);
+      return identity.nick;
     }
 
     function cell(row, tag, raw) {
@@ -2601,26 +3570,26 @@ const SupportCore=(()=>{
       const known=rows.map(row=>({row,n:battleNumber(row[index])})).filter(entry=>entry.n!==null);
       const total=known.reduce((sum,entry)=>sum+entry.n,0);
       const nick=row=>decode((row[0].match(/\[([^\]]+)\]/)||[])[1]||row[0]);
-      const leaders=known.filter(entry=>entry.n>0).sort((a,b)=>b.n-a.n||nick(a.row).localeCompare(nick(b.row),"ru")|| (nick(a.row)<nick(b.row)?-1:nick(a.row)>nick(b.row)?1:0)).slice(0,10);
-      return {total,leaders:leaders.map(entry=>({...entry,nick:nick(entry.row),percent:100*entry.n/total}))};
+      const leaders=known.filter(entry=>entry.n>0).sort((a,b)=>b.n-a.n||nick(a.row).localeCompare(nick(b.row),"ru")|| (nick(a.row)<nick(b.row)?-1:nick(a.row)>nick(b.row)?1:0)).slice(0,3);
+      return {total,known:known.length,leaders:leaders.map(entry=>({...entry,nick:nick(entry.row),percent:100*entry.n/total}))};
     }
     function contributionPanel(rows) {
       const li=node("li");li.className="analytics-visual leaders-panel";
-      li.append(node("h3","Топ-10 по активности"));
+      li.append(node("h3","Лидеры СБ и активность РБ"));
       const layout=node("div");layout.className="leaders-layout";
-      for(const [index,label,cls] of [[6,"🟠 РБ","rb"],[7,"🔵 СБ","sb"]]) {
-        const {total,leaders}=contribution(rows,index);
-        const group=node("section");group.className="leader-group";
+      for(const [index,label,cls] of [[7,"🟡 ТОП-3 СБ","sb"],[6,"🔴 Активность РБ","rb"]]) {
+        const {total,known,leaders}=contribution(rows,index);
+        const group=node("section");group.className="leader-group competition-"+cls;
         const heading=node("div");heading.className="leader-heading";
-        heading.append(node("h4",label),node("small","Всего: "+total.toLocaleString("ru-RU")));group.append(heading);
+        heading.append(node("h4",label),node("small","Всего: "+(known?total.toLocaleString("ru-RU"):"—")));group.append(heading);
         if(!leaders.length)group.append(node("p","Нет известных боёв за период."));
         else {
           const table=node("table");table.className="leaders-table";
           const head=table.createTHead().insertRow();
-          for(const label of ["№","Участник","Бои","Доля"]) {const th=node("th",label);th.scope="col";head.append(th);}
+          for(const label of [cls==="rb"?"":"№","Участник","Бои","Доля боёв"]) {const th=node("th",label);th.scope="col";head.append(th);}
           const body=table.createTBody();
           leaders.forEach((entry,i)=>{
-            const tr=body.insertRow();tr.append(node("td",String(i+1)));
+            const tr=body.insertRow();const mark=node("td",cls==="rb"?"❗":"⚑ "+String(i+1));mark.className=cls==="rb"?"competition-mark-rb":"competition-mark-sb";tr.append(mark);
             const player=node("td");const link=value(entry.row[0]).querySelector("a");if(link)player.append(link);else player.textContent=entry.nick;tr.append(player);
             tr.append(node("td",entry.n.toLocaleString("ru-RU")));
             const share=node("td",entry.percent.toLocaleString("ru-RU",{minimumFractionDigits:1,maximumFractionDigits:1})+"%");share.className="mode-"+cls;tr.append(share);
@@ -2629,8 +3598,141 @@ const SupportCore=(()=>{
         }
         layout.append(group);
       }
-      li.append(layout,node("small","Доля от всех известных боёв соответствующего режима за период. Все звания; при равенстве — по нику."));return li;
+      li.append(layout,node("small","ТОП только для СБ. РБ — нейтральная сводка активности, не рейтинг и не предупреждение. Доля — от всех известных боёв режима, не винрейт."));return li;
     }
+    function competitiveReport(report) {
+      const sb=contribution(report.players,7),rb=contribution(report.players,6),count=report.players.length;
+      const fmt=(n,d=0)=>n===null?"—":n.toLocaleString("ru-RU",{maximumFractionDigits:d});
+      const comparable=rb.known>0&&sb.known>0,total=comparable?rb.total+sb.total:null;
+      const pct=(n,den)=>den>0?fmt(100*n/den,1)+"%":"—";
+      const from=report.headings[2].label.replace(/ РБ$/,""),to=report.headings[4].label.replace(/ РБ$/,"");
+      const nick=s=>String(s).replace(/[\r\n]/g," ").replace(/@/g,"@\u200b");
+      const lines=["🏆 .3BEPb. — ИТОГИ ПЕРИОДА",from+" — "+to,"👥 Участников: "+count,"","⚔️ БОЕВАЯ АКТИВНОСТЬ","Всего сыграно боёв: "+fmt(total)];
+      if(total>0){const gold=Math.round(10*sb.total/total);lines.push("🟨".repeat(gold)+"🟥".repeat(10-gold));}
+      for(const [label,color,m] of [["СБ","🟡",sb],["РБ","🔴",rb]]){
+        lines.push("",color+" "+label+" — "+fmt(m.known?m.total:null)+" боёв ("+pct(m.total,total)+")",
+          "Среднее число боёв на игрока: "+fmt(m.known?m.total/m.known:null,2));
+      }
+      if(comparable&&sb.total!==rb.total)lines.push("", "📈 Разница: "+(sb.total>rb.total?"СБ":"РБ")+" +"+fmt(Math.abs(sb.total-rb.total))+" боёв");
+      for(const [label,m] of [["СБ",sb],["РБ",rb]]){
+        lines.push("","━━━━━━━━━━━━━━━━━━━━",label==="СБ"?"🏆 ТОП-3 СБ":"🔴 АКТИВНОСТЬ РБ");
+        if(!m.leaders.length)lines.push("Нет известных боёв за период.");
+        m.leaders.forEach((p,i)=>lines.push((label==="СБ"?"🟩⚑ "+(i+1)+". ":"❗ ")+nick(p.nick)+" — "+fmt(p.n)+" боёв · "+fmt(p.percent,1)+"% боёв режима"));
+      }
+      lines.push("","━━━━━━━━━━━━━━━━━━━━","Замеры: СБ "+sb.known+"/"+count+" · РБ "+rb.known+"/"+count,
+        "Проценты — доля сыгранных боёв, не винрейт.",
+        "ТОП — только СБ. РБ — статистика активности, не рейтинг. Знак ❗ не является наказанием.",
+        "Средние включают известные нули. У новичков период может быть короче.");
+      return lines.join("\n");
+    }
+    // One self-contained, locally generated image for the visible report and Discord export.
+    function competitiveCard(report) {
+      const sb=contribution(report.players,7),rb=contribution(report.players,6),count=report.players.length;
+      const total=sb.known&&rb.known?sb.total+rb.total:null;
+      const fmt=(n,d=0)=>n===null?"—":n.toLocaleString("ru-RU",{maximumFractionDigits:d});
+      const pct=(n,den)=>den>0?fmt(n*100/den,1)+"%":"—";
+      const mean=m=>fmt(m.known?m.total/m.known:null,2);
+      const canvas=node("canvas"),W=800,H=1110,scale=2;
+      canvas.width=W*scale;canvas.height=H*scale;canvas.className="competitive-card-image";
+      canvas.setAttribute("role","img");canvas.setAttribute("aria-label",competitiveReport(report));
+      const ctx=canvas.getContext("2d");if(!ctx)throw Error("Canvas unavailable");
+      ctx.scale(scale,scale);
+      const c={bg:"#10151e",panel:"#1b2431",line:"#344153",text:"#f5f7fb",muted:"#b9c3d2",gold:"#f3ca69",red:"#ff8589",green:"#56db86"};
+      const face='system-ui, "Segoe UI", "Noto Sans CJK KR", sans-serif';
+      function box(x,y,w,h,fill,stroke=null,r=14){
+        ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+        ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
+      }
+      function text(s,x,y,size=23,color=c.text,weight=500,align="left",limit=0){
+        s=String(s);ctx.textAlign=align;ctx.textBaseline="alphabetic";
+        ctx.font=weight+" "+size+"px "+face;
+        while(limit&&ctx.measureText(s).width>limit&&size>12){size--;ctx.font=weight+" "+size+"px "+face;}
+        ctx.fillStyle=color; if(limit)ctx.fillText(s,x,y,limit);else ctx.fillText(s,x,y);
+      }
+      function flag(x,y){
+        ctx.strokeStyle=c.green;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y+21);ctx.lineTo(x,y-3);ctx.stroke();
+        ctx.fillStyle=c.green;ctx.beginPath();ctx.moveTo(x+2,y-2);ctx.lineTo(x+21,y-2);ctx.lineTo(x+16,y+5);ctx.lineTo(x+21,y+12);ctx.lineTo(x+2,y+12);ctx.closePath();ctx.fill();
+      }
+      ctx.fillStyle=c.bg;ctx.fillRect(0,0,W,H);
+      ctx.fillStyle=c.gold;ctx.fillRect(0,0,W,5);
+      text(".3BEPb.",32,54,30,c.gold,800);
+      text("СВОДКА ПОЛКА",768,52,19,c.muted,700,"right");
+      text("Итоги боевой активности",32,101,36,c.text,800);
+      const from=report.headings[2].label.replace(/ РБ$/,""),to=report.headings[4].label.replace(/ РБ$/,"");
+      text(from+" — "+to,32,137,23,c.muted,500);
+      text(fmt(count)+" участников",768,137,23,c.muted,600,"right");
+      box(32,157,736,137,c.panel,c.line);
+      text("ВСЕГО СЫГРАНО БОЁВ",52,190,17,c.muted,700);
+      text(fmt(total),52,249,51,c.text,800);
+      text(total===null?"Нет полного итога":sb.total===rb.total?"Равное количество боёв":(sb.total>rb.total?"СБ":"РБ")+" больше на "+fmt(Math.abs(sb.total-rb.total)),748,227,23,c.muted,600,"right",455);
+      box(52,266,696,10,c.line,null,5);
+      if(total>0){
+        const w=696*sb.total/total;
+        ctx.fillStyle=c.gold;ctx.fillRect(52,266,w,10);
+        ctx.fillStyle=c.red;ctx.fillRect(52+w,266,696-w,10);
+      }
+      for(const [x,m,label,color] of [[32,sb,"СБ",c.gold],[408,rb,"РБ",c.red]]){
+        box(x,307,360,138,c.panel,c.line);
+        text(label,x+20,339,23,color,800);
+        text(pct(m.total,total),x+340,339,22,color,700,"right");
+        text(fmt(m.known?m.total:null),x+20,382,36,c.text,800);
+        text("боёв",x+340,381,18,c.muted,500,"right");
+        text(mean(m)+" боёв на игрока",x+20,419,21,c.muted,600,"left",320);
+      }
+      for(const [y,m,label,color,isSB] of [[463,sb,"ТОП-3  /  СБ",c.gold,true],[739,rb,"АКТИВНОСТЬ  /  РБ",c.red,false]]){
+        box(32,y,736,260,c.panel,c.line);
+        ctx.fillStyle=color;ctx.fillRect(32,y+18,4,36);
+        text(label,54,y+39,27,color,800);
+        text(isSB?"Соревновательный рейтинг":"Информация · не рейтинг",746,y+38,18,c.muted,600,"right",325);
+        text("Участник",91,y+67,17,c.muted,500);
+        text("Бои",606,y+67,17,c.muted,500,"right");
+        text("Доля",746,y+67,17,c.muted,500,"right");
+        for(let i=0;i<3;i++){
+          const p=m.leaders[i],top=y+80+i*55;
+          box(48,top,704,49,i===0&&isSB?"#2d2b28":"#202b39",null,8);
+          if(!p){text("—",92,top+32,23,c.muted);continue;}
+          if(isSB){flag(60,top+14);text(String(i+1),87,top+32,20,c.green,800);}
+          else{text("!",65,top+35,32,c.red,800);}
+          text(p.nick,isSB?116:92,top+32,25,color,700,"left",isSB?395:420);
+          text(fmt(p.n),606,top+32,25,c.text,800,"right",100);
+          text(fmt(p.percent,1)+"%",746,top+32,22,color,600,"right",120);
+        }
+      }
+      text("Замеры: СБ "+sb.known+"/"+count+" · РБ "+rb.known+"/"+count,32,1029,19,c.muted,600);
+      text("Доли — по количеству боёв, не винрейт. Средние включают известные нули.",32,1056,17,c.muted,500,"left",736);
+      text("ТОП только СБ. Знак ! в РБ — не наказание. У новичков период может быть короче.",32,1082,17,c.muted,500,"left",736);
+      return canvas;
+    }
+    // Keep a single selection by nickname, including when filtered rows are recycled.
+    function rosterHighlight(view) {
+      let pinned=null;
+      function sync(row) {
+        if(row.dataset.player===pinned)row.setAttribute("aria-current","true");
+        else row.removeAttribute("aria-current");
+      }
+      function change(row) {
+        pinned=row&&row.dataset.player!==pinned?row.dataset.player:null;
+        const old=view.querySelector('table.wide tr[data-player][aria-current="true"]');
+        if(old)sync(old);
+        if(row&&row!==old)sync(row);
+      }
+      view.addEventListener("click",event=>{
+        if(event.defaultPrevented||event.button!==0||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+        const row=event.target.closest("table.wide tr[data-player]");
+        if(!row||event.target.closest('a,button,input,label,select,textarea,[role="button"],[contenteditable]'))return;
+        const selection=window.getSelection?.();
+        if(selection&&!selection.isCollapsed&&selection.containsNode(row,true))return;
+        change(row);
+      });
+      view.addEventListener("keydown",event=>{
+        if(event.defaultPrevented||event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+        if(!event.target.matches("table.wide tr[data-player]"))return;
+        if(event.key==="Escape")change(null);
+        else if(event.key==="Enter"||event.key===" "){event.preventDefault();change(event.target);}
+      });
+      return {sync};
+    }
+
     function wideTable(report,reuse=null) {
       const table = reuse?reuse.table:node("table"); table.className = "wide";
       if(!table.tHead){const head = table.createTHead().insertRow();
@@ -2656,13 +3758,19 @@ const SupportCore=(()=>{
           const row=node("tr"),first=isPlayer&&DataCore.measurementStart(report,record);
           for(const [index,datum] of record.entries()){
             const td=cell(row,"td",datum);
-            if(isPlayer&&index===0)renderRosterIdentity(td,record);
+            if(isPlayer&&index===0){
+              row.dataset.player=RosterCore.nickKey(renderRosterIdentity(td,record));
+              row.tabIndex=0;
+              row.setAttribute("aria-keyshortcuts","Enter Space Escape");
+            }
             if(first&&(index===2||index===3))td.title="Стартовый замер "+first;
             if(isPlayer&&(index===6||index===7)){const ratio=playerBar(record,index===6?"rb":"sb");if(ratio)td.append(ratio);}
           }
           return row;
         };
-        const row=reuse?RenderCore.reuse(record,create):create();row.className=isPlayer?(playerIndex++%2?"stripe":""):"summary-row";if(record===report.average)row.id="itogi";items.push(row);
+        const row=reuse?RenderCore.reuse(record,create):create();row.className=isPlayer?(playerIndex++%2?"stripe":""):"summary-row";
+        if(isPlayer)reuse?.highlight?.sync(row);
+        if(record===report.average)row.id="itogi";items.push(row);
       }
       body.replaceChildren(...items);return table;
     }
@@ -2722,6 +3830,7 @@ const SupportCore=(()=>{
       if (!list || !lines.length) return;
       const items = [];
       for (const line of lines) {
+        if(i!==2 && /Общее среднее на (участника|игрока)|РБ и СБ поровну \(не ноль\)/.test(line))continue;
         if (i===2 || !line.includes("**") || line.startsWith("ℹ️")) {
           const li=node("li"); li.className=line.startsWith("ℹ️")?"analytic-note":"history-item";
           if(i===2 && !line.startsWith("ℹ️")) li.classList.add(line.includes("тестовый")?"trial":line.includes("частичный")?"partial":"regular");
@@ -2783,6 +3892,7 @@ const SupportCore=(()=>{
       select.addEventListener("change", () => {const target=new URL(viewLink(select.value));AccountsCore.saveUrl(target);location.assign(target.href);});
       const bar = document.getElementById("sort-bar");
       const view = document.getElementById("view");
+      const highlight = rosterHighlight(view);
       const playersSection = document.getElementById("players-section");
       // Always start with the roster collapsed, for every effective role.
       playersSection.open = query.get("show")==="1";
@@ -2811,11 +3921,21 @@ const SupportCore=(()=>{
       const stats=document.getElementById("analytics-0");
       if(moduleEnabled("leaders")){const leaders=contributionPanel(report.players);leaders.classList.add("module-leaders");stats.append(leaders);}
       if(!moduleEnabled("copy"))return;
-      const reportItem=node("li");reportItem.className="analytics-visual module-copy";
-      const copy=node("button","📋 Скопировать отчёт");copy.type="button";copy.className="report-copy";
-      const feedback=node("p");feedback.setAttribute("role","status");
-      const reportText=["📊 Отчёт .3BEPb.",report.meta,"Период: "+report.headings[2].label.replace(/ РБ$/,"")+" → "+report.headings[4].label.replace(/ РБ$/,""),"",...report.sections[0].map(l=>neutralText(l.replace(/\*\*/g,""))),"","🚦 Активность",...report.sections[1].map(l=>neutralText(l.replace(/\*\*/g,"")))].join("\n");
-      copy.addEventListener("click",async()=>{if(!moduleEnabled("copy"))return;try{await navigator.clipboard.writeText(reportText);feedback.textContent="Отчёт скопирован.";}catch{let field=reportItem.querySelector("textarea");if(!field){field=node("textarea");field.readOnly=true;field.value=reportText;reportItem.append(field);}field.focus();field.select();feedback.textContent="Автокопирование недоступно. Скопируйте выделенный текст.";}});reportItem.append(copy,feedback);stats.append(reportItem);}
+      const reportItem=node("li");reportItem.className="analytics-visual module-copy competitive-report";
+      const header=node("div");header.className="competitive-report-head";
+      const title=node("h3","Соревновательный отчёт");
+      header.append(title,node("small","Готовая карточка для публикации в Discord"));
+      const feedback=node("p");feedback.setAttribute("role","status");feedback.setAttribute("aria-live","polite");
+      const reportText=competitiveReport(report);
+      const tools=node("div");tools.className="competitive-report-tools";
+      const copy=node("button","📋 Скопировать чистый текст");copy.type="button";copy.className="report-copy";
+      const save=node("button","↓ Скачать PNG");save.type="button";save.className="report-copy";
+      tools.append(copy,save);reportItem.append(header);
+      let card=null;
+      try{card=competitiveCard(report);reportItem.append(card);}catch{save.disabled=true;feedback.textContent="Предпросмотр недоступен. Текст отчёта можно скопировать.";}
+      copy.addEventListener("click",async()=>{if(!moduleEnabled("copy"))return;try{await navigator.clipboard.writeText(reportText);feedback.textContent="Текст отчёта скопирован.";}catch{let field=reportItem.querySelector("textarea");if(!field){field=node("textarea");field.readOnly=true;field.value=reportText;reportItem.append(field);}field.focus();field.select();feedback.textContent="Автокопирование недоступно. Скопируйте выделенный текст.";}});
+      save.addEventListener("click",()=>{if(!moduleEnabled("copy")||!card)return;try{card.toBlob(blob=>{if(!blob){feedback.textContent="Не удалось создать PNG.";return;}if(!moduleEnabled("copy"))return;const url=URL.createObjectURL(blob),a=node("a");a.href=url;a.download="3BEPb-отчёт-"+report.headings[4].label.replace(/ РБ$/,"")+".png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);feedback.textContent="Изображение отчёта сформировано.";},"image/png");}catch{feedback.textContent="Не удалось сохранить PNG. Можно скопировать текст.";}});
+      reportItem.append(tools,feedback);stats.append(reportItem);}
 
       search.value = query.get("q") || "";
       rankFilter.value = query.get("rank-filter") || "";
@@ -2905,7 +4025,7 @@ const SupportCore=(()=>{
           }
           view.replaceChildren(RenderCore.reuse(report.target,()=>benchmark(report.target)),...items,RenderCore.reuse(report.average,()=>averageCard(report.average,report.headings)));
         } else {
-          table=wideTable({...report,players},{table:table||node("table")});if(view.firstElementChild!==table)view.replaceChildren(table);
+          table=wideTable({...report,players},{table:table||node("table"),highlight});if(view.firstElementChild!==table)view.replaceChildren(table);
         }
       }
       small.addEventListener("change", draw);
@@ -3142,6 +4262,7 @@ const SupportCore=(()=>{
     window.addEventListener("online",showSystemState);window.addEventListener("offline",showSystemState);
     if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("controllerchange",showSystemState);
     document.getElementById("passport-mode").textContent=appMode?"Приложение · ручное обновление":"Сайт · актуальная публикация";
+    initRosterHelp();
     SystemCore.boot({loadReport:start,checkRelease:checkUpdates,mode:appMode?"app":"web",probeReport:fetchReport,applyRecovery:applyRecoveredReport});
   </script>
 </body>
