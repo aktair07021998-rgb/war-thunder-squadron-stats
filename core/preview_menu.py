@@ -76,7 +76,7 @@ def emit(folder):
             raise ValueError(f"Expected a single match for {src[:56]}")
         page=page.replace(src,dest)
     v=meta["version"]
-    replace('<title>Состав .3BEPb.</title>',f'<title>Тест {v} · Меню и справка</title>')
+    replace('<title>Состав .3BEPb.</title>',f'<title>Тест {v} · Уведомления, меню и справка</title>')
     replace('<link rel="manifest" href="./manifest.webmanifest?v=1.1.3">',
             '<meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="connect-src \'self\' https://raw.githubusercontent.com https://api.github.com; form-action \'none\'; worker-src \'none\'">')
     page=page.replace('href="./icon-192','href="../icon-192')
@@ -86,6 +86,12 @@ def emit(folder):
     replace(page[page.index("/* BEGIN ACCOUNT CORE */"):page.index("/* END ACCOUNT CORE */")+len("/* END ACCOUNT CORE */")],ACCOUNT_FIXTURE)
     replace('if("serviceWorker" in navigator)workerRegistration=navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>null);','')
     replace('    const url = new URL(location.pathname, location.origin);','    const url = new URL(location.pathname, location.origin);url.searchParams.set("demo",AccountsCore.previewRole());')
+    # Several disposable notifications let testers try both actions without a login.
+    replace(' const demoStatus=r=>',""" demoRosterNotice({event_id:601,operation:"add",author:"Тестовый офицер",nick:"Тестовый игрок 02",person_id:"demo-2",created_at:ago(2),body:"Участник добавлен для проверки уведомлений."},"Рядовой");
+ const demoExpiry=[{id:"demo-expired",kind:"warning",nick:"Тестовый игрок 01",ends_at:ago(4)}];
+ const demoStatus=r=>""")
+    replace('if(n==="expiry")return [];',"""if(n==="expiry")return copy(demoExpiry);
+ if(n==="ack"){const i=demoExpiry.findIndex(x=>x.id===a.p_record);if(i!==-1)demoExpiry.splice(i,1);return {marked:i===-1?0:1};}""")
     # Keep cache, journal, update and tutorial state out of the main site's keys.
     page=page.replace("3bepb-","3bepb-icons-test-").replace("roster-pin-v1:","icons-test-pin-v1:")
     replace('</style>',STYLE+'</style>')
@@ -98,12 +104,12 @@ def emit(folder):
         <option value="guest">Гость</option>
       </select>
       <button id="demo-help" type="button">К справке ↓</button>
-      <small>Данные из открытого отчёта. Личные дела учебные. Изменения в полк не отправляются.</small>
+      <small>Данные из открытого отчёта. Уведомления и личные дела учебные. Перезагрузи страницу, чтобы повторить тест.</small>
     </div>''')
     for name in ("member-analytics","member-history"):
         replace('class="players-section member-section" id="'+name+'"','class="players-section member-section" open id="'+name+'"')
     replace('document.getElementById("release-mode").textContent=appMode?"Приложение":"Сайт";','document.getElementById("release-mode").textContent="Тест";')
-    replace('applyRecovery:applyRecoveredReport});','applyRecovery:applyRecoveredReport}).then(()=>{if(location.hash==="#app-help")document.getElementById("app-help").scrollIntoView();});')
+    replace('applyRecovery:applyRecoveredReport});','applyRecovery:applyRecoveredReport}).then(()=>{if(location.hash==="#app-help")document.getElementById("app-help").scrollIntoView();if(location.hash==="#notifications"&&AccountsCore.previewRole()==="officer"&&!document.getElementById("staff-inbox-launch").hidden)document.getElementById("staff-inbox-launch").click();});')
     if re.search(r'\.supabase\.co|sb_publishable_|serviceWorker\.register\(|<link rel="manifest"|3bepb-(?!icons-test-)',page):
         raise ValueError("Unisolated preview")
     parser=Page()
