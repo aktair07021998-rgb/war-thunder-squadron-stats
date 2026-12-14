@@ -8,5 +8,5 @@
 
 Роли и уведомления учебные. Вход, установка и запись на сервер отключены. Для выпуска используется обычная сборка из ветки разработки.
 
-[Код тестовой сборки](https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/tree/e986da395c5ad8e44928b923c5c3f82ee9e48762). Для пересборки в этой ветке запусти `python3 core/build.py --check` и `python3 core/preview_menu.py ../preview/analytics-test`. Каталог вывода должен быть новым.
+[Код тестовой сборки](https://github.com/aktair07021998-rgb/war-thunder-squadron-stats/tree/1a36edd39b1c221d59f5262cc61dbc363942cc5b). Для пересборки в этой ветке запусти `python3 core/build.py --check` и `python3 core/preview_menu.py ../preview/analytics-test`. Каталог вывода должен быть новым.
 
