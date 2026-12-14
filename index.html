@@ -3567,9 +3567,9 @@ const SupportCore=(()=>{
     }
     function contributionPanel(rows) {
       const li=node("li");li.className="analytics-visual leaders-panel";
-      li.append(node("h3","🏆 Лидеры периода · ТОП-3"));
+      li.append(node("h3","Активность РБ и лидеры СБ"));
       const layout=node("div");layout.className="leaders-layout";
-      for(const [index,label,cls] of [[6,"🔴 ТОП-3 РБ","rb"],[7,"🟡 ТОП-3 СБ","sb"]]) {
+      for(const [index,label,cls] of [[6,"🔴 Активность РБ","rb"],[7,"🟡 ТОП-3 СБ","sb"]]) {
         const {total,known,leaders}=contribution(rows,index);
         const group=node("section");group.className="leader-group competition-"+cls;
         const heading=node("div");heading.className="leader-heading";
@@ -3578,10 +3578,10 @@ const SupportCore=(()=>{
         else {
           const table=node("table");table.className="leaders-table";
           const head=table.createTHead().insertRow();
-          for(const label of ["№","Участник","Бои","Доля"]) {const th=node("th",label);th.scope="col";head.append(th);}
+          for(const label of [cls==="rb"?"":"№","Участник","Бои","Доля боёв"]) {const th=node("th",label);th.scope="col";head.append(th);}
           const body=table.createTBody();
           leaders.forEach((entry,i)=>{
-            const tr=body.insertRow();tr.append(node("td",String(i+1)));
+            const tr=body.insertRow();tr.append(node("td",cls==="rb"?"•":String(i+1)));
             const player=node("td");const link=value(entry.row[0]).querySelector("a");if(link)player.append(link);else player.textContent=entry.nick;tr.append(player);
             tr.append(node("td",entry.n.toLocaleString("ru-RU")));
             const share=node("td",entry.percent.toLocaleString("ru-RU",{minimumFractionDigits:1,maximumFractionDigits:1})+"%");share.className="mode-"+cls;tr.append(share);
@@ -3590,7 +3590,7 @@ const SupportCore=(()=>{
         }
         layout.append(group);
       }
-      li.append(layout,node("small","Доля от всех известных боёв соответствующего режима за период. Все звания; при равенстве — по нику."));return li;
+      li.append(layout,node("small","Показано по 3 участника с наибольшим числом боёв. Доля — от всех известных боёв режима, не винрейт. Победы и винрейт не учитываются."));return li;
     }
     function competitiveReport(report) {
       const rb=contribution(report.players,6),sb=contribution(report.players,7);
@@ -3607,20 +3607,20 @@ const SupportCore=(()=>{
         lines.push("🟥".repeat(red)+"🟨".repeat(10-red));
       }
       for(const [label,color,mode] of [["РБ","🔴",rb],["СБ","🟡",sb]]){
-        lines.push(color+" **"+label+": "+fmt(mode.known?mode.total:null)+"** боёв · "+pct(mode.total,total),
-          "↳ Среднее на участника: **"+fmt(mode.known?mode.total/mode.known:null,2)+"**");
+        lines.push(color+" **"+label+": "+fmt(mode.known?mode.total:null)+"** боёв · "+pct(mode.total,total)+" от всех боёв",
+          "↳ В среднем на игрока: **"+fmt(mode.known?mode.total/mode.known:null,2)+"** боёв");
       }
       if(comparable){
         const diff=sb.total-rb.total;
         if(diff!==0)lines.push("", "📈 **Преимущество "+(diff>0?"СБ":"РБ")+": +"+fmt(Math.abs(diff))+"**");
       }
       for(const [label,color,mode] of [["РБ","🔴",rb],["СБ","🟡",sb]]){
-        lines.push("","## "+color+" ТОП-3 · "+label);
+        lines.push("",label==="РБ"?"## 🔴 Активность РБ":"## 🟡 ТОП-3 · СБ");
         if(!mode.leaders.length)lines.push("Нет известных боёв за период.");
-        mode.leaders.forEach((p,i)=>lines.push(["🥇","🥈","🥉"][i]+" **"+safeNick(p.nick)+"** — **"+fmt(p.n)+"** боёв · "+fmt(p.percent,1)+"%"));
+        mode.leaders.forEach((p,i)=>lines.push((label==="РБ"?"•":["🥇","🥈","🥉"][i])+" **"+safeNick(p.nick)+"** — **"+fmt(p.n)+"** боёв · "+fmt(p.percent,1)+"% боёв режима"));
       }
-      lines.push("",count===rb.known&&count===sb.known?"-# Замеры: "+count+" из "+count+" участников. Доля лидера — от всех боёв его режима.":"-# Замеры: РБ "+rb.known+"/"+count+" · СБ "+sb.known+"/"+count+". Доля лидера — от известных боёв его режима.",
-        "-# Средние по известным замерам, включая нули. У новичков период может быть короче.");
+      lines.push("",count===rb.known&&count===sb.known?"-# Замеры: "+count+" из "+count+" участников. Проценты показывают долю боёв, а не процент побед.":"-# Замеры: РБ "+rb.known+"/"+count+" · СБ "+sb.known+"/"+count+". Проценты показывают долю известных боёв, а не процент побед.",
+        "-# Средние — число боёв на игрока, включая нули при наличии замера. Победы и винрейт не собираются. У новичков период может быть короче.");
       return lines.join("\n");
     }
     // Keep a single selection by nickname, including when filtered rows are recycled.
