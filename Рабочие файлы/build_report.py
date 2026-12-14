@@ -29,6 +29,7 @@ COMPETING_RANKS = {"Рядовой", "Сержант"}
 TRIAL_TABLE = "Проверка таблицы.csv"
 SOURCE = "Рабочие файлы/История замеров.csv"
 INTERVALS = "Рабочие файлы/Интервалы замеров.json"
+JOINED = "Рабочие файлы/Даты вступления.json"
 MARKER = f"<!-- Сформировано по файлу «{SOURCE}». -->"
 MODES = ("РБ", "СБ")
 FIELDS = ("месяц", "дата", "игрок", "РБ_бои", "СБ_бои")
@@ -226,7 +227,7 @@ def monthly_results(players, start, end):
     headers = ["Игрок", "Звание"]
     for period, label in ((start, "Первый замер"), (end, "Второй замер")):
         headers.extend(column_title(players, period, mode, label) for mode in MODES)
-    headers.extend(f"{mode} за месяц" for mode in MODES)
+    headers.extend(f"{mode} за период" for mode in MODES)
 
     records = []
     for history in players.values():
@@ -492,7 +493,7 @@ LEGEND = """<details>
 
 **🚦 Статус игрока**
 
-- 🆕 Новый ник в текущем месяце.
+- 🆕 Новый участник. Дата у значка показывает, когда он вступил в полк.
 - 🟢 Планка СБ выполнена.
 - 🔴 Планка СБ не выполнена.
 - ❗ Предупреждение.
@@ -620,23 +621,34 @@ def build(root=ROOT, publish=False):
                 if count != spec["участников"]:
                     raise ValueError(f"Замер {latest} содержит {count} строк при ожидаемых {spec['участников']}.")
                 headers, records, notes = interval_results(players, period, latest, spec, records, individual)
+            # Вступление подтверждаем по составу War Thunder, а не по дате первого замера.
+            source = root / JOINED
+            joined = {nick.casefold(): parse_day(day) for nick, day in
+                      json.loads(source.read_text(encoding="utf-8")).items()} if source.exists() else {}
+            newcomers = {key for key, history in players.items()
+                         if len(months) > 1 and period in history and min(history) == period}
             marks = {key: inactivity_badge(history, period) for key, history in players.items()}
             _, rich, _ = result_table(
                 headers, records, monthly_totals.get(start, (0, 0)), link_profiles=True, inactivity=marks,
-                newcomers={key for key, history in players.items()
-                           if len(months) > 1 and period in history and min(history) == period}
+                newcomers=newcomers
             )
+            starts = {}
             for record, row in zip(records, rich[1:-1]):
-                day = notes.get(record[0].casefold())
-                if day:
-                    row[0] += f" <sub>{day:%d.%m.%Y}</sub>"
+                nick = record[0]
+                key = nick.casefold()
+                if key in newcomers and key in joined:
+                    row[0] = row[0].replace("🆕 ", f"🆕 с {joined[key]:%d.%m.%Y} ", 1)
+                if key in notes and key not in individual:
+                    starts[nick] = notes[key].strftime("%d.%m.%Y")
             links = sort_headers(headers, prefix=f"{SORT_DIR}/")
             table = markdown_table(headers, rich, linked_headers=links)
-            if latest in intervals and notes:
-                table = "Дата рядом с ником обозначает индивидуальный стартовый замер.\n\n" + table
             date_label = latest.strftime("%d.%m") if latest else DASH
             coverage = f"{month_name(period).capitalize()} · Игроков: {count} · Замер {date_label}"
             sections = analytics_sections(records, rich, players, by_day, trials, count, monthly_totals.get(start, (0, 0)), intervals)
+            if starts:
+                # Передаём приложению фактические даты начала без второй подписи у ника.
+                data = json.dumps(starts, ensure_ascii=False).replace("-", r"\u002d").replace("<", r"\u003c")
+                sections += f"\n\n<!-- measurement-starts {data} -->"
             outputs[root / SQUAD_TABLE] = squad_report(table, coverage=coverage, sections=sections)
             outputs.update(sorted_reports(root, headers, records, rich, coverage, sections))
         else:
