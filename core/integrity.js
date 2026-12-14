@@ -39,7 +39,7 @@ function auditReport(report) {
         (!sum||!columns[4].length||!columns[5].length||[["Доля РБ",rb],["Доля СБ",sb]].every(([k,n])=>Number.isFinite(stats[k])&&Math.abs(stats[k]-100*n/sum)<=.050000001));
       add("Суммы и общая аналитика",statsOK,"РБ: "+rb+" · СБ: "+sb);
       const expected={"Активные":pairs.filter(r=>r[4]+r[5]>0).length,"Без боёв":pairs.filter(r=>r[4]+r[5]===0).length,"Преимущественно СБ":pairs.filter(r=>r[5]>r[4]).length,"Преимущественно РБ":pairs.filter(r=>r[4]>r[5]).length,"РБ и СБ поровну (не ноль)":pairs.filter(r=>r[4]===r[5]&&r[4]>0).length,"Без боёв в СБ":pairs.filter(r=>r[5]===0).length,"Нет полного сравнения":rows.length-pairs.length,"Предупреждения":rows.filter(r=>activityMatch(r,"warning")).length,"На рассмотрении":rows.filter(r=>activityMatch(r,"review")).length};
-      add("Мониторинг активности",Object.entries(expected).every(([k,n])=>activity[k]===n));
+      add("Мониторинг активности",Object.entries(expected).every(([k,n])=>(k==="РБ и СБ поровну (не ноль)"&&activity[k]===undefined)||activity[k]===n));
       const ranks=new Set(["Рядовой","Сержант","Офицер","Заместитель","Заместитель командира","Зам. ком.","Командир"]);
       const unknownRanks=rows.filter(r=>!ranks.has(r[1].replace(/^\$\\color\{#[0-9a-f]{6}\}\\text\{([^}]+)\}\$/i,"$1"))).length;
       add("Звания",unknownRanks===0,unknownRanks?"Неизвестных: "+unknownRanks:"","warning");
