@@ -1,0 +1,43 @@
+name: Release 1.15.0 preflight (isolated)
+on:
+  push:
+    branches: [release-1.15.0-qa]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned data candidate (read only)
+        run: |
+          git fetch origin 14c743e1b909a642952a187cc12f389102afff52
+          mkdir /tmp/report-data
+          git archive FETCH_HEAD | tar -x -C /tmp/report-data
+          cp '/tmp/report-data/Состав полка.md' /tmp/reference-report.md
+          cd /tmp/report-data
+          python3 'Рабочие файлы/build_report.py'
+          cp 'Состав полка.md' /tmp/generated-report.md
+      - name: Deterministic production build
+        run: python3 core/build.py --check
+      - name: Run offline application regressions
+        run: |
+          set -eu
+          node core/test_system.cjs /tmp/reference-report.md
+          node core/test_roster_projection.cjs /tmp/reference-report.md
+          node core/test_insights.cjs /tmp/reference-report.md
+          node core/test_staff.cjs
+          node core/test_quick_read.cjs
+          node core/test_menu_help.cjs
+          node core/test_desktop_highlight.cjs
+          node core/test_whats_new.cjs
+          node core/test_module_lifecycle.cjs
+          node core/test_notifications.cjs
+          node core/test_release_competition.cjs /tmp/reference-report.md /tmp/generated-report.md
+      - name: Isolated browser smoke tests
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node core/test_insights_browser.cjs analytics-test/index.html /tmp/reference-report.md
+          node core/test_release_report_browser.cjs analytics-test/index.html /tmp/reference-report.md
