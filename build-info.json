@@ -8,7 +8,7 @@
     "PWA и иконки"
   ],
   "core": "3.0.0",
-  "moduleDigest": "8854f04edea4beecff8330ba7dac00ec753c7084233fb44c6bf84e1d47841839",
+  "moduleDigest": "8daeb79279cc752f858394d0eb59715e2129d4e7573807e1f2a755b4d3fa13ee",
   "schema": 1,
   "sha256": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -22,7 +22,7 @@
     "core/export.js": "4ea82fd0892c98c5055b1f0225c9583833afb8620a41b2ce28c7bd176e02f1d7",
     "core/features.js": "03e685fe15714e806f7b09becdfb7b4e5ee0a432225a1f0e2122448a4f0395e9",
     "core/history.js": "2fe9e7d34cfe725ad31f094e5a5dae085cbb413b1df81d3d2affb4502e4246a8",
-    "core/insights.js": "16714c1454496845134596b7c8cec971f5ee198943c3b1091ccfaf4f8fd135a7",
+    "core/insights.js": "2ca427e09837fafef33a6b25a1f660f616cdcb1af317e1dff3b3f82117e20bf3",
     "core/integrity.js": "b6a0aa30be475f052e2d2cffede91e36bdfd497f2cc7db0eb7b863ccdaaeef6b",
     "core/journal.js": "b8b84974581f456fa071b97e2a0f103e2329e68df140f787cfd4abaa6d2b60c2",
     "core/modules.js": "c38946f18f9728770abd34fbf48c716488ae87ff9e698457280d0e9f2d770e01",
@@ -32,7 +32,7 @@
     "core/performance.js": "064ae3206f70ac883cfba695611ad2ada3cf1b6283b07722a0e2637b54baa1a9",
     "core/profile.js": "5b37e72a3d7cde6d2993f79395bb3280b11467e4d132857bd96b38d147010e93",
     "core/recovery.js": "2d7b5646c2f8ddd5fab741f0b248690d087edf9d881d92b7d0c052ed4046a768",
-    "core/release.js": "97ec99237f7ef0a3ad91f7aba4326a4d311c365d90284a8875a731a7e49edbf3",
+    "core/release.js": "e8e8498d375322662e1f534590d1103bd73dc9b62de8edcc9bc038858dc87433",
     "core/render.js": "c81580612aa6faefb9a50eb0f97a98fd3aa9c7d48a5acce2fb91366b919102df",
     "core/roster.js": "29eeb9e3b2560aec3423b2f7d306df3923c623d45b097b0441bd320075467b35",
     "core/roster_sync.js": "f8fe1628650f8d984da13e2d4f11d5d5f2cccd018ff36f721173c854bcae4a03",
@@ -45,7 +45,7 @@
     "icon-512.png": "f8344b517cbef4ac22db413f3fd97ac44c4b7cd35abb5c109d2acda6bcf8ab2d",
     "icon-maskable.png": "a35cdf2515c51d57b422be39cfc5cafe92defcdfbde2d7bb49d32e91bab0230f",
     "icon.svg": "93b3e55145f54a556c218ef4007db87366540572d36eba2096eb8c009d4cc0ee",
-    "index.html": "65675581eaf901ac026d5dde647b211187a00076b745980099f3061e6a989adb",
+    "index.html": "7576d5f6b16e0ca0f0dad56c7b274ca1d42d897797666a68abfc6d408dac659d",
     "manifest.webmanifest": "a37d0822ab06b03d00668a7da55b36a56d1e339196d980fff1842967de9079cc",
     "sw.js": "1d1559c38149959ca0acf153f99a5e8ad412eeda2487cbfaa9d9dab7a315eeba",
     "version.json": "7246280aa764a5b58ba378f2b8a7c686646a23a5ea0c82883fbddbb858f283ec"

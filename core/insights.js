@@ -124,7 +124,11 @@ const InsightsCore=(()=>{
     return e;
   };
   const dot=id=>el("i","ix-dot ix-"+id);
-  const title=text=>el("h3","ix-heading",text);
+  function title(text,training=false){
+    const heading=el("h3","ix-heading",text);
+    if(training)heading.append(el("span","ix-tag","Пример"));
+    return heading;
+  }
   const note=text=>el("p","ix-note",text);
   const moveFocus=e=>{e.tabIndex=-1;e.focus({preventScroll:true});e.scrollIntoView({block:"nearest"});};
   function ring(model,choose){
@@ -166,6 +170,11 @@ const InsightsCore=(()=>{
       if(selected)triggers.get(selected)?.setAttribute("aria-expanded","false");
       detail.replaceChildren();detail.hidden=true;selected=null;
     }
+    function restore(){
+      close();
+      const target=returnTo?.closest?.("details:not([open])")?.querySelector("summary")||returnTo;
+      target?.focus({preventScroll:true});target?.scrollIntoView({block:"nearest"});
+    }
     function select(code){
       const trigger=triggers.get(code);
       if(trigger&&!trigger.disabled)trigger.click();
@@ -176,7 +185,7 @@ const InsightsCore=(()=>{
         selected=code;returnTo=b;b.setAttribute("aria-expanded","true");
         const head=el("div","ix-list-head");
         const heading=el("h4","",label+" · "+items.length);
-        const back=button("ix-close","×",()=>{close();returnTo.focus({preventScroll:true});returnTo.scrollIntoView({block:"nearest"});});
+        const back=button("ix-close","×",restore);
         back.setAttribute("aria-label","Закрыть список участников");
         head.append(heading,back);
         const list=el("ol","ix-list");list.tabIndex=0;
@@ -218,7 +227,7 @@ const InsightsCore=(()=>{
       b.dataset.ixChoice=code;triggers.set(code,b);
       return b;
     }
-    detail.addEventListener("keydown",ev=>{if(ev.key==="Escape"){close();returnTo?.focus();}});
+    detail.addEventListener("keydown",ev=>{if(ev.key==="Escape")restore();});
     return {choice,select,detail};
   }
   function legendRow(select,id,label,rows,total,color=id){
@@ -246,7 +255,7 @@ const InsightsCore=(()=>{
     main.insertBefore(legend,p.detail);
     if(known.length)main.append(note("Нажми на сектор или строку, чтобы увидеть участников.")); 
     if(groups.unknown.length)main.append(note("Без двух счётчиков участник не входит в проценты и графики."));
-    if(late)main.append(note("С индивидуальной даты первого замера учтено "+late+" из "+known.length+"."));
+    if(late)main.append(note("Участников с более поздним первым замером — "+late+". В списках указаны их даты."));
     root.append(main);
     if(!known.length)return;
 
@@ -270,14 +279,14 @@ const InsightsCore=(()=>{
       }
       chart.append(line);
     }
-    graph.append(note("Нажми на полосу, чтобы раскрыть список. В каждом режиме учтены все "+known.length+" участников с полным замером."));
+    graph.append(note("Нажми на полосу, чтобы раскрыть список. В каждом режиме учтены все участники с полным замером."));
     root.append(graph);
   }
 
-  function pacePanel(result){
+  function pacePanel(result,training){
     const {totals:t,d1,d2,dates:[a,b,c]}=result;
     const panel=el("section","ix-box");
-    panel.append(title("Бои в день"),note("Сравнение одной группы за два периода. Участников в группе — "+result.rows.length+"."));
+    panel.append(title("Бои в день",training),note("Сравнение одной группы за два периода. Участников в группе — "+result.rows.length+"."));
     const bars=el("div","ix-pace"),max=Math.max(.001,(t.oldRB+t.oldSB)/d1,(t.rb+t.sb)/d2);
     for(const [label,rb,sb,n] of [[range(a,b),t.oldRB,t.oldSB,d1],[range(b,c),t.rb,t.sb,d2]]){
       const top=el("div","ix-top");top.append(el("span","",label),el("strong","",num((rb+sb)/n,1)));
@@ -299,12 +308,12 @@ const InsightsCore=(()=>{
 
   // Alluvial chart. Both edges share one scale and every ribbon accounts
   // for the same people at the two ends. Dots and labels remain accessible via buttons.
-  function flowPanel(result){
+  function flowPanel(result,training){
     const panel=el("section","ix-box");
     const {rows,dates:[a,b,c]}=result;
     const types=[["sb","СБ"],["rb","РБ"],["tie","Поровну"],["idle","Без боёв"]];
     const flow=el("div","ix-flow");
-    panel.append(title("Смена режима"),note("Показан режим, в котором участник сыграл больше боёв за период."),flow);
+    panel.append(title("Смена режима",training),note("Показан режим, в котором участник сыграл больше боёв за период."),flow);
     const head=el("div","ix-top");head.append(el("span","",range(a,b)),el("span","",range(b,c)));
     const matrix=types.map(([first])=>types.map(([second])=>rows.filter(r=>r.prior===first&&r.current===second)));
     const ns=types.map((_,i)=>[matrix[i].flat().length,matrix.reduce((sum,row)=>sum+row[i].length,0)]);
@@ -346,9 +355,9 @@ const InsightsCore=(()=>{
     for(const side of [0,1])types.forEach(([id,label],i)=>{
       const {top,center,height}=positions[side][i];
       if(height)graph.append(svg("rect",{x:side?242:62,y:top,width:6,height,rx:Math.min(height/2,2),class:"ix-"+id}));
-      const line=svg("text",{x:side?254:56,y:center-2,"text-anchor":side?"start":"end"});
+      const line=svg("text",{x:side?252:58,y:center-3,"text-anchor":side?"start":"end"});
       line.textContent=label;graph.append(line);
-      const value=svg("text",{x:side?254:56,y:center+10,"text-anchor":side?"start":"end",class:"ix-value"});
+      const value=svg("text",{x:side?252:58,y:center+11,"text-anchor":side?"start":"end",class:"ix-value"});
       value.textContent=ns[i][side];graph.append(value);
     });
     const main=["sb-rb","rb-sb"];
@@ -391,7 +400,7 @@ const InsightsCore=(()=>{
     if(model.known.length){
       const baseline=el("div","ix-pace"),totals=["sb","rb"].map(m=>model.known.reduce((sum,p)=>sum+p[m],0));
       const total=totals[0]+totals[1],strip=el("div","ix-strip"),legend=el("div","ix-pair");
-      const head=el("div","ix-top");head.append(el("span","",range(model.start,model.end)),el("strong","",num(total)+" боёв"));
+      const head=el("div","ix-top");head.append(el("span","",range(model.start,model.end)),el("strong","","Всего · "+num(total)));
       totals.forEach((v,i)=>{
         const m=i?"rb":"sb",part=el("span");
         const seg=el("i","ix-"+m);seg.style.width=(total?v*100/total:0)+"%";strip.append(seg);
@@ -432,7 +441,7 @@ const InsightsCore=(()=>{
         body.append(cue);
       }else last={result,source};
       if(result.state==="ready"){
-        grid.append(pacePanel(result),flowPanel(result));body.append(grid);
+        grid.append(pacePanel(result,training),flowPanel(result,training));body.append(grid);
         if(!training){
           if(result.excluded)body.append(note("Вне сравнения — "+result.excluded+". Для каждого участника нужны три полных замера без пропусков и уменьшения счётчиков."));
           if(source)body.append(note(source));
