@@ -569,7 +569,7 @@ def analytics_sections(records, rich, players, by_day, trials, count, threshold,
         f"🔴 **РБ — среднее число боёв на игрока**: {format_mean(rb,nr)} · 🟡 **СБ — среднее число боёв на игрока**: {format_mean(sb,ns)}",
         f"**Разница СБ − РБ**: {format(sb-rb, '+d') if nr and ns else DASH}",
     ]
-    for index, label, color, mode_total in ((2, "РБ", "🔴", rb), (3, "СБ", "🟡", sb)):
+    for index, label, color, mode_total in ((3, "СБ", "🟡", sb), (2, "РБ", "🔴", rb)):
         competition_lines.append("🔴 **Активность РБ**" if label == "РБ" else "🟡 **ТОП-3 СБ**")
         leaders = sorted((r for r in records if r[index] is not None and r[index] > 0),
                          key=lambda r: (-r[index], r[0].casefold(), r[0]))[:3]
@@ -577,9 +577,9 @@ def analytics_sections(records, rich, players, by_day, trials, count, threshold,
             competition_lines.append("Нет известных боёв за период.")
         for place, entry in enumerate(leaders, 1):
             contribution = f"{Decimal(entry[index])*100/mode_total:.1f}".replace(".", ",")
-            marker = "•" if label == "РБ" else ("🥇", "🥈", "🥉")[place-1]
+            marker = "❗" if label == "РБ" else f"🟩⚑ {place}."
             competition_lines.append(f"{marker} {profile_link(entry[0])} — **{entry[index]}** боёв ({contribution}% боёв режима)")
-    competition_lines.append("ℹ️ Проценты — доля боёв, не винрейт. Средние — число боёв на игрока по известным замерам, включая нули. У новичков интервал может быть короче.")
+    competition_lines.append("ℹ️ ТОП только для СБ. ❗ РБ обозначает активность, а не дисциплинарное предупреждение. Проценты — доля боёв, не винрейт. Средние — число боёв на игрока по известным замерам, включая нули. У новичков интервал может быть короче.")
     competition = section("🏆 Соревновательный отчёт", competition_lines)
     return "\n\n".join((stats, activity, archive, competition))
 
