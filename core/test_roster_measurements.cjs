@@ -1,6 +1,31 @@
 const assert=require('node:assert/strict');
 const core=require('./roster.js');
 const {createRosterSync}=require('./roster_sync.js');
+function runNewcomerTests(){
+ const vm=require("node:vm"),fs=require("node:fs");
+ const data=vm.runInNewContext(fs.readFileSync(__dirname+"/data.js","utf8")+"\nDataCore");
+ const headings=Array(8).fill("[Ник](<ник.md>)");
+ const line=values=>"| "+values.join(" | ")+" |";
+ const cells=Array(8).fill("0");
+ const entry="[Bird](https://warthunder.com/ru/community/userinfo/?nick=Bird)";
+ const fixture=(nick,extra="")=>data.readReport([line(headings),line(cells),line(cells),
+   line([nick,"Рядовой","100","200","110","215","10","15"]),line(cells),extra].join("\n"));
+ const doc=fixture("🆕 с 03.12.2026 "+entry,'<!-- measurement-starts {"Bird":"08.12.2026"} -->');
+ const roster=core.projectReport(doc,[{id:"1",nick:"Bird",rank:"Рядовой",active:true}]);
+ const row=roster.players[0];
+ assert.equal(core.rowIdentity(row).nick,"Bird");
+ assert.equal(core.rankIcon(row).key,"new");
+ assert.equal(data.membershipDate(row),"03.12.2026");
+ assert.equal(data.measurementStart(roster,row),"08.12.2026");
+ assert.equal(data.membershipDate([entry]),null);
+ assert.equal(data.membershipDate(["🆕 "+entry]),null);
+ assert.equal(data.membershipDate(["🆕 с 31.02.2026 "+entry]),null);
+ const old=fixture("🆕 "+entry+" <sub>08.12.2026</sub>");
+ assert.equal(data.membershipDate(old.players[0]),null);
+ assert.equal(data.measurementStart(old,old.players[0]),"08.12.2026");
+ assert.equal(old.players[0][0],"🆕 "+entry);
+}
+runNewcomerTests();
 function runTransitionTests(core,assert){
  const mk=(d,players=[])=>({headings:[{},{},{},{},{label:d+" РБ"},{label:d+" СБ"},{},{}],players});
  const a=mk("01.12.2026"),b=mk("02.12.2026");

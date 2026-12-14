@@ -21,7 +21,7 @@ function decode(text) {
         const match = /^\[([^\]]+)\]\(<([^>]+)>(?: "([^"]+)")?\)$/.exec(cell);
         if (!match) throw Error("Нет ссылки сортировки");
         const name = decode(match[1].replace(/\$\\color\{#[0-9A-Fa-f]{6}\}\\text\{(РБ|СБ)\}\$/g, "$1").replace(/<br\s*\/?>/gi, " ")).replace(/\s+/g, " ").trim();
-        const label = match[3] || name.replace(/\s*[↓↑]$/, "");
+        const label = (match[3] || name.replace(/\s*[↓↑]$/, "")).replace(/ за месяц$/, " за период");
         const filename = match[2].split("/").pop().split(".md")[0];
         return { name, label, order: filename, field: filename.replace(/-(убывание|возрастание)$/, "") };
       });
@@ -36,7 +36,36 @@ function decode(text) {
         if (end < 0) return [];
         return markdown.slice(start + marker[0].length, end).split(/\r?\n/).filter(line => line.startsWith("- ")).map(line => line.slice(2));
       });
-      return { headings, target: rows[0], players: rows.slice(1, -1), average: rows.at(-1), meta: neutralText(meta.replace(/\*\*/g, "")), sections };
+      const players=rows.slice(1,-1), starts=Object.create(null);
+      const note=markdown.match(/^<!-- measurement-starts (\{[^\n]*\}) -->$/m);
+      if(note) for(const [nick,day] of Object.entries(JSON.parse(note[1]))){
+        if(validDay(day)) starts[nick.normalize("NFC").toLowerCase()]=day;
+      }
+      // В старом отчёте <sub> хранит дату замера. Её нельзя выдавать за дату вступления.
+      for(const row of players){
+        const old=row[0].match(/ <sub>(\d{2}\.\d{2}\.\d{4})<\/sub>$/u);
+        if(!old)continue;
+        row[0]=row[0].slice(0,old.index);
+        if(validDay(old[1])&&battleNumber(row[2])!==null) starts[rowKey(row)]=old[1];
+      }
+      return { headings, target: rows[0], players, starts, average: rows.at(-1), meta: neutralText(meta.replace(/\*\*/g, "")), sections };
+    }
+
+    function validDay(day){
+      if(typeof day!=="string"||!/^\d{2}\.\d{2}\.\d{4}$/.test(day))return false;
+      const iso=day.split(".").reverse().join("-");
+      return Number.isFinite(Date.parse(iso))&&new Date(iso).toISOString().slice(0,10)===iso;
+    }
+    function rowKey(row){
+      return decode((row[0].match(/\[([^\]]+)\]/)||[])[1]||"").normalize("NFC").toLowerCase();
+    }
+    function membershipDate(row){
+      const date=String(row[0]).match(/^🆕 с (\d{2}\.\d{2}\.\d{4}) /u)?.[1];
+      return validDay(date)?date:null;
+    }
+    function measurementStart(report,row){
+      const day=report.starts?.[rowKey(row)];
+      return validDay(day)?day:null;
     }
 
     function battleNumber(raw) {
@@ -65,6 +94,6 @@ function decode(text) {
     }
 
     
-return Object.freeze({decode,neutralText,readReport,battleNumber,activityLabels,activityKeys,activityMatch,analyticsValues});
+return Object.freeze({decode,neutralText,readReport,battleNumber,activityLabels,activityKeys,activityMatch,analyticsValues,membershipDate,measurementStart});
 })();
 const {decode,neutralText,readReport,battleNumber,activityLabels,activityKeys,activityMatch,analyticsValues}=DataCore;
