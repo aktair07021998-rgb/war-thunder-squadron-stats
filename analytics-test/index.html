@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Тест 1.15.1 · Структура и динамика</title>
+  <title>Тест 1.16.0-alpha.1 · Структура и динамика</title>
   <meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://raw.githubusercontent.com https://api.github.com; form-action 'none'; worker-src 'none'">
   <link rel="icon" href="../icon-192.png?v=1.1.3" type="image/png">
   <link rel="apple-touch-icon" href="../icon-192.png?v=1.1.3">
@@ -758,7 +758,7 @@ html[data-theme=dark] #ix-root{--ix-sb:#32d9c7;--ix-both:#b499fd;--ix-rb:#ffb455
 <body>
   <main>
     <div id="demo-toolbar">
-      <b>Тест · v1.15.1</b>
+      <b>Тест · v1.16.0-alpha.1</b>
       <select id="demo-view" aria-label="Вид тестовой версии">
         <option value="member">Участник</option>
         <option value="officer">Офицер</option>
@@ -872,7 +872,7 @@ html[data-theme=dark] #ix-root{--ix-sb:#32d9c7;--ix-both:#b499fd;--ix-rb:#ffb455
       <div id="view"></div>
     </details>
     <details class="players-section member-section" open id="member-analytics"><summary>📊 Аналитика и участники</summary>
-    <details class="players-section" id="activity-insights"><summary>📈 Структура и динамика</summary><div id="ix-root"></div></details>
+    <details id="comparison-section-v116" class="core-part"><summary>Сравнение активности РБ и СБ</summary><div id="comparison-v116"></div></details><details class="players-section" id="activity-insights"><summary>📈 Структура и динамика</summary><div id="ix-root"></div></details>
     <details class="players-section" id="module-statistics"><summary>🧮 Общая статистика состава</summary><ul id="analytics-0" class="analytics-list"><li>Нет данных.</li></ul></details>
     <details class="players-section" id="module-monitor"><summary>🚦 Мониторинг активности</summary><ul id="analytics-1" class="analytics-list"><li>Нет данных.</li></ul></details>
 
@@ -1727,7 +1727,7 @@ const StaffCore=(()=>{
  function renderFeedList(root,rows,empty,activeOnly=false,events=false){
  const filters=el("div"),search=inp("search"),scope=select([["all","Все офицеры"],["mine","Только мои записи"]]),category=select([["","Все записи"],["notes","Заметки и комментарии"],["discipline","Наказания"],["absence","Отсутствие"],["career","Кадровые решения"],["review","Рассмотрение и отметки"],["roster","Состав полка"]]),list=el("div"),count=el("p");filters.className="staff-feed-filters";count.className="staff-feed-meta";search.placeholder="Ник игрока или автора";search.value=feedSearch;scope.value=feedMine;category.value=feedFilter;filters.append(field("Поиск",search),field("Автор",scope),field("Тип записи",category));
  function draw(){if(!can("read")||!$("staff-dialog").open)return;list.replaceChildren();const q=feedSearch.trim().toLocaleLowerCase("ru");const shown=rows.filter(r=>(feedMine!=="mine"||r.mine)&&(!feedFilter||feedCategories[feedFilter]?.includes(r.kind))&&(!q||(r.nick+" "+r.author).toLocaleLowerCase("ru").includes(q)));count.textContent="Показано "+Math.min(feedLimit,shown.length)+" из "+shown.length+(activeOnly?"":" · последние 500 записей сервера");for(const r of shown.slice(0,feedLimit)){const d=events?eventCard(r):record(r);if(r.person_id)d.append(button("Личное дело",async()=>{if(!can("read"))return;await dossier(r.person_id);}));list.append(d);}if(!shown.length)list.append(el("p",empty));if(shown.length>feedLimit)list.append(button("Показать ещё",async()=>{feedLimit+=30;draw();}));}
- search.addEventListener("input",()=>{feedSearch=search.value;feedLimit=30;draw();});scope.addEventListener("change",()=>{feedMine=scope.value;feedLimit=30;draw();});category.addEventListener("change",()=>{feedFilter=category.value;feedLimit=30;draw();});const options=detail("Поиск и фильтры");options.className="staff-feed-options";options.open=!!(feedSearch||feedFilter||feedMine==="mine");options.append(filters);root.append(options,count,list);draw();
+ let searchTimer;search.addEventListener("input",()=>{feedSearch=search.value;feedLimit=30;clearTimeout(searchTimer);searchTimer=setTimeout(()=>{if(list.isConnected)draw();},150);});scope.addEventListener("change",()=>{feedMine=scope.value;feedLimit=30;draw();});category.addEventListener("change",()=>{feedFilter=category.value;feedLimit=30;draw();});const options=detail("Поиск и фильтры");options.className="staff-feed-options";options.open=!!(feedSearch||feedFilter||feedMine==="mine");const resetFilters=button("Сбросить фильтры",async()=>{clearTimeout(searchTimer);feedSearch="";feedMine="all";feedFilter="";feedLimit=30;search.value="";scope.value="all";category.value="";draw();});options.append(filters,resetFilters);root.append(options,count,list);draw();
  }
  async function feed(){
  if(!switchTab("feed"))return;const g=generation,e=windowEpoch,root=$("staff-overview");root.replaceChildren(el("p","Загружаем записи…"));
@@ -2962,6 +2962,8 @@ const FeaturesCore=(()=>{
       return ()=>{release();select.removeEventListener("change",onChange);select.replaceChildren();root.replaceChildren();label.textContent="История не загружена.";};}
     const clear=id=>()=>$(id).replaceChildren();
     const insightPrefs={};
+    function mountComparison(){const root=$("comparison-v116");const valid=report.players.map(r=>({nick:nickOf(r),rb:battleNumber(r[6]),sb:battleNumber(r[7])}));const complete=valid.filter(r=>Number.isFinite(r.rb)&&Number.isFinite(r.sb)&&r.rb>=0&&r.sb>=0);const rb=complete.reduce((a,r)=>a+r.rb,0),sb=complete.reduce((a,r)=>a+r.sb,0);root.replaceChildren(node("p","Сопоставимых участников: "+complete.length+" из "+valid.length),node("p","РБ: "+fmt(rb)+" · СБ: "+fmt(sb)),node("p","Среднее на сопоставимого участника: РБ "+(complete.length?(rb/complete.length).toFixed(2):"—")+" · СБ "+(complete.length?(sb/complete.length).toFixed(2):"—")));for(const [label,value] of [["РБ",rb],["СБ",sb]]){const p=node("p",label+" · "+fmt(value));const bar=node("progress");bar.max=Math.max(rb,sb,1);bar.value=value;bar.setAttribute("aria-label",label);root.append(p,bar);}root.append(node("p","СБ больше РБ: "+complete.filter(r=>r.sb>r.rb).length+" · РБ больше СБ: "+complete.filter(r=>r.rb>r.sb).length+" · Равны: "+complete.filter(r=>r.rb===r.sb).length));return ()=>root.replaceChildren();}
+    ModuleCore.registerTask("comparison-v116",{section:"comparison-section-v116",group:"member-analytics",key:()=>report.rosterRevision||0,mount:()=>timed(mountComparison),reset:clear("comparison-v116")});
     ModuleCore.registerTask("charts",{
       section:"activity-insights",group:"member-analytics",
       key:()=>[report.rosterRevision||0,report.measurementRevision||0,moduleEnabled("monitor"),moduleEnabled("history")].join(":"),
