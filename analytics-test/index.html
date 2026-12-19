@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Тест 1.16.0-alpha.1 · Структура и динамика</title>
+  <title>Тест 1.16.0-alpha.2 · Структура и динамика</title>
   <meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://raw.githubusercontent.com https://api.github.com; form-action 'none'; worker-src 'none'">
   <link rel="icon" href="../icon-192.png?v=1.1.3" type="image/png">
   <link rel="apple-touch-icon" href="../icon-192.png?v=1.1.3">
@@ -754,11 +754,11 @@ html[data-theme=dark] #ix-root{--ix-sb:#32d9c7;--ix-both:#b499fd;--ix-rb:#ffb455
 #role-preview-bar,#support-module,#officer-preview-info,#roster-sync-refresh,#measurement-refresh,
 #measurement-state,#roster-sync-state,.activity-disclosure{display:none!important}
 </style>
-</head>
+<style>#member-analytics .refine-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin:.6rem 0}#member-analytics .refine-kpi{min-width:0;padding:.65rem;border:1px solid var(--line);border-radius:.65rem;background:var(--panel);display:grid;gap:.25rem}#member-analytics .refine-kpi strong{font-size:clamp(1.15rem,3vw,1.65rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#member-analytics .refine-kpi small{color:var(--muted);line-height:1.35}#member-analytics .refine-rb strong{color:#d66b6b}#member-analytics .refine-sb strong{color:#42a879}#member-analytics .refine-bar{display:flex;height:.55rem;border-radius:1rem;overflow:hidden}#member-analytics .refine-bar span{flex-basis:0;min-width:0}#member-analytics .refine-bar .refine-rb{background:#d66b6b}#member-analytics .refine-bar .refine-sb{background:#42a879}#member-analytics .refine-detail{margin-top:.65rem}#member-analytics>details,#member-history>details{min-width:0}#ix-root .ix-date{white-space:normal}#ix-root svg{max-width:100%}#member-analytics .profile-controls select,#member-analytics .profile-controls input{max-width:100%;min-width:0}@media(max-width:600px){#member-analytics .refine-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#ix-root .ix-grid{grid-template-columns:minmax(0,1fr)}#member-analytics .profile-layout{grid-template-columns:minmax(0,1fr)}}</style></head>
 <body>
   <main>
     <div id="demo-toolbar">
-      <b>Тест · v1.16.0-alpha.1</b>
+      <b>Тест · v1.16.0-alpha.2</b>
       <select id="demo-view" aria-label="Вид тестовой версии">
         <option value="member">Участник</option>
         <option value="officer">Офицер</option>
@@ -872,8 +872,8 @@ html[data-theme=dark] #ix-root{--ix-sb:#32d9c7;--ix-both:#b499fd;--ix-rb:#ffb455
       <div id="view"></div>
     </details>
     <details class="players-section member-section" open id="member-analytics"><summary>📊 Аналитика и участники</summary>
-    <details id="comparison-section-v116" class="core-part"><summary>Сравнение активности РБ и СБ</summary><div id="comparison-v116"></div></details><details class="players-section" id="activity-insights"><summary>📈 Структура и динамика</summary><div id="ix-root"></div></details>
-    <details class="players-section" id="module-statistics"><summary>🧮 Общая статистика состава</summary><ul id="analytics-0" class="analytics-list"><li>Нет данных.</li></ul></details>
+    <details class="players-section" id="activity-insights"><summary>📈 Структура и динамика</summary><div id="ix-root"></div></details>
+    <details class="players-section" id="module-statistics"><summary>🧮 Общая статистика состава</summary><div id="comparison-v116"></div><details class="refine-detail"><summary>Полная статистика отчёта</summary><ul id="analytics-0" class="analytics-list"><li>Нет данных.</li></ul></details></details>
     <details class="players-section" id="module-monitor"><summary>🚦 Мониторинг активности</summary><ul id="analytics-1" class="analytics-list"><li>Нет данных.</li></ul></details>
 
     <details class="players-section" id="module-profile"><summary>👤 Карточка участника</summary><div class="profile-layout"><div class="profile-controls"><label>Поиск по нику <input id="profile-search" type="search" placeholder="Введите никнейм…" autocomplete="off"></label><label>Участник <select id="profile-select"></select></label></div><div id="profile-content" class="feature-card">Загрузка…</div></div></details>
@@ -2962,8 +2962,10 @@ const FeaturesCore=(()=>{
       return ()=>{release();select.removeEventListener("change",onChange);select.replaceChildren();root.replaceChildren();label.textContent="История не загружена.";};}
     const clear=id=>()=>$(id).replaceChildren();
     const insightPrefs={};
-    function mountComparison(){const root=$("comparison-v116");const valid=report.players.map(r=>({nick:nickOf(r),rb:battleNumber(r[6]),sb:battleNumber(r[7])}));const complete=valid.filter(r=>Number.isFinite(r.rb)&&Number.isFinite(r.sb)&&r.rb>=0&&r.sb>=0);const rb=complete.reduce((a,r)=>a+r.rb,0),sb=complete.reduce((a,r)=>a+r.sb,0);root.replaceChildren(node("p","Сопоставимых участников: "+complete.length+" из "+valid.length),node("p","РБ: "+fmt(rb)+" · СБ: "+fmt(sb)),node("p","Среднее на сопоставимого участника: РБ "+(complete.length?(rb/complete.length).toFixed(2):"—")+" · СБ "+(complete.length?(sb/complete.length).toFixed(2):"—")));for(const [label,value] of [["РБ",rb],["СБ",sb]]){const p=node("p",label+" · "+fmt(value));const bar=node("progress");bar.max=Math.max(rb,sb,1);bar.value=value;bar.setAttribute("aria-label",label);root.append(p,bar);}root.append(node("p","СБ больше РБ: "+complete.filter(r=>r.sb>r.rb).length+" · РБ больше СБ: "+complete.filter(r=>r.rb>r.sb).length+" · Равны: "+complete.filter(r=>r.rb===r.sb).length));return ()=>root.replaceChildren();}
-    ModuleCore.registerTask("comparison-v116",{section:"comparison-section-v116",group:"member-analytics",key:()=>report.rosterRevision||0,mount:()=>timed(mountComparison),reset:clear("comparison-v116")});
+    let comparisonCache=null;
+    function comparisonModel(){const revision=[report.rosterRevision||0,report.measurementRevision||0].join(":");if(comparisonCache?.revision===revision)return comparisonCache;const m={revision,count:report.players.length,known:0,rb:0,sb:0,rbLead:0,sbLead:0,tie:0};for(const r of report.players){const a=battleNumber(r[6]),b=battleNumber(r[7]);if(!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||a<0||b<0)continue;m.known++;m.rb+=a;m.sb+=b;if(a>b)m.rbLead++;else if(b>a)m.sbLead++;else m.tie++;}return comparisonCache=m;}
+    function mountComparison(){const root=$("comparison-v116"),m=comparisonModel(),grid=node("div");grid.className="refine-kpis";const tile=(label,value,sub,kind)=>{const d=node("div");d.className="refine-kpi "+kind;d.append(node("small",label),node("strong",value),node("small",sub));return d;};const total=m.rb+m.sb;grid.append(tile("Участники",fmt(m.count),"Сопоставимых: "+m.known,""),tile("Всего боёв",m.known?fmt(total):"—","По полным данным",""),tile("РБ",m.known?fmt(m.rb):"—",m.known?fmt(m.rb/m.known)+" на игрока":"Нет данных","refine-rb"),tile("СБ",m.known?fmt(m.sb):"—",m.known?fmt(m.sb/m.known)+" на игрока":"Нет данных","refine-sb"));root.replaceChildren(node("small","За период: "+(report.headings[2]?.label||"—")+" → "+(report.headings[4]?.label||"—")),grid);if(total){const bar=node("div");bar.className="refine-bar";bar.setAttribute("role","img");bar.setAttribute("aria-label","РБ "+m.rb+", СБ "+m.sb);for(const [kind,value] of [["rb",m.rb],["sb",m.sb]]){const part=node("span");part.className="refine-"+kind;part.style.flexGrow=String(value);bar.append(part);}root.append(bar);}root.append(node("p",m.known?(m.sb===m.rb?"РБ и СБ поровну":(m.sb>m.rb?"Преобладание СБ: +":"Преобладание РБ: +")+fmt(Math.abs(m.sb-m.rb))):"Нет полных замеров"));const details=node("details");details.append(node("summary","Подробности сравнения"),node("p","СБ больше РБ: "+m.sbLead+" · РБ больше СБ: "+m.rbLead+" · Равны: "+m.tie),node("small","Неполные и отрицательные значения исключены. У новичков начало периода может отличаться."));root.append(details);return ()=>root.replaceChildren();}
+    ModuleCore.registerTask("comparison-v116",{section:"module-statistics",group:"member-analytics",key:()=>[report.rosterRevision||0,report.measurementRevision||0].join(":"),mount:()=>timed(mountComparison),reset:clear("comparison-v116")});
     ModuleCore.registerTask("charts",{
       section:"activity-insights",group:"member-analytics",
       key:()=>[report.rosterRevision||0,report.measurementRevision||0,moduleEnabled("monitor"),moduleEnabled("history")].join(":"),
