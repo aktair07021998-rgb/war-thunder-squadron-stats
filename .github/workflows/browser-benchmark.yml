@@ -1,0 +1,29 @@
+name: Isolated browser benchmark
+on:
+  push:
+    branches: [benchmark/browser-alpha13]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          git show 8f1d48ebbd6fbd335c3576b5a00ff21276034338:index.html > /tmp/before.html
+          git show 5df85c31e302babfec44ffd6a4741937a6bf81a5:analytics-test/index.html > /tmp/after.html
+          node benchmark/browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-benchmark
+          path: benchmark-results.json
