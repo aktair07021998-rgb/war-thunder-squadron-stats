@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Тест 1.16.0-alpha.2 · Структура и динамика</title>
+  <title>Тест 1.16.0-alpha.3 · Структура и динамика</title>
   <meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://raw.githubusercontent.com https://api.github.com; form-action 'none'; worker-src 'none'">
   <link rel="icon" href="../icon-192.png?v=1.1.3" type="image/png">
   <link rel="apple-touch-icon" href="../icon-192.png?v=1.1.3">
@@ -758,7 +758,7 @@ html[data-theme=dark] #ix-root{--ix-sb:#32d9c7;--ix-both:#b499fd;--ix-rb:#ffb455
 <body>
   <main>
     <div id="demo-toolbar">
-      <b>Тест · v1.16.0-alpha.2</b>
+      <b>Тест · v1.16.0-alpha.3</b>
       <select id="demo-view" aria-label="Вид тестовой версии">
         <option value="member">Участник</option>
         <option value="officer">Офицер</option>
@@ -872,13 +872,13 @@ html[data-theme=dark] #ix-root{--ix-sb:#32d9c7;--ix-both:#b499fd;--ix-rb:#ffb455
       <div id="view"></div>
     </details>
     <details class="players-section member-section" open id="member-analytics"><summary>📊 Аналитика и участники</summary>
-    <details class="players-section" id="activity-insights"><summary>📈 Структура и динамика</summary><div id="ix-root"></div></details>
+    <details class="players-section" id="activity-insights"><summary>📈 Структура и динамика</summary><div id="ix-root"></div><details class="players-section" id="module-ranks"><summary>По званиям</summary><small>По строкам текущего отчёта и записанным званиям. Средние считаются по известным значениям, включая нули.</small><div id="ranks-content" class="feature-grid"></div></details><details class="players-section" id="module-profile"><summary>Статистика участника</summary><div class="profile-layout"><div class="profile-controls"><label>Поиск по нику <input id="profile-search" type="search" placeholder="Введите никнейм…" autocomplete="off"></label><label>Участник <select id="profile-select"></select></label></div><div id="profile-content" class="feature-card">Загрузка…</div></div></details></details>
     <details class="players-section" id="module-statistics"><summary>🧮 Общая статистика состава</summary><div id="comparison-v116"></div><details class="refine-detail"><summary>Полная статистика отчёта</summary><ul id="analytics-0" class="analytics-list"><li>Нет данных.</li></ul></details></details>
     <details class="players-section" id="module-monitor"><summary>🚦 Мониторинг активности</summary><ul id="analytics-1" class="analytics-list"><li>Нет данных.</li></ul></details>
 
-    <details class="players-section" id="module-profile"><summary>👤 Карточка участника</summary><div class="profile-layout"><div class="profile-controls"><label>Поиск по нику <input id="profile-search" type="search" placeholder="Введите никнейм…" autocomplete="off"></label><label>Участник <select id="profile-select"></select></label></div><div id="profile-content" class="feature-card">Загрузка…</div></div></details>
+    
 
-    <details class="players-section" id="module-ranks"><summary>🎖️ Аналитика по званиям</summary><small>По строкам текущего отчёта и записанным званиям. Средние считаются по известным значениям, включая нули.</small><div id="ranks-content" class="feature-grid"></div></details>
+    
 
     <details class="export-tools" id="export-tools" hidden><summary>📥 Экспорт CSV</summary><div class="export-actions"><button type="button" id="csv-all">Весь состав</button><button type="button" id="csv-filtered">Выбранные участники</button></div><small id="csv-count"></small></details>
     </details>
@@ -2188,8 +2188,8 @@ const ModuleCore=(()=>{
     const managed=createLifecycle({allowed:id=>moduleEnabled(id),onError:()=>{try{JournalCore.record("module.lifecycle_error","error");}catch{}}});
     const watched=new Set();
     function watchSection(id){if(watched.has(id))return;const el=document.getElementById(id);if(!el)return;watched.add(id);el.addEventListener("toggle",refreshTasks);}
-    function sectionDemand(id,group){const root=document.getElementById(id),parent=document.getElementById(group);return !!root?.open&&!!parent?.open&&!document.querySelector("main")?.classList.contains("focus-mode")&&!document.documentElement.classList.contains("workspace-hide-"+(group==="member-history"?"history":"analytics"));}
-    function registerTask(id,{section,group,key,mount,reset}){if(section){watchSection(section);watchSection(group);}managed.register(id,{demand:section?()=>sectionDemand(section,group):()=>true,key,mount,reset});}
+    function sectionDemand(id,group){const root=document.getElementById(id),parent=document.getElementById(group);return !!root?.open&&(!root.parentElement?.matches("details")||root.parentElement.open)&&!!parent?.open&&!document.querySelector("main")?.classList.contains("focus-mode")&&!document.documentElement.classList.contains("workspace-hide-"+(group==="member-history"?"history":"analytics"));}
+    function registerTask(id,{section,group,key,mount,reset}){if(section){watchSection(section);watchSection(group);if(document.getElementById(section)?.parentElement?.id==="activity-insights")watchSection("activity-insights");}managed.register(id,{demand:section?()=>sectionDemand(section,group):()=>true,key,mount,reset});}
     let lastTaskState="";
     function refreshTasks(){managed.refresh();const next=JSON.stringify(managed.snapshot());if(next!==lastTaskState){lastTaskState=next;try{document.dispatchEvent(new Event("module-task-change"));}catch{}}}
     function clearTasks(){managed.clear();}
@@ -2914,7 +2914,7 @@ const FeaturesCore=(()=>{
   const rankOf=r=>r[1].replace(/^\$\\color\{#[0-9a-f]{6}\}\\text\{([^}]+)\}\$/i,"$1").replace(/^(Зам\. ком\.|Заместитель командира)$/,"Заместитель");
   function rankStats(rows){const groups=new Map();for(const r of rows){const rank=rankOf(r),a=battleNumber(r[6]),b=battleNumber(r[7]);if(!groups.has(rank))groups.set(rank,{rank,count:0,rb:0,sb:0,nrb:0,nsb:0,complete:0,active:0});const g=groups.get(rank);g.count++;if(a!==null){g.rb+=a;g.nrb++;}if(b!==null){g.sb+=b;g.nsb++;}if(a!==null&&b!==null){g.complete++;if(a+b>0)g.active++;}}const order=["Командир","Заместитель","Офицер","Сержант","Рядовой"];return [...groups.values()].sort((a,b)=>(order.indexOf(a.rank)<0?99:order.indexOf(a.rank))-(order.indexOf(b.rank)<0?99:order.indexOf(b.rank)));}
   function pairList(pairs){const dl=node("dl");for(const [k,v] of pairs)dl.append(node("dt",k),node("dd",v));return dl;}
-  function renderRanks(report){const root=document.getElementById("ranks-content");root.replaceChildren();for(const g of rankStats(report.players)){const box=node("div");box.className="feature-card";box.append(node("h3",g.rank),pairList([["Строк в отчёте",String(g.count)],["РБ · всего / среднее",fmt(g.nrb?g.rb:null)+" / "+fmt(g.nrb?g.rb/g.nrb:null)],["СБ · всего / среднее",fmt(g.nsb?g.sb:null)+" / "+fmt(g.nsb?g.sb/g.nsb:null)],["Активные / сопоставимые",g.active+" / "+g.complete],["Известных РБ / СБ",g.nrb+" / "+g.nsb]]));root.append(box);}}
+  function renderRanks(report){const root=document.getElementById("ranks-content");root.replaceChildren();const groups=rankStats(report.players),filter=node("select");filter.setAttribute("aria-label","Звание");filter.add(new Option("Все звания",""));for(const g of groups)filter.add(new Option(g.rank,g.rank));root.append(filter);const content=node("div");content.className="feature-grid";root.append(content);function draw(){content.replaceChildren();for(const g of groups.filter(g=>!filter.value||g.rank===filter.value)){const box=node("div");box.className="feature-card";box.append(node("h3",g.rank),pairList([["Строк в отчёте",String(g.count)],["РБ · всего / среднее",fmt(g.nrb?g.rb:null)+" / "+fmt(g.nrb?g.rb/g.nrb:null)],["СБ · всего / среднее",fmt(g.nsb?g.sb:null)+" / "+fmt(g.nsb?g.sb/g.nsb:null)],["Активные / сопоставимые",g.active+" / "+g.complete],["Известных РБ / СБ",g.nrb+" / "+g.nsb]]));content.append(box);}}filter.addEventListener("change",draw);draw();}
   function profileSeries(past){const sorted=[...past].sort((a,b)=>a.date.localeCompare(b.date));const series={};for(const mode of ["rb","sb"]){let baseline=null,previous=null,broken=false;series[mode]=sorted.map(e=>{const n=e[mode];if(n===null||n===undefined)return {date:e.date,value:null,trial:!!e.trial};if(baseline===null)baseline=n;if(previous!==null&&n<previous)broken=true;previous=n;return {date:e.date,value:broken?null:n-baseline,trial:!!e.trial};});}return series;}
   function profileShare(a,b){if(a===null||b===null||a+b===0)return null;return {total:a+b,rb:100*a/(a+b),sb:100*b/(a+b)};}
   function historyChart(past){const series=profileSeries(past),points=[...series.rb,...series.sb].filter(p=>p.value!==null);if(new Set(points.map(p=>p.date)).size<2)return node("p","Недостаточно замеров для графика.");const wrap=node("div");wrap.className="profile-chart";const ns="http://www.w3.org/2000/svg";function svg(tag,attrs={},text){const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;return e;}
@@ -3498,7 +3498,7 @@ const SupportCore=(()=>{
         }
         cell(row, "td", cells[6 + i]);
       }
-      article.append(heading, table); const ratio=playerBar(cells); if(ratio)article.append(ratio);
+      article.append(heading, table); if(document.documentElement.dataset.access==="member"&&moduleEnabled("profile")&&moduleEnabled("charts")){const b=node("button","Статистика участника");b.type="button";b.className="refine-player-link";b.addEventListener("click",()=>{const group=document.getElementById("member-analytics"),insights=document.getElementById("activity-insights"),section=document.getElementById("module-profile");if(!group||!insights||!section||document.documentElement.dataset.access!=="member")return;group.open=true;insights.open=true;section.open=true;ModuleCore.refreshTasks();const select=document.getElementById("profile-select"),search=document.getElementById("profile-search");const nick=decode((cells[0].match(/\[([^\]]+)\]/)||[])[1]||cells[0]);search.value=nick;search.dispatchEvent(new Event("input"));select.value=nick;select.dispatchEvent(new Event("change"));section.scrollIntoView({block:"start"});});article.append(b);} const ratio=playerBar(cells); if(ratio)article.append(ratio);
       if (headings.length > 8) {
         const more = node("details");
         more.append(node("summary", "Показатели активности"));
