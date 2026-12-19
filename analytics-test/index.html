@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Тест 1.16.0-alpha.11 · Структура и динамика</title>
+  <title>Тест 1.16.0-alpha.12 · Структура и динамика</title>
   <meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://raw.githubusercontent.com https://api.github.com; form-action 'none'; worker-src 'none'">
   <link rel="icon" href="../icon-192.png?v=1.1.3" type="image/png">
   <link rel="apple-touch-icon" href="../icon-192.png?v=1.1.3">
@@ -758,7 +758,7 @@ html[data-theme=dark] #ix-root{--ix-sb:#32d9c7;--ix-both:#b499fd;--ix-rb:#ffb455
 <body>
   <main>
     <div id="demo-toolbar">
-      <b>Тест · v1.16.0-alpha.11</b>
+      <b>Тест · v1.16.0-alpha.12</b>
       <select id="demo-view" aria-label="Вид тестовой версии">
         <option value="member">Участник</option>
         <option value="officer">Офицер</option>
@@ -1269,9 +1269,8 @@ const SchedulerCore=(()=>{
   const notify=code=>{try{event(code);}catch{}};
   const eligible=t=>{try{return enabled&&visible()&&online()&&t.allowed();}catch{return false;}};
   function disarm(){if(timer!==null){clearTimer(timer);timer=null;}}
-  function arm(){disarm();if(!enabled||!visible()||!online())return;const running=[...tasks.values()].filter(t=>t.running),critical=running.some(t=>t.priority===0),normal=running.some(t=>t.priority!==0);
-   const times=[...tasks.values()].filter(t=>!t.running&&eligible(t)&&t.due!==null&&(t.priority===0?!critical:!normal)).map(t=>t.due);
-   if(times.length)timer=setTimer(()=>{timer=null;pump();},Math.max(0,Math.min(...times)-clock()));}
+  function arm(){disarm();if(!enabled||!visible()||!online())return;let critical=false,normal=false;for(const t of tasks.values())if(t.running){if(t.priority===0)critical=true;else normal=true;}let earliest=Infinity;for(const t of tasks.values())if(!t.running&&eligible(t)&&t.due!==null&&(t.priority===0?!critical:!normal))earliest=Math.min(earliest,t.due);
+   if(earliest!==Infinity)timer=setTimer(()=>{timer=null;pump();},Math.max(0,earliest-clock()));}
   function pump(){if(pumping)return;pumping=true;try{disarm();if(!enabled||!visible()||!online())return;
    const now=clock(),ready=[...tasks.values()].filter(t=>!t.running&&t.due!==null&&t.due<=now&&eligible(t)).sort((a,b)=>a.priority-b.priority||a.due-b.due);
    for(const t of ready){if([...tasks.values()].some(x=>x.running&&(x.priority===0)===(t.priority===0)))continue;
@@ -1333,7 +1332,7 @@ const RenderCore=(()=>{
  const VERSION="1.0.0";
  function createRenderer({setTimer=(fn,ms)=>setTimeout(fn,ms),clearTimer=t=>clearTimeout(t),clock=()=>typeof performance!=="undefined"?performance.now():Date.now(),observe=()=>{},event=()=>{},change=()=>{},limit=256}={}){
   const pending=new Map(),pool=new Map(),keys=new Map();const stats={requested:0,coalesced:0,cancelled:0,drawn:0,skipped:0,created:0,reused:0,invalidations:0,errors:0};
-  const notify=()=>{try{change();}catch{}};
+  let notifyPending=false;const notify=()=>{if(notifyPending)return;notifyPending=true;Promise.resolve().then(()=>{notifyPending=false;try{change();}catch{}});};
   function cancel(id){const p=pending.get(id);if(!p)return false;clearTimer(p.timer);pending.delete(id);stats.cancelled++;notify();return true;}
   function run(p){try{p.fn();}catch(e){stats.errors++;try{event("render.failure");}catch{}throw e;}finally{notify();}}
   function request(id,fn,delay=80){stats.requested++;if(pending.has(id)){cancel(id);stats.coalesced++;}if(pending.size>=16)throw Error("Render queue full");const p={fn,timer:null};p.timer=setTimer(()=>{if(pending.get(id)!==p)return;pending.delete(id);try{run(p);}catch{}},Math.max(0,delay));pending.set(id,p);notify();}
@@ -3867,7 +3866,7 @@ const SupportCore=(()=>{
       const toolbar=document.getElementById("roster-toolbar");
       const pin=document.getElementById("roster-pin"),pinKey="analytics-test-pin-v1:"+location.pathname;
       try{pin.checked=localStorage.getItem(pinKey)!=="false";}catch{}
-      const updateToolbarSize=()=>playersSection.style.setProperty("--roster-toolbar-height",(pin.checked?toolbar.getBoundingClientRect().height:0)+"px");
+      let toolbarFrame=null,lastToolbarHeight="";const updateToolbarSize=()=>{if(toolbarFrame!==null)return;toolbarFrame=requestAnimationFrame(()=>{toolbarFrame=null;const height=(pin.checked?toolbar.getBoundingClientRect().height:0)+"px";if(height!==lastToolbarHeight){lastToolbarHeight=height;playersSection.style.setProperty("--roster-toolbar-height",height);}});};
       const applyPin=()=>{toolbar.dataset.pinned=String(pin.checked);updateToolbarSize();};
       pin.addEventListener("change",()=>{try{localStorage.setItem(pinKey,String(pin.checked));}catch{}applyPin();});
       applyPin();
