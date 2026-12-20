@@ -1,0 +1,223 @@
+"use strict";
+// Run with Playwright, a local Chromium and a checkout of the public measurement branch.
+// Every network request is intercepted. No external API or credentials are used.
+const {chromium}=require("playwright");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const root=path.resolve(__dirname,"..");
+const origin="https://roster.test/analytics-test/";
+const dataDir=path.resolve(process.argv[2]||".");
+const read=name=>fs.readFileSync(path.join(dataDir,name),"utf8");
+const report="Состав полка.md",historyCSV="История замеров.csv",windows="Интервалы замеров.json";
+const data=new Map([[report,read(report)],[historyCSV,read("Рабочие файлы/"+historyCSV)],[windows,read("Рабочие файлы/"+windows)]]);
+const version=require("../version.json");
+const errors=[];
+async function open(browser,query,width=1440){
+  const context=await browser.newContext({viewport:{width,height:width<600?844:920},serviceWorkers:"block"});
+  const page=await context.newPage(),requests=[],state={report:data.get(report)};
+  page.setDefaultTimeout(5000);
+  page.on("pageerror",error=>errors.push(String(error.stack)));
+  await context.route("**/*",route=>{
+    const req=route.request(),u=new URL(req.url()),file=decodeURIComponent(u.pathname).split("/").pop()||"index.html";
+    requests.push(file);
+    if(req.method()==="GET"){
+      if(u.host==="roster.test"&&["index.html","project-core.js","version.json"].includes(file)){
+        return route.fulfill({path:path.join(root,file)});
+      }
+      if(u.host==="roster.test"&&file==="icon-192.png")return route.fulfill({status:204});
+      if(["raw.githubusercontent.com","api.github.com"].includes(u.host)&&data.has(file)){
+        return route.fulfill({headers:{"access-control-allow-origin":"*"},
+          contentType:file===windows?"application/json":"text/plain; charset=utf-8",
+          body:file===report?state.report:data.get(file)});
+      }
+    }
+    errors.push("Unexpected request "+req.method()+" "+u.origin+u.pathname);return route.abort();
+  });
+  await page.goto(origin+query);
+  await page.waitForFunction(()=>document.querySelector("#roster-sync-state").dataset.state==="live");
+  const count=await page.evaluate(()=>measurementSnapshot.players.length);
+  assert.equal(await page.textContent("#roster-count"),String(count));
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  assert.equal(await page.evaluate(()=>SystemCore.runtimeHealth().state),"running");
+  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll("[id]")].filter(e=>e!==document.getElementById(e.id)).map(e=>e.id)),[]);
+  assert.equal(await page.evaluate(()=>INSTALLED_RELEASE.version),version.version);
+  assert.equal(requests.filter(f=>f===report).length,1);
+  return {context,page,state,requests,count};
+}
+const countRows=page=>page.locator("#view tr[data-player], #view article:not(.average-card)").count();
+const waitCount=(page,n)=>page.waitForFunction(n=>document.querySelectorAll("#view tr[data-player], #view article:not(.average-card)").length===n,n);
+const click=(page,selector)=>page.locator(selector).click();
+const button=(page,text)=>page.getByRole("button",{name:text,exact:true}).click();
+async function close(context,page){
+  assert.deepEqual(await page.evaluate(()=>ModuleCore.taskSnapshot().filter(t=>t.errors)),[]);
+  assert.equal(await page.evaluate(()=>RenderCore.snapshot().errors),0);
+  assert.deepEqual(errors,[]);await context.close();
+}
+async function guest(browser){
+  const {context,page,count}=await open(browser,"?demo=guest",320);
+  assert.equal(await countRows(page),0);
+  assert.equal(await page.isVisible("#staff-center"),false);
+  assert.equal(await page.isVisible("#member-analytics"),false);
+  assert.equal(await page.isVisible("#export-tools"),false);
+  await click(page,"#project-core-open");await click(page,"#project-core-close");
+  await click(page,"#public-inbox-launch");await click(page,"#public-inbox-close");
+  await click(page,"#players-section>summary");await waitCount(page,count);
+  assert.equal(await page.locator("#view .staff-mark").count(),0);
+  await page.locator(".expand-player").first().click();
+  assert.equal(await page.locator(".refine-player-link").count(),0);
+  assert.equal(await page.evaluate(()=>RenderCore.snapshot().drawn),1);
+  await close(context,page);console.log("Guest, 320px, permissions, lazy roster and help OK");
+}
+async function member(browser){
+  const {context,page,count,requests}=await open(browser,"?demo=member&show=1",390);
+  assert.equal(await page.isVisible("#staff-center"),false);
+  assert.equal(await page.evaluate(()=>RenderCore.snapshot().created),count+2);
+  const first=await page.locator(".short-identity h2 a").first().textContent();
+  await page.locator(".expand-player").first().click();
+  await page.locator(".refine-player-link").first().click();
+  await page.waitForFunction(nick=>document.querySelector("#profile-select").value===nick,first);
+  await page.waitForFunction(()=>document.querySelector("#profile-content").textContent.length>20);
+  await page.evaluate(()=>{
+    for(const id of ["member-history","module-calendar","module-archive","module-ranks"])document.getElementById(id).open=true;
+    ModuleCore.refreshTasks();
+  });
+  await page.waitForSelector("#calendar-content .calendar-grid",{state:"attached"});
+  assert.equal(requests.filter(f=>f===historyCSV).length,1);
+  await page.evaluate(()=>{document.getElementById("module-statistics").open=true;ModuleCore.refreshTasks();});
+  const totals=await page.evaluate(()=>[7,6].map(i=>measurementSnapshot.players.filter(r=>battleNumber(r[i])>0).length));
+  for(const [i,name] of ["sb","rb"].entries()){
+    const group=page.locator(".competition-"+name),rows=group.locator("tbody tr");
+    assert.equal(await rows.count(),Math.min(5,totals[i]));
+    if(totals[i]>5){
+      await group.locator(".leaders-expand").click();assert.equal(await rows.count(),totals[i]);
+      await group.locator(".leaders-expand").click();assert.equal(await group.locator("tr[hidden]").count(),totals[i]-5);
+    }
+  }
+  const title=await page.getAttribute(".competitive-card-image","aria-label");
+  assert.match(title,/ТОП-5 СБ/);
+  const [download]=await Promise.all([page.waitForEvent("download"),button(page,"↓ Скачать PNG")]);
+  const png=fs.readFileSync(await download.path());
+  assert.equal(png.readUInt32BE(16),1600);assert.equal(png.readUInt32BE(20),2660);
+  const expected=await page.evaluate(()=>competitiveCard(measurementSnapshot).toDataURL().split(",")[1]);
+  assert.ok(png.equals(Buffer.from(expected,"base64")));
+  await page.evaluate(()=>{document.getElementById("module-statistics").open=false;ModuleCore.refreshTasks();});
+  assert.equal(await page.locator(".competitive-card-image").count(),0);
+  await close(context,page);console.log("Member, 390px, personal stats, shared history, rankings and PNG OK");
+}
+async function officer(browser){
+  const {context,page,requests,count}=await open(browser,"?demo=officer");
+  assert.equal(await page.textContent("#staff-inbox-badge"),"3");
+  await click(page,"#staff-inbox-launch");
+  await page.locator(".staff-quick-read").first().click();
+  await page.waitForFunction(()=>document.getElementById("staff-inbox-badge").textContent==="2");
+  await click(page,"#staff-quick-close");
+  await click(page,"#staff-center");await click(page,"#staff-cases");
+  assert.ok(await page.locator("#staff-person option").count()>=count+1);
+  await page.fill("#staff-search","Тестовый игрок 02");
+  await page.locator("#staff-player-results button").first().click();
+  await page.waitForSelector('#staff-dossier [data-kind="warning"]');
+  await click(page,"#staff-dialog-close");
+  await click(page,"#players-section>summary");await waitCount(page,count);
+  await click(page,"#roster-add-main");
+  assert.equal(await page.inputValue("#staff-editor select"),"Рядовой");
+  const nick="DemoTest1234";
+  await page.fill("#staff-editor input[type=text]",nick);
+  await click(page,"#staff-editor .staff-save");
+  assert.match(await page.textContent("#staff-editor .staff-feedback"),/ссылку/);
+  await page.fill("#staff-editor input[type=url]","https://warthunder.com/ru/community/userinfo/?nick="+nick);
+  await click(page,"#staff-editor .staff-save");
+  await waitCount(page,count+1);await click(page,"#staff-dialog-close");
+  await click(page,"#filter-toggle");
+  await page.fill("#search","demotest1234");await waitCount(page,1);
+  await page.locator("tr[data-player] td").nth(4).click();
+  await page.selectOption("#sort","сб-за-месяц-убывание");
+  assert.equal(await page.locator('#view tr[aria-current="true"] a').textContent(),nick);
+  await page.locator("table.wide th a").nth(7).click();
+  assert.equal(await page.inputValue("#sort"),"сб-за-месяц-возрастание");
+  assert.equal(await page.inputValue("#search"),"demotest1234");
+  assert.equal(requests.filter(f=>f===report).length,1);
+  await context.setOffline(true);
+  await page.selectOption("#sort","alphabet");await waitCount(page,1);
+  assert.equal(await page.textContent("#roster-count"),String(count+1));
+  assert.equal(await page.textContent("tr[data-player] a"),nick);
+  await context.setOffline(false);
+  await click(page,"#view .staff-mark");
+  await button(page,"+ Заметка");await page.fill("#staff-editor textarea","Тестовая запись");
+  await click(page,"#staff-editor .staff-save");await page.waitForSelector('#staff-dossier [data-kind="note"]');
+  await click(page,".staff-roster-management>summary");
+  await button(page,"Повысить до сержанта");await click(page,"#staff-editor .staff-save");
+  await page.waitForFunction(()=>document.querySelector("#staff-dossier").textContent.includes("Сержант"));
+  await click(page,".staff-roster-management>summary");
+  await button(page,"Исключить из состава");await click(page,"#staff-editor .staff-save");
+  await page.waitForSelector("#staff-editor .staff-feedback:not(:empty)");
+  assert.equal(await page.textContent("#roster-count"),String(count+1));
+  await page.check("#staff-editor input[type=checkbox]");await click(page,"#staff-editor .staff-save");
+  await waitCount(page,0);await click(page,"#staff-dialog-close");
+  await click(page,"#reset-filters");await waitCount(page,count);
+  assert.equal(await page.textContent("#roster-count"),String(count));
+  await click(page,"#staff-inbox-launch");await click(page,"#staff-quick-read-all");
+  await page.waitForFunction(()=>document.getElementById("staff-inbox-badge").textContent==="0");
+  assert.equal(await page.evaluate(n=>Object.values(localStorage).some(v=>v.includes(n)||v.includes("Тестовая запись")),nick),false);
+  assert.equal(requests.filter(f=>f==="index.html").length,1);
+  await close(context,page);console.log("Officer, 1440px, dossier before opening roster, sort, search, note, promotion, deletion and inbox OK");
+}
+async function recovery(browser){
+  const {context,page,state,count}=await open(browser,"?demo=member&show=1&sort=sb&dir=desc");
+  state.report="bad data";
+  await page.reload();await page.waitForFunction(()=>systemState.sourceType==="cache");
+  await waitCount(page,count);
+  assert.ok((await page.textContent("#offline-state")).length);
+  state.report=data.get(report);
+  await page.evaluate(()=>document.getElementById("measurement-refresh").click());
+  await page.waitForFunction(()=>systemState.sourceType==="online");
+  assert.equal(await page.textContent("#offline-state"),"");
+  await page.evaluate(()=>document.getElementById("update-check").click());
+  await page.waitForFunction(()=>document.getElementById("update-status").dataset.state==="ok");
+  assert.equal(await page.textContent("#update-latest"),"v"+version.version);
+  assert.equal(await page.evaluate(()=>ReleaseCore.compare("1.16.0-alpha.9","1.16.0-alpha.22")),-1);
+  await page.evaluate(()=>{
+    localStorage.setItem(ReleaseCore.storageKey(location.pathname,false),JSON.stringify({seen:"1.15.1"}));
+    localStorage.setItem("3bepb-whats-new-v1:web","unchanged");
+  });
+  await page.reload();await page.waitForSelector("#whats-new-dialog[open]");
+  assert.ok((await page.textContent("#whats-new-content")).includes(version.version));
+  await click(page,"#whats-new-close");await page.reload();await waitCount(page,count);
+  assert.equal(await page.isVisible("#whats-new-dialog"),false);
+  assert.equal(await page.evaluate(()=>localStorage.getItem("3bepb-whats-new-v1:web")),"unchanged");
+  await close(context,page);console.log("Bad data, validated cache, retry, version comparison and one-time upgrade notes OK");
+}
+async function filtering(browser){
+  const {context,page,count,requests}=await open(browser,"?demo=member&show=1",1366);
+  await click(page,"#filter-toggle");
+  const values=await page.locator("#activity-filter option").evaluateAll(options=>options.map(o=>[o.value,Number(o.text.match(/[(](\d+)[)]$/)[1])]));
+  for(const [key,n] of values){
+    await page.selectOption("#activity-filter",key);await waitCount(page,n);
+  }
+  await click(page,"#reset-filters");await waitCount(page,count);
+  await page.locator("table.wide th a").first().click();
+  assert.equal(await page.inputValue("#sort"),"alphabet");
+  for(let i=1;i<8;i++){
+    for(const dir of ["descending","ascending"]){
+      const header=page.locator("table.wide th").nth(i);
+      await header.locator("a").click();assert.equal(await header.getAttribute("aria-sort"),dir);
+      if(i>1){
+        const nums=await page.evaluate(i=>Array.from(document.querySelectorAll("tr[data-player]")).map(r=>r.cells[i].textContent.replace(/\s/g,"")).filter(x=>/^\d+$/.test(x)).map(Number),i);
+        assert.deepEqual(nums,[...nums].sort((a,b)=>dir==="descending"?b-a:a-b));
+      }
+    }
+  }
+  await page.selectOption("#sort","");
+  await page.setViewportSize({width:375,height:844});await page.waitForSelector("#view .short-card");
+  await page.check('#density [value="full"]');await page.waitForSelector("#view article .player-heading");
+  await page.setViewportSize({width:1366,height:900});await page.waitForSelector("#view table.wide");
+  await waitCount(page,count);
+  assert.equal(requests.filter(f=>f===report).length,1);
+  assert.equal(requests.filter(f=>f==="index.html").length,1);
+  await close(context,page);console.log("Activity filters, column sorting and responsive layouts OK");
+}
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});
+  try{for(const scenario of [guest,member,officer,recovery,filtering])await scenario(browser);}
+  finally{await browser.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});
