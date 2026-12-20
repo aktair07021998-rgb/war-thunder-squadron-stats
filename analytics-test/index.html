@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Тест 1.16.0-alpha.14 · Структура и динамика</title>
+  <title>Тест 1.16.0-alpha.15 · Структура и динамика</title>
   <meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://raw.githubusercontent.com https://api.github.com; form-action 'none'; worker-src 'none'">
   <link rel="icon" href="../icon-192.png?v=1.1.3" type="image/png">
   <link rel="apple-touch-icon" href="../icon-192.png?v=1.1.3">
@@ -775,11 +775,11 @@ main details.players-section[open]>summary,main details.member-section[open]>sum
 #staff-dialog .staff-tabs button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:768px){.staff-dialog{max-inline-size:calc(100vw - 1rem);max-block-size:calc(100dvh - 1rem)}.staff-dialog-body button{min-height:44px;white-space:normal;overflow-wrap:anywhere}main details.players-section>summary,main details.member-section>summary{padding-block:.75rem}}
 @media(prefers-reduced-motion:reduce){#section-collapse-float{transition:none!important}}
-</style></head>
+</style><style>.leaders-expand{display:block;width:100%;margin-top:.55rem;min-height:44px;border:1px solid var(--line);border-radius:.6rem;background:var(--control,var(--panel));color:var(--text);font:inherit;cursor:pointer}.leaders-table tr[hidden]{display:none!important}.leaders-expand:focus-visible{outline:2px solid var(--link);outline-offset:2px}</style></head>
 <body>
   <main>
     <div id="demo-toolbar">
-      <b>Тест · v1.16.0-alpha.14</b>
+      <b>Тест · v1.16.0-alpha.15</b>
       <select id="demo-view" aria-label="Вид тестовой версии">
         <option value="member">Участник</option>
         <option value="officer">Офицер</option>
@@ -3543,19 +3543,19 @@ const SupportCore=(()=>{
       }
       return bar;
     }
-    function contribution(rows,index) {
+    function contribution(rows,index,limit=3) {
       const known=rows.map(row=>({row,n:battleNumber(row[index])})).filter(entry=>entry.n!==null);
       const total=known.reduce((sum,entry)=>sum+entry.n,0);
       const nick=row=>decode((row[0].match(/\[([^\]]+)\]/)||[])[1]||row[0]);
-      const leaders=known.filter(entry=>entry.n>0).sort((a,b)=>b.n-a.n||nick(a.row).localeCompare(nick(b.row),"ru")|| (nick(a.row)<nick(b.row)?-1:nick(a.row)>nick(b.row)?1:0)).slice(0,3);
+      const leaders=known.filter(entry=>entry.n>0).sort((a,b)=>b.n-a.n||nick(a.row).localeCompare(nick(b.row),"ru")|| (nick(a.row)<nick(b.row)?-1:nick(a.row)>nick(b.row)?1:0)).slice(0,limit);
       return {total,known:known.length,leaders:leaders.map(entry=>({...entry,nick:nick(entry.row),percent:100*entry.n/total}))};
     }
     function contributionPanel(rows) {
       const li=node("li");li.className="analytics-visual leaders-panel";
       li.append(node("h3","Лидеры СБ и активность РБ"));
       const layout=node("div");layout.className="leaders-layout";
-      for(const [index,label,cls] of [[7,"🟡 ТОП-3 СБ","sb"],[6,"🔴 Активность РБ","rb"]]) {
-        const {total,known,leaders}=contribution(rows,index);
+      for(const [index,label,cls] of [[7,"🟡 ТОП-5 СБ","sb"],[6,"🔴 Активность РБ","rb"]]) {
+        const {total,known,leaders}=contribution(rows,index,Infinity);
         const group=node("section");group.className="leader-group competition-"+cls;
         const heading=node("div");heading.className="leader-heading";
         heading.append(node("h4",label),node("small","Всего: "+(known?total.toLocaleString("ru-RU"):"—")));group.append(heading);
@@ -3566,16 +3566,17 @@ const SupportCore=(()=>{
           for(const label of [cls==="rb"?"":"№","Участник","Бои","Доля боёв"]) {const th=node("th",label);th.scope="col";head.append(th);}
           const body=table.createTBody();
           leaders.forEach((entry,i)=>{
-            const tr=body.insertRow();const mark=node("td",cls==="rb"?"❗":"⚑ "+String(i+1));mark.className=cls==="rb"?"competition-mark-rb":"competition-mark-sb";tr.append(mark);
+            const tr=body.insertRow();tr.hidden=i>=5;const mark=node("td",i<5?(cls==="rb"?"❗":"⚑ "+String(i+1)):String(i+1));mark.className=cls==="rb"?"competition-mark-rb":"competition-mark-sb";tr.append(mark);
             const player=node("td");const link=value(entry.row[0]).querySelector("a");if(link)player.append(link);else player.textContent=entry.nick;tr.append(player);
             tr.append(node("td",entry.n.toLocaleString("ru-RU")));
             const share=node("td",entry.percent.toLocaleString("ru-RU",{minimumFractionDigits:1,maximumFractionDigits:1})+"%");share.className="mode-"+cls;tr.append(share);
           });
           group.append(table);
+          if(leaders.length>5){const toggle=node("button");toggle.type="button";toggle.className="leaders-expand";toggle.setAttribute("aria-expanded","false");const update=expanded=>{toggle.setAttribute("aria-expanded",String(expanded));toggle.textContent=expanded?"Свернуть до 5":"Показать всех активных ("+leaders.length+")";for(let i=5;i<body.rows.length;i++)body.rows[i].hidden=!expanded;};toggle.addEventListener("click",()=>update(toggle.getAttribute("aria-expanded")!=="true"));update(false);group.append(toggle);}
         }
         layout.append(group);
       }
-      li.append(layout,node("small","ТОП только для СБ. РБ — нейтральная сводка активности, не рейтинг и не предупреждение. Доля — от всех известных боёв режима, не винрейт."));return li;
+      li.append(layout,node("small","Показаны только участники с боями в соответствующем режиме. РБ — нейтральная сводка активности, не предупреждение. Доля — от всех известных боёв режима, не винрейт."));return li;
     }
     function competitiveReport(report) {
       const sb=contribution(report.players,7),rb=contribution(report.players,6),count=report.players.length;
