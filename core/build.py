@@ -109,7 +109,7 @@ def build():
         if meta.get("releaseType") not in ("patch","feature","major") or "tutorial" not in meta:
             raise ValueError("Declare releaseType and tutorial for new release")
         tutorial=meta["tutorial"]
-        if tutorial not in (None,"roster-v1.12") or (meta["releaseType"]=="patch" and tutorial is not None):
+        if tutorial not in (None,"roster-v1.12","guide-1.16") or (meta["releaseType"]=="patch" and tutorial is not None):
             raise ValueError("Invalid tutorial policy: patches have no new tutorial; new guides require implementation")
     history=meta.get("history")
     if history is not None:

@@ -69,13 +69,14 @@ function decode(text) {
     }
 
     function battleNumber(raw) {
+      if(typeof raw!=="string")return null;
       const t=raw.replace(/^\*\*|\*\*$/g,"").replace(/^\$\\color\{(?:red|green|gray)\}|\$/g,"").replace(/[{}\s]/g,"");
-      return /^\d+$/.test(t)?Number(t):null;
+      return /^\d+$/.test(t)&&Number.isSafeInteger(Number(t))?Number(t):null;
     }
     const activityLabels={"":"Все участники",active:"✅ Активные",idle:"⚪ Без боёв",sb:"🔵 Преимущественно СБ",rb:"🟠 Преимущественно РБ",noSB:"🚫 Без СБ",new:"🆕 Новые",unknown:"❔ Нет полного сравнения",warning:"❗ Предупреждения",review:"❗❗ На рассмотрении"};
     const activityKeys={"Активные":"active","Без боёв":"idle","Преимущественно СБ":"sb","Преимущественно РБ":"rb","Без боёв в СБ":"noSB","Нет полного сравнения":"unknown","Предупреждения":"warning","На рассмотрении":"review"};
-    function activityMatch(row,key) {
-      const a=battleNumber(row[6]),b=battleNumber(row[7]),known=a!==null&&b!==null, prefix=row[0].split("[")[0];
+    function activityMatch(row,key,a=battleNumber(row[6]),b=battleNumber(row[7]),prefix=row[0].split("[")[0]) {
+      const known=a!==null&&b!==null;
       switch(key) {
         case "active":return known&&a+b>0;case "idle":return known&&a+b===0;
         case "sb":return known&&b>a;case "rb":return known&&a>b;case "noSB":return known&&b===0;

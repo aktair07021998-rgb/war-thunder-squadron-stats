@@ -18,7 +18,7 @@ function createProjection(roster){
  function project(report,records,order=""){
   const joined=roster.join(report,records),byNick=new Map(report.players.map(row=>[roster.nickKey(roster.rowIdentity(row).nick),row]));
   const entries=joined.active.map(p=>{const old=byNick.get(roster.nickKey(p.nick));let mark=old?prefix(old):"🆕 ";if(p.rank==="Сержант")mark=mark.replace(/❗/gu,"").trimStart();const row=[mark+"["+escapeNick(p.nick)+"]("+safeUrl(p.profile_url)+")",rankCell(p.rank),...p.measurement];return {...p,row};});
-  const players=sortRows(entries,order).map(p=>p.row),numbers=players.map(r=>r.slice(2).map(battle));
+  const players=(order===null?entries:sortRows(entries,order)).map(p=>p.row),numbers=players.map(r=>r.slice(2).map(battle));
   const cols=Array.from({length:6},(_,i)=>numbers.map(r=>r[i]).filter(n=>n!==null));
   const sums=cols.map(c=>c.reduce((a,b)=>a+b,0)),means=cols.map((c,i)=>mean(sums[i],c.length));
   const pairs=numbers.filter(r=>r[4]!==null&&r[5]!==null),rb=sums[4],sb=sums[5],nr=cols[4].length,ns=cols[5].length,total=rb+sb;
@@ -46,12 +46,23 @@ function createRosterCore(){
  function validateNick(nick){const n=String(nick??"").trim();if(!n||n.length>64||/[\u0000-\u001f\u007f]/.test(n))throw Error("Некорректный игровой ник");return n;}
  function normalizeRank(rank){const s=String(rank??"").replace(/^\$\\color\{#[0-9a-f]{6}\}\\text\{([^}]+)\}\$/i,"$1").trim();if(!ranks.has(s))throw Error("Неизвестное звание: "+s);return s;}
  function profileUrl(nick,raw){const n=validateNick(nick);if(raw!==undefined&&raw!==null&&raw!==""){const m=String(raw).trim().match(/^https:\/\/(?:www\.)?warthunder\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?community\/userinfo\/?\?nick=([^&#\s]+)$/i);if(!m||nickKey(decodeURIComponent(m[1].replace(/\+/g," ")))!==nickKey(n))throw Error("Ссылка должна вести на официальный профиль указанного участника");}return "https://warthunder.com/ru/community/userinfo/?nick="+encodeURIComponent(n);}
- function rowIdentity(row){if(!Array.isArray(row)||row.length!==8)throw Error("Неверная строка замера");const m=String(row[0]).match(/\[([^\]]+)\]\(([^)]+)\)/);if(!m)throw Error("Отсутствует ссылка на профиль");const nick=validateNick(decode(m[1]));return {nick,rank:normalizeRank(row[1]),profile_url:profileUrl(nick,m[2])};}
+ const identities=new WeakMap();
+ function rowIdentity(row){
+  if(!Array.isArray(row)||row.length!==8)throw Error("Неверная строка замера");
+  const cached=identities.get(row);
+  if(cached&&row[0]===cached.raw&&row[1]===cached.label)return cached.identity;
+  const m=String(row[0]).match(/\[([^\]]+)\]\(([^)]+)\)/);
+  if(!m)throw Error("Отсутствует ссылка на профиль");
+  const nick=validateNick(decode(m[1]));
+  const identity=Object.freeze({nick,rank:normalizeRank(row[1]),profile_url:profileUrl(nick,m[2])});
+  identities.set(row,{raw:row[0],label:row[1],identity});
+  return identity;
+ }
  // UI-only roster priority. Developer nickname is a display identity, not an access grant.
  const defaultGroups=["Разработчик","Новые участники","Командир","Заместитель командира","Офицеры","Сержанты","Рядовые"];
  function defaultGroup(row){
   const p=rowIdentity(row);
-  if(nickKey(p.nick)===nickKey("Altair0702"))return defaultGroups[0];
+  if(nickKey(p.nick)==="altair0702")return defaultGroups[0];
   if(String(row[0]).split("[")[0].includes("🆕"))return defaultGroups[1];
   return ({"Командир":defaultGroups[2],"Заместитель":defaultGroups[3],"Заместитель командира":defaultGroups[3],"Зам. ком.":defaultGroups[3],"Офицер":defaultGroups[4],"Сержант":defaultGroups[5],"Рядовой":defaultGroups[6]})[p.rank];
  }
@@ -66,16 +77,29 @@ function createRosterCore(){
   {key:"private",symbol:"●",label:"Рядовой"}
  ].map(Object.freeze));
  function rankIcon(row){return rankIcons[defaultGroups.indexOf(defaultGroup(row))];}
+  const sortNumber=raw=>{const n=String(raw).replace(/^\*\*|\*\*$/g,"").replace(/^\$\\color\{(?:red|green|gray)\}|\$/g,"").replace(/[{}\s]/g,"");return /^\d+$/.test(n)?Number(n):null;};
+ const names=new Intl.Collator("ru");
  function sortDisplayRows(rows,order=""){
   if(!order||order==="default")return defaultOrder(rows);
   const fields={"звание":1,"рб-первый-замер":2,"сб-первый-замер":3,"рб-второй-замер":4,"сб-второй-замер":5,"рб-за-месяц":6,"сб-за-месяц":7};
   const weights={"Командир":5,"Заместитель командира":4,"Заместитель":4,"Зам. ком.":4,"Офицер":3,"Сержант":2,"Рядовой":1};
   const match=String(order).match(/^(.+)-(возрастание|убывание)$/),field=match?fields[match[1]]:undefined,sign=match?.[2]==="убывание"?-1:1;
-  const num=raw=>{const n=String(raw).replace(/^\*\*|\*\*$/g,"").replace(/^\$\\color\{(?:red|green|gray)\}|\$/g,"").replace(/[{}\s]/g,"");return /^\d+$/.test(n)?Number(n):null;};
-  return rows.map(row=>({row,...rowIdentity(row)})).sort((a,b)=>{if(field!==undefined){const va=field===1?weights[a.rank]:num(a.row[field]),vb=field===1?weights[b.rank]:num(b.row[field]);if(va==null&&vb!=null)return 1;if(vb==null&&va!=null)return -1;if(va!=null&&vb!=null&&va!==vb)return sign*(va-vb);}return a.nick.toLocaleLowerCase("ru").localeCompare(b.nick.toLocaleLowerCase("ru"),"ru")||a.nick.localeCompare(b.nick,"ru");}).map(x=>x.row);
+  return rows.map(row=>{
+   const {nick,rank}=rowIdentity(row);
+   const weight=field===1?weights[rank]:field===undefined?0:sortNumber(row[field]);
+   return {row,nick,needle:nick.toLocaleLowerCase("ru"),weight};
+  }).sort((a,b)=>{
+   if(a.weight==null&&b.weight!=null)return 1;
+   if(b.weight==null&&a.weight!=null)return -1;
+   if(a.weight!=null&&b.weight!=null&&a.weight!==b.weight)return sign*(a.weight-b.weight);
+   return names.compare(a.needle,b.needle)||names.compare(a.nick,b.nick);
+  }).map(x=>x.row);
  }
  function defaultOrder(rows){
-  return rows.map(row=>({row,nick:rowIdentity(row).nick,priority:defaultGroups.indexOf(defaultGroup(row))})).sort((a,b)=>a.priority-b.priority||a.nick.toLocaleLowerCase("ru").localeCompare(b.nick.toLocaleLowerCase("ru"),"ru")||a.nick.localeCompare(b.nick,"ru")).map(x=>x.row);
+  return rows.map(row=>{
+   const {nick}=rowIdentity(row);
+   return {row,nick,needle:nick.toLocaleLowerCase("ru"),priority:defaultGroups.indexOf(defaultGroup(row))};
+  }).sort((a,b)=>a.priority-b.priority||names.compare(a.needle,b.needle)||names.compare(a.nick,b.nick)).map(x=>x.row);
  }
  function seedFromReport(report){if(!Array.isArray(report?.players))throw Error("Нет строк замера");const seen=new Set();return report.players.map(row=>{const p=rowIdentity(row),key=nickKey(p.nick);if(seen.has(key))throw Error("Повтор ника в замере: "+p.nick);seen.add(key);return {...p,id:null,active:true};});}
  function normalizeRoster(records){if(!Array.isArray(records))throw Error("Нет реестра участников");const ids=new Set(),keys=new Set();return records.map(p=>{const nick=validateNick(p.nick),key=nickKey(nick),id=String(p.id??"").trim();if(!id||ids.has(id)||keys.has(key)||typeof p.active!=="boolean")throw Error("Некорректная или повторная запись: "+nick);ids.add(id);keys.add(key);return {id,nick,rank:normalizeRank(p.rank),active:p.active,profile_url:profileUrl(nick,p.profile_url)};});}

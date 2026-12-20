@@ -1,7 +1,7 @@
 // Access Control 1.1 candidate: server-derived roles and feature grants.
 const AccessCore=(()=>{
   const publicPermissions=Object.freeze(["data","integrity","roster","system","updates","accounts","access","ratios"]);
-  const labels=Object.freeze({statistics:"Общая статистика",monitor:"Мониторинг активности",history:"История замеров",leaders:"Рейтинги ТОП-3",charts:"Графики",csv:"Экспорт CSV",copy:"Копирование отчёта",journal:"Технический журнал",profile:"Карточки участников",archive:"Архив месяцев",ranks:"Аналитика по званиям",calendar:"Календарь активности","module-settings":"Менеджер модулей","personal-profile":"Персональные функции"});
+  const labels=Object.freeze({statistics:"Общая статистика",monitor:"Мониторинг активности",history:"История замеров",leaders:"ТОП-5 СБ и активность РБ",charts:"Графики",csv:"Экспорт CSV",copy:"Копирование отчёта",journal:"Технический журнал",profile:"Карточки участников",archive:"Архив месяцев",ranks:"Аналитика по званиям",calendar:"Календарь активности","module-settings":"Менеджер модулей","personal-profile":"Персональные функции"});
   const memberPermissions=Object.freeze(Object.keys(labels));
   const policies=Object.freeze({guest:publicPermissions,member:Object.freeze([...publicPermissions,...memberPermissions]),owner:Object.freeze([...publicPermissions,...memberPermissions,"manage-accounts"])});
   function allows(role,permission){return Object.hasOwn(policies,role)&&policies[role].includes(permission);}
