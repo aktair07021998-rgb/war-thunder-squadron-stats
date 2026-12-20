@@ -1,8 +1,12 @@
-# Приложение полка · тест 1.16.0-alpha.22
+# Приложение полка · тест 1.16.0-alpha.23
 
 [Состав и сортировка](https://aktair07021998-rgb.github.io/war-thunder-squadron-stats/analytics-test/?show=1&demo=officer&sort=sb&dir=desc#players-section) · [Мобильный вид](https://aktair07021998-rgb.github.io/war-thunder-squadron-stats/analytics-test/?layout=compact&show=1) · [Динамика](https://aktair07021998-rgb.github.io/war-thunder-squadron-stats/analytics-test/?layout=compact#dynamics) · [Уведомления офицера](https://aktair07021998-rgb.github.io/war-thunder-squadron-stats/analytics-test/?demo=officer#notifications)
 
 Приложение читает опубликованный отчёт из ветки main. Роли, личные дела и уведомления учебные. После перезагрузки страницы или смены роли учебные изменения сбрасываются. Вход, установка и запись на сервер отключены.
+
+## Обучение и обзор
+
+В верхней панели выберите роль и нажмите «Начать обучение». Список тем позволяет перейти к нужному шагу. После завершения или пропуска кнопка «Обучение» остаётся доступной. «Что изменилось» открывает обзор работ с результатами замеров Alpha 21 и Alpha 22. Из обзора и журнала обновлений можно сразу перейти к обучению.
 
 ## Что изменилось
 

@@ -43,6 +43,15 @@ async function open(browser,query,width=1440){
   assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll("[id]")].filter(e=>e!==document.getElementById(e.id)).map(e=>e.id)),[]);
   assert.equal(await page.evaluate(()=>INSTALLED_RELEASE.version),version.version);
   assert.equal(requests.filter(f=>f===report).length,1);
+  await page.click("#work-open");
+  await page.click("#work-learn");
+  const topics=await page.locator("#guide-topic option").allTextContents();
+  assert.equal(topics.includes(""),false);
+  assert.equal(topics.some(t=>t.includes("личным делом")),query.includes("demo=officer"));
+  assert.equal(topics.some(t=>t.includes("Discord")),!query.includes("demo=guest"));
+  await page.selectOption("#guide-topic","2");await page.click("#roster-guide-prev");
+  assert.equal(await page.inputValue("#guide-topic"),"1");
+  await page.click("#roster-guide-skip");
   return {context,page,state,requests,count};
 }
 const countRows=page=>page.locator("#view tr[data-player], #view article:not(.average-card)").count();
@@ -182,7 +191,8 @@ async function recovery(browser){
   });
   await page.reload();await page.waitForSelector("#whats-new-dialog[open]");
   assert.ok((await page.textContent("#whats-new-content")).includes(version.version));
-  await click(page,"#whats-new-close");await page.reload();await waitCount(page,count);
+  await click(page,"#news-learn");await page.waitForSelector("#roster-guide-dialog[open]");
+  await click(page,"#roster-guide-skip");await page.reload();await waitCount(page,count);
   assert.equal(await page.isVisible("#whats-new-dialog"),false);
   assert.equal(await page.evaluate(()=>localStorage.getItem("3bepb-whats-new-v1:web")),"unchanged");
   await close(context,page);console.log("Bad data, validated cache, retry, version comparison and one-time upgrade notes OK");
