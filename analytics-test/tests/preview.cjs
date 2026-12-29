@@ -103,12 +103,15 @@ async function member(browser){
       await group.locator(".leaders-expand").click();assert.equal(await group.locator("tr[hidden]").count(),totals[i]-5);
     }
   }
+  await page.waitForSelector(".competitive-report-tools button:last-child:enabled");
   const title=await page.getAttribute(".competitive-card-image","aria-label");
   assert.match(title,/ТОП-5 СБ/);
+  assert.match(title,/Оба режима в среднем на игрока/);
+  assert.equal(await page.evaluate(()=>document.querySelector(".competitive-card-image").getBoundingClientRect().right<=innerWidth),true);
   const [download]=await Promise.all([page.waitForEvent("download"),button(page,"↓ Скачать PNG")]);
   const png=fs.readFileSync(await download.path());
   assert.equal(png.readUInt32BE(16),1600);assert.equal(png.readUInt32BE(20),2660);
-  const expected=await page.evaluate(()=>competitiveCard(measurementSnapshot).toDataURL().split(",")[1]);
+  const expected=await page.evaluate(()=>document.querySelector(".competitive-card-image").toDataURL().split(",")[1]);
   assert.ok(png.equals(Buffer.from(expected,"base64")));
   await page.evaluate(()=>{document.getElementById("module-statistics").open=false;ModuleCore.refreshTasks();});
   assert.equal(await page.locator(".competitive-card-image").count(),0);
@@ -139,6 +142,17 @@ async function officer(browser){
   await waitCount(page,count+1);await click(page,"#staff-dialog-close");
   await click(page,"#filter-toggle");
   await page.fill("#search","demotest1234");await waitCount(page,1);
+  // The new member has no reading. The roster is filtered to one visible row.
+  await page.locator("#module-statistics>summary").click();
+  await page.waitForSelector(".competitive-report-tools button:last-child:enabled");
+  const description=await page.getAttribute(".competitive-card-image","aria-label");
+  assert(description.includes("Участников: "+(count+1)));
+  const expected=await page.evaluate(n=>{
+    const model=competitiveModel(measurementSnapshot.players);
+    return reportNumber((model.sb.total+model.rb.total)/n,2);
+  },count+1);
+  assert(description.includes("Оба режима в среднем на игрока: "+expected));
+  await page.locator("#module-statistics>summary").click();
   await page.locator("tr[data-player] td").nth(4).click();
   await page.selectOption("#sort","сб-за-месяц-убывание");
   assert.equal(await page.locator('#view tr[aria-current="true"] a').textContent(),nick);
