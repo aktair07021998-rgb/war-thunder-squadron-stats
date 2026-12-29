@@ -81,6 +81,7 @@ const FeaturesCore=(()=>{
     ModuleCore.registerTask("ranks",{section:"module-ranks",group:"member-analytics",key:()=>report.rosterRevision||0,mount:()=>{timed(()=>renderRanks(report));return clear("ranks-content");},reset:clear("ranks-content")});
     ModuleCore.registerTask("archive",{section:"module-archive",group:"member-history",key:()=>report.measurementRevision||0,mount:()=>mountHistory("archive",month,drawArchive),reset:clear("archive-content")});
     ModuleCore.registerTask("calendar",{section:"module-calendar",group:"member-history",key:()=>report.measurementRevision||0,mount:()=>mountHistory("calendar",cal,drawCalendar),reset:clear("calendar-content")});
+    return useHistory;
   }
   return Object.freeze({initFeatures,rankStats,profileSeries,profileShare});
 })();const {initFeatures,rankStats}=FeaturesCore;

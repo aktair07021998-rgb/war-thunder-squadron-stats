@@ -41,11 +41,57 @@ const InsightsCore=(()=>{
   // partial sample with a full one, or infer periods from adjacent CSV dates.
   function fullDates(report){
     const dates=new Map();
-    for(const line of report.sections[2]||[]){
+    for(const line of report.sections?.[2]||[]){
       const m=line.match(/^📅\s+\*\*(\d\d\.\d\d\.\d{4})\*\*\s+—\s+(\d+)\b.*·\s*основной\s*$/u);
       if(m&&iso(m[1]))dates.set(iso(m[1]),Number(m[2]));
     }
     return dates;
+  }
+  // The competition card measures the whole roster, independent of filters or
+  // the matched-player sample used by the pace comparison below.
+  function reportAverages({count,sb,rb}){
+    const mean=(n,known)=>count&&known?n/count:null;
+    return {count,sb:mean(sb.total,sb.known),rb:mean(rb.total,rb.known),
+      total:mean(sb.total+rb.total,sb.known&&rb.known),
+      partial:sb.known<count||rb.known<count};
+  }
+  function reportWindows(report){
+    const date=i=>iso(report.headings[i].label.split(" ")[0]);
+    const start=date(2),end=date(4),sizes=fullDates(report);
+    if(!start||!end||start>=end||!sizes.get(start)||!sizes.get(end))return [];
+    // At most four preceding periods and the live report fit in the PNG.
+    // A month-to-date report may keep the same start after the next full reading.
+    const dates=[...sizes.keys()].filter(d=>d<end).sort().slice(-5);
+    return dates.slice(1).map((to,i)=>({from:dates[i],to,before:sizes.get(dates[i]),count:sizes.get(to)}));
+  }
+  function reportHistory(windows,records){
+    if(!windows.length||!records?.length)return [];
+    const days=HistoryCore.snapshots(records).filter(d=>d.normal.length);
+    const previous=[];
+    for(const {from,to,before,count} of windows.slice().reverse()){
+      const start=days.find(d=>d.date===from),end=days.find(d=>d.date===to);
+      // Never bridge an incomplete snapshot or use a partial day as an endpoint.
+      if(!start||!end||start.normal.length!==before||end.normal.length!==count)break;
+      const first=new Map(start.normal.map(r=>[key(r.nick),r]));
+      if(first.size!==before||new Set(end.normal.map(r=>key(r.nick))).size!==count)break;
+      // A late joiner's first personal reading can be inside the full period.
+      for(const day of days){
+        if(day.date<=from||day.date>=to)continue;
+        for(const row of day.normal)if(!first.has(key(row.nick)))first.set(key(row.nick),row);
+      }
+      const sums={count,sb:{total:0,known:0},rb:{total:0,known:0}};
+      for(const row of end.normal){
+        const base=first.get(key(row.nick));
+        if(!base)continue;
+        for(const mode of ["sb","rb"]){
+          if(!valid(base[mode])||!valid(row[mode])||row[mode]<base[mode])continue;
+          sums[mode].total+=row[mode]-base[mode];
+          sums[mode].known++;
+        }
+      }
+      previous.unshift({from:display(from),to:display(to),...reportAverages(sums)});
+    }
+    return previous;
   }
   function windows(report,model){
     const dates=fullDates(report),all=[...dates.keys()].filter(d=>d<=model.end).sort();
@@ -487,5 +533,5 @@ const InsightsCore=(()=>{
     root.append(body);switchTo(prefs.tab||"structure");
     return ()=>{cancel();root.replaceChildren();};
   }
-  return Object.freeze({structure,windows,compare,rollup,mount});
+  return Object.freeze({structure,windows,compare,rollup,mount,reportAverages,reportWindows,reportHistory});
 })();
