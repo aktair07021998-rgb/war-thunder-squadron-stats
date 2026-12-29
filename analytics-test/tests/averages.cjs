@@ -22,6 +22,15 @@ const report={
 };
 const avg=players=>core.reportAverages(ctx.competitiveModel(players).summary);
 const a=avg(report.players);
+assert.equal(ctx.reportPeriod(report).days,14);
+assert.equal(ctx.periodInfo("01.12.2026","14.12.2026").duration,"13 дней");
+assert.equal(ctx.periodInfo("14.12.2026","29.12.2026").duration,"15 дней");
+assert.equal(ctx.periodInfo("31.12.2026","01.01.2027").duration,"1 день");
+assert.equal(ctx.periodInfo("28.02.2024","01.03.2024").duration,"2 дня");
+assert.equal(ctx.periodInfo("31.02.2026","01.03.2026").days,null);
+assert.equal(ctx.periodInfo("29.12.2026","29.12.2026").days,null);
+assert.equal(ctx.reportCoverage(report.players).both,2);
+assert.equal(ctx.reportCoverage(report.players).count,3);
 assert.deepEqual([a.count,a.sb,a.rb,a.total,a.partial],[3,4,3,7,true]);
 assert.equal(avg(report.players.slice(1)).total,0);
 assert.equal(avg([]).total,null);
@@ -54,6 +63,14 @@ if(process.argv[2]){
   const a=avg(live.players);
   assert.equal(a.count,live.players.length);
   assert(!/NaN|Infinity|undefined/.test(ctx.competitiveReport(live,undefined,previous)));
+  if(live.headings[4].label==="29.12.2026 РБ"&&a.count===87){
+    const details=ctx.competitiveReport(live,undefined,previous);
+    assert.deepEqual([a.sb,a.rb,a.total],[5771/87,5483/87,11254/87]);
+    assert.deepEqual([previous.length,previous[0].count,previous[0].total],[1,90,7851/90]);
+    assert.equal(ctx.reportCoverage(live.players).both,86);
+    assert.match(details,/13 дней между замерами · на игрока в день 6,71/);
+    assert.match(details,/15 дней между замерами · на игрока в день 8,62/);
+  }
   if(live.headings[4].label==="14.12.2026 РБ"&&a.count===90){
     const archived=core.reportHistory([{from:"2026-12-01",to:"2026-12-14",before:97,count:90}],csv)[0];
     assert.equal(previous.length,0);
