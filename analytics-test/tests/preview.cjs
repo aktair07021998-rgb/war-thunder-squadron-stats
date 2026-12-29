@@ -1,5 +1,5 @@
 "use strict";
-// Run with Playwright, a local Chromium and a checkout of the public measurement branch.
+// Run with Playwright, a local Chromium and the dated test snapshot.
 // Every network request is intercepted. No external API or credentials are used.
 const {chromium}=require("playwright");
 const assert=require("node:assert/strict");
@@ -7,7 +7,7 @@ const fs=require("node:fs");
 const path=require("node:path");
 const root=path.resolve(__dirname,"..");
 const origin="https://roster.test/analytics-test/";
-const dataDir=path.resolve(process.argv[2]||".");
+const dataDir=path.resolve(process.argv[2]||path.join(root,"measurements/2026-12-29"));
 const read=name=>fs.readFileSync(path.join(dataDir,name),"utf8");
 const report="Состав полка.md",historyCSV="История замеров.csv",windows="Интервалы замеров.json";
 const data=new Map([[report,read(report)],[historyCSV,read("Рабочие файлы/"+historyCSV)],[windows,read("Рабочие файлы/"+windows)]]);
@@ -26,7 +26,7 @@ async function open(browser,query,width=1440){
         return route.fulfill({path:path.join(root,file)});
       }
       if(u.host==="roster.test"&&file==="icon-192.png")return route.fulfill({status:204});
-      if(["raw.githubusercontent.com","api.github.com"].includes(u.host)&&data.has(file)){
+      if(u.host==="roster.test"&&u.pathname.startsWith("/analytics-test/measurements/2026-12-29/")&&data.has(file)){
         return route.fulfill({headers:{"access-control-allow-origin":"*"},
           contentType:file===windows?"application/json":"text/plain; charset=utf-8",
           body:file===report?state.report:data.get(file)});
