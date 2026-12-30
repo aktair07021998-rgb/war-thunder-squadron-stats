@@ -1,4 +1,4 @@
-// Test sandbox only. No account requests, direct profile requests, or server writes.
+// Shared UI. Local demo uses IndexedDB. Team mode uses the authenticated server adapter.
 const DRAFT_TTL=15*60*1000, DAY=86400000, norm=s=>String(s).normalize("NFC").replace(/[\u200b\ufeff]/g,"").trim().replace(/\s+/g," ").toLowerCase();
 const fail=s=>{throw Error(s)};
 const num=s=>{const t=String(s).trim();return /^(?:\d{1,8}|\d{1,3}(?:[\s,]\d{3}){1,2})$/.test(t)&&Number(t.replace(/[\s,]/g,''))<=99999999?Number(t.replace(/[\s,]/g,'')):null};
@@ -315,7 +315,7 @@ const template=`
 }
 </style>
 <div class="top">
- <div><small>ТЕСТ · ДЕМО</small><h2 id="mc-title">Центр замеров</h2></div>
+ <div><small id="mc-sync">ТЕСТ · ДЕМО</small><h2 id="mc-title">Центр замеров</h2></div>
  <div class="flex" style="flex-wrap:nowrap"><select id="mc-role" aria-label="Учебная роль"><option value="officer">Офицер</option><option value="owner">Владелец</option></select><button id="mc-close" aria-label="Закрыть центр">✕</button></div>
 </div>
 <div class="page">
@@ -331,7 +331,7 @@ const template=`
     <p id="mc-alert" role="status" aria-live="polite"></p>
     <div class="grow" id="mc-values"></div>
     <p id="mc-status" class="muted"></p>
-    <div class="grow"><a class="primary" id="mc-open" target="_blank" rel="noopener noreferrer">Открыть ↗</a><button id="mc-next">Пропустить →</button></div>
+    <div class="grow"><a class="primary" id="mc-open" target="_blank" rel="noopener noreferrer">Открыть ↗</a><button id="mc-next">Пропустить →</button></div><div id="mc-team" hidden class="flex"><small id="mc-person"></small><button class="chip" id="mc-take"></button></div>
     <div id="mc-entry" class="stack">
      <p id="mc-tip" hidden>На телефоне вводи вручную, если РБ и СБ на разных вкладках. Начни с любого режима.</p>
      <div class="modes" role="group" aria-label="Способ ввода">
@@ -383,24 +383,41 @@ const template=`
   </div>
  </div>
  <details class="panel"><summary id="mc-history">Журнал замеров</summary><div id="mc-log"></div></details>
- <div class="flex"><small>Учебные роли. Записи общие только для вкладок этого браузера на этом устройстве. Сервер и основной отчёт не меняются.</small><button id="mc-reset" class="chip" hidden>Новый тест</button></div>
+ <div class="flex"><small id="mc-team-note">Учебные роли. Записи общие только для вкладок этого браузера на этом устройстве. Сервер и основной отчёт не меняются.</small><button id="mc-reset" class="chip" hidden>Новый тест</button></div>
 </div>`;
-export async function openCenter({players,day,allowed,preview}){
+export async function openCenter({players,day,allowed,preview,team=null}){
  if(!allowed()||document.getElementById("mc"))return;
- const initial=newRound(players,day),db=await openDB(),key="preview:"+day;
- let s=await transaction(db,key);
- if(!allowed()){db.close();return;}
+ const initial=newRound(players,day),db=team?null:await openDB(),key="preview:"+day;
+ const clock=team?team.now:Date.now;
+ function unpack(snapshot){
+   if(snapshot.epoch!==team.initial.epoch){location.reload();fail("Начат новый сбор.")}
+   const x={...snapshot,key:initial.key,items:{},leases:{}};
+   for(const r of snapshot.entries)x.items[slot(r.n)]={...r,by:r.mine?"self":"other"};
+   for(const h of snapshot.holds)x.leases[slot(h.n)]=h;
+   return x;
+ }
+ let s=team?unpack(team.initial):await transaction(db,key);
+ const lease=p=>{const h=s.leases?.[slot(p.n)];return h&&h.until>clock()?h:null};
+ const occupied=p=>!!lease(p)&&!lease(p).mine;
+ if(!allowed()){db?.close();team?.shutdown();return;}
  if(!s)s=initial;
  const dialog=document.createElement("dialog");dialog.id="mc";dialog.setAttribute("aria-labelledby","mc-title");
  dialog.innerHTML=template;document.body.append(dialog);
  const $=name=>dialog.querySelector("#mc-"+name),elem=(tag,text,cls="")=>{const el=document.createElement(tag);el.textContent=text;el.className=cls;return el};
- const channel=typeof BroadcastChannel==="function"?new BroadcastChannel("3bepb-manual-"+day):null;
- const actor=()=>$("role").value,owner=()=>actor()==="owner",item=p=>s.items[slot(p.n)];
+ const channel=!team&&typeof BroadcastChannel==="function"?new BroadcastChannel("3bepb-manual-"+day):null;
+ const actor=()=>team?"self":$("role").value,owner=()=>team?s.who.owner:actor()==="owner",item=p=>s.items[slot(p.n)];
+ if(team){
+    $("role").hidden=true;$("team").hidden=false;
+    $("sync").textContent="Сервер · подключение";
+    $("reset").textContent="Новый сбор";
+    $("take").onclick=()=>commit(lease(selected)?.mine?"release":"take");
+    $("team-note").textContent="Совместный тест. При открытии профиля карточка занята на 5 минут. Основной отчёт не меняется.";
+ }
  const notice=(message="",tone="ok")=>{$("alert").dataset.tone=tone;$("alert").textContent=message};
  let selected=players[0],revision=0,editing=false,filter="all",busy=false,review=null,rendered=-1;
  const tell=e=>notice(e.message||"Не удалось сохранить. Проверьте доступ к хранилищу.","error");
  const media=matchMedia("(max-width:740px), (pointer:coarse)");
- const modes=["rb","sb"],draftPrefix="3bepb:manual:2:"+day+":";
+ const modes=["rb","sb"],draftPrefix=(team?"3bepb:team:"+team.account+":":"3bepb:manual:2:")+day+":";
  let manualMode=media.matches,opened=false,started=null;
  const session={
   get(k){try{return JSON.parse(sessionStorage.getItem(draftPrefix+k))}catch{return null}},
@@ -412,14 +429,14 @@ export async function openCenter({players,day,allowed,preview}){
    const d=session.get(draftKey(p));
    if(!d)return null;
    if(d.epoch!==epoch()||d.rev!==(item(p)?.rev||0)||d.by!==actor()||
-      d.base!==JSON.stringify(p.base)||!Number.isFinite(d.at)||d.at>Date.now()||Date.now()-d.at>DRAFT_TTL)return null;
+      d.base!==JSON.stringify(p.base)||!Number.isFinite(d.at)||d.at>clock()||clock()-d.at>DRAFT_TTL)return null;
    return d;
  }
  function remember(){
    if($("entry").hidden||busy)return;
    const values=modes.map(m=>$(m).value);
    if(!values.some(Boolean)){started=null;session.set(draftKey(selected),null);return}
-   started??=Date.now();
+   started??=clock();
    session.set(draftKey(selected),{epoch:epoch(),rev:revision,by:actor(),base:JSON.stringify(selected.base),values,at:started});
  }
  function checkFields(){
@@ -441,13 +458,13 @@ export async function openCenter({players,day,allowed,preview}){
      if(invalid||n===null)ok=false;
    }
    const hint=$("limit");
-   const expired=started!==null&&(Date.now()-started>DRAFT_TTL||started>Date.now());
+   const expired=started!==null&&(clock()-started>DRAFT_TTL||started>clock());
    $("clear").hidden=!expired;
    try{
      if(expired)fail("Черновик устарел. Очистите поля и сверьте числа заново.");
-     const days=elapsed(s.day,Date.now());
+     const days=elapsed(s.day,clock());
      const total=gain(selected,numbers);
-     if(!modes.some(m=>$(m).getAttribute("aria-invalid")==="true"))checkLimit(selected,numbers,s.day,Date.now());
+     if(!modes.some(m=>$(m).getAttribute("aria-invalid")==="true"))checkLimit(selected,numbers,s.day,clock());
      hint.textContent=selected.base.some(v=>v==null)?"Для первого замера нужна проверка владельца.":"Лимит РБ + СБ за период: +"+fmt(days*MAX_DAILY)+" · "+MAX_DAILY+"/день";
      if(total>days*REVIEW_DAILY)hint.textContent+=" · Высокий темп, нужна проверка";
      hint.dataset.tone=total>days*REVIEW_DAILY?"warn":"";
@@ -466,7 +483,7 @@ export async function openCenter({players,day,allowed,preview}){
    $("status").hidden=$("values").hidden;
    if(manual&&!$("entry").hidden)checkFields();
  }
- function modeChanged(){showMode(media.matches||started!==null);summary(status(s,players,Date.now()))}
+ function modeChanged(){showMode(media.matches||started!==null);summary(status(s,players,clock()))}
  function focusWork(){
    if(media.matches){if(dialog.contains(document.activeElement))document.activeElement.blur();dialog.scrollTop=0;return;}
    if(!$("entry").hidden)$(manualMode?"name":"paste").focus({preventScroll:true});
@@ -496,7 +513,7 @@ export async function openCenter({players,day,allowed,preview}){
      e.preventDefault();$(e.target===$("name")?"rb":"sb").focus();
    }
  };
- const stale=()=>s.key!==initial.key||!allowed();
+ const stale=()=>!!s.changed||s.key!==initial.key||!allowed();
  function check(){if(stale())fail("Состав изменился. Верните исходный состав или начните новый тест в роли владельца.");}
  function state(p,st){
   const r=item(p);
@@ -518,9 +535,10 @@ export async function openCenter({players,day,allowed,preview}){
     }
     const current=String(p===selected);
     if(btn.getAttribute("aria-current")!==current)btn.setAttribute("aria-current",current);
-    if(btn.dataset.state!==t){
+    const holder=lease(p),marker=holder?(holder.mine?"У вас":"Занято · "+holder.author):tags[t];
+    if(btn.dataset.state!==t||btn.lastChild.textContent!==marker){
       btn.dataset.state=t;
-      btn.lastChild.textContent=tags[t];btn.lastChild.className=t==="done"?"ok":t==="empty"?"":"warn";
+      btn.lastChild.textContent=marker;btn.lastChild.className=t==="done"?"ok":t==="empty"?"":"warn";
     }
     buttons.push(btn);
   }
@@ -533,7 +551,7 @@ export async function openCenter({players,day,allowed,preview}){
     let b=tabs.get(k);
     if(!b){
       b=elem("button","","chip");tabs.set(k,b);$("tabs").append(b);
-      b.onclick=()=>{filter=k;drawList(status(s,players,Date.now()));list.scrollTop=0};
+      b.onclick=()=>{filter=k;drawList(status(s,players,clock()));list.scrollTop=0};
     }
     b.textContent=label+" "+counts[k];b.setAttribute("aria-pressed",String(k===filter));
   }
@@ -542,8 +560,8 @@ export async function openCenter({players,day,allowed,preview}){
   $("history").textContent="Журнал замеров · "+s.audit.length;
   if(!$("history").parentNode.open)return;
   $("log").replaceChildren(...s.audit.slice().reverse().map(e=>{
-    const label=e.type==="confirm"?"Подтверждён весь состав":e.type==="verify"?"Проверено":(e.before?e.before.join(" / ")+" → ":"")+e.values.join(" / ")+(e.manual?" · вручную":" · карточка");
-    return elem("p",[stamp(e.time),modeName[e.by],e.n,label].filter(Boolean).join(" · "));
+    const label=e.type==="new"?"Начат сбор":e.type==="confirm"?"Подтверждён весь состав":e.type==="verify"?"Проверено":(e.before?e.before.join(" / ")+" → ":"")+e.values.join(" / ")+(e.manual?" · вручную":" · карточка");
+    return elem("p",[stamp(e.time),e.author||modeName[e.by],e.n,label].filter(Boolean).join(" · "));
   }));
  }
  function summary(st,locked){
@@ -555,26 +573,37 @@ export async function openCenter({players,day,allowed,preview}){
   $("badge").textContent=compact?
     (s.closed?"Подтверждено":st.complete&&!st.pending.length?"Состав собран":["Осталось "+st.missing.length,st.expired.length?"Устарело "+st.expired.length:"",st.pending.length?"Проверить "+st.pending.length:""].filter(Boolean).join(" · ")):
     "Осталось "+st.missing.length+" · Устарело "+st.expired.length+" · Проверить "+st.pending.length;
-  const time=$("time"),left=Math.max(0,st.deadline-Date.now());
+  const time=$("time"),left=Math.max(0,st.deadline-clock());
   time.textContent=st.complete?stamp(st.first)+" — "+stamp(st.most):st.deadline?"Осталось "+Math.floor(left/3600000)+" ч "+Math.floor(left%3600000/60000)+" мин":compact?"24 ч с первого замера":"Отсчёт с первой записи";
   $("result").textContent=s.closed?"Тестовый отчёт · "+date(s.closed.day):"Общий замер";
   $("lock").textContent=locked?"Состав изменился. Выберите исходный состав или начните новый тест.":s.closed?"Подтверждено "+stamp(s.closed.time)+". Результат доступен только в этом центре.":!st.ready?"Аналитика пока не изменится. Соберите весь состав в пределах 24 часов и проверьте замечания.":owner()?"Все записи готовы. После подтверждения редактирование закроется.":"Для подтверждения выберите роль «Владелец».";
   $("confirm").hidden=!!s.closed||review!==null;$("confirm").disabled=busy||locked||!owner()||!st.ready;
   $("review").hidden=review===null||locked||!owner();$("export").hidden=!s.closed||locked;
-  $("reset").hidden=!owner()||!s.rev;
+  $("reset").hidden=!owner()||!s.rev; 
+  if(team){
+    $("confirm").hidden||=!owner();
+    const held=s.holds.filter(h=>h.until>clock()).length;
+    if(held){$("confirm").disabled=true;$("final").disabled=true}
+    else $("final").disabled=false;
+    $("reset").hidden=!owner()||!(s.closed||s.changed);
+    if(locked)$("lock").textContent="Состав изменился. Владелец может начать новый сбор.";
+    else if(st.ready&&!s.closed)$("lock").textContent=held?"Перед подтверждением освободите занятые карточки.":owner()?"Все записи готовы. После подтверждения редактирование закроется.":"Ожидаем подтверждения владельца.";
+    const last=s.lastReport;
+    if(last&&!s.closed)$("lock").textContent+=" Последний подтверждённый сбор "+date(last.day)+" · "+last.count+" игроков · СБ "+fmt(last.sb)+" · РБ "+fmt(last.rb)+".";
+  }
   if(s.closed&&st.invalid.size){
     $("export").hidden=true;$("lock").textContent="В прошлом тесте есть значения за пределами нового лимита. Начните новый сбор.";return;
   }
   if(s.closed&&!locked&&rendered!==s.rev){
     rendered=s.rev;
     const list=records(s,players);
-    if(s.closed.day>day)$("preview").replaceChildren(preview(list,s.closed.day));
+    if(team||s.closed.day>day)$("preview").replaceChildren(preview(list,s.closed.day));
     else $("preview").replaceChildren(elem("p","Даты совпадают. Для сравнения нужен следующий день.","muted"));
   }
  }
  function paint(){
-  const st=status(s,players,Date.now()),p=selected,r=item(p),t=state(p,st),locked=stale();
-  const changeable=!s.closed&&!locked&&(!r||r.by===actor()||owner()||t==="expired");
+  const st=status(s,players,clock()),p=selected,r=item(p),t=state(p,st),locked=stale();
+  const changeable=!occupied(p)&&!s.closed&&!locked&&(!r||r.by===actor()||owner()||t==="expired");
   const input=changeable&&(!r||editing);
   $("rank").textContent=(players.indexOf(p)+1)+" / "+players.length+" · "+p.role;
   $("nick").textContent=p.n;
@@ -583,14 +612,21 @@ export async function openCenter({players,day,allowed,preview}){
   $("open").href=p.url;$("entry").hidden=!input;
   $("edit").hidden=!r||!changeable;$("edit").textContent=editing?"Отменить исправление":t==="expired"?"Повторить замер":"Изменить замер";
   $("next").textContent=r?"Следующий →":"Пропустить →";
-  $("verify").hidden=locked||!owner()||t!=="review"||editing||st.invalid.has(r);
+  $("verify").hidden=occupied(p)||locked||!owner()||t!=="review"||editing||st.invalid.has(r);
+  if(team){
+    const h=lease(p);
+    $("person").textContent=s.who.name+" · "+s.who.rank;
+    $("take").hidden=!input&&!h?.mine;
+    $("take").textContent=h?.mine?"Освободить":"Занять на 5 мин";
+    if(h)$("state").textContent=(h.mine?"У вас":h.author)+" до "+new Date(h.until).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+  }
   $("values").replaceChildren(...["РБ","СБ"].map((mode,i)=>{
     const b=elem("div","","cell"),base=p.base[i],value=r?.values[i],delta=value==null||base==null?null:value-base;
     b.append(elem("small",mode+" · "+(r?"новый замер":date(day))),elem("b",fmt(r?value:base)));
     if(r)b.append(elem("small",fmt(base)+" → "+fmt(value)+(delta!==null?"  (+"+fmt(delta)+")":" · первый замер")));
     return b;
   }));
-  $("status").textContent=!r?"Нужны накопительные счётчики РБ и СБ.":[stamp(r.time),modeName[r.by],r.checked?"Проверено":r.flags.join(". "),t==="expired"?"Откройте карточку заново.":""].filter(Boolean).join(" · ");
+  $("status").textContent=!r?"Нужны накопительные счётчики РБ и СБ.":[stamp(r.time),r.author||modeName[r.by],r.checked?"Проверено":r.flags.join(". "),t==="expired"?"Откройте карточку заново.":""].filter(Boolean).join(" · ");
   if(st.invalid.has(r))$("status").textContent=st.invalid.get(r);
   if(editing&&changeable)$("status").textContent+=" · При исправлении сравниваем с "+date(day)+": РБ "+fmt(p.base[0])+", СБ "+fmt(p.base[1]);
   if(locked)notice("Изменился состав или доступ. Сохранение отключено.","error");
@@ -621,18 +657,22 @@ export async function openCenter({players,day,allowed,preview}){
 
  }
  function next(skip){
-   const st=status(s,players,Date.now()),offset=players.indexOf(selected);
+   const st=status(s,players,clock()),offset=players.indexOf(selected);
    const sequence=players.slice(offset+1).concat(players.slice(0,offset+1));
-   const todo=sequence.find(p=>["empty","expired"].includes(state(p,st)));
+   const todo=sequence.find(p=>!occupied(p)&&["empty","expired"].includes(state(p,st)));
    return todo||(!skip&&st.pending.length?sequence.find(p=>state(p,st)==="review"):skip?sequence[0]:selected);
  }
  async function refresh(){
    if(busy||!dialog.open)return;
-   const latest=await transaction(db,key);
-   if(!latest||latest.rev<=s.rev||busy||!dialog.open)return;
-   const before=revision,reset=epoch()!==(latest.epoch||0);s=latest;review=null;
+   const latest=team?await team.rpc({op:"read",since:s.changed?-1:s.rev,epoch:epoch()}):await transaction(db,key);
+   if(team){
+     if(busy||!dialog.open||latest.rev<s.rev)return;
+     if(latest.same){s.who=latest.who;if(s.holds.some(h=>h.until<=clock())){s.holds=s.holds.filter(h=>h.until>clock());paint()}return}
+   }
+   if(!latest||!team&&latest.rev<=s.rev||busy||!dialog.open)return;
+   const before=revision,reset=epoch()!==(latest.epoch||0);s=team?unpack(latest):latest;review=null;
    if(reset||(item(selected)?.rev||0)!==before||s.closed){
-     choose(selected);notice("Запись обновлена в другой вкладке. Проверьте данные.","warn");
+     choose(selected);notice("Запись обновлена другим участником. Проверьте данные.","warn");
    }else paint();
  }
  async function commit(type,extra={}){
@@ -641,11 +681,21 @@ export async function openCenter({players,day,allowed,preview}){
   busy=true;
   try{
     function guard(){
-      if(type!=="reset")check();
+      if(type!=="reset"&&type!=="new")check();
       else if(!allowed())fail("Состав или доступ изменился. Откройте центр заново.");
     }
     guard();
-    s=await transaction(db,key,old=>{
+    if(team){
+      const cmd={op:type,epoch:epoch(),n:p.n,rev:action.rev};
+      if(type==="save"){
+        cmd.values=pair(p,action.values,day,clock());cmd.manual=action.manual;
+        cmd.correct=!!action.correct;cmd.age=Math.max(0,clock()-(action.started??clock()));
+      }
+      s=unpack(await team.rpc(cmd));
+      if(type==="take"||type==="release"){
+        busy=false;paint();notice(type==="take"?"Карточка у вас на 5 минут.":"Карточка свободна.");return;
+      }
+    }else s=await transaction(db,key,old=>{
       guard();
       if(!dialog.open)fail("Центр закрыт.");
       if(type==="reset"){
@@ -688,6 +738,7 @@ export async function openCenter({players,day,allowed,preview}){
  $("open").onclick=()=>{
    if($("entry").hidden)return;
    opened=true;
+   if(team&&!busy&&!lease(selected))void commit("take");
    if(manualMode)checkFields();else if(!media.matches)$("paste").focus({preventScroll:true});
  };
  dialog.addEventListener("keydown",e=>{
@@ -697,14 +748,14 @@ export async function openCenter({players,day,allowed,preview}){
  });
  $("next").onclick=()=>{if(!busy){
    const previous=selected,p=next(true);notice();choose(p);focusWork();
-   if(p===previous&&!item(p)&&status(s,players,Date.now()).missing.length===1)notice("Остался один игрок.");
+   if(p===previous&&!item(p)&&status(s,players,clock()).missing.length===1)notice("Остался один игрок.");
  }};
  $("edit").onclick=()=>{if(!busy){editing=!editing;revision=item(selected)?.rev||0;resetFields();session.set(draftKey(selected),null);notice();paint();}};
  $("verify").onclick=()=>commit("verify");
- $("search").oninput=()=>drawList(status(s,players,Date.now()));
+ $("search").oninput=()=>drawList(status(s,players,clock()));
  $("role").onchange=()=>{choose(selected);notice();};
  $("confirm").onclick=()=>{
-  const st=status(s,players,Date.now());if(!owner()||!st.ready||stale())return;
+  const st=status(s,players,clock());if(!owner()||!st.ready||stale())return;
   review=s.rev;
   $("review-text").textContent="Проверено "+st.all.length+" из "+players.length+". Первый замер "+stamp(st.first)+", последний "+stamp(st.most)+". Закрыть сбор и показать тестовую аналитику?";
   summary(st);
@@ -713,6 +764,7 @@ export async function openCenter({players,day,allowed,preview}){
  $("cancel").onclick=()=>{review=null;paint()};
  $("history").parentNode.ontoggle=drawLog;
  $("reset").onclick=()=>{
+  if(team){if(owner()&&confirm("Начать новый сбор по текущему составу? Предыдущий останется в архиве. Незавершённые замеры не войдут в отчёт."))commit("new",{rev:s.rev});return}
   if(owner()&&confirm("Начать новый локальный тест? Записи и журнал этого теста будут очищены во всех вкладках. Скачайте CSV, если он нужен."))commit("reset",{rev:s.rev});
  };
  $("csv").onclick=()=>{
@@ -727,11 +779,11 @@ export async function openCenter({players,day,allowed,preview}){
  window.addEventListener("focus",onFocus);
  media.addEventListener("change",modeChanged);
  const timer=setInterval(()=>{if(!document.hidden){refresh().catch(tell);paint()}},30000);
- dialog.onclose=()=>{media.removeEventListener("change",modeChanged);clearInterval(timer);window.removeEventListener("focus",onFocus);channel?.close();db.close();dialog.remove();};
+ dialog.onclose=()=>{media.removeEventListener("change",modeChanged);clearInterval(timer);window.removeEventListener("focus",onFocus);channel?.close();db?.close();team?.shutdown();dialog.remove();};
  try{
   const pos=session.get("position"),resume=pos?.epoch===epoch()&&players.find(p=>p.n===pos.n&&(!item(p)||draft(p)));
-  choose(resume||(!item(players[0])?players[0]:next(false)));
-  dialog.showModal();focusWork();
+  choose((resume&&!occupied(resume)?resume:null)||(!occupied(players[0])&&!item(players[0])?players[0]:next(false)));
+  dialog.showModal();focusWork();team?.watch(refresh);
  }
  catch(e){dialog.onclose();throw e;}
 }
