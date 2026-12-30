@@ -68,6 +68,20 @@ if(process.argv[2]){
     assert.deepEqual([a.sb,a.rb,a.total],[5771/87,5483/87,11254/87]);
     assert.deepEqual([previous.length,previous[0].count,previous[0].total],[1,90,7851/90]);
     assert.equal(ctx.reportCoverage(live.players).both,86);
+    const summary=ctx.competitiveModel(live.players).summary;
+    const comparison=ctx.comparisonModel(live,summary,previous);
+    const [old,now]=comparison.pair;
+    assert.deepEqual([old.count,old.days,old.total,old.sb,old.rb],[90,13,7851,5006,2845]);
+    assert.deepEqual([now.count,now.days,now.total,now.sb,now.rb],[87,15,11254,5771,5483]);
+    assert.equal(now.daily.total,11254/87/15);
+    assert.equal(comparison.pace[0].change,"+28,5%");
+    assert.equal(comparison.totals[0].diff,3403);
+    assert.equal(ctx.comparisonModel(live,summary,[]),null);
+    assert.equal(ctx.comparisonModel(live,summary,[{...previous[0],to:"13.12.2026"}]),null);
+    const zero={count:90,sb:{known:90,total:0},rb:{known:90,total:0}};
+    const fromZero=ctx.comparisonModel(live,summary,[{...previous[0],sums:zero}]);
+    assert.equal(fromZero.pace[0].change,"с нуля");
+    assert(!/NaN|Infinity|undefined/.test(fromZero.text));
     assert.match(details,/13 дней между замерами · на игрока в день 6,71/);
     assert.match(details,/15 дней между замерами · на игрока в день 8,62/);
   }

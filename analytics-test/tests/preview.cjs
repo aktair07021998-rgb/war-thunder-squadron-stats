@@ -240,8 +240,40 @@ async function filtering(browser){
   assert.equal(requests.filter(f=>f==="index.html").length,1);
   await close(context,page);console.log("Activity filters, column sorting and responsive layouts OK");
 }
+async function dualReport(browser){
+  for(const width of [375,1366]){
+    const {context,page}=await open(browser,"?demo=member&card=compare#competitive-report",width);
+    const card=page.locator(".competitive-card-image");
+    await page.waitForSelector('.report-variants button:last-child[aria-pressed="true"]');
+    await card.scrollIntoViewIfNeeded();
+    const text=await card.getAttribute("aria-label");
+    assert(text.includes("01.12.2026 – 14.12.2026")&&text.includes("14.12.2026 – 29.12.2026"));
+    assert(text.includes("6,71 → 8,62")&&text.includes("90/90 → 86/87"));
+    assert(!/NaN|undefined|Infinity/.test(text));
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.evaluate(()=>Object.defineProperty(navigator,"clipboard",{value:{writeText:async text=>{window.copiedText=text}}}));
+    const exportCard=async (label,height,prefix)=>{
+      await button(page,"📋 Скопировать чистый текст");
+      assert.equal(await page.evaluate(()=>window.copiedText),await card.getAttribute("aria-label"));
+      const [download]=await Promise.all([page.waitForEvent("download"),button(page,label)]);
+      assert(download.suggestedFilename().includes(prefix));
+      const png=fs.readFileSync(await download.path());
+      assert.equal(png.readUInt32BE(16),1600);assert.equal(png.readUInt32BE(20),height);
+      const screen=await card.evaluate(el=>el.toDataURL().split(",")[1]);
+      assert(png.equals(Buffer.from(screen,"base64")));
+      if(process.env.EXPORT_DIR&&width===1366)fs.writeFileSync(path.join(process.env.EXPORT_DIR,download.suggestedFilename()),png);
+    };
+    await exportCard("↓ Скачать сравнение PNG",2304,"сравнение");
+    await button(page,"Обычный");assert.match(await card.getAttribute("aria-label"),/ТОП-5 СБ/);
+    await exportCard("↓ Скачать PNG",2660,"отчёт");
+    await button(page,"Сравнение");assert.equal(await card.getAttribute("aria-label"),text);
+    await close(context,page);
+  }
+  console.log("Comparison: 375 & 1366 px, both PNGs match the previews, toggling works.");
+}
+
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});
-  try{for(const scenario of [guest,member,officer,recovery,filtering])await scenario(browser);}
+  try{for(const scenario of [dualReport,guest,member,officer,recovery,filtering])await scenario(browser);}
   finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
