@@ -26,7 +26,7 @@ const root=path.resolve(__dirname,".."),origin="https://roster.test/analytics-te
  assert(!requests.includes("manual.js"));await guest.close();
  const p=await open("?demo=officer");
  assert(!requests.includes("manual.js"));await p.click("#measurement-center");
- await p.waitForSelector("#mc[open]");
+ await p.waitForSelector("#mc[open]").catch(async e=>{console.error(await p.locator("#measurement-load").innerText());throw e});
  const get=key=>p.locator("#mc-"+key).innerText();
  const nick=await get("nick");
  const roster=await p.evaluate(()=>Object.fromEntries(measurementSnapshot.players.map(row=>[RosterCore.rowIdentity(row).nick,row.slice(4,6).map(battleNumber)])));
@@ -43,6 +43,8 @@ const root=path.resolve(__dirname,".."),origin="https://roster.test/analytics-te
  await paste(other+";999999;999999");assert.match(await get('alert'),/в буфере/);
  await paste(nick+";0;0");await p.waitForFunction(()=>document.querySelector('#mc-alert').innerText.includes('меньше'));assert.match(await get('alert'),/меньше/);
  const [x,y]=roster[nick];
+ await paste([nick,x+75,y+46].join(";"));await p.waitForFunction(()=>document.querySelector("#mc-alert").innerText.includes("Слишком много"));
+ assert.equal(await p.locator("#mc-progress").getAttribute("value"),"0");
  const html='<div class="user-profile__data-nick">'+nick+'</div><div class="user-profile__stat"><div class="user-stat__list-row--with-head"><ul><li>Статистика</li><li>Миссий завершено</li></ul><ul><li>Реалистичные бои</li><li>'+x+'</li></ul><ul><li>Симуляторные бои</li><li>'+y+'</li></ul></div></div>';
  await paste("card",html);
  const wait=n=>p.waitForFunction(n=>Number(document.querySelector("#mc-progress").value)===n,n);
@@ -51,10 +53,35 @@ const root=path.resolve(__dirname,".."),origin="https://roster.test/analytics-te
  assert.equal(await second.isVisible("#mc-entry"),false);
  await second.close();
  await p.setViewportSize({width:360,height:800});
- await p.click("#mc-hand summary");
+ await p.waitForSelector("#mc-form:visible");
+ assert(await p.isVisible("#mc-tip"));
+ assert(!await p.isVisible("#mc-paste"));
+ if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+"phoneNew.png"});
  const next=await get("nick");
- for(const [f,v] of [["name",next],["rb",roster[next][0]],["sb",roster[next][1]]])await p.fill("#mc-"+f,String(v));
- await p.click("#mc-form button");await wait(2);
+ const [rb,sb]=roster[next];
+ await p.fill("#mc-rb",String(rb+3));
+ await p.click("#mc-next");
+ assert.notEqual(await get("nick"),next);
+ assert.equal(await p.inputValue("#mc-rb"),"");
+ await p.click("#mc-to-list");await p.locator("#mc-list button").filter({hasText:next}).first().click();
+ assert.equal(await p.inputValue("#mc-rb"),String(rb+3));
+ await p.reload();await p.waitForSelector("#measurement-center");await p.click("#measurement-center");
+ await p.waitForSelector("#mc-form:visible");assert.equal(await get("nick"),next);
+ assert.equal(await p.inputValue("#mc-rb"),String(rb+3));
+ await p.fill("#mc-name","WrongNick");await p.click("#mc-sb-same");
+ assert(await p.isDisabled("#mc-submit"));assert.match(await get("name-error"),/совпадает/);
+ await p.fill("#mc-name","");
+ await p.evaluate(()=>{const a=document.querySelector("#mc-open");a.addEventListener("click",e=>e.preventDefault(),{once:true})});
+ await p.click("#mc-open");await p.click("#mc-match");
+ assert.equal(await p.inputValue("#mc-name"),next);
+ await p.fill("#mc-sb",String(sb-1));assert(await p.isDisabled("#mc-submit"));assert.match(await get("sb-delta"),/Меньше/);
+ await p.fill("#mc-sb",String(sb+118));assert(await p.isDisabled("#mc-submit"));assert.match(await get("limit"),/Слишком много/);
+ if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+"phoneHigh.png"});
+ await p.click("#mc-sb-same");
+ assert.equal(await p.inputValue("#mc-sb"),String(sb));assert(!await p.isDisabled("#mc-submit"));
+ await p.click("#mc-card");assert(await p.isVisible("#mc-paste"));await p.click("#mc-hand");
+ assert.equal(await p.inputValue("#mc-rb"),String(rb+3));
+ await p.click("#mc-submit");await wait(2);
  assert.match(await get("badge"),/Проверить 1/);
  for(const width of [320,390]){
   await p.setViewportSize({width,height:820});
@@ -64,6 +91,7 @@ const root=path.resolve(__dirname,".."),origin="https://roster.test/analytics-te
  await p.click("#mc-close");await p.reload();await p.waitForSelector("#measurement-center");
  await p.click("#measurement-center");await p.waitForSelector("#mc[open]");await wait(2);
  await p.setViewportSize({width:1366,height:880});
+ await p.waitForSelector("#mc-paste:visible");
  for(let i=2;i<total;i++){
    const player=await get('nick');
    if(i===86)assert.equal(await p.isDisabled('#mc-confirm'),true);

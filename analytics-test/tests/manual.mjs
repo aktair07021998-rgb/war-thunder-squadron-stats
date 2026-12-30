@@ -29,7 +29,7 @@ assert.equal(status(s,players,t+day*4).ready,true);
 assert.throws(()=>update(s,players,{...approve(s),by:"officer"},t+day));
 assert.throws(()=>update(s,players.slice(1),approve(s),t+day));
 const stale=approve(s);
-update(s,players,{...save(0),rev:1,correct:true,values:[1999,55]},t+day);
+update(s,players,{...save(0),rev:1,correct:true,values:[303,55]},t+day);
 assert.throws(()=>update(s,players,approve(s),t+day));
 update(s,players,{type:"verify",rev:s.rev,n:"Player0",by:"owner"},t+day);
 assert.throws(()=>update(s,players,stale,t+day));
@@ -42,4 +42,29 @@ const manual=make();
 update(manual,players,{...save(1),manual:true},t);
 assert.equal(status(manual,players,t).pending.length,1);
 assert.throws(()=>update(manual,players,{type:"verify",rev:1,n:"Player1",by:"officer"},t));
+// Only the gain counts. The combined cap covers both modes and cannot be bypassed via corrections or approval.
+const guard=[{n:"Pilot",base:[24000,30000],role:"Рядовой"}];
+const start=()=>newRound(guard,"2026-12-16");
+const write=(x,y)=>({...save(0),n:"Pilot",values:[24000+x,30000+y]});
+for(const [x,y] of [[-1,300],[300,-1],[1681,0],[0,1681],[840,841],[2000,3000]]){
+ for(const manual of [true,false]){
+  const trial=start();
+  assert.throws(()=>update(trial,guard,{...write(x,y),manual},t),/меньше|Слишком много/);
+  assert.equal(trial.rev,0);assert.equal(trial.audit.length,0);
+ }
+}
+const cap=start();update(cap,guard,write(840,840),t);
+assert.equal(status(cap,guard,t).pending.length,1);
+assert.throws(()=>update(cap,guard,{...write(1700,10),correct:true,rev:1,by:"owner"},t),/Слишком много/);
+const row=Object.values(cap.items)[0];
+delete row.rule;row.checked=true;row.values[0]++;
+assert.equal(status(cap,guard,t+day*10).ready,false);
+assert.throws(()=>update(cap,guard,approve(cap),t+day*10));
+const missing=[{...guard[0],base:[null,null]}],first=newRound(missing,"2026-12-29");
+update(first,missing,write(0,0),t);
+assert.equal(status(first,missing,t).pending.length,1);
+assert.throws(()=>update(make(),players,{...save(0),manual:true,started:t-901000},t),/Черновик/);
+const clocks=make();update(clocks,players,{...save(0),manual:true,started:t-1000},t);
+assert.equal(status(clocks,players,t+day).expired.length,1);
+console.log("OK · combined daily cap, correction, missing baseline, legacy review and draft timestamps");
 console.log("Manual center OK · parser, 86/87, exactly 24h, expiry, retry, review, concurrent edits, permissions, frozen CSV");
