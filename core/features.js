@@ -32,6 +32,11 @@ const FeaturesCore=(()=>{
       if(historyResult&&(typeof CacheCore==="undefined"||navigator.onLine!==false&&CacheCore.isFresh("history",historyResult.saved)&&!historyResult.source.startsWith("Локальная копия"))){callback(historyResult);}
       else if(!flight){const controller=new AbortController(),job={controller};flight=job;
         loadHistory(controller.signal,{force:forceHistory}).then(result=>{if(flight!==job||controller.signal.aborted)return;flight=null;
+          if(report.approvedHistory?.length){
+            const dates=new Set(report.approvedHistory.map(r=>r.date));
+            result={...result,records:[...result.records.filter(r=>!dates.has(r.date)),...report.approvedHistory],source:result.source+" · подтверждённые замеры полка"};
+            forceHistory=false;
+          }
           historyResult=result.source!=="История недоступна"?result:null;if(result.source==="GitHub · актуальная история")forceHistory=false;
           records=result.records;historySource=result.source;for(const fn of [...consumers])try{fn(result);}catch{logEvent("error","Не удалось отобразить архив");}
         }).catch(()=>{if(flight===job)flight=null;});

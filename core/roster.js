@@ -137,6 +137,49 @@ function createRosterCore(){
  const labels={delete:["Удаление участника","удалил участника"],add:["Добавление участника","добавил участника"],archive:["Исключение из состава","исключил из состава"],restore:["Восстановление участника","восстановил участника"],update:["Изменение состава","изменил запись состава"]};
  return (labels[operation]||labels.update)[verb?1:0];
 }
+ // Convert the owner's last approved round into the same report model as the archive.
+ // Only counters from the approved snapshot are accepted. Drafts never enter this path.
+ function publishedReport(source,data){
+  const valid=d=>typeof d==="string"&&/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+  const display=d=>d.split("-").reverse().join(".");
+  const previous=measurementDate(source);
+  if(!previous||!data||!Number.isSafeInteger(data.id)||data.id<1||!valid(data.day)||!valid(data.base)||data.base>=data.day||
+     !Array.isArray(data.rows)||!data.rows.length||data.count!==data.rows.length||!Array.isArray(data.history))throw Error("Некорректный общий замер.");
+  if(previous>=data.day)return source;
+  const seen=new Set(),archive=[],dates=new Map();
+  const validate=(day,rows,latest)=>{
+    if(!valid(day)||dates.has(day)||!Array.isArray(rows)||!rows.length||day>data.day)throw Error("Неверная дата замера.");
+    dates.set(day,rows.length);
+    return rows.map(row=>{
+      const [n,rank]=row,pair=row[latest?3:2],base=latest?row[2]:[null,null];
+      const nick=validateNick(n),key=day+"|"+nickKey(nick),ok=x=>Number.isSafeInteger(x)&&x>=0&&x<100000000;
+      if(seen.has(key)||!Array.isArray(pair)||pair.length!==2||!pair.every(ok)||!Array.isArray(base)||base.length!==2||
+         !base.every((x,i)=>x===null||ok(x)&&x<=pair[i]))throw Error("Неверные счётчики замера.");
+      seen.add(key);
+      const role=normalizeRank(rank);
+      archive.push({date:day,month:day.slice(0,7),nick,rank:role,rb:pair[0],sb:pair[1],trial:""});
+      if(!latest)return;
+      const str=x=>x===null?"—":String(x);
+      const label=nick.replace(/[&[\]|_*<>\\]/g,c=>"&#"+c.charCodeAt(0)+";");
+      const url=profileUrl(nick).replace(/\(/g,"%28").replace(/\)/g,"%29");
+      const nums=pair.map((v,i)=>base[i]==null?null:v-base[i]);
+      return [(base.includes(null)?"🆕 ":"")+"["+label+"]("+url+")",role,...[...base,...pair,...nums].map(str)];
+    });
+  };
+  for(const item of data.history)validate(item.day,item.rows,false);
+  const players=validate(data.day,data.rows,true);
+  const headings=source.headings.map((h,i)=>{
+    if(i<2||i>5)return {...h};
+    const day=display(i<4?data.base:data.day),mode=i%2?"СБ":"РБ";
+    return {...h,name:day.slice(0,5)+(i%2?" 🔵 СБ":" 🟠 РБ"),label:day+" "+mode};
+  });
+  const history=[...dates].reverse().map(([d,n])=>"📅 **"+display(d)+"** — "+n+" участн. · основной");
+  const old=source.sections[2].filter(line=>![...dates.keys()].some(d=>line.includes("**"+display(d)+"**")));
+  const next={...source,headings,players,starts:{},meta:"Замеры "+display(data.base)+" — "+display(data.day),
+    sections:[["👥 **Участников в последнем замере**: "+players.length],source.sections[1],[...history,...old]],
+    publishedId:data.id,approvedHistory:archive};
+  return projectReport(next,seedFromReport(next).map((p,i)=>({...p,id:String(i)})),null);
+ }
  function measurementDate(report){
  const m=String(report?.headings?.[4]?.label||"").match(/^(\d{2})\.(\d{2})\.(\d{4}) РБ$/);
  if(!m||report.headings[5]?.label!==m[1]+"."+m[2]+"."+m[3]+" СБ")return null;
@@ -149,7 +192,7 @@ function createRosterCore(){
  if(b<a)throw Error("Получен более старый замер. Текущие данные сохранены.");
  return JSON.stringify(previous)===JSON.stringify(next)?"same":"changed";
 }
- return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,defaultGroup,rankIcon,rankIcons,defaultOrder,sortDisplayRows,seedFromReport,normalizeRoster,join,prepareAddition,canChangeStatus,prepareStatus,projectReport,rosterPermission,rosterEventName,measurementDate,measurementTransition,formatRosterMeta});
+ return Object.freeze({VERSION,nickKey,validateNick,normalizeRank,profileUrl,rowIdentity,defaultGroup,rankIcon,rankIcons,defaultOrder,sortDisplayRows,seedFromReport,normalizeRoster,join,prepareAddition,canChangeStatus,prepareStatus,projectReport,rosterPermission,rosterEventName,measurementDate,measurementTransition,publishedReport,formatRosterMeta});
 }
 const RosterCore=createRosterCore();
 if(typeof module!=="undefined"&&module.exports)module.exports=RosterCore;

@@ -173,6 +173,8 @@ def build():
     validate_pwa()
     outputs={"index.html":page,"core/release.js":sources["release.js"]}
     paths=["index.html","version.json","manifest.webmanifest","sw.js","icon.svg","icon-192.png","icon-512.png","icon-maskable.png",".nojekyll","core/build.py"]+["core/"+name for name in NAMES]+["core/accounts.js"]
+    paths.append("core/measurements.mjs")
+    subprocess.run(["node","--check",str(ROOT/"core/measurements.mjs")],check=True)
     hashes={name:digest(encode(outputs[name]) if name in outputs else (ROOT/name).read_bytes()) for name in paths}
     outputs["build-info.json"]=json_text({"schema":1,"version":meta["version"],"core":meta["core"],"build":meta["build"],"moduleDigest":embedded["moduleDigest"],"checks":CHECKS,"sha256":hashes})
     return outputs
