@@ -90,13 +90,19 @@ async function squadSummary(browser){
   }),"Keep the profile link below the nickname on phones");
   assert.equal(await page.locator("#activity-insights").evaluate(el=>el.open),false);
   await click(page,"#module-profile>summary");
+  // An explicit shortcut can open the report once without changing the saved layout.
+  for(const id of ["profile-launch","profile-menu-settings","preferences-workspace"])await click(page,"#"+id);
+  await page.locator("#workspace-list label").filter({hasText:"Рейтинги и отчёты"}).locator("input").uncheck();
+  await page.keyboard.press("Escape");
+  assert(await page.isHidden("#module-statistics"));
   await root.locator(".brief-report").click();
   await page.waitForSelector("#competitive-report canvas");
   assert(await page.locator("#module-statistics").evaluate(el=>el.open));
   await click(page,"#module-statistics>summary");
   await page.waitForSelector("#competitive-report",{state:"detached"});
+  assert(await page.isHidden("#module-statistics"));
   await close(context,page);
-  console.log("Squad summary filters, independent profile, lazy Discord shortcut OK");
+  console.log("Squad summary filters, independent profile and temporary Discord shortcut OK");
 }
 
 async function periodReview(browser){
@@ -109,9 +115,34 @@ async function periodReview(browser){
    await page.evaluate(()=>{for(const id of ["member-analytics","module-periods"])document.getElementById(id).open=true;ModuleCore.refreshTasks();});
    assert.equal(await page.locator(".heat-table").count(),0);await close(context,page);continue;
   }
-  await click(page,"#module-periods>summary");
-  await page.waitForSelector(".heat-table tbody tr");
+  await page.waitForSelector(".summary-finding");
+  assert.match(await page.textContent(".summary-finding"),/28,5%.*РБ/);
+  await click(page,".brief-breakdown>summary");
   assert.deepEqual(await page.locator(".pace-row .ops-change").allTextContents(),["+28,5%","+3,4%","+72,8%"]);
+  await click(page,"#module-periods>summary");
+  await page.waitForSelector(".change-player");
+  assert.equal(await page.textContent("#periods-body [data-side=gain]"),"Рост · 43");
+  assert.equal(await page.textContent("#periods-body [data-side=drop]"),"Снижение · 28");
+  assert.equal(await page.locator(".change-list li").count(),5);
+  await click(page,"#periods-body [data-side=drop]");
+  assert.match(await page.locator(".change-list strong").first().textContent(),/^−/);
+  for(const mode of ["sb","rb","total"]){
+    await click(page,"#periods-body [data-mode="+mode+"]");
+    assert.equal(await page.getAttribute("#periods-body [data-mode="+mode+"]","aria-pressed"),"true");
+  }
+  await click(page,"#periods-body [data-side=gain]");
+  await click(page,".change-body .change-more");
+  assert.equal(await page.locator(".change-list li").count(),17);
+  const player=page.locator(".change-player").first(),nick=await player.textContent();
+  await player.click();
+  await page.waitForFunction(n=>document.querySelector("#profile-select").value===n,nick);
+  await page.fill("#profile-search","");
+  await click(page,"#module-profile>summary");
+  await click(page,"#module-periods>summary");
+  assert.equal(await page.locator("#module-calendar,#module-archive,.calendar-grid").count(),0);
+  await click(page,"#member-history>summary");
+  await click(page,"#module-map>summary");
+  await page.waitForSelector(".heat-table tbody tr");
   assert.equal(await page.locator(".heat-table tbody tr").count(),12);
   await click(page,".heat-panel .heat-more");
   assert.equal(await page.locator(".heat-table tbody tr").count(),36);
@@ -131,7 +162,7 @@ async function periodReview(browser){
   await page.waitForSelector(".personal-benchmark");
   assert.deepEqual(await page.locator(".personal-benchmark tbody tr:first-child td").allTextContents(),["185","129,36","+55,64"]);
   assert.equal(requests.filter(f=>f===historyCSV).length,1);
-  await click(page,"#module-periods>summary");
+  await click(page,"#module-map>summary");
   await page.waitForSelector(".heat-table",{state:"detached"});
   if(role==="officer"){
    await click(page,"#staff-center");await click(page,"#staff-attention>summary");
@@ -144,6 +175,13 @@ async function periodReview(browser){
    await review.locator(".attention-row .staff-mark").first().click();
    await page.waitForFunction(nick=>document.querySelector("#staff-dossier").textContent.includes(nick),name);
    await click(page,"#staff-dialog-close");
+   await page.waitForSelector("#staff-attention",{state:"detached"});
+   await click(page,"#staff-center");await click(page,"#staff-attention>summary");
+   const noSB=page.locator(".monitor-filters button").first();
+   const n=Number((await noSB.textContent()).split("·").pop().trim());
+   await noSB.click();
+   assert.equal(await page.inputValue("#activity-filter"),"noSB");
+   await waitCount(page,n);
   }else assert(await page.isHidden("#staff-center"));
   assert.equal(await page.textContent("#roster-count"),String(count));
   await close(context,page);
@@ -265,10 +303,15 @@ async function member(browser){
   await page.waitForFunction(nick=>document.querySelector("#profile-select").value===nick,first);
   await page.waitForFunction(()=>document.querySelector("#profile-content").textContent.length>20);
   await page.evaluate(()=>{
-    for(const id of ["member-history","module-calendar","module-archive","module-ranks"])document.getElementById(id).open=true;
+    for(const id of ["member-history","activity-insights","module-ranks"])document.getElementById(id).open=true;
     ModuleCore.refreshTasks();
   });
-  await page.waitForSelector("#calendar-content .calendar-grid",{state:"attached"});
+  await page.waitForSelector(".archive-day.regular>summary");
+  assert.equal(await page.locator(".archive-results p").count(),0);
+  await page.locator(".archive-day.regular>summary").first().click();
+  await page.waitForSelector(".archive-results p");
+  await page.fill(".archive-records input","Altair0702");
+  assert.equal(await page.locator(".archive-results p strong").count(),1);
   assert.equal(requests.filter(f=>f===historyCSV).length,1);
   await page.evaluate(()=>{document.getElementById("module-statistics").open=true;ModuleCore.refreshTasks();});
   const totals=await page.evaluate(()=>[7,6].map(i=>measurementSnapshot.players.filter(r=>battleNumber(r[i])>0).length));

@@ -70,6 +70,8 @@ if(process.argv[2]){
     assert.equal(ctx.reportCoverage(live.players).both,86);
     const summary=ctx.competitiveModel(live.players).summary;
     const comparison=ctx.comparisonModel(live,summary,previous);
+    assert.match(ctx.paceConclusion(comparison).text,/28,5%.*РБ/);
+    assert.equal(ctx.paceConclusion(comparison).partial,true);
     const [old,now]=comparison.pair;
     assert.deepEqual([old.count,old.days,old.total,old.sb,old.rb],[90,13,7851,5006,2845]);
     assert.deepEqual([now.count,now.days,now.total,now.sb,now.rb],[87,15,11254,5771,5483]);
@@ -95,6 +97,19 @@ if(process.argv[2]){
 }
 console.log("Report averages OK: entire roster, zero, missing, late start, reset, trials, partial dates and historical headcount.");
 
+const sampleProgress=core.rollup(["2026-12-01","2026-12-14","2026-12-29"],[
+  {nick:"same",oldRB:13,oldSB:0,rb:15,sb:0},
+  {nick:"up",oldRB:0,oldSB:0,rb:0,sb:15},
+  {nick:"down",oldRB:26,oldSB:0,rb:15,sb:0}
+]);
+const progress=ctx.playerProgress(sampleProgress);
+assert.equal(progress.gain[0].change,1);
+assert.equal(progress.drop[0].change,-1);
+assert.equal(progress.flat,1);
+assert.equal(ctx.playerProgress(sampleProgress,"sb").flat,2);
+assert.equal(ctx.playerProgress(sampleProgress,"rb").gain.length,0);
+assert.equal(ctx.playerProgress({state:"stale"}),null);
+assert.equal(ctx.paceConclusion(null),"");
 const sampleBrief=ctx.squadBrief(report.players,14);
 assert.equal(sampleBrief.total,21);
 assert.equal(sampleBrief.perDay,1.5);
