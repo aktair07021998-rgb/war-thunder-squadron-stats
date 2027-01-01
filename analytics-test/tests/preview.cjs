@@ -64,6 +64,38 @@ async function close(context,page){
   assert.equal(await page.evaluate(()=>RenderCore.snapshot().errors),0);
   assert.deepEqual(errors,[]);await context.close();
 }
+async function profileUi(browser){
+  for(const [width,query] of [[320,"?demo=member&confirm=1"],[390,"?demo=officer"],[1366,"?demo=member"]]){
+    const {context,page}=await open(browser,query,width);
+    const fit=async()=>assert.deepEqual(await page.evaluate(()=>[document.documentElement,...document.querySelectorAll(
+      ".app-header,.app-header-actions,.ui-copy,dialog[open],dialog[open] .staff-dialog-body,dialog[open] .profile-menu,dialog[open] .profile-menu button,.profile-identity,#demo-toolbar"
+    )].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+2).map(e=>e.id||e.className||e.tagName)),[],width+"px");
+    await fit();
+    await click(page,"#profile-launch");
+    assert.equal(await page.textContent("#profile-portrait"),await page.textContent("#profile-avatar"));
+    assert.equal(await page.textContent("#profile-role"),await page.textContent("#access-level"));
+    assert.equal(await page.isVisible("#profile-menu-account"),query.includes("confirm=1"));
+    await fit();
+    await click(page,"#profile-menu-settings");
+    await fit();
+    await click(page,"#preferences-workspace");
+    await fit();
+    await click(page,"#appearance-tab-style");
+    await page.selectOption("#appearance-font","large");
+    await page.selectOption("#appearance-theme",width===320?"dark":"light");
+    await page.selectOption("#appearance-radius","sharp");
+    await fit();
+    await page.keyboard.press("Escape");
+    await fit();
+    await click(page,"#profile-launch");
+    await fit();
+    await click(page,"#profile-close");
+    assert.equal(await page.isVisible("#staff-center"),query.includes("officer"));
+    await close(context,page);
+  }
+  console.log("Profile and preferences navigation, roles, light/dark and large text OK");
+}
+
 async function mobileList(browser){
  const {context,page,count,state,requests}=await open(browser,"?demo=member&show=1",375);
  const cards=page.locator("#view article:not(.average-card)");
@@ -477,6 +509,6 @@ async function guide(browser){
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});
-  try{for(const scenario of [mobileList,center,guide,dualReport,guest,member,officer,recovery,filtering])await scenario(browser);}
+  try{for(const scenario of [profileUi,mobileList,center,guide,dualReport,guest,member,officer,recovery,filtering])await scenario(browser);}
   finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
