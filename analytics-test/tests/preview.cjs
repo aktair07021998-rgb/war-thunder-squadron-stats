@@ -273,7 +273,7 @@ async function dualReport(browser){
 }
 
 async function guide(browser){
- for(const [role,width] of [["pending",375],["officer",1366],["guest",320],["member",390]]){
+ for(const [role,width] of [["pending",375],["officer",390],["guest",320],["member",1366]]){
   const {context,page}=await open(browser,role==="pending"?"?demo=member&confirm=1":"?demo="+role,width);
   await page.evaluate(()=>location.hash="guide");
   await page.waitForSelector("#guide-menu:visible");
@@ -284,6 +284,11 @@ async function guide(browser){
   assert.equal(ids.includes("measure"),role==="officer");
   assert.equal(ids.includes("report"),role!=="guest");
   const row=id=>page.locator('[data-topic="'+id+'"]');
+  assert.equal(ids.length,{pending:13,member:12,guest:6,officer:17}[role]);
+  await page.selectOption("#guide-group","Приложение");
+  assert.equal(await page.locator(".guide-row:visible").count(),2);
+  await page.fill("#guide-search","xyzz");await page.click("#guide-reset");
+  assert.equal(await page.locator(".guide-row:visible").count(),ids.length);
   await page.fill("#guide-search","zzzxyz");
   assert(await page.isVisible("#guide-empty"));
   const term=role==="officer"?"отпуск":role==="guest"?"регистрация":"пнг";
@@ -307,12 +312,32 @@ async function guide(browser){
     }
     await page.click("#guide-launch");
     const modal={confirm:"account-dialog",measure:"mc",team:"mc",dossier:"staff-dialog",inbox:"staff-quick-dialog",theme:"appearance-dialog"}[id];
+    await page.waitForSelector((modal?"#"+modal+" ":"")+"#guide-coach:visible",{timeout:3500});
+    const steps=await page.locator("#guide-steps li").count();
+    const checkStep=async i=>{
+      assert.equal(await page.locator("#guide-number").innerText(),i+" / "+steps,role+" "+id);
+      assert(await page.locator("#guide-return").evaluate(e=>e.clientWidth>=e.scrollWidth),role+" "+id);
+      assert(await page.isVisible(".guide-point"),role+" "+id+" step "+i);
+      assert.equal(await page.locator(".average-card .guide-point, .summary-row.guide-point").count(),0,role+" "+id);
+    };
+    if(id==="period")await page.waitForSelector("#view .expand-player.guide-point, #view table.wide thead.guide-point",{timeout:3500});
+    await checkStep(1);
+    if(["measure","find","report","confirm","period"].includes(id))await shot("practice-"+id);
+    if(id==="period"&&width<=390)await page.click("#view .expand-player.guide-point");
+    for(let i=2;i<=steps;i++){
+      await page.click("#guide-forward");await checkStep(i);
+      if(id==="measure"&&i===2)await shot("measure2");
+    }
+    if(id==="measure"){await page.click("#guide-forward");assert(await page.isHidden("#guide-instruction"));await page.click("#guide-fold");}
+    await page.click("#guide-earlier");await checkStep(steps-1);
+    if(id==="find"){await page.click("#guide-fold");assert(await page.isHidden("#guide-instruction"));await page.click("#guide-fold");assert(await page.isVisible("#guide-instruction"));}
     if(modal){
       await page.waitForSelector("#"+modal+"[open]");
       const closeId={confirm:"account-close",measure:"mc-close",team:"mc-close",dossier:"staff-dialog-close",inbox:"staff-quick-close",theme:"appearance-close"}[id];
       await page.click("#"+closeId);
     }else if(id==="system")assert(await page.locator("#system-core").evaluate(e=>e.open));
     else await page.waitForSelector(".guide-point:visible",{timeout:3000}).catch(()=>{throw Error(role+" "+id+" not shown")});
+    if(modal)assert(await page.isHidden("#guide-fold"));
     await page.click("#guide-resume");assert(await page.locator("#guide-lesson").isVisible());
     await page.click("#roster-guide-prev");
   }
