@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Тест 1.19.0-alpha.5 · Отчёт полка</title>
+  <title>Тест 1.20.0-alpha.1 · Отчёт полка</title>
   <meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://raw.githubusercontent.com https://api.github.com; form-action 'none'; worker-src 'none'">
   <link rel="preload" as="fetch" crossorigin="anonymous" href="./measurements/2026-12-29/Состав%20полка.md">
   <link rel="icon" href="../icon-192.png?v=1.1.3" type="image/png">
   <link rel="apple-touch-icon" href="../icon-192.png?v=1.1.3">
   <meta name="theme-color" content="#09090b">
-  <meta name="app-version" content="1.19.0-alpha.5">
+  <meta name="app-version" content="1.20.0-alpha.1">
   
   
   <style>
@@ -940,11 +940,123 @@ main details.players-section[open]>summary,main details.member-section[open]>sum
 #staff-code-value{display:block;border:1px solid var(--line);padding:.6rem .15rem;border-radius:.5rem;font:700 clamp(1rem,5.4vw,1.55rem) monospace;text-align:center;letter-spacing:.04em;user-select:all;-webkit-user-select:all;color:var(--text);background:var(--control);overflow-wrap:anywhere}
 #staff-identity button{width:100%;min-height:44px;background:var(--accent);color:white;border:0;border-radius:.55rem;font:inherit;font-weight:650;padding:.6rem;cursor:pointer}
 </style>
+<style id="center-2">
+#system-core{--sc:#087768;--sc-bg:#e1f4ef;--sc-warn:#905312;--section-accent:var(--sc);scroll-margin-top:.45rem}
+html[data-theme=dark] #system-core{--sc:#69dfc6;--sc-bg:#163631;--sc-warn:#ffd086}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) #system-core{--sc:#69dfc6;--sc-bg:#163631;--sc-warn:#ffd086}}
+#system-core .system-dashboard{font-size:.94rem;line-height:1.42;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;padding-bottom:3rem}
+#system-core h3{margin:0;font-size:1.04rem;line-height:1.25;color:var(--text);font-weight:680;letter-spacing:-.02em}
+#system-core svg{height:1.12rem;width:1.12rem;flex:none}
+#system-core .sc-top{--signal:var(--sc);background:var(--panel);border-radius:1rem;border:1px solid var(--line);margin:.65rem 0 1rem;padding:1rem}
+#system-core .sc-top[data-state=warning]{--signal:var(--sc-warn)}
+#system-core .sc-top[data-state=error]{--signal:var(--bad)}
+#system-core .sc-top[data-state=loading]{--signal:var(--muted)}
+#system-core .sc-status{display:flex;align-items:center;gap:.8rem}
+#system-core .sc-emblem{display:grid;place-items:center;flex:none;height:2.7rem;width:2.7rem;color:var(--signal);background:var(--band);background:color-mix(in srgb,var(--signal) 12%,transparent);border-radius:.85rem}
+#system-core .sc-emblem svg{height:1.8rem;width:1.8rem}
+#system-core .sc-status h3{font-size:clamp(1.05rem,3vw,1.3rem);margin-bottom:.1rem}
+#system-core #core-health{display:block;color:var(--signal);margin:0;font-size:.86rem;font-weight:550}
+#system-core #sc-alert{margin-top:.55rem;color:var(--signal);font-size:.87rem}
+#system-core .system-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:.95rem 0 0;padding-top:.8rem;border-top:1px solid var(--line)}
+#system-core .system-metrics>div{background:transparent;border:0;border-radius:0;padding:0;gap:.15rem;text-align:center;align-content:start}
+#system-core .system-metrics>div+div{border-left:1px solid var(--line)}
+#system-core .system-metrics small{font-size:.79rem}
+#system-core .system-metrics strong{font-size:clamp(.96rem,3.8vw,1.35rem);letter-spacing:-.03em}
+#system-core .system-tabs{display:flex;flex-wrap:wrap;gap:.35rem;scroll-margin-top:.5rem;margin:.75rem 0}
+#system-core .system-tabs button,#system-core #core-recheck,#system-core .sc-head button{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;border:1px solid var(--line);font:600 .88rem/1.2 system-ui,sans-serif;cursor:pointer;min-height:44px;background:var(--panel);color:var(--text);border-radius:.65rem;padding:.45rem .6rem;margin:0}
+#system-core .system-tabs button{flex:1 1 5.8rem;color:var(--muted);background:transparent}
+#system-core .system-tabs button[aria-pressed=true],#system-core #core-recheck{background:var(--sc-bg);color:var(--sc);border-color:var(--sc)}
+#system-core #core-recheck{width:100%;margin-top:.4rem;border-color:transparent}
+#system-core #core-recheck:disabled{opacity:.55;cursor:progress}
+#system-core .sc-head button{color:var(--sc);background:none;border:none;padding:.25rem .1rem;white-space:nowrap;font-size:.85rem}
+#system-core button:focus-visible,#system-core summary:focus-visible{outline:2px solid var(--sc);outline-offset:1px}
+@media(hover:hover){#system-core .system-tabs button:hover,#system-core #core-recheck:hover,#system-core .sc-head button:hover{border-color:var(--sc);color:var(--sc);background:var(--sc-bg)}}
+#system-core .sc-grid{display:grid;gap:.85rem;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:1rem}
+#system-core .sc-card,#system-core #system-panel-cores>.system-compact-list{border:1px solid var(--line);border-radius:.95rem;background:var(--panel);padding:.55rem 1rem 1rem;min-width:0}
+#system-core .sc-head{display:flex;align-items:center;justify-content:space-between;gap:.35rem;margin:0 0 .4rem}
+#system-core .sc-note,#system-core .sc-meta,#system-core .core-part small,#system-core [data-system-panel]>small,#system-core #sc-compare{color:var(--muted);font-size:.835rem;line-height:1.45}
+#system-core #sc-result:not(:empty){margin-top:.4rem}
+#system-core #sc-coverage,#system-core .sc-value{display:block;font-size:1.05rem;font-weight:650;margin-top:.18rem}
+#system-core .sc-value{font-size:1.22rem}
+#system-core progress{display:block;box-sizing:border-box;width:100%;height:.42rem;background:var(--line);accent-color:var(--sc);appearance:none;border:0;overflow:hidden;border-radius:2rem;margin:.65rem 0 .45rem}
+#system-core progress::-webkit-progress-bar{background:var(--line)}
+#system-core progress::-webkit-progress-value{background:var(--sc);border-radius:2rem}
+#system-core progress::-moz-progress-bar{background:var(--sc);border-radius:2rem}
+#system-core .core-part{padding:.12rem 0;margin-top:.5rem}
+#system-core .core-part summary{font-size:.94rem;padding:.82rem .15rem;cursor:pointer;line-height:1.4}
+#system-core .core-part summary::marker{color:var(--sc)}
+#system-core .system-dashboard dl{font-size:.87rem;grid-template-columns:minmax(0,.92fr) minmax(0,1.2fr);margin:.25rem 0 .75rem;gap:.7rem 1rem}
+#system-core .system-dashboard .sc-links{font-size:.85rem;grid-template-columns:auto minmax(0,1fr);margin-top:.8rem;padding-top:.8rem;gap:.5rem;border-top:1px solid var(--line)}
+#system-core #sc-chart{display:flex;align-items:end;justify-content:center;gap:.25rem;margin:.75rem 0 .4rem;padding:.4rem 0 0;border-top:1px solid var(--line)}
+#system-core #sc-chart button{display:grid;align-content:end;justify-items:center;flex:1;min-width:0;max-width:6rem;min-height:5rem;gap:.32rem;border:0;background:transparent;color:var(--muted);font:inherit;padding:.25rem 0;cursor:pointer}
+#system-core #sc-chart button:last-child{flex:1.9}
+#system-core #sc-chart button span{width:78%;max-width:3rem;border-radius:.32rem .32rem .1rem .1rem;background:var(--line)}
+#system-core #sc-chart button[aria-pressed=true] span{background:var(--sc)}
+#system-core #sc-chart button[aria-pressed=true]{color:var(--sc);font-weight:650}
+#system-core #sc-chart button small{font-size:.74rem;white-space:nowrap}
+#system-core #sc-caption{margin:.35rem 0 .7rem;text-align:center;color:var(--text)}
+#system-core #sc-compare{padding:.65rem .8rem;background:var(--band);border-radius:.6rem}
+#system-core :is(#sc-stages,#sc-first)>div{display:grid;grid-template-columns:1fr auto;gap:.35rem .5rem;margin-bottom:.75rem;font-size:.88rem}
+#system-core :is(#sc-stages,#sc-first) progress{grid-column:1/-1;margin:0;height:.35rem}
+#system-core #system-panel-speed .sc-note{margin:.7rem 0 0}
+#system-core .system-speed-table{font-size:.845rem;background:var(--panel);min-width:0}
+#system-core .system-speed-table th,#system-core .system-speed-table td{border:0;border-bottom:1px solid var(--line);padding:.7rem .45rem;vertical-align:middle}
+#system-core .system-speed-table th{color:var(--muted);background:var(--band)}
+#system-core .system-speed-table td:first-child{font-weight:600}
+#system-core .system-speed-table tr.sc-errors td:last-child{color:var(--bad);font-weight:700}
+#system-core .system-table-scroll{border:1px solid var(--line);border-radius:.75rem;margin:.25rem 0 .7rem}
+#system-core .system-compact-list li{padding:.85rem .25rem;font-size:.9rem}
+#system-core .system-compact-list li:last-child{border:0}
+#system-core #system-panel-data>dl{margin-top:.85rem}
+#system-core #system-panel-data #core-checks li{padding:.65rem 0;font-size:.89rem}
+#system-core #system-panel-data #core-checks small{padding-left:1.2rem;margin-top:.25rem}
+#system-core .update-actions button{min-height:44px}
+@media(max-width:46rem){
+ #system-core .sc-grid{grid-template-columns:minmax(0,1fr);gap:.65rem}
+ #system-core .sc-top{padding:.85rem .5rem;margin:.6rem 0}
+ #system-core .sc-status{padding-inline:.25rem}
+ #system-core .sc-card{padding:.45rem .85rem .85rem}
+ #system-core .system-tabs button{flex:1 1 29%;font-size:.82rem;padding:.45rem .15rem;gap:.3rem}
+ #system-core .system-tabs{gap:.35rem;margin:.6rem 0}
+ #system-core .system-tabs button svg{width:1rem;height:1rem}
+ #system-core .system-dashboard dl{gap:.55rem .65rem}
+ #system-core .system-speed-table,#system-core .system-speed-table tbody{display:block;width:100%;box-sizing:border-box}
+ #system-core .system-speed-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #system-core .system-speed-table tbody tr{display:grid;grid-template-columns:1fr 1fr auto auto;gap:.4rem .7rem;padding:.75rem;border-bottom:1px solid var(--line)}
+ #system-core .system-speed-table tbody tr:last-child{border:0}
+ #system-core .system-speed-table tbody tr td:nth-child(n){display:block;font-size:.79rem;width:auto;border:none;min-width:0;padding:0;text-align:left}
+ #system-core .system-speed-table tbody tr td:first-child{grid-column:1/3;font-size:.9rem}
+ #system-core .system-speed-table tbody tr td:nth-child(2){grid-column:3/5;justify-self:end;font-size:.9rem;font-weight:650;color:var(--sc)}
+ #system-core .system-speed-table tbody td:nth-child(n+3)::before{content:attr(data-label);display:block;text-align:left;font-size:.73rem;color:var(--muted);margin-bottom:.1rem}
+}
+@media(max-width:22rem){
+ #system-core .system-tabs button svg{display:none}
+ #system-core .sc-card{padding-inline:.65rem}
+ #system-core .sc-head h3{font-size:.95rem}
+ #system-core .sc-head button{font-size:.79rem}
+ #system-core .system-speed-table tbody tr{padding:.7rem .5rem;gap:.45rem}
+ #system-core .system-metrics strong{font-size:.86rem}
+}
+
+#system-core #sc-first{margin-top:.8rem}
+#system-core #sc-first>div{font-size:.83rem;margin-bottom:.6rem;gap:.22rem}
+#system-core #sc-first progress{height:.26rem}
+#system-core #sc-first:not([hidden])~#sc-caption{font-size:.78rem;color:var(--muted);text-align:left}
+#system-core #sc-top .system-metrics strong{color:var(--text)}
+#system-core #sc-compare{font-size:.81rem}
+#system-core .system-dashboard{padding-bottom:3rem!important}
+#system-core .system-metrics>div:nth-child(2){font-variant-numeric:tabular-nums}
+#system-core #sc-alert{padding:.5rem .3rem .1rem}
+#system-core .system-metrics small{font-size:clamp(.68rem,3.1vw,.79rem);letter-spacing:-.02em}
+#system-core #sc-chart button:last-child{min-width:3rem}
+#system-core #sc-chart button:hover span{background:var(--sc)}
+#system-core #system-speed-rows tr td{font-variant-numeric:tabular-nums}
+</style>
 </head>
 <body>
   <main>
     <div id="demo-toolbar">
-      <b>Тест · v1.19.0-alpha.5</b>
+      <b>Тест · v1.20.0-alpha.1</b>
       <select id="demo-view" aria-label="Вид тестовой версии">
         <option value="member">Участник</option>
         <option value="pending">Новый аккаунт</option>
@@ -1165,39 +1277,70 @@ main details.players-section[open]>summary,main details.member-section[open]>sum
     </details>
     <details class="players-section system-core" id="system-core"><summary id="system-summary">↻ Обновление приложения</summary>
 <div class="system-dashboard" aria-label="Центр управления системой"><p class="simple-system" id="simple-system-version">Версия приложения: —</p>
-  <p id="core-health" class="diagnostics-only" role="status">Проверяем состояние…</p>
-  <div class="system-metrics diagnostics-only">
-    <div><small>Системы готовы</small><strong id="system-ready-count">—</strong></div><div><small>Запуск</small><strong id="system-start-ms">—</strong></div><div><small>Активные задачи</small><strong id="system-task-count">—</strong></div><div><small>Состояние</small><strong id="system-run-state">—</strong></div>
+  <div class="sc-top diagnostics-only" id="sc-top">
+    <div class="sc-status"><div class="sc-emblem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg></div><div><h3 id="sc-title">Запуск систем</h3><span id="core-health" role="status">Проверяем данные…</span></div></div>
+    <div id="sc-alert" role="status" hidden></div>
+    <div class="system-metrics">
+      <div><small>Систем готово</small><strong id="system-ready-count" title="Запущено систем из общего числа">—</strong></div>
+      <div><small>Запуск</small><strong id="system-start-ms">—</strong></div>
+      <div><small>Задач в работе</small><strong id="system-task-count" title="Активные задачи из общего числа">—</strong></div>
+    </div>
   </div>
   <nav class="system-tabs diagnostics-only" aria-label="Разделы системы">
-  <button type="button" data-system-tab="overview" aria-controls="system-panel-overview" aria-pressed="true">Обзор</button><button type="button" data-system-tab="cores" aria-controls="system-panel-cores" aria-pressed="false">Ядра</button><button type="button" data-system-tab="speed" aria-controls="system-panel-speed" aria-pressed="false">Скорость</button><button type="button" data-system-tab="journal" aria-controls="system-panel-journal" aria-pressed="false">Журнал</button><button type="button" data-system-tab="data" aria-controls="system-panel-data" aria-pressed="false">Данные</button><button type="button" data-system-tab="version" aria-controls="system-panel-version" aria-pressed="false">Версия</button>
+  <button type="button" data-system-tab="overview" aria-controls="system-panel-overview" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>Обзор</button><button type="button" data-system-tab="cores" aria-controls="system-panel-cores" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg>Ядра</button><button type="button" data-system-tab="speed" aria-controls="system-panel-speed" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18a10 10 0 1 1 18 0H3z M12 14l5-6 M10 15h4"/></svg>Скорость</button><button type="button" data-system-tab="journal" aria-controls="system-panel-journal" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16v18H4z M8 8h8m-8 4h8m-8 4h4"/></svg>Журнал</button><button type="button" data-system-tab="data" aria-controls="system-panel-data" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"/></svg>Данные</button><button type="button" data-system-tab="version" aria-controls="system-panel-version" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18M12 11v5m0-9v.4"/></svg>Версия</button>
   </nav>
   <section id="system-panel-overview" class="diagnostics-only" data-system-panel="overview">
-    <details class="core-part" open><summary>Состояние и подключение</summary><dl><dt>Источник данных</dt><dd id="core-source">—</dd><dt>Подключение</dt><dd id="core-connection">—</dd><dt>Отчёт получен</dt><dd id="core-loaded">—</dd><dt>Service worker</dt><dd id="core-worker">—</dd><dt>Локальная копия отчёта</dt><dd id="system-local">—</dd><dt>Строк / сравнения</dt><dd id="core-rows">—</dd></dl><button type="button" id="core-recheck">↻ Повторить проверку</button></details>
+    <div class="sc-grid">
+    <div class="sc-card">
+      <div class="sc-head"><h3>Данные полка</h3><button type="button" data-sc-go="data">Проверки ›</button></div>
+      <div class="sc-meta" id="sc-period">Загрузка отчёта…</div>
+      <strong id="sc-coverage">—</strong>
+      <progress id="sc-progress" aria-label="Игроки с данными за оба замера"></progress>
+      <div class="sc-note" id="sc-gap"></div>
+      <dl class="sc-links"><dt>Отчёт</dt><dd id="sc-report">—</dd><dt>Состав</dt><dd id="sc-roster">—</dd><dt>Supabase</dt><dd>В демо не проверяется</dd></dl>
+      <button type="button" id="core-recheck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6v5h-5 M4 18v-5h5 M20 11a8 8 0 0 0-14-4 M4 13a8 8 0 0 0 14 4"/></svg> Проверить отчёт</button>
+      <div id="sc-result" class="sc-note" role="status"></div>
+    </div>
+    <div class="sc-card">
+      <div class="sc-head"><h3>Время запуска</h3><button type="button" data-sc-go="speed">Подробнее ›</button></div>
+      <div id="sc-delta" class="sc-value"></div>
+      <div class="sc-note" id="sc-conditions"></div>
+      <div id="sc-first" hidden></div><div id="sc-chart" aria-label="История запусков"></div>
+      <p class="sc-note" id="sc-caption"></p>
+      <div id="sc-compare"></div>
+    </div>
+    </div>
+    <details class="core-part" open><summary>Состояние и подключение</summary><dl><dt>Источник данных</dt><dd id="core-source">—</dd><dt>Подключение</dt><dd id="core-connection">—</dd><dt>Отчёт получен</dt><dd id="core-loaded">—</dd><dt>Офлайн-режим браузера</dt><dd id="core-worker">—</dd><dt>Локальная копия отчёта</dt><dd id="system-local">—</dd><dt>Строк / полных сравнений</dt><dd id="core-rows">—</dd></dl></details>
     <details class="core-part"><summary>Диагностика загрузки</summary><ul id="core-attempts"></ul><small>Проверяется доступность источников для этого устройства, а не состояние серверов GitHub в целом.</small></details>
-    <dl><dt>Версия</dt><dd id="system-version">—</dd><dt>Включено функций</dt><dd id="system-modules">—</dd><dt>Проверки данных</dt><dd id="system-audit">—</dd><dt>Режим</dt><dd id="system-mode">—</dd><dt>Ошибки</dt><dd id="system-error-count">—</dd><dt>Восстановление отчёта</dt><dd id="system-recovery-state">—</dd></dl><details class="core-part" open><summary>Инфраструктура</summary><dl><dt>Сеть</dt><dd id="system-overview-network">—</dd><dt>Кеш</dt><dd id="system-overview-cache">—</dd><dt>Планировщик</dt><dd id="system-overview-scheduler">—</dd><dt>Интерфейс</dt><dd id="system-overview-render">—</dd></dl><small>Счётчики этой сессии. Готовность систем отражает запуск, а не непрерывную проверку всех компонентов.</small></details>
+    <details class="core-part"><summary>Работа приложения</summary><dl><dt>Состояние</dt><dd id="system-run-state">—</dd><dt>Версия</dt><dd id="system-version">—</dd><dt>Включено функций</dt><dd id="system-modules">—</dd><dt>Проверки данных</dt><dd id="system-audit">—</dd><dt>Режим</dt><dd id="system-mode">—</dd><dt>Ошибки</dt><dd id="system-error-count">—</dd><dt>Восстановление отчёта</dt><dd id="system-recovery-state">—</dd></dl></details><details class="core-part"><summary>Инфраструктура</summary><dl><dt>Сеть</dt><dd id="system-overview-network">—</dd><dt>Кеш</dt><dd id="system-overview-cache">—</dd><dt>Планировщик</dt><dd id="system-overview-scheduler">—</dd><dt>Интерфейс</dt><dd id="system-overview-render">—</dd></dl><small>Счётчики этой сессии. Готовность систем отражает запуск, а не непрерывную проверку всех компонентов.</small></details>
   </section>
-  <section id="system-panel-cores" class="diagnostics-only" data-system-panel="cores" hidden><ul class="system-compact-list" id="system-core-versions"></ul><details class="core-part" open><summary>Задачи модулей</summary><ul class="system-compact-list" id="system-task-list"></ul></details>    <details class="core-part developer-only" id="system-runtime"><summary>Состояние систем</summary><p id="system-runtime-summary"></p><ul id="system-runtime-list"></ul></details></section>
-  <section id="system-panel-speed" class="diagnostics-only" data-system-panel="speed" hidden><dl><dt>Длительные задачи</dt><dd id="system-longtasks">—</dd><dt>Сетевые попытки</dt><dd id="system-request-count">—</dd><dt>Активные / очередь</dt><dd id="system-network-state">—</dd><dt>Фоновые задачи</dt><dd id="system-scheduler-state">—</dd><dt>Отрисовка</dt><dd id="system-render-state">—</dd></dl><button type="button" id="system-refresh-metrics">↻ Обновить показатели</button><div class="system-table-scroll" tabindex="0" role="region" aria-label="Таблица быстродействия, горизонтальная прокрутка"><table class="system-speed-table"><thead><tr><th>Операция</th><th>Последняя</th><th>Медиана</th><th>P95</th><th>Замеров</th><th>Ошибок</th></tr></thead><tbody id="system-speed-rows"></tbody></table></div><small>Замеры текущей сессии. P95 — 95-й процентиль. Сетевые операции измеряются не все; готовность не равна полной отрисовке.</small><details class="core-part"><summary>Последние запуски на устройстве</summary><ul class="system-compact-list" id="system-speed-history"></ul><small>Разные режимы, источники и условия запуска напрямую не сравниваются.</small></details></section>
+  <section id="system-panel-cores" class="diagnostics-only" data-system-panel="cores" hidden><h3>Компоненты приложения</h3><p class="sc-note">Статус и время подготовки каждого компонента при запуске.</p><ul class="system-compact-list" id="system-core-versions"></ul><details class="core-part" open><summary>Задачи модулей</summary><ul class="system-compact-list" id="system-task-list"></ul></details>    <details class="core-part developer-only" id="system-runtime"><summary>Состояние систем</summary><p id="system-runtime-summary"></p><ul id="system-runtime-list"></ul></details></section>
+  <section id="system-panel-speed" class="diagnostics-only" data-system-panel="speed" hidden>
+    <div class="sc-card">
+      <div class="sc-head"><h3>Этапы запуска</h3><button type="button" data-sc-go="overview">К обзору ›</button></div>
+      <div id="sc-stages"></div>
+      <p class="sc-note">Три самых долгих этапа этого запуска. Они могут идти одновременно, поэтому их время не складывается.</p>
+    </div>
+    <details class="core-part"><summary>Сеть и фоновые задачи</summary><dl><dt>Длительные задачи</dt><dd id="system-longtasks">—</dd><dt>Сетевые попытки</dt><dd id="system-request-count">—</dd><dt>Активные / очередь</dt><dd id="system-network-state">—</dd><dt>Фоновые задачи</dt><dd id="system-scheduler-state">—</dd><dt>Отрисовка</dt><dd id="system-render-state">—</dd></dl></details><div class="sc-head"><h3>Все операции</h3><button type="button" id="system-refresh-metrics">Обновить</button></div><div class="system-table-scroll" role="region" aria-label="Показатели операций"><table class="system-speed-table"><thead><tr><th>Операция</th><th>Время</th><th>Медиана</th><th>P95</th><th>Замеров</th><th>Ошибок</th></tr></thead><tbody id="system-speed-rows"></tbody></table></div><small>Замеры за текущий сеанс. Медиана — середина ряда, P95 — время, в которое укладывается 95% замеров. Часть сетевых операций не измеряется.</small><details class="core-part"><summary>Последние запуски на устройстве</summary><ul class="system-compact-list" id="system-speed-history"></ul><small>Разные режимы, источники и условия запуска напрямую не сравниваются.</small></details></section>
   <section id="system-panel-journal" class="developer-only" data-system-panel="journal" hidden><p id="system-journal-disabled" hidden>Журнал скрыт в настройках функций. Техническая запись продолжается локально.</p><details class="core-part" id="module-journal"><summary>Технический журнал</summary><p id="journal-count"></p><div class="journal-actions"><label>Система <select id="journal-system"><option value="">Все</option><option value="system">Система</option><option value="network">Сеть</option><option value="account">Аккаунты</option><option value="access">Доступ</option><option value="officer">Офицеры</option><option value="data">Данные</option><option value="integrity">Целостность</option><option value="roster">Состав</option><option value="workspace">Пространство</option><option value="release">Обновления</option><option value="history">История</option><option value="module">Модули</option><option value="cache">Кеш</option><option value="scheduler">Планировщик</option><option value="recovery">Восстановление</option><option value="render">Отрисовка</option></select></label><label>Уровень <select id="journal-level"><option value="">Все</option><option value="info">Информация</option><option value="ok">Успех</option><option value="warning">Предупреждения</option><option value="error">Ошибки</option></select></label></div><div class="journal-actions"><button type="button" id="journal-copy">Копировать</button><button type="button" id="journal-clear">Очистить</button></div><p id="journal-feedback" role="status"></p><textarea id="journal-fallback" readonly hidden></textarea><ul id="journal-list"></ul><small>Локально: до 7 дней, 1000 записей, 512 КБ. Показаны последние 100 по фильтру; копирование — все по фильтру.</small></details>
   </section>
-  <section id="system-panel-data" class="diagnostics-only" data-system-panel="data" hidden>
-    <dl><dt>Последний замер</dt><dd id="system-data-snapshot">—</dd><dt>Строк отчёта</dt><dd id="system-data-rows">—</dd><dt>Источник</dt><dd id="system-data-source">—</dd></dl><details class="core-part" open><summary>Кеш публичных данных</summary><dl><dt>Попадания / чтения кеша</dt><dd id="system-cache-hits">—</dd><dt>Объём загруженных копий</dt><dd id="system-cache-size">—</dd><dt>Состояние кеша</dt><dd id="system-cache-status">—</dd></dl><small>Оценка размера загруженных копий текущего источника. Не весь объём хранилища и не память браузера.</small></details>
+  <section id="system-panel-data" class="diagnostics-only" data-system-panel="data" hidden><h3>Сведения об отчёте</h3>
+    <dl><dt>Последний замер</dt><dd id="system-data-snapshot">—</dd><dt>Строк / полных сравнений</dt><dd id="system-data-rows">—</dd><dt>Источник</dt><dd id="system-data-source">—</dd></dl><details class="core-part" open><summary>Кеш публичных данных</summary><dl><dt>Попадания / чтения кеша</dt><dd id="system-cache-hits">—</dd><dt>Объём загруженных копий</dt><dd id="system-cache-size">—</dd><dt>Состояние кеша</dt><dd id="system-cache-status">—</dd></dl><small>Оценка размера загруженных копий текущего источника. Не весь объём хранилища и не память браузера.</small></details>
     <details class="core-part" open><summary>Целостность данных</summary><p id="core-audit-count"></p><ul id="core-checks"></ul></details>
   </section>
-  <section id="system-panel-version" data-system-panel="version" hidden>
+  <section id="system-panel-version" data-system-panel="version" hidden><h3 class="diagnostics-only">Установлена версия <span id="sc-version"></span></h3>
     <div id="system-update"><section class="update-panel" aria-label="Обновление приложения">
         <div class="update-version">Последняя доступная: <strong id="update-latest">—</strong></div>
         <div class="update-actions"><button type="button" id="update-check">↻ Проверить обновления</button><button type="button" id="update-apply" hidden>Обновить</button><button type="button" id="whats-new-history">История обновлений</button><button type="button" id="roster-guide-open" hidden>Обучение</button></div>
         <p id="update-status" role="status" aria-live="polite"></p><details id="update-description" hidden><summary>Что нового в доступной версии</summary><div id="update-changes"></div></details>
       </section></div>
-    <details class="core-part developer-only" open><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.19.0-alpha.5</dd><dt>Ядро</dt><dd id="passport-core">v3.0.0</dd><dt>Сборка</dt><dd id="passport-build">20270101-guide-1.19.0-alpha.5</dd><dt>Дата выпуска</dt><dd id="passport-date">01.01.2027</dd><dt>Формат данных</dt><dd id="passport-format">Markdown / CSV</dd><dt>Отпечаток модулей</dt><dd id="passport-digest">—</dd><dt>Проверки сборки</dt><dd id="passport-build-checks">—</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
+    <details class="core-part developer-only" open><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.20.0-alpha.1</dd><dt>Ядро</dt><dd id="passport-core">v3.0.0</dd><dt>Сборка</dt><dd id="passport-build">20270101-center-1.20.0-alpha.1</dd><dt>Дата выпуска</dt><dd id="passport-date">01.01.2027</dd><dt>Формат данных</dt><dd id="passport-format">Markdown / CSV</dd><dt>Отпечаток модулей</dt><dd id="passport-digest">—</dd><dt>Проверки сборки</dt><dd id="passport-build-checks">—</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
     <details class="core-part developer-only"><summary>Описание установленной версии</summary><div id="installed-release"></div></details>
   </section>
 </div>
     </details>
     <details class="players-section" id="support-module" hidden><summary>📩 Отчётность и обращения <span id="support-module-badge" hidden></span></summary><div id="support-module-guest" class="support-module-content"><p>Для отправки обращений необходимо зарегистрироваться и подтвердить свой аккаунт у разработчика.</p></div><div id="support-module-member" class="support-module-content" hidden><p>Сообщить об ошибке, предложить улучшение или получить ответ разработчика.</p><button id="support-module-open" type="button">Открыть обращения</button><small>Доступ после подтверждения аккаунта разработчиком.</small></div></details>
-    <footer class="system-info"><span class="developer-only"><span id="release-mode">Система</span> <strong>v1.19.0-alpha.5</strong></span><span class="footer-build developer-only">Интерфейс: <span id="footer-release-date">01.01.2027</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a class="developer-only" href="#system-core" id="system-open-link">Настройки и система</a></footer>
+    <footer class="system-info"><span class="developer-only"><span id="release-mode">Система</span> <strong>v1.20.0-alpha.1</strong></span><span class="footer-build developer-only">Интерфейс: <span id="footer-release-date">01.01.2027</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a class="developer-only" href="#system-core" id="system-open-link">Настройки и система</a></footer>
     <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
   </main>
   <dialog id="staff-quick-dialog" class="staff-dialog staff-quick-dialog" aria-labelledby="staff-quick-title">
@@ -1406,10 +1549,14 @@ const PerformanceCore=(()=>{
   function end(token,status="ok"){if(!token||!active.has(token))return false;const {name,t}=active.get(token);active.delete(token);const finish=now();return finish!==null&&record(name,finish-t,status);}
   function measure(name,fn){const t=begin(name);try{const v=fn();end(t);return v;}catch(e){end(t,"error");throw e;}}
   async function measureAsync(name,fn,classify){const t=begin(name);try{const v=await fn();let status="ok";try{if(classify&&classify(v)===false)status="http-error";}catch{}end(t,status);return v;}catch(e){end(t,"error");throw e;}}
-  function percentile(values,p){const a=[...values].sort((x,y)=>x-y);return a[Math.max(0,Math.ceil(a.length*p)-1)]??null;}
+  function percentile(a,p){return a[Math.max(0,Math.ceil(a.length*p)-1)]??null;}
   const round=n=>n===null?null:Math.round(n*1000)/1000;
   function latest(name){return round(buckets.get(name)?.last??null);}
-  function snapshot(){const operations={};for(const [name,b] of buckets){operations[name]={count:b.count,errors:b.errors,samples:b.values.length,lastMs:round(b.last),medianMs:round(percentile(b.values,.5)),p95Ms:round(percentile(b.values,.95))};}
+  function snapshot(){const operations={};for(const [name,b] of buckets){if(b.stats?.count!==b.count){
+    const sorted=b.values.slice().sort((x,y)=>x-y);
+    b.stats={count:b.count,errors:b.errors,samples:sorted.length,lastMs:round(b.last),medianMs:round(percentile(sorted,.5)),p95Ms:round(percentile(sorted,.95))};
+   }
+   operations[name]={...b.stats};}
     return {version:VERSION,clockAvailable:!!clock,longTasks:longTasks?{...longTasks}:null,operations};}
   function init(){if(started)return;started=true;try{if(typeof PerformanceObserver==="undefined"||!PerformanceObserver.supportedEntryTypes?.includes("longtask"))return;longTasks={count:0,totalMs:0,maxMs:0};observer=new PerformanceObserver(list=>{for(const e of list.getEntries()){if(!finite(e.duration))continue;longTasks.count++;longTasks.totalMs+=e.duration;longTasks.maxMs=Math.max(longTasks.maxMs,e.duration);}});observer.observe({type:"longtask",buffered:true});}catch{longTasks=null;observer=null;}}
   function stop(){try{observer?.disconnect();}catch{}observer=null;}
@@ -2684,7 +2831,7 @@ const {initModules,moduleEnabled,parseModulePreferences,moduleDefinitions}=Modul
 
 const ReleaseCore=(()=>{
 
-const INSTALLED_RELEASE=Object.freeze({"version":"1.19.0-alpha.5","core":"3.0.0","date":"2027-01-01","build":"20270101-guide-1.19.0-alpha.5","dataFormat":"Markdown / CSV","changes":["Подсказки теперь видны прямо в открытом разделе. Кнопки «Далее» и «Назад» переводят подсветку между шагами.","В обучении можно выбрать раздел и найти тему по слову. При возврате сохраняется место в списке."],"details":[{"title":"Обучение на практике","body":"Выберите тему и откройте нужный раздел. На каждом шаге подсветка показывает, куда смотреть. Подсказку можно свернуть. После закрытия окна вернитесь к теме и нажмите «Понятно»."}],"history":[{"version":"1.0.0","title":"Первое приложение","changes":["Выпущен устанавливаемый веб-интерфейс с версией, экспортом CSV и иконками."]},{"version":"1.1.0","title":"Ручные обновления","changes":["Добавлена проверка доступной версии и ручная установка обновлений приложения."]},{"version":"1.1.1","title":"Сайт и приложение","changes":["Разделены актуальная версия сайта и установленный интерфейс приложения."]},{"version":"1.1.2","title":"Подписи","changes":["Упрощены названия состава и участников."]},{"version":"1.1.3","title":"Иконка полка","changes":["Добавлена фирменная иконка «ЗВЕРЬ»."]},{"version":"1.2.0","title":"Состояние системы","changes":["Добавлены диагностика, проверка целостности и сведения о состоянии данных."]},{"version":"1.3.0","title":"Модули","changes":["Добавлены модульное ядро, управление функциями, описание выпуска и паспорт приложения."]},{"version":"1.3.1","title":"Эксперимент StatShark","changes":["Пробный модуль статистики с ручным вводом. Эксперимент прекращён, изменения отменены; в текущей версии модуль отсутствует."]},{"version":"1.4.0","title":"История и аналитика","changes":["Добавлены журнал, история замеров и дополнительные аналитические функции."]},{"version":"1.4.1","title":"Карточки игроков","changes":["Обновлены карточки участников: звание, статус, статистика, график и история."]},{"version":"1.4.2","title":"Компактная карточка","changes":["Убрана лишняя таблица замеров из карточки игрока."]},{"version":"1.6.0","title":"Управление приложением","changes":["Обновлён раздел системы: обзор, данные, модули и версия. Улучшена проверка обновлений."]},{"version":"1.7.0","title":"Тестирование аккаунтов","changes":["Начата тестовая интеграция аккаунтов и локальных личных настроек; сервер ещё не был подключён."]},{"version":"1.7.1","title":"Разграничение доступа","changes":["Добавлены гостевой и зарегистрированный режимы, проверка сессии перед открытием расширенных функций."]},{"version":"1.7.2","title":"Компактный интерфейс","changes":["Состав и поиск доступны гостям; аналитика, история, справка и система сгруппированы в сворачиваемые разделы."]},{"version":"1.7.3","title":"Уникальный ник","changes":["Добавлена понятная ошибка повторной регистрации, защита уникального ника на сервере; подготовлены индивидуальные полномочия."]},{"version":"1.7.4","title":"Аккаунты","changes":["Вход и регистрация по уникальному нику и паролю.","Настройки сохраняются отдельно для каждого аккаунта на устройстве.","Владелец управляет доступными функциями."]},{"version":"1.7.5","title":"Предпросмотр ролей","changes":["Владелец может посмотреть приложение глазами гостя или пользователя."]},{"version":"1.7.6","title":"Настройки профиля","changes":["Управление доступными функциями перенесено в профиль."]},{"version":"1.7.7","title":"Раздел разработчика","changes":["Переключатель ролей перенесён внутрь профиля."]},{"version":"1.7.8","title":"Компактный состав","changes":["Список участников свёрнут при запуске."]},{"version":"1.8.0","title":"Офицерский центр","changes":["Добавлены личные дела, заметки, комментарии, предупреждения, учёт банов и мутов, отпуска, рекомендации и служебные отметки.","Владелец подтверждает личность и назначает офицерские права."]},{"version":"1.8.1","title":"Быстрые действия","changes":["Упрощены вкладки, поиск игроков, выбор действий и сроков наказания."]},{"version":"1.8.2","title":"Вход в аккаунт","changes":["Добавлены понятные сообщения об ошибках и возможность показать пароль."]},{"version":"1.8.3","title":"Всплывающие окна","changes":["Офицерский центр, личные дела и управление правами открываются в отдельных окнах."]},{"version":"1.8.4","title":"Работа с записями","changes":["Формы заметок, комментариев и решений отделены от просмотра личного дела.","Добавлены фильтры истории и предупреждение о несохранённом тексте."]},{"version":"1.8.5","title":"Управление пользователями","changes":["Объединены управление аккаунтами, подтверждение личности и выдача прав."]},{"version":"1.8.6","title":"Работа офицеров","changes":["Добавлены общая лента записей, сводка, поиск по автору и фильтры."]},{"version":"1.8.7","title":"Главный экран","changes":["Офицерский центр расположен сразу после профиля."]},{"version":"1.8.8","title":"Уведомления","changes":["Добавлен отдельный центр служебных уведомлений с персональным счётчиком прочитанных. Требуется подключение серверной части."]},{"version":"1.8.9","title":"Упрощение интерфейса","changes":["Обычные пользователи и офицеры видят необходимые функции. Технические разделы оставлены владельцу."]},{"version":"1.8.10","title":"Отчётность","changes":["Владелец может просматривать последние входы и посещения разделов после подключения серверной части."]},{"version":"1.8.11","title":"Вид офицера","changes":["Владелец может безопасно проверить интерфейс обычного офицера с тестовыми данными."]},{"version":"1.8.12","title":"Действия офицеров","changes":["Общая история: кто, когда, что сделал и в отношении какого игрока.","Снятие наказаний и решения отображаются отдельными событиями. Комментарии связаны с исходной записью. Требуется подключение серверной части.","Сводка и фильтры свёрнуты."]},{"version":"1.8.13","title":"Что нового","changes":["После обновления появляется одноразовое окно «Что нового».","Показываются изменения всех пропущенных версий, а не только последней.","История обновлений доступна вручную. Сайт и установленное приложение запоминают версии отдельно."]},{"version":"1.8.14","title":"Помощь с регистрацией","changes":["Проверка формата ника и длины пароля с подсветкой полей.","Помощь с регистрацией и диагностикой подключения к серверу аккаунтов.","Пароль не очищается при неудачной попытке; ошибки входа и регистрации показываются возле кнопок."]},{"version":"1.8.15","title":"Информативные уведомления","changes":["Полный текст уведомлений и исходной записи без сокращений.","Автор, адресат ответа и участник личного дела указаны отдельно.","Ответ непосредственно из уведомления с сохранением в личном деле; отметка прочтения остаётся отдельной."]},{"version":"1.8.16","title":"Очистка журнала офицеров","changes":["Владелец может очистить общий журнал офицеров с подтверждением.","Исходные служебные события, личные дела, уведомления и наказания сохраняются."]},{"version":"1.8.17","title":"Карточки журнала офицеров","changes":["Журнал офицеров: карточки событий, группировка по датам, поиск и фильтры.","Отдельные поля автора, игрока, текста и причины; переход в личное дело.","Очистка журнала вынесена в отдельный блок управления."]},{"version":"1.8.18","title":"Минималистичный журнал","changes":["Компактный минималистичный журнал: короткие заголовки, время и автор/игрок в отдельных колонках.","Упрощённые фильтры, группировка Сегодня/Вчера, аккуратный блок управления и удобные мобильные кнопки."]},{"version":"1.8.19","title":"Запрет служебных действий над собой","changes":["Запрещены наказания, рассмотрения, заметки, отметки и кадровые решения в собственном личном деле.","Разрешены собственное отсутствие и комментарии к существующим записям; закрыть можно только собственную увольнительную.","Запрет проверяется сервером по подтверждённой личности, а не по нику."]},{"version":"1.9.0","title":"Новая шапка и меню профиля","changes":["Первый этап обновления интерфейса: профиль в верхнем углу, колокольчик уведомлений и компактное пользовательское меню.","Настройки приложения, обновления, история версий и режим разработчика доступны из меню.","Существующие права доступа, авторизация и служебные функции сохранены."]},{"version":"1.9.1","title":"Отдельные окна профиля","changes":["Профиль, настройки и режим разработчика открываются в отдельных окнах без вложенных блоков под меню.","Добавлена кнопка возврата к меню профиля и упрощено оформление списка."]},{"version":"1.9.2","title":"Выравнивание колокольчика","changes":["Исправлено смещение колокольчика: иконка центрируется внутри круглой кнопки независимо от счётчика уведомлений."]},{"version":"1.9.3","title":"Персонализация и собственный аватар","changes":["Персонализация: светлая, тёмная и системная темы, шесть акцентных цветов, размер текста, плотность и скругления.","Изменения применяются сразу, есть предварительный просмотр и сброс оформления.","Локальный собственный аватар с обработкой изображения; настройки оформления раздельны для телефона и ПК и аккаунтов."]},{"version":"1.9.4","title":"Персонализация в шапке","changes":["Персонализация вынесена в отдельную круглую кнопку с палитрой между уведомлениями и профилем.","Сохранены центрирование иконок, мобильные размеры кнопок и отдельное всплывающее окно."]},{"version":"1.9.5","title":"Персональное рабочее пространство","changes":["В персонализации появились вкладки «Оформление» и «Рабочее пространство».","Настройка порядка и видимости основных разделов, запоминание последнего открытого раздела по желанию.","Менеджер дополнительных функций перенесён в рабочее пространство; настройки аккаунта и устройства сохраняются автоматически."]},{"version":"1.9.6","title":"Уведомления и звуки","changes":["Настройки уведомлений: звук, два сигнала с прослушиванием, всплывающие сообщения и счётчик.","Новые события обнаруживаются при существующем обновлении данных; старые события не воспроизводятся повторно.","Настройки сохраняются отдельно для аккаунта и телефона/ПК."]},{"version":"1.9.7","title":"Быстрые уведомления и дела полка","changes":["Колокольчик открывает компактное окно последних пяти непрочитанных уведомлений с переходом к конкретной записи.","Полный список уведомлений и дела полка доступны из мини-окна; кнопка дел на главной стала компактной.","Открытие уведомления не отмечает его прочитанным; права, звуки и серверные данные сохранены."]},{"version":"1.9.8","title":"Финальная проверка интерфейса","changes":["Финальная проверка большого обновления интерфейса, персонализации и уведомлений.","Исправлены приоритет окна «Что нового», гонка загрузки уведомлений, пустые недоступные разделы и обработка ошибок аватара.","Добавлена сквозная браузерная проверка мобильного и настольного интерфейса и ручного обновления PWA.","Отметка «Понятно» сохраняется сразу, даже при мгновенной перезагрузке после закрытия истории обновления."]},{"version":"1.10.0","title":"Technical Upgrade 1.0 — модернизация системы","changes":["System Core 3.0: единый запуск 18 задач, контроль зависимостей, совместимость ядер и ограниченный режим при сбоях.","Module Core 2.0: семь необязательных разделов запускаются по требованию; закрытые разделы освобождают ресурсы. Общий кеш истории и отмена ненужных запросов.","Journal Core 2.0: локальные технические события, длительность операций, фильтры, группировка, экспорт и ротация истории.","Performance Core 1.0: реальные замеры запуска, запросов и вычислений, медиана, P95 и история запусков.","Центр системы перенесён на главный экран под справку. Владелец видит шесть вкладок диагностики, остальные пользователи — обновления.","Улучшено восстановление при ошибках источника отчёта, проверено ручное обновление PWA с 1.9.8 и офлайн-кеш. Права, данные и Daily Engine сохранены."]},{"version":"1.11.0","title":"Technical Upgrade 2.0 — сетевая инфраструктура и оптимизация","changes":["Network Core 1.0 — единая очередь сетевых запросов, приоритеты, тайм-ауты и отмена. Защита критических проверок доступа при перегрузке.","Cache Core 1.0 — проверенный кеш состава и истории, повторное использование истории в течение пяти минут, сохранение офлайн-копии.","Scheduler Core 1.0 — общий планировщик фоновых задач с приостановкой при скрытии вкладки и потере сети.","Recovery Core 1.0 — ограниченное автоматическое восстановление публичного отчёта, резервный источник и защита от бесконечных повторов.","Render Core 1.0 — объединение быстрого ввода, повторное использование строк и карточек, пропуск неизменившихся результатов.","Центр системы: диагностика девяти ядер, показатели сети, кеша, фоновых задач, восстановления и отрисовки, новые фильтры журнала.","Нагрузочные и регрессионные проверки, сохранение прав доступа, совместимость PWA и существующих данных. Daily Engine не изменён."]},{"version":"1.12.0","title":"Roster Core 1.0","changes":["Roster Core 1.0: актуальный серверный состав, ручное добавление и окончательное исключение участников без архива.","Кадровые полномочия: офицеры с разрешением могут назначить сержанта, разработчик управляет старшими званиями и правами.","Автоматический пересчёт статистики и синхронизация состава; ручные замеры независимы от реестра.","Кадровые уведомления и журнал действий: автор, участник, причина и индивидуальное прочтение.","Компактный поиск внутри состава, сворачиваемые фильтры, закрепление панели, отдельные личные дела.","Центр системы для офицеров, обновление отчёта активности и одноразовое обучение после окна «Что нового»."],"releaseType":"feature","tutorial":"roster-v1.12"},{"version":"1.12.1","title":"Исправление счётчиков и таблицы быстродействия","changes":["В шапке показывается только актуальное количество участников из серверного реестра, без старого числа из ручного замера.","В заголовке раздела «Состав участников» отображается актуальное число участников, синхронизируемое при изменении состава.","Исправлена мобильная таблица быстродействия: названия операций переносятся внутри своей ячейки, числовые показатели не перекрываются, все шесть столбцов доступны горизонтальной прокруткой."],"releaseType":"patch","tutorial":null},{"version":"1.12.2","title":"Исправление служебных отметок","changes":["Служебные заметки можно закрывать с сохранением истории; закрытые заметки не формируют активную отметку.","Причина и комментарий при наказаниях, закрытии записей и кадровых действиях необязательны.","Уточнён доступ разработчика к центру системы без переключения роли."],"releaseType":"patch","tutorial":null},{"version":"1.13.0","title":"Порядок состава и значки званий","changes":["Новый порядок состава по умолчанию: новые участники, разработчик, командир, заместитель командира, офицеры, сержанты, рядовые.","Рядом с никами отображаются интерактивные значки званий. Для новых участников сохранён прежний значок 🆕.","Сортировка по алфавиту и прежние ручные сортировки доступны отдельно. Серверный состав, права и замеры не меняются."],"releaseType":"feature","tutorial":null},{"version":"1.14.0","title":"Обращения разработчику","changes":["Разработчик первым в составе, далее новые участники и звания.","Приватные обращения разработчику: двусторонняя переписка, непрочитанные и синхронизация.","Гостям обращения недоступны; требуется установка серверной миграции 016.","Отправка обращений доступна только аккаунтам, вручную подтверждённым разработчиком; доступ можно отозвать."],"releaseType":"feature","tutorial":null},{"version":"1.14.1","title":"Период замера и даты вступления","changes":["В карточках участников и средних значениях итог подписан «За период».","Рядом с 🆕 видна дата вступления в полк. В раскрытой карточке указаны даты замеров."],"releaseType":"patch","tutorial":null},{"version":"1.15.0","title":"Структура активности, динамика и уведомления","changes":["В «Аналитике» появились интерактивное кольцо активности и график распределения боёв. Нажми на категорию или полосу, чтобы увидеть участников.","Во вкладке «Динамика» сравниваются темп игры и переходы между режимами за два периода. Для расчёта нужны три полных замера.","На ПК между строками состава появился небольшой зазор. Наведение подсвечивает строку целиком, а клик закрепляет выделение.","У общей статистики и истории замеров теперь свои значки.","В справке можно посмотреть значки у ников, пометки активности и значения цветов. Офицерам доступна расшифровка отметок на кнопке «Дело».","В окне колокольчика можно прочитать одно уведомление или сразу все, оставаясь в этом окне.","Соревновательный отчёт: золотой ТОП-3 СБ с зелёными флагами, затем нейтральная статистика трёх активных участников РБ с красными восклицательными знаками. Количество боёв, доли и средние по режимам. Добавлена оформленная карточка итогов с экспортом PNG и копированием чистого текста без Markdown-разметки."],"releaseType":"feature","tutorial":null},{"version":"1.15.1","title":"Упрощение отчётности","changes":["В публичных отчётах (PNG и текст) убрана индивидуальная доля боёв участников. Вместо неё указано только количество боёв за период.","Общие доли СБ и РБ сохранены. Индивидуальные доли остались в аналитике приложения."],"releaseType":"patch","tutorial":null},{"version":"1.16.0-alpha.22","title":"Тестовая версия · состав и статистика","releaseType":"feature","tutorial":null,"changes":["Состав открывается по запросу. Сортировка работает без перезагрузки и сохраняет фильтры, подсветку и учебные изменения.","В статистике сразу видны пять лидеров СБ и пять участников с наибольшей активностью в РБ. Полные списки открываются кнопкой под таблицей.","Ускорены поиск в личных делах и подготовка отчёта. В тестовой версии действия офицера действуют до перезагрузки страницы."]},{"version":"1.16.0-alpha.23","title":"Обучение по ролям и итоги работы","changes":["Вверху страницы появилось обучение для гостей, участников и офицеров. Можно сразу выбрать нужную тему.","Открой «Что изменилось», чтобы увидеть результаты оптимизации, примеры работы с отчётами и итоги проверок."],"releaseType":"feature","tutorial":"guide-1.16"},{"version":"1.17.0-alpha.1","title":"График среднего числа боёв в отчёте","changes":["В карточке для Discord появились график среднего числа боёв в СБ и РБ и общий показатель за оба режима.","В расчёт входит весь состав за период, включая участников без боёв. В PNG и тексте используются одни и те же значения."],"releaseType":"feature","tutorial":null},{"version":"1.18.0-alpha.1","title":"Центр ручных замеров · тест","changes":["У офицеров появился тестовый центр ручных замеров. Откройте карточку, скопируйте данные и вставьте их в очередь.","Программа проверяет ник, оба счётчика и интервал в 24 часа. Итоги открываются после проверки всего состава и подтверждения в роли владельца.","Повторный запуск показывает проверенную копию состава, пока загружается обновление. Поиск реагирует быстрее."],"releaseType":"feature","tutorial":null},{"version":"1.18.0-alpha.2","title":"Быстрый ручной ввод на телефоне · тест","changes":["На телефоне сразу открывается ручной ввод. Если РБ и СБ в разных вкладках, перенесите оба счётчика за всё время по очереди.","После открытия профиля можно подтвердить совпадение ника одним нажатием. Под каждым режимом виден прирост или ошибка.","Сохранение блокируется, если любой счётчик снизился или суммарный прирост РБ и СБ превысил 120 боёв в день в среднем за период. Это тестовый порог.","Черновики сохраняются на 15 минут в этой вкладке. На ПК по-прежнему можно вставить карточку целиком."],"releaseType":"feature","tutorial":null},{"version":"1.18.0-alpha.3","changes":["Общий сбор доступен после входа в основной аккаунт. Учебная роль не даёт прав на сервере.","Прогресс, занятые карточки и журнал обновляются у всей команды.","Владелец подтверждает результат после замера всего состава за 24 часа и проверки замечаний. Основная аналитика остаётся без изменений."],"title":"Совместные замеры · тест","releaseType":"feature","tutorial":null},{"version":"1.19.0-alpha.1","changes":["У отчётной картинки два варианта. Обычный сохраняет рейтинги, сравнение показывает два соседних периода.","В сравнении видны даты, состав, бои за период и среднее число боёв на игрока в день. Текст и PNG соответствуют выбранному виду."],"title":"Два варианта отчётной картинки","releaseType":"feature","tutorial":null},{"version":"1.19.0-alpha.2","changes":["Кнопка «Подтвердить аккаунт» под названием полка открывает профиль и показывает код для владельца."],"title":"Подтверждение аккаунта","releaseType":"patch","tutorial":null},{"version":"1.19.0-alpha.3","changes":["«Центр системы» доступен сразу после входа, даже если аккаунт ещё не подтверждён."],"title":"Доступ к центру системы","releaseType":"patch","tutorial":null},{"version":"1.19.0-alpha.4","changes":["Выберите задачу в обучении, потренируйтесь на примере и откройте нужный раздел.","Подсказки зависят от роли. Изученные темы отмечаются на этом устройстве."],"title":"Обучение по задачам","releaseType":"feature","tutorial":null},{"version":"1.19.0-alpha.5","changes":["Подсказки теперь видны прямо в открытом разделе. Кнопки «Далее» и «Назад» переводят подсветку между шагами.","В обучении можно выбрать раздел и найти тему по слову. При возврате сохраняется место в списке."],"title":"Пошаговые подсказки","releaseType":"feature","tutorial":null}],"performanceCore":"1.0.0","journalCore":"2.0.0","moduleCore":"2.0.0","networkCore":"1.0.0","cacheCore":"1.0.0","schedulerCore":"1.0.0","recoveryCore":"1.0.0","renderCore":"1.0.0","releaseType":"feature","tutorial":null,"moduleDigest":"a1fe044d964cad9de67212ec9c7ec5f9e82b723fbc9978d667fe8b6960319947","buildChecks":["Метаданные тестовой сборки","Синтаксис JS","HTML и ID","Средние по составу и PNG"]});
+const INSTALLED_RELEASE=Object.freeze({"version":"1.20.0-alpha.1","core":"3.0.0","date":"2027-01-01","build":"20270101-center-1.20.0-alpha.1","dataFormat":"Markdown / CSV","changes":["Центр системы показывает состояние приложения, дату замера и полноту сравнения. Проверить отчёт можно без перезагрузки страницы.","Время запуска можно сравнить с предыдущими запусками на устройстве. Во вкладке «Скорость» видны самые долгие этапы.","На телефоне показатели помещаются по ширине экрана. Повторные замеры обновляют только изменившиеся значения."],"details":[{"title":"Центр системы","body":"Откройте «Обзор» для проверки отчёта или «Скорость» для подробных замеров. История запусков остаётся на устройстве. Тестовая страница работает с копией состава."}],"history":[{"version":"1.0.0","title":"Первое приложение","changes":["Выпущен устанавливаемый веб-интерфейс с версией, экспортом CSV и иконками."]},{"version":"1.1.0","title":"Ручные обновления","changes":["Добавлена проверка доступной версии и ручная установка обновлений приложения."]},{"version":"1.1.1","title":"Сайт и приложение","changes":["Разделены актуальная версия сайта и установленный интерфейс приложения."]},{"version":"1.1.2","title":"Подписи","changes":["Упрощены названия состава и участников."]},{"version":"1.1.3","title":"Иконка полка","changes":["Добавлена фирменная иконка «ЗВЕРЬ»."]},{"version":"1.2.0","title":"Состояние системы","changes":["Добавлены диагностика, проверка целостности и сведения о состоянии данных."]},{"version":"1.3.0","title":"Модули","changes":["Добавлены модульное ядро, управление функциями, описание выпуска и паспорт приложения."]},{"version":"1.3.1","title":"Эксперимент StatShark","changes":["Пробный модуль статистики с ручным вводом. Эксперимент прекращён, изменения отменены; в текущей версии модуль отсутствует."]},{"version":"1.4.0","title":"История и аналитика","changes":["Добавлены журнал, история замеров и дополнительные аналитические функции."]},{"version":"1.4.1","title":"Карточки игроков","changes":["Обновлены карточки участников: звание, статус, статистика, график и история."]},{"version":"1.4.2","title":"Компактная карточка","changes":["Убрана лишняя таблица замеров из карточки игрока."]},{"version":"1.6.0","title":"Управление приложением","changes":["Обновлён раздел системы: обзор, данные, модули и версия. Улучшена проверка обновлений."]},{"version":"1.7.0","title":"Тестирование аккаунтов","changes":["Начата тестовая интеграция аккаунтов и локальных личных настроек; сервер ещё не был подключён."]},{"version":"1.7.1","title":"Разграничение доступа","changes":["Добавлены гостевой и зарегистрированный режимы, проверка сессии перед открытием расширенных функций."]},{"version":"1.7.2","title":"Компактный интерфейс","changes":["Состав и поиск доступны гостям; аналитика, история, справка и система сгруппированы в сворачиваемые разделы."]},{"version":"1.7.3","title":"Уникальный ник","changes":["Добавлена понятная ошибка повторной регистрации, защита уникального ника на сервере; подготовлены индивидуальные полномочия."]},{"version":"1.7.4","title":"Аккаунты","changes":["Вход и регистрация по уникальному нику и паролю.","Настройки сохраняются отдельно для каждого аккаунта на устройстве.","Владелец управляет доступными функциями."]},{"version":"1.7.5","title":"Предпросмотр ролей","changes":["Владелец может посмотреть приложение глазами гостя или пользователя."]},{"version":"1.7.6","title":"Настройки профиля","changes":["Управление доступными функциями перенесено в профиль."]},{"version":"1.7.7","title":"Раздел разработчика","changes":["Переключатель ролей перенесён внутрь профиля."]},{"version":"1.7.8","title":"Компактный состав","changes":["Список участников свёрнут при запуске."]},{"version":"1.8.0","title":"Офицерский центр","changes":["Добавлены личные дела, заметки, комментарии, предупреждения, учёт банов и мутов, отпуска, рекомендации и служебные отметки.","Владелец подтверждает личность и назначает офицерские права."]},{"version":"1.8.1","title":"Быстрые действия","changes":["Упрощены вкладки, поиск игроков, выбор действий и сроков наказания."]},{"version":"1.8.2","title":"Вход в аккаунт","changes":["Добавлены понятные сообщения об ошибках и возможность показать пароль."]},{"version":"1.8.3","title":"Всплывающие окна","changes":["Офицерский центр, личные дела и управление правами открываются в отдельных окнах."]},{"version":"1.8.4","title":"Работа с записями","changes":["Формы заметок, комментариев и решений отделены от просмотра личного дела.","Добавлены фильтры истории и предупреждение о несохранённом тексте."]},{"version":"1.8.5","title":"Управление пользователями","changes":["Объединены управление аккаунтами, подтверждение личности и выдача прав."]},{"version":"1.8.6","title":"Работа офицеров","changes":["Добавлены общая лента записей, сводка, поиск по автору и фильтры."]},{"version":"1.8.7","title":"Главный экран","changes":["Офицерский центр расположен сразу после профиля."]},{"version":"1.8.8","title":"Уведомления","changes":["Добавлен отдельный центр служебных уведомлений с персональным счётчиком прочитанных. Требуется подключение серверной части."]},{"version":"1.8.9","title":"Упрощение интерфейса","changes":["Обычные пользователи и офицеры видят необходимые функции. Технические разделы оставлены владельцу."]},{"version":"1.8.10","title":"Отчётность","changes":["Владелец может просматривать последние входы и посещения разделов после подключения серверной части."]},{"version":"1.8.11","title":"Вид офицера","changes":["Владелец может безопасно проверить интерфейс обычного офицера с тестовыми данными."]},{"version":"1.8.12","title":"Действия офицеров","changes":["Общая история: кто, когда, что сделал и в отношении какого игрока.","Снятие наказаний и решения отображаются отдельными событиями. Комментарии связаны с исходной записью. Требуется подключение серверной части.","Сводка и фильтры свёрнуты."]},{"version":"1.8.13","title":"Что нового","changes":["После обновления появляется одноразовое окно «Что нового».","Показываются изменения всех пропущенных версий, а не только последней.","История обновлений доступна вручную. Сайт и установленное приложение запоминают версии отдельно."]},{"version":"1.8.14","title":"Помощь с регистрацией","changes":["Проверка формата ника и длины пароля с подсветкой полей.","Помощь с регистрацией и диагностикой подключения к серверу аккаунтов.","Пароль не очищается при неудачной попытке; ошибки входа и регистрации показываются возле кнопок."]},{"version":"1.8.15","title":"Информативные уведомления","changes":["Полный текст уведомлений и исходной записи без сокращений.","Автор, адресат ответа и участник личного дела указаны отдельно.","Ответ непосредственно из уведомления с сохранением в личном деле; отметка прочтения остаётся отдельной."]},{"version":"1.8.16","title":"Очистка журнала офицеров","changes":["Владелец может очистить общий журнал офицеров с подтверждением.","Исходные служебные события, личные дела, уведомления и наказания сохраняются."]},{"version":"1.8.17","title":"Карточки журнала офицеров","changes":["Журнал офицеров: карточки событий, группировка по датам, поиск и фильтры.","Отдельные поля автора, игрока, текста и причины; переход в личное дело.","Очистка журнала вынесена в отдельный блок управления."]},{"version":"1.8.18","title":"Минималистичный журнал","changes":["Компактный минималистичный журнал: короткие заголовки, время и автор/игрок в отдельных колонках.","Упрощённые фильтры, группировка Сегодня/Вчера, аккуратный блок управления и удобные мобильные кнопки."]},{"version":"1.8.19","title":"Запрет служебных действий над собой","changes":["Запрещены наказания, рассмотрения, заметки, отметки и кадровые решения в собственном личном деле.","Разрешены собственное отсутствие и комментарии к существующим записям; закрыть можно только собственную увольнительную.","Запрет проверяется сервером по подтверждённой личности, а не по нику."]},{"version":"1.9.0","title":"Новая шапка и меню профиля","changes":["Первый этап обновления интерфейса: профиль в верхнем углу, колокольчик уведомлений и компактное пользовательское меню.","Настройки приложения, обновления, история версий и режим разработчика доступны из меню.","Существующие права доступа, авторизация и служебные функции сохранены."]},{"version":"1.9.1","title":"Отдельные окна профиля","changes":["Профиль, настройки и режим разработчика открываются в отдельных окнах без вложенных блоков под меню.","Добавлена кнопка возврата к меню профиля и упрощено оформление списка."]},{"version":"1.9.2","title":"Выравнивание колокольчика","changes":["Исправлено смещение колокольчика: иконка центрируется внутри круглой кнопки независимо от счётчика уведомлений."]},{"version":"1.9.3","title":"Персонализация и собственный аватар","changes":["Персонализация: светлая, тёмная и системная темы, шесть акцентных цветов, размер текста, плотность и скругления.","Изменения применяются сразу, есть предварительный просмотр и сброс оформления.","Локальный собственный аватар с обработкой изображения; настройки оформления раздельны для телефона и ПК и аккаунтов."]},{"version":"1.9.4","title":"Персонализация в шапке","changes":["Персонализация вынесена в отдельную круглую кнопку с палитрой между уведомлениями и профилем.","Сохранены центрирование иконок, мобильные размеры кнопок и отдельное всплывающее окно."]},{"version":"1.9.5","title":"Персональное рабочее пространство","changes":["В персонализации появились вкладки «Оформление» и «Рабочее пространство».","Настройка порядка и видимости основных разделов, запоминание последнего открытого раздела по желанию.","Менеджер дополнительных функций перенесён в рабочее пространство; настройки аккаунта и устройства сохраняются автоматически."]},{"version":"1.9.6","title":"Уведомления и звуки","changes":["Настройки уведомлений: звук, два сигнала с прослушиванием, всплывающие сообщения и счётчик.","Новые события обнаруживаются при существующем обновлении данных; старые события не воспроизводятся повторно.","Настройки сохраняются отдельно для аккаунта и телефона/ПК."]},{"version":"1.9.7","title":"Быстрые уведомления и дела полка","changes":["Колокольчик открывает компактное окно последних пяти непрочитанных уведомлений с переходом к конкретной записи.","Полный список уведомлений и дела полка доступны из мини-окна; кнопка дел на главной стала компактной.","Открытие уведомления не отмечает его прочитанным; права, звуки и серверные данные сохранены."]},{"version":"1.9.8","title":"Финальная проверка интерфейса","changes":["Финальная проверка большого обновления интерфейса, персонализации и уведомлений.","Исправлены приоритет окна «Что нового», гонка загрузки уведомлений, пустые недоступные разделы и обработка ошибок аватара.","Добавлена сквозная браузерная проверка мобильного и настольного интерфейса и ручного обновления PWA.","Отметка «Понятно» сохраняется сразу, даже при мгновенной перезагрузке после закрытия истории обновления."]},{"version":"1.10.0","title":"Technical Upgrade 1.0 — модернизация системы","changes":["System Core 3.0: единый запуск 18 задач, контроль зависимостей, совместимость ядер и ограниченный режим при сбоях.","Module Core 2.0: семь необязательных разделов запускаются по требованию; закрытые разделы освобождают ресурсы. Общий кеш истории и отмена ненужных запросов.","Journal Core 2.0: локальные технические события, длительность операций, фильтры, группировка, экспорт и ротация истории.","Performance Core 1.0: реальные замеры запуска, запросов и вычислений, медиана, P95 и история запусков.","Центр системы перенесён на главный экран под справку. Владелец видит шесть вкладок диагностики, остальные пользователи — обновления.","Улучшено восстановление при ошибках источника отчёта, проверено ручное обновление PWA с 1.9.8 и офлайн-кеш. Права, данные и Daily Engine сохранены."]},{"version":"1.11.0","title":"Technical Upgrade 2.0 — сетевая инфраструктура и оптимизация","changes":["Network Core 1.0 — единая очередь сетевых запросов, приоритеты, тайм-ауты и отмена. Защита критических проверок доступа при перегрузке.","Cache Core 1.0 — проверенный кеш состава и истории, повторное использование истории в течение пяти минут, сохранение офлайн-копии.","Scheduler Core 1.0 — общий планировщик фоновых задач с приостановкой при скрытии вкладки и потере сети.","Recovery Core 1.0 — ограниченное автоматическое восстановление публичного отчёта, резервный источник и защита от бесконечных повторов.","Render Core 1.0 — объединение быстрого ввода, повторное использование строк и карточек, пропуск неизменившихся результатов.","Центр системы: диагностика девяти ядер, показатели сети, кеша, фоновых задач, восстановления и отрисовки, новые фильтры журнала.","Нагрузочные и регрессионные проверки, сохранение прав доступа, совместимость PWA и существующих данных. Daily Engine не изменён."]},{"version":"1.12.0","title":"Roster Core 1.0","changes":["Roster Core 1.0: актуальный серверный состав, ручное добавление и окончательное исключение участников без архива.","Кадровые полномочия: офицеры с разрешением могут назначить сержанта, разработчик управляет старшими званиями и правами.","Автоматический пересчёт статистики и синхронизация состава; ручные замеры независимы от реестра.","Кадровые уведомления и журнал действий: автор, участник, причина и индивидуальное прочтение.","Компактный поиск внутри состава, сворачиваемые фильтры, закрепление панели, отдельные личные дела.","Центр системы для офицеров, обновление отчёта активности и одноразовое обучение после окна «Что нового»."],"releaseType":"feature","tutorial":"roster-v1.12"},{"version":"1.12.1","title":"Исправление счётчиков и таблицы быстродействия","changes":["В шапке показывается только актуальное количество участников из серверного реестра, без старого числа из ручного замера.","В заголовке раздела «Состав участников» отображается актуальное число участников, синхронизируемое при изменении состава.","Исправлена мобильная таблица быстродействия: названия операций переносятся внутри своей ячейки, числовые показатели не перекрываются, все шесть столбцов доступны горизонтальной прокруткой."],"releaseType":"patch","tutorial":null},{"version":"1.12.2","title":"Исправление служебных отметок","changes":["Служебные заметки можно закрывать с сохранением истории; закрытые заметки не формируют активную отметку.","Причина и комментарий при наказаниях, закрытии записей и кадровых действиях необязательны.","Уточнён доступ разработчика к центру системы без переключения роли."],"releaseType":"patch","tutorial":null},{"version":"1.13.0","title":"Порядок состава и значки званий","changes":["Новый порядок состава по умолчанию: новые участники, разработчик, командир, заместитель командира, офицеры, сержанты, рядовые.","Рядом с никами отображаются интерактивные значки званий. Для новых участников сохранён прежний значок 🆕.","Сортировка по алфавиту и прежние ручные сортировки доступны отдельно. Серверный состав, права и замеры не меняются."],"releaseType":"feature","tutorial":null},{"version":"1.14.0","title":"Обращения разработчику","changes":["Разработчик первым в составе, далее новые участники и звания.","Приватные обращения разработчику: двусторонняя переписка, непрочитанные и синхронизация.","Гостям обращения недоступны; требуется установка серверной миграции 016.","Отправка обращений доступна только аккаунтам, вручную подтверждённым разработчиком; доступ можно отозвать."],"releaseType":"feature","tutorial":null},{"version":"1.14.1","title":"Период замера и даты вступления","changes":["В карточках участников и средних значениях итог подписан «За период».","Рядом с 🆕 видна дата вступления в полк. В раскрытой карточке указаны даты замеров."],"releaseType":"patch","tutorial":null},{"version":"1.15.0","title":"Структура активности, динамика и уведомления","changes":["В «Аналитике» появились интерактивное кольцо активности и график распределения боёв. Нажми на категорию или полосу, чтобы увидеть участников.","Во вкладке «Динамика» сравниваются темп игры и переходы между режимами за два периода. Для расчёта нужны три полных замера.","На ПК между строками состава появился небольшой зазор. Наведение подсвечивает строку целиком, а клик закрепляет выделение.","У общей статистики и истории замеров теперь свои значки.","В справке можно посмотреть значки у ников, пометки активности и значения цветов. Офицерам доступна расшифровка отметок на кнопке «Дело».","В окне колокольчика можно прочитать одно уведомление или сразу все, оставаясь в этом окне.","Соревновательный отчёт: золотой ТОП-3 СБ с зелёными флагами, затем нейтральная статистика трёх активных участников РБ с красными восклицательными знаками. Количество боёв, доли и средние по режимам. Добавлена оформленная карточка итогов с экспортом PNG и копированием чистого текста без Markdown-разметки."],"releaseType":"feature","tutorial":null},{"version":"1.15.1","title":"Упрощение отчётности","changes":["В публичных отчётах (PNG и текст) убрана индивидуальная доля боёв участников. Вместо неё указано только количество боёв за период.","Общие доли СБ и РБ сохранены. Индивидуальные доли остались в аналитике приложения."],"releaseType":"patch","tutorial":null},{"version":"1.16.0-alpha.22","title":"Тестовая версия · состав и статистика","releaseType":"feature","tutorial":null,"changes":["Состав открывается по запросу. Сортировка работает без перезагрузки и сохраняет фильтры, подсветку и учебные изменения.","В статистике сразу видны пять лидеров СБ и пять участников с наибольшей активностью в РБ. Полные списки открываются кнопкой под таблицей.","Ускорены поиск в личных делах и подготовка отчёта. В тестовой версии действия офицера действуют до перезагрузки страницы."]},{"version":"1.16.0-alpha.23","title":"Обучение по ролям и итоги работы","changes":["Вверху страницы появилось обучение для гостей, участников и офицеров. Можно сразу выбрать нужную тему.","Открой «Что изменилось», чтобы увидеть результаты оптимизации, примеры работы с отчётами и итоги проверок."],"releaseType":"feature","tutorial":"guide-1.16"},{"version":"1.17.0-alpha.1","title":"График среднего числа боёв в отчёте","changes":["В карточке для Discord появились график среднего числа боёв в СБ и РБ и общий показатель за оба режима.","В расчёт входит весь состав за период, включая участников без боёв. В PNG и тексте используются одни и те же значения."],"releaseType":"feature","tutorial":null},{"version":"1.18.0-alpha.1","title":"Центр ручных замеров · тест","changes":["У офицеров появился тестовый центр ручных замеров. Откройте карточку, скопируйте данные и вставьте их в очередь.","Программа проверяет ник, оба счётчика и интервал в 24 часа. Итоги открываются после проверки всего состава и подтверждения в роли владельца.","Повторный запуск показывает проверенную копию состава, пока загружается обновление. Поиск реагирует быстрее."],"releaseType":"feature","tutorial":null},{"version":"1.18.0-alpha.2","title":"Быстрый ручной ввод на телефоне · тест","changes":["На телефоне сразу открывается ручной ввод. Если РБ и СБ в разных вкладках, перенесите оба счётчика за всё время по очереди.","После открытия профиля можно подтвердить совпадение ника одним нажатием. Под каждым режимом виден прирост или ошибка.","Сохранение блокируется, если любой счётчик снизился или суммарный прирост РБ и СБ превысил 120 боёв в день в среднем за период. Это тестовый порог.","Черновики сохраняются на 15 минут в этой вкладке. На ПК по-прежнему можно вставить карточку целиком."],"releaseType":"feature","tutorial":null},{"version":"1.18.0-alpha.3","changes":["Общий сбор доступен после входа в основной аккаунт. Учебная роль не даёт прав на сервере.","Прогресс, занятые карточки и журнал обновляются у всей команды.","Владелец подтверждает результат после замера всего состава за 24 часа и проверки замечаний. Основная аналитика остаётся без изменений."],"title":"Совместные замеры · тест","releaseType":"feature","tutorial":null},{"version":"1.19.0-alpha.1","changes":["У отчётной картинки два варианта. Обычный сохраняет рейтинги, сравнение показывает два соседних периода.","В сравнении видны даты, состав, бои за период и среднее число боёв на игрока в день. Текст и PNG соответствуют выбранному виду."],"title":"Два варианта отчётной картинки","releaseType":"feature","tutorial":null},{"version":"1.19.0-alpha.2","changes":["Кнопка «Подтвердить аккаунт» под названием полка открывает профиль и показывает код для владельца."],"title":"Подтверждение аккаунта","releaseType":"patch","tutorial":null},{"version":"1.19.0-alpha.3","changes":["«Центр системы» доступен сразу после входа, даже если аккаунт ещё не подтверждён."],"title":"Доступ к центру системы","releaseType":"patch","tutorial":null},{"version":"1.19.0-alpha.4","changes":["Выберите задачу в обучении, потренируйтесь на примере и откройте нужный раздел.","Подсказки зависят от роли. Изученные темы отмечаются на этом устройстве."],"title":"Обучение по задачам","releaseType":"feature","tutorial":null},{"version":"1.19.0-alpha.5","changes":["Подсказки теперь видны прямо в открытом разделе. Кнопки «Далее» и «Назад» переводят подсветку между шагами.","В обучении можно выбрать раздел и найти тему по слову. При возврате сохраняется место в списке."],"title":"Пошаговые подсказки","releaseType":"feature","tutorial":null},{"version":"1.20.0-alpha.1","changes":["Центр системы показывает состояние приложения, дату замера и полноту сравнения. Проверить отчёт можно без перезагрузки страницы.","Время запуска можно сравнить с предыдущими запусками на устройстве. Во вкладке «Скорость» видны самые долгие этапы.","На телефоне показатели помещаются по ширине экрана. Повторные замеры обновляют только изменившиеся значения."],"title":"Центр системы 2.0","releaseType":"feature","tutorial":null}],"performanceCore":"1.0.0","journalCore":"2.0.0","moduleCore":"2.0.0","networkCore":"1.0.0","cacheCore":"1.0.0","schedulerCore":"1.0.0","recoveryCore":"1.0.0","renderCore":"1.0.0","releaseType":"feature","tutorial":null,"moduleDigest":"a1fe044d964cad9de67212ec9c7ec5f9e82b723fbc9978d667fe8b6960319947","buildChecks":["Метаданные тестовой сборки","Синтаксис JS","HTML и ID","Средние по составу и PNG"]});
 const releaseTypeLabel=type=>({patch:"Исправления",feature:"Функциональное обновление",major:"Крупное обновление"})[type]||"";
 let missedRosterGuide=false;
     function renderReleaseDescription(container,info){container.replaceChildren();container.append(node("strong","v"+info.version+(releaseTypeLabel(info.releaseType)?" · "+releaseTypeLabel(info.releaseType):"")+(info.date?" · "+info.date:"")));const details=Array.isArray(info.details)?info.details:[];if(details.length){for(const item of details){if(typeof item?.title!=="string"||typeof item?.body!=="string")continue;const div=node("div");div.className="release-entry";div.append(node("strong",item.title),node("p",item.body));container.append(div);}}else if(Array.isArray(info.changes)){const ul=node("ul");for(const item of info.changes)if(typeof item==="string")ul.append(node("li",item));container.append(ul);}}
@@ -3192,7 +3339,7 @@ const JournalCore=(()=>{
  function clear(){if(!canView())return false;load();cutoff=now();events=[];pending.clear();const ok=flush();drawJournal();return ok;}
  function format(e){return new Date(e.time).toISOString()+" ["+e.level+"] "+catalog[e.code][0]+" · "+catalog[e.code][1]+(e.durationMs===null?"":" · "+e.durationMs+" мс")+(e.count>1?" ×"+e.count:"")+" · "+e.build+" · "+e.session;}
  function exportText(){if(!canView())return null;load();return "Journal Core "+VERSION+"\n"+selected().map(format).join("\n");}
- function drawJournal(){if(!ready)return;const list=document.getElementById("journal-list"),count=document.getElementById("journal-count");if(!list||!count)return;if(!canView()){list.replaceChildren();count.textContent="";const field=document.getElementById("journal-fallback");field.value="";field.hidden=true;return;}
+ function drawJournal(){if(!ready)return;const list=document.getElementById("journal-list"),count=document.getElementById("journal-count");if(!list||!count)return;if(!canView()){if(list.firstChild)list.replaceChildren();if(count.textContent)count.textContent="";const field=document.getElementById("journal-fallback");if(field.value)field.value="";if(!field.hidden)field.hidden=true;return;}
   if(!document.getElementById("module-journal").open||!document.getElementById("system-core").open||document.getElementById("system-panel-journal").hidden)return;
   if(typeof ModuleCore!=="undefined"&&!ModuleCore.moduleEnabled("journal")){list.replaceChildren();count.textContent="";return;}
   const snap=snapshot();count.textContent=snap.entries+" / "+MAX+" · Ошибок: "+snap.counts.error+" · Предупр.: "+snap.counts.warning+(snap.storageOK?"":" · Хранилище недоступно");
@@ -3960,15 +4107,174 @@ const fmtMs=n=>typeof n==="number"&&Number.isFinite(n)?Number(n.toFixed(2)).toLo
 const ownerView=()=>typeof AccessCore!=="undefined"&&AccessCore.getRole()==="owner";
 // App diagnostics follow the signed-in role. Officer tools keep their separate staff checks.
 const diagnosticView=()=>typeof AccessCore!=="undefined"&&["member","owner"].includes(AccessCore.getRole());
+const sc=id=>document.getElementById(id);
+let startSeries=null,lastFailure=false,lastChecked=null;
+const put=(el,text)=>{if(el.textContent!==text)el.textContent=text;};
+function resetPanel(){
+ startSeries=null;lastFailure=false;
+ for(const id of ["sc-chart","sc-first","sc-stages","sc-compare","sc-caption","sc-conditions","sc-delta","sc-result","sc-alert","sc-period","sc-gap","sc-report","sc-roster","sc-coverage"])sc(id).replaceChildren();
+}
+function drawStatus(h,tasks){
+ const {audit,sourceType}=systemState;
+ if(lastFailure&&systemState.loadedAt!==lastChecked&&sourceType==="online"){lastFailure=false;systemField("sc-result","");}
+ const offline=navigator.onLine===false,broken=sourceType==="failed"||audit?.errors>0||h.state==="error";
+ const roster=sc("roster-sync-state").dataset.state;
+ const info=broken?"Откройте «Данные» и «Ядра», чтобы найти причину.":offline?"Доступна последняя загруженная статистика.":lastFailure?"Последняя проверка не удалась. Сохранены прежние данные.":sourceType==="cache"?"Дата отчёта могла измениться. Проверьте его повторно.":roster==="stale"?"Состав давно не обновлялся.":h.state==="limited"?"Часть функций недоступна. Подробности во вкладке «Ядра».":audit?.warnings?"Откройте «Данные» и проверьте замечания.":tasks.some(t=>t.state==="error")?"В работе модулей есть ошибки. Откройте «Ядра».":"";
+ const state=broken?"error":info?"warning":h.state==="running"&&audit?"ok":"loading";
+ const top=sc("sc-top");
+ if(top.dataset.state!==state)top.dataset.state=state;
+ systemField("core-health",broken?"Проверьте диагностику":offline?"Обновление приостановлено":lastFailure?"Отчёт не обновлён":sourceType==="cache"?"Сохранённая копия":audit?.warnings?"Проверьте данные":audit?"Отчёт прошёл проверку":"Проверяем данные…");
+ systemField("sc-title",({error:"Обнаружена ошибка",warning:offline?"Нет сети":"Есть замечания",ok:"Системы работают",loading:"Идёт запуск"})[state]);
+ const alert=sc("sc-alert");
+ if(alert.hidden!==!info)alert.hidden=!info;
+ systemField("sc-alert",info);
+}
+function drawOverview(){
+ const {audit,sourceType,loadedAt}=systemState;
+ const rows=audit?.rows||0,complete=audit?.complete||0;
+ const progress=sc("sc-progress");
+ if(progress.max!==Math.max(1,rows))progress.max=Math.max(1,rows);
+ if(progress.value!==complete)progress.value=complete;
+ const stamp=sc("passport-snapshot").textContent;
+ const from=measurementSnapshot?.headings?.[2]?.label?.split(" ")[0];
+ systemField("sc-period",rows?(from&&from!==stamp?from+" — "+stamp:"Замер за "+stamp):"Нет проверенного отчёта");
+ systemField("sc-coverage",rows?complete+" из "+rows+" с обоими замерами":"Сравнение недоступно");
+ systemField("sc-gap",!rows?"Проверьте доступность отчёта.":complete===rows?"Есть данные по всему составу.":"Без полного сравнения — "+(rows-complete)+". Пропуски не считаются нулями.");
+ const via=sourceType==="online"?"Получен":sourceType==="cache"?"Копия":"Нет данных";
+ systemField("sc-report",via+(loadedAt?" · "+new Date(loadedAt).toLocaleTimeString("ru-RU"):""));
+ const roster=sc("roster-sync-state").dataset.state;
+ systemField("sc-roster",roster==="live"?"Тестовая копия · "+sc("roster-count").textContent:roster==="stale"?"Сохранённая копия":"Не получен");
+ drawStarts();
+}
+function drawStarts(){
+ const ms=PerformanceCore.latest("startup.navigation");
+ if(ms==null){systemField("sc-delta","Ожидаем замер запуска");return;}
+ if(startSeries===null){
+  const all=PerformanceCore.history();
+  const last=all.at(-1);
+  // Only compare this device, mode and source. Never manufacture a baseline.
+  const current=last?.mode===(appMode?"app":"web")&&last?.build===INSTALLED_RELEASE.build&&last?.operations["startup.navigation"]?.lastMs===ms;
+  const mode=appMode?"app":"web",source=current?last.source:systemState.sourceType;
+  const group=all.filter(x=>x.mode===mode&&x.source===source&&Number.isFinite(x.operations["startup.navigation"]?.lastMs));
+  const arr=group.map(x=>({value:x.operations["startup.navigation"].lastMs,at:x.at,build:x.build}));
+  if(!current)arr.push({value:ms,at:new Date().toISOString(),build:INSTALLED_RELEASE.build});
+  startSeries={arr,mode,source};
+ }
+ const {arr,mode,source}=startSeries,points=arr.slice(-7),prev=arr.at(-2);
+ const diff=prev?ms-prev.value:0;
+ systemField("sc-delta",!prev?fmtMs(ms):Math.abs(diff)<.01?"Без изменений":"На "+fmtMs(Math.abs(diff))+(diff>0?" дольше":" быстрее"));
+ systemField("sc-conditions",(prev?"К прошлому запуску · ":"Первый замер · ")+(mode==="app"?"приложение":"сайт")+" · "+({online:"из сети",cache:"из кеша",failed:"без отчёта",unknown:"источник неизвестен",loading:"загрузка"})[source]);
+ const chart=sc("sc-chart");
+ if(chart.hidden!==!prev)chart.hidden=!prev;
+ if(sc("sc-first").hidden!==!!prev)sc("sc-first").hidden=!!prev;
+ if(!prev){
+  if(!sc("sc-first").childElementCount){
+   drawStages(sc("sc-first"),PerformanceCore.snapshot().operations);
+   systemField("sc-caption","Самые долгие этапы запуска");
+   systemField("sc-compare","После следующего запуска здесь появится график.");
+  }
+  return;
+ }
+ if(chart.childElementCount)return;
+ const max=Math.max(1,...points.map(x=>x.value));
+ const caption=i=>{
+   const pt=points[i],date=new Date(pt.at);
+   systemField("sc-caption",date.toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit"})+" · "+date.toLocaleTimeString("ru-RU")+" · "+fmtMs(pt.value)+" · "+pt.build.split("-").slice(2).join("-"));
+   [...chart.children].forEach((el,j)=>el.setAttribute("aria-pressed",String(i===j)));
+ };
+ for(const [i,p] of points.entries()){
+   const b=node("button");b.type="button";const bar=node("span");
+   b.setAttribute("aria-label",new Date(p.at).toLocaleString("ru-RU")+" · "+fmtMs(p.value));
+   bar.style.height=Math.max(3,Math.round(p.value/max*56))+"px";
+   b.append(bar,node("small",i===points.length-1?"Сейчас":String(i+1)));
+   b.onclick=()=>caption(i);chart.append(b);
+ }
+ caption(points.length-1);
+ const current=arr.filter(x=>x.build===INSTALLED_RELEASE.build);
+ const old=arr.slice().reverse().find(x=>x.build!==INSTALLED_RELEASE.build);
+ const median=list=>{const values=list.map(x=>x.value).sort((a,b)=>a-b);return (values[Math.floor((values.length-1)/2)]+values[Math.floor(values.length/2)])/2;};
+ const other=old?arr.filter(x=>x.build===old.build):[];
+ if(current.length>=2&&other.length>=2){
+   const label=old.build.split("-").slice(2).join("-")||old.build;
+   systemField("sc-compare","Медиана · "+label+" ("+other.length+") — "+fmtMs(median(other))+" → "+INSTALLED_RELEASE.version+" ("+current.length+") — "+fmtMs(median(current)));
+ }else systemField("sc-compare",!prev?"После следующего запуска здесь появится сравнение.":"Для сравнения версий нужно по два запуска каждой в одном режиме с тем же источником.");
+}
+function drawTimings(op){
+ const table=sc("system-speed-rows");
+ const labels=["Операция","Последний замер","Медиана","P95","Замеров","Ошибок"];
+
+ // Stable rows keep focus and reading position even when a timing changes.
+ for(const [id,m] of Object.entries(op)){
+  let tr=sc("sc-op-"+id);
+  if(!tr){
+    sc("sc-empty")?.remove();
+    tr=node("tr");tr.id="sc-op-"+id;
+    for(const label of labels){const cell=node("td");cell.dataset.label=label;tr.append(cell);}
+    table.append(tr);
+  }
+  if(tr.dataset.count===String(m.count))continue;
+  tr.dataset.count=String(m.count);
+  const values=[operationLabels[id]||id,fmtMs(m.lastMs),fmtMs(m.medianMs),fmtMs(m.p95Ms),String(m.samples),String(m.errors)];
+  values.forEach((v,i)=>put(tr.cells[i],v));
+  tr.classList.toggle("sc-errors",m.errors>0);
+ }
+ if(!table.rows.length){const tr=table.insertRow();tr.id="sc-empty";const td=tr.insertCell();td.colSpan=6;td.textContent="Нет измерений";}
+ drawStages(sc("sc-stages"),op);
+}
+function drawStages(el,op){
+ const stages=[];
+ for(const id of ["startup.accounts","startup.access","startup.interface","startup.staff","startup.report","startup.workspace"]){
+   if(op[id])stages.push([operationLabels[id],op[id].lastMs]);
+ }
+ const top=stages.sort((a,b)=>b[1]-a[1]).slice(0,3);
+ refreshList(el,top,(el,items)=>{
+  for(const [name,value] of items){
+   const line=node("div"),bar=node("progress");bar.max=Math.max(1,items[0][1]);bar.value=value;bar.setAttribute("aria-label",name);
+   line.append(node("span",name),node("strong",fmtMs(value)),bar);el.append(line);
+  }
+  if(!items.length)el.append(node("span","Время этапов пока недоступно."));
+ });
+}
+function initPanel(){
+ document.addEventListener("roster-view-change",scheduleCenter);
+ for(const b of document.querySelectorAll("[data-sc-go]"))b.onclick=()=>{
+  const id=b.dataset.scGo;selectSystemTab(id);
+  const tab=document.querySelector('[data-system-tab="'+id+'"]');
+  tab.focus({preventScroll:true});tab.parentElement.scrollIntoView({block:"start"});
+ };
+ const check=sc("core-recheck");
+ check.onclick=async()=>{
+  if(check.disabled||!diagnosticView())return;
+  if(measurementBusy){systemField("sc-result","Проверка уже идёт.");return;}
+  if(navigator.onLine===false){systemField("sc-result","Для проверки подключитесь к сети.");return;}
+  measurementBusy=true;check.disabled=true;sc("measurement-refresh").disabled=true;
+  systemField("sc-result","Сверяем отчёт…");
+  try{
+   const result=await fetchReport();
+   if(!result)throw Error();
+   const outcome=await applyRecoveredReport(result);
+   lastFailure=false;
+   systemField("sc-result",outcome==="available"?"Новый отчёт доступен после перезапуска.":"Отчёт проверен · "+new Date().toLocaleTimeString("ru-RU"));
+  }catch{
+   lastFailure=true;lastChecked=systemState.loadedAt;
+   systemField("sc-result",systemState.audit?"Проверка не удалась. Прежние данные сохранены.":"Не удалось получить отчёт.");
+  }finally{
+   measurementBusy=false;check.disabled=false;sc("measurement-refresh").disabled=false;
+   showSystemState();cancelCenter();drawCenter();
+  }
+ };
+}
+
 function drawCenter(){
- const root=document.getElementById("system-core");if(!root?.open||!diagnosticView())return;
+ const root=document.getElementById("system-core");if(!root?.open||document.hidden||!diagnosticView())return;
  const h=runtimeHealth(),tasks=ModuleCore.taskSnapshot();
+ drawStatus(h,tasks);
  const state=h.state==="error"?"Ошибка":h.state==="limited"?"Ограничен":h.state==="running"?"Готов":"Запуск";
- systemField("system-run-state",state);document.getElementById("system-run-state").dataset.state=h.state==="error"?"error":h.state==="limited"?"warning":h.state==="running"?"ok":"info";
+ systemField("system-run-state",state);
  systemField("system-ready-count",h.ready+" / "+h.total);systemField("system-start-ms",fmtMs(typeof PerformanceCore!=="undefined"?PerformanceCore.latest("startup.navigation"):null));systemField("system-task-count",tasks.filter(x=>x.state==="running").length+" / "+tasks.length);
  systemField("system-error-count",String(h.errors+tasks.reduce((n,t)=>n+t.errors,0))+" · запуск / модули");
  const recovery=RecoveryCore.snapshot();const recoveryLabels={idle:"Не требуется",waiting:"Ожидание",running:"Проверка источников",recovered:"Восстановлено",available:"Новые данные готовы",exhausted:"Лимит попыток"};systemField("system-recovery-state",(recoveryLabels[recovery.state]||"—")+" · "+recovery.attempts+" / "+recovery.maxAttempts);
- if(centerTab==="overview"){const n=NetworkCore.snapshot(),c=CacheCore.snapshot(),s=SchedulerCore.snapshot(),r=RenderCore.snapshot(),total=c.hits+c.misses;systemField("system-overview-network",n.active+" активных · "+n.queued+" в очереди · "+(n.failed+n.timeouts)+" сбоев");systemField("system-overview-cache",total?Math.round(c.hits*100/total)+"% · "+c.hits+" / "+total:"Нет чтений");systemField("system-overview-scheduler",s.running+" активных · "+s.waiting+" ожидают · "+s.paused+" пауза");systemField("system-overview-render",r.drawn+" обновлений · "+r.coalesced+" объединено · "+r.skipped+" пропущено");}
+ if(centerTab==="overview"){drawOverview();const n=NetworkCore.snapshot(),c=CacheCore.snapshot(),s=SchedulerCore.snapshot(),r=RenderCore.snapshot(),total=c.hits+c.misses;systemField("system-overview-network",n.active+" активных · "+n.queued+" в очереди · "+(n.failed+n.timeouts)+" сбоев");systemField("system-overview-cache",total?Math.round(c.hits*100/total)+"% · "+c.hits+" / "+total:"Нет чтений");systemField("system-overview-scheduler",s.running+" активных · "+s.waiting+" ожидают · "+s.paused+" пауза");systemField("system-overview-render",r.drawn+" обновлений · "+r.coalesced+" объединено · "+r.skipped+" пропущено");}
  else if(centerTab==="cores"){
   const list=document.getElementById("system-core-versions"),cores=runtimeSnapshot().filter(x=>["system","modules","journal","performance","network","cache","scheduler","recovery","render"].includes(x.id));refreshList(list,cores,(list,items)=>{for(const s of items){const id=s.id;const li=node("li");li.dataset.state=s?.state==="running"?"ok":s?.state==="error"?"error":"info";li.append(node("strong",registryLabels[id]+" v"+(s?.version||"—")),node("small",(stateLabels[s?.state]||"Ожидает")+" · "+fmtMs(s?.durationMs)));list.append(li);}});
   const taskList=document.getElementById("system-task-list");refreshList(taskList,tasks,(taskList,items)=>{for(const t of items){const li=node("li");li.dataset.state=t.state==="running"?"ok":t.state==="error"?"error":"info";li.append(node("strong",moduleDefinitions.find(m=>m.id===t.id)?.name||t.id),node("small",(stateLabels[t.state]||t.state)+" · запусков: "+t.starts+" · ошибок: "+t.errors));taskList.append(li);}});drawRuntime();
@@ -3978,15 +4284,14 @@ function drawCenter(){
   const render=RenderCore.snapshot();systemField("system-render-state",render.drawn+" · пропущено "+render.skipped+" · объединено "+render.coalesced+" · повторно использовано "+render.reused);
   const sched=SchedulerCore.snapshot();systemField("system-scheduler-state",sched.running+" / "+sched.waiting+" · пауза "+sched.paused+" · запусков "+sched.started+" · объединено "+sched.coalesced);
   const net=NetworkCore.snapshot();systemField("system-request-count",String(net.attempts));systemField("system-network-state",net.active+" / "+net.queued+" · объединено "+net.joined+" · повторов "+net.retries+" · тайм-аутов "+net.timeouts);
-  const body=document.getElementById("system-speed-rows");refreshList(body,op,(body,op)=>{for(const [id,m] of Object.entries(op)){const tr=node("tr");for(const v of [operationLabels[id]||id,fmtMs(m.lastMs),fmtMs(m.medianMs),fmtMs(m.p95Ms),String(m.samples),String(m.errors)])tr.append(node("td",v));body.append(tr);}
-  if(!Object.keys(op).length){const tr=node("tr"),td=node("td","Нет измерений");td.colSpan=6;tr.append(td);body.append(tr);}});
+  drawTimings(op);
   const history=document.getElementById("system-speed-history");if(history.parentElement?.open)refreshList(history,PerformanceCore.history().slice(-5).reverse(),(history,items)=>{for(const e of items){const li=node("li");li.append(node("strong",fmtMs(e.operations["startup.navigation"]?.lastMs)+" · "+(e.mode==="app"?"PWA":"Сайт")+" · "+e.source),node("small",new Date(e.at).toLocaleString("ru-RU")+" · "+e.build));history.append(li);}if(!history.children.length)history.append(node("li","Нет сохранённых запусков."));});
  }else if(centerTab==="data"){const c=CacheCore.snapshot(),total=c.hits+c.misses;systemField("system-cache-hits",c.hits+" / "+total+(total?" · "+Math.round(c.hits*100/total)+"%":""));systemField("system-cache-size",Math.round(c.estimatedBytes/1024)+" / "+Math.round(c.budgetBytes/1024)+" КиБ · загружено");systemField("system-cache-status",(c.storageOK?"Хранилище доступно":"Только память")+" · отказов "+c.writeFailures+" · отклонено "+c.invalid);}
  else if(centerTab==="journal"){document.getElementById("system-journal-disabled").hidden=moduleEnabled("journal");try{JournalCore.refreshAccess();}catch{}}
 }
 function cancelCenter(){if(centerTimer!==null){clearTimeout(centerTimer);centerTimer=null;}}
 function scheduleCenter(){if(centerTimer!==null||document.hidden||centerTab==="version"||!document.getElementById("system-core")?.open||!diagnosticView()||typeof setTimeout!=="function")return;centerTimer=setTimeout(()=>{centerTimer=null;drawCenter();},500);}
-function refreshCenterAccess(){if(typeof document.documentElement!=="undefined")document.documentElement.dataset.systemAccess=diagnosticView()?"diagnostics":"updates";systemField("system-summary",diagnosticView()?"⚙️ Центр системы":"↻ Обновление приложения");if(!diagnosticView()){cancelCenter();for(const id of ["system-core-versions","system-task-list","system-runtime-list","system-speed-rows","system-speed-history"]){const el=document.getElementById(id);if(el){el.replaceChildren();listSignatures.delete(el);}}for(const id of ["system-run-state","system-ready-count","system-start-ms","system-task-count","system-error-count","system-longtasks","system-request-count","system-network-state","system-cache-hits","system-cache-size","system-cache-status","system-scheduler-state","system-recovery-state","system-render-state","system-overview-network","system-overview-cache","system-overview-scheduler","system-overview-render"])systemField(id,"—");}selectSystemTab(diagnosticView()?(centerTab==="version"?"overview":centerTab):"version");}
+function refreshCenterAccess(){if(typeof document.documentElement!=="undefined")document.documentElement.dataset.systemAccess=diagnosticView()?"diagnostics":"updates";systemField("system-summary",diagnosticView()?"⚙️ Центр системы":"↻ Обновление приложения");if(!diagnosticView()){cancelCenter();resetPanel();for(const id of ["system-core-versions","system-task-list","system-runtime-list","system-speed-rows","system-speed-history"]){const el=document.getElementById(id);if(el){el.replaceChildren();listSignatures.delete(el);}}for(const id of ["system-run-state","system-ready-count","system-start-ms","system-task-count","system-error-count","system-longtasks","system-request-count","system-network-state","system-cache-hits","system-cache-size","system-cache-status","system-scheduler-state","system-recovery-state","system-render-state","system-overview-network","system-overview-cache","system-overview-scheduler","system-overview-render"])systemField(id,"—");}selectSystemTab(diagnosticView()?(centerTab==="version"?"overview":centerTab):"version");}
 
     function showSystemState(){
       const state=systemState,audit=state.audit;
@@ -3999,10 +4304,15 @@ function refreshCenterAccess(){if(typeof document.documentElement!=="undefined")
       const bad=state.sourceType==="failed"||audit?.errors>0;
       summary.dataset.state=bad?"error":state.sourceType==="cache"||audit?.warnings?"warning":state.sourceType==="online"&&audit?"ok":"";
       summary.textContent=bad?"Обнаружена проблема":state.sourceType==="cache"?"Используется сохранённый отчёт":audit?.warnings?"Есть замечания":state.sourceType==="online"&&audit?"Проверки пройдены":"Проверяем состояние…";
-      const list=document.getElementById("core-checks");list.replaceChildren();
-      if(audit)for(const check of audit.checks){const li=node("li");li.dataset.state=check.state;li.append(node("strong",({ok:"✓ ",warning:"! ",error:"× ",info:"ℹ "})[check.state]+check.name));if(check.detail)li.append(node("small",check.detail));list.append(li);}
+      refreshList(sc("core-checks"),audit?.checks||[],(list,checks)=>{
+        for(const check of checks){
+          const li=node("li");li.dataset.state=check.state;
+          li.append(node("strong",({ok:"✓ ",warning:"! ",error:"× ",info:"ℹ "})[check.state]+check.name));
+          if(check.detail)li.append(node("small",check.detail));list.append(li);
+        }
+      });
       systemField("core-audit-count",audit?audit.checks.filter(c=>c.state==="ok").length+" пройдено · "+audit.warnings+" замечаний · "+audit.errors+" ошибок":"Нет загруженных данных");
-      document.getElementById("core-attempts").replaceChildren(...state.attempts.map(t=>node("li",t)));
+      refreshList(sc("core-attempts"),state.attempts,(list,items)=>list.append(...items.map(t=>node("li",t))));
       refreshSystemOverview();
     }
 function refreshSystemOverview(){
@@ -4015,8 +4325,8 @@ function refreshSystemOverview(){
   systemField("system-data-snapshot",document.getElementById("passport-snapshot").textContent);
   systemField("system-data-rows",audit?audit.rows+" / "+audit.complete+" полных":"—");
   systemField("system-data-source",systemState.source||"—");
-  let local="Недоступно";
-  try{const item=localStorage.getItem("3bepb-analytics-test-report-20261229:"+branch+":"+path);local=item?"Есть сохранённая копия":"Нет сохранённой копии";}catch{}
+  const cache=CacheCore.snapshot();
+  const local=cache.entries.report?.persisted?"Есть сохранённая копия":cache.storageOK?"Нет сохранённой копии":"Хранилище недоступно";
   systemField("system-local",local);drawRuntime();scheduleCenter();
 }
 function selectSystemTab(id){
@@ -4034,13 +4344,14 @@ function openSystem(id,scroll=false){
   root.scrollIntoView({block:"start"});
 }
 function initSystemCenter(){
+  initPanel();
   for(const button of document.querySelectorAll("[data-system-tab]"))button.addEventListener("click",()=>selectSystemTab(button.dataset.systemTab));
   document.getElementById("system-open-link").addEventListener("click",()=>openSystem("overview"));
   document.getElementById("update-notice").addEventListener("click",()=>openSystem("version"));
   let deferredHash=false;const handleHash=()=>{if(!["#system-update","#system-core"].includes(location.hash))return;const news=document.getElementById("whats-new-dialog");if(news.open){if(!deferredHash){deferredHash=true;news.addEventListener("close",()=>{deferredHash=false;handleHash();},{once:true});}return;}if(location.hash==="#system-update")openSystem("version",true);else openSystem("overview");};
   window.addEventListener("hashchange",handleHash);handleHash();
   document.getElementById("system-core").addEventListener("toggle",()=>{if(!document.getElementById("system-core").open){cancelCenter();return;}refreshSystemOverview();drawCenter();});
-  document.getElementById("system-refresh-metrics").addEventListener("click",drawCenter);
+  document.getElementById("system-refresh-metrics").addEventListener("click",()=>{cancelCenter();drawCenter();});
   if(typeof PerformanceCore!=="undefined")PerformanceCore.subscribe(scheduleCenter);
   document.addEventListener?.("access-state-change",refreshCenterAccess);
   document.addEventListener?.("module-policy-change",scheduleCenter);
@@ -4051,9 +4362,10 @@ function initSystemCenter(){
   document.addEventListener?.("cache-change",scheduleCenter);
   document.addEventListener?.("network-change",scheduleCenter);
   document.getElementById("system-speed-history").parentElement?.addEventListener("toggle",drawCenter);
-  document.addEventListener?.("visibilitychange",()=>{if(document.hidden)cancelCenter();else scheduleCenter();});
+  document.addEventListener?.("visibilitychange",()=>{if(document.hidden)cancelCenter();else drawCenter();});
   document.getElementById("system-runtime").addEventListener("toggle",drawRuntime);
   const meta=INSTALLED_RELEASE;
+  systemField("sc-version","v"+meta.version);
   systemField("passport-digest",meta.moduleDigest||"—");
   systemField("passport-build-checks",meta.buildChecks?.join(" · ")||"Не указаны");
   if(typeof document.documentElement!=="undefined")document.documentElement.dataset.systemAccess=diagnosticView()?"diagnostics":"updates";if(location.hash!=="#system-update")selectSystemTab("overview");refreshSystemOverview();
@@ -5396,6 +5708,7 @@ const SupportCore=(()=>{
         apply,
         onState:({state,at})=>{
           label.dataset.state=state;
+          document.dispatchEvent(new Event("roster-view-change"));
           document.getElementById("roster-count").title="Тестовая копия состава из открытого отчёта";
           label.textContent=state==="live"?"Тестовая копия состава · "+new Date(at).toLocaleTimeString("ru-RU"):"Показан последний доступный состав.";
         }
@@ -5642,12 +5955,13 @@ const SupportCore=(()=>{
     SchedulerCore.register("release.check",{run:()=>checkUpdates(),priority:2,resume:true});
     
     
-    document.getElementById("core-recheck").addEventListener("click",()=>location.reload());
+
     window.addEventListener("online",showSystemState);window.addEventListener("offline",showSystemState);
     if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("controllerchange",showSystemState);
     document.getElementById("passport-mode").textContent=appMode?"Приложение · ручное обновление":"Тестовая сборка";
     initRosterHelp();
     SystemCore.boot({loadReport:start,checkRelease:()=>SchedulerCore.trigger("release.check",800),mode:appMode?"app":"web",probeReport:fetchReport,applyRecovery:applyRecoveredReport}).then(()=>{
+      if(["#system-core","#system-update"].includes(location.hash)&&!document.querySelector("dialog[open]"))document.getElementById("system-core").scrollIntoView();
       if(location.hash==="#app-help")document.getElementById("app-help").scrollIntoView();
       if(location.hash==="#measurement-center"){
         const b=document.getElementById("measurement-center");

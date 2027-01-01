@@ -272,6 +272,72 @@ async function dualReport(browser){
   console.log("Comparison: 375 & 1366 px, both PNGs match the previews, toggling works.");
 }
 
+async function center(browser){
+ for(const [role,width] of [["pending",375],["member",1366],["officer",320],["guest",390]]){
+  const {context,page,state,requests}=await open(browser,role==="pending"?"?demo=member&confirm=1":"?demo="+role,width);
+  const el=id=>page.locator("#"+id);
+  const shot=async label=>{if(process.env.PANEL_SHOTS)await page.screenshot({path:"../"+label+"-"+role+".png"})};
+  await page.evaluate(()=>location.hash="system-core");
+  await page.waitForFunction(()=>document.querySelector("#system-core").open);
+  const tab=async id=>page.click('[data-system-tab="'+id+'"]');
+  const fit=async()=>assert(await page.evaluate(()=>{const root=document.querySelector("#system-core");return document.documentElement.scrollWidth<=innerWidth&&root.scrollWidth<=root.clientWidth+1&&[...root.querySelectorAll(".sc-card,.system-table-scroll,.system-tabs")].filter(x=>x.offsetWidth).every(x=>x.scrollWidth<=x.clientWidth+1)}),role+" layout");
+  if(role==="guest"){
+   assert(await el("sc-top").isHidden());assert(await el("system-panel-version").isVisible());
+   await page.evaluate(()=>SystemCore.openSystem("speed"));assert(await el("system-panel-speed").isHidden());
+   await close(context,page);continue;
+  }
+  await page.waitForSelector("#sc-first progress, #sc-chart button",{timeout:3500});
+  await fit();await shot("overview");
+  assert.equal(await page.locator("#system-core [data-system-tab]:visible").count(),5);
+  assert(await el("system-panel-journal").isHidden());
+  assert.equal(await el("sc-progress").evaluate(e=>e.max),await page.evaluate(()=>systemState.audit.rows));
+  const before=requests.filter(r=>r===report).length;
+  await el("core-recheck").click();
+  await page.waitForFunction(()=>!document.querySelector("#core-recheck").disabled);
+  assert.match(await el("sc-result").innerText(),/Отчёт проверен/);
+  assert.equal(requests.filter(r=>r===report).length,before+1);
+  assert.equal(requests.filter(r=>r==="index.html").length,1);
+  await page.click('[data-sc-go="speed"]');
+  await page.waitForSelector("#system-speed-rows tr");
+  await fit();await shot("speed");
+  await page.evaluate(()=>{window.original=[...document.querySelector("#system-speed-rows").rows];PerformanceCore.record("report.render",812.5);});
+  await page.click("#system-refresh-metrics");
+  assert(await page.evaluate(()=>window.original.every(r=>r.isConnected)));
+  assert.match(await page.locator('[id="sc-op-report.render"]').innerText(),/812,5/);
+  for(const name of ["cores","data","version","overview"]){await tab(name);await fit();if(name==="data")await shot("data");}
+  if(role==="pending"){
+   state.report="bad data";await page.click("#core-recheck");
+   await page.waitForFunction(()=>!document.querySelector("#core-recheck").disabled);
+   assert.match(await el("sc-result").innerText(),/не удалась/);
+   assert.equal(await el("sc-top").getAttribute("data-state"),"warning");
+   assert.equal(await page.evaluate(()=>measurementSnapshot.players.length),87);
+   state.report=data.get(report);
+   await page.click("#core-recheck");await page.waitForFunction(()=>document.querySelector("#sc-top").dataset.state==="ok");
+   await context.setOffline(true);
+   await page.waitForFunction(()=>document.querySelector("#sc-top").dataset.state==="warning");
+   await shot("offline");await context.setOffline(false);
+   await page.reload();await page.waitForSelector("#sc-chart button:nth-child(2)");
+   await shot("history");
+   await page.evaluate(()=>{
+    const key="3bepb-analytics-test-performance-v1",items=JSON.parse(localStorage.getItem(key)),sample=items.at(-1);
+    const old=(ms,source="online")=>({...sample,build:"20270101-guide-1.19.0-alpha.5",source,operations:{"startup.navigation":{count:1,errors:0,samples:1,lastMs:ms,medianMs:ms,p95Ms:ms}}});
+    localStorage.setItem(key,JSON.stringify([old(300),old(500),old(9000,"cache"),...items]));
+   });
+   await page.reload();await page.waitForSelector("#sc-chart button:nth-child(5)");
+   assert.match(await el("sc-compare").innerText(),/400 мс/);
+   await page.locator("#sc-chart button").first().click();assert.match(await el("sc-caption").innerText(),/300 мс/);
+   await shot("compare");
+  }
+  await page.waitForFunction(()=>document.querySelector("#update-status").dataset.state==="ok");
+  await page.click("#system-summary");
+  await page.waitForTimeout(100);
+  await page.evaluate(()=>{window.mcChanges=[];new MutationObserver(x=>mcChanges.push(...x.map(r=>r.target.id||r.target.nodeName))).observe(document.querySelector("#system-core"),{subtree:true,attributes:true,childList:true});for(let i=0;i<50;i++)document.dispatchEvent(new Event("network-change"));});
+  await page.waitForTimeout(650);
+  assert.deepEqual(await page.evaluate(()=>mcChanges),[]);
+  await close(context,page);console.log("Center",role,width,"OK");
+ }
+}
+
 async function guide(browser){
  for(const [role,width] of [["pending",375],["officer",390],["guest",320],["member",1366]]){
   const {context,page}=await open(browser,role==="pending"?"?demo=member&confirm=1":"?demo="+role,width);
@@ -351,6 +417,6 @@ async function guide(browser){
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});
-  try{for(const scenario of [guide,dualReport,guest,member,officer,recovery,filtering])await scenario(browser);}
+  try{for(const scenario of [center,guide,dualReport,guest,member,officer,recovery,filtering])await scenario(browser);}
   finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
