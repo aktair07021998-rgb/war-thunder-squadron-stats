@@ -22,7 +22,7 @@ async function open(browser,query,width=1440){
     const req=route.request(),u=new URL(req.url()),file=decodeURIComponent(u.pathname).split("/").pop()||"index.html";
     requests.push(file);
     if(req.method()==="GET"){
-      if(u.host==="roster.test"&&["index.html","project-core.js","version.json","manual.js"].includes(file)){
+      if(u.host==="roster.test"&&["index.html","app.js","project-core.js","version.json","manual.js"].includes(file)){
         return route.fulfill({path:path.join(root,file)});
       }
       if(u.host==="roster.test"&&file==="icon-192.png")return route.fulfill({status:204});
@@ -35,6 +35,7 @@ async function open(browser,query,width=1440){
     errors.push("Unexpected request "+req.method()+" "+u.origin+u.pathname);return route.abort();
   });
   await page.goto(origin+query);
+  assert.equal(requests.filter(f=>f==="app.js").length,1);
   await page.waitForFunction(()=>document.querySelector("#roster-sync-state").dataset.state==="live");
   const count=await page.evaluate(()=>measurementSnapshot.players.length);
   assert.equal(await page.textContent("#roster-count"),String(count));
@@ -63,6 +64,62 @@ async function close(context,page){
   assert.equal(await page.evaluate(()=>RenderCore.snapshot().errors),0);
   assert.deepEqual(errors,[]);await context.close();
 }
+async function mobileList(browser){
+ const {context,page,count,state,requests}=await open(browser,"?demo=member&show=1",375);
+ const cards=page.locator("#view article:not(.average-card)");
+ await waitCount(page,count);
+ const initial=await page.locator("#view .deferred-player").count();
+ assert(initial>count/2);
+ const last=cards.last();
+ const nick=(await last.textContent()).split(" · ")[0];
+ const search=page.locator("#search");
+ await search.fill(nick);await waitCount(page,1);
+ assert.equal(await page.locator(".short-identity h2 a").first().textContent(),nick);
+ await page.click(".expand-player");await page.waitForSelector(".player-extra table");
+ await search.fill("");await waitCount(page,count);
+ await last.scrollIntoViewIfNeeded();
+ assert.equal(await last.locator(".expand-player").getAttribute("aria-expanded"),"true");
+ const middle=cards.nth(Math.floor(count/2));
+ await middle.evaluate(e=>e.scrollIntoView({block:"center"}));await middle.locator(".expand-player").waitFor();
+ const height=await middle.evaluate(e=>Math.round(e.getBoundingClientRect().height));
+ await page.click("#filter-toggle");
+ await page.check('#density [value="full"]');await waitCount(page,count);
+ await last.evaluate(e=>e.scrollIntoView({block:"center"}));await last.locator("table").waitFor();
+ const full=await last.evaluate(e=>Math.round(e.getBoundingClientRect().height));
+ await page.check('#density [value="short"]');
+ await page.evaluate(()=>{
+   const s=document.getElementById("search");
+   for(const q of ["z","oo","gs","Altair0702"]){s.value=q;s.dispatchEvent(new Event("input",{bubbles:true}));}
+ });
+ await waitCount(page,1);assert.equal(await page.locator("#view .short-identity a").textContent(),"Altair0702");
+ await search.fill("");await waitCount(page,count);
+ await page.evaluate(()=>document.querySelector("#view .deferred-player").focus());
+ assert(await page.evaluate(()=>!!document.activeElement?.closest("#view .short-card")));
+ await page.selectOption("#sort","сб-за-месяц-убывание");
+ await waitCount(page,count);
+ await page.evaluate(()=>window.dispatchEvent(new Event("beforeprint")));
+ const names=await page.locator("#view .short-identity h2 a").allTextContents();
+ const expected=await page.evaluate(()=>RosterCore.sortDisplayRows(measurementSnapshot.players,"сб-за-месяц-убывание").map(row=>RosterCore.rowIdentity(row).nick));
+ assert.deepEqual(names,expected);
+ assert.equal(await page.locator("#view .expand-player[aria-expanded=true]").count(),1);
+ assert.equal(await page.locator("#view .short-card").count(),count);
+ assert.equal(await page.locator("#view .deferred-player").count(),0);
+ await page.reload();await page.waitForFunction(()=>systemState.sourceType==="online"&&PerformanceCore.latest("startup.navigation")!=null);
+ assert.deepEqual(await page.evaluate(()=>["report.parse","report.audit"].map(n=>PerformanceCore.snapshot().operations[n].count)),[1,1]);
+ assert(await page.evaluate(()=>Object.isFrozen(measurementSnapshot.players[0])));
+ state.report=data.get(report)+"\n";
+ await page.evaluate(()=>document.querySelector("#measurement-refresh").click());
+ await page.waitForFunction(()=>!document.getElementById("measurement-refresh").disabled);
+ assert.deepEqual(await page.evaluate(()=>["report.parse","report.audit"].map(n=>PerformanceCore.snapshot().operations[n].count)),[2,2]);
+ assert.equal(requests.filter(f=>f===report).length,3);
+ await page.addInitScript(()=>{window.IntersectionObserver=undefined});
+ await page.reload();await waitCount(page,count);
+ assert.equal(await page.locator("#view .short-card").count(),count);
+ assert.equal(await page.locator("#view .deferred-player").count(),0);
+ console.log("Mobile list, scroll, filter, focus, density, print and cache OK",{initial,height,full});
+ await close(context,page);
+}
+
 async function guest(browser){
   const {context,page,count}=await open(browser,"?demo=guest",320);
   assert.equal(await countRows(page),0);
@@ -420,6 +477,6 @@ async function guide(browser){
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});
-  try{for(const scenario of [center,guide,dualReport,guest,member,officer,recovery,filtering])await scenario(browser);}
+  try{for(const scenario of [mobileList,center,guide,dualReport,guest,member,officer,recovery,filtering])await scenario(browser);}
   finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

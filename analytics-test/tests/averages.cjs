@@ -1,7 +1,7 @@
 "use strict";
 // Exercise the test page itself. Optional argument: checkout of the measurement branch.
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
-const html=fs.readFileSync(path.join(__dirname,"../index.html"),"utf8");
+const html=fs.readFileSync(path.join(__dirname,"../app.js"),"utf8");
 const ctx=vm.createContext({});
 function use(start,end){
   const a=html.indexOf(start),b=html.indexOf(end,a+1);
