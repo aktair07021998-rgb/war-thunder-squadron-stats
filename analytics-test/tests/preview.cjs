@@ -88,7 +88,11 @@ async function squadSummary(browser){
     const link=document.querySelector("#profile-content .profile-link");
     return heading.textContent==="Altair0702"&&heading.clientWidth>120&&link.getBoundingClientRect().top>=heading.getBoundingClientRect().bottom;
   }),"Keep the profile link below the nickname on phones");
-  assert.equal(await page.locator("#activity-insights").evaluate(el=>el.open),false);
+  assert.equal(await page.locator("#activity-insights,#ix-root,#module-ranks,#ranks-content").count(),0);
+  assert.deepEqual(await page.locator("#member-analytics>details").evaluateAll(nodes=>nodes.map(n=>n.id)),["module-periods","module-profile"]);
+  assert.deepEqual(await page.evaluate(()=>ModuleCore.taskSnapshot().filter(t=>["ranks","charts"].includes(t.id))),[]);
+  assert.deepEqual(await page.evaluate(()=>AccessCore.normalizeAccess({role:"member",permissions:["ranks","profile"]})),{role:"member",grants:["profile"]});
+  assert.equal(await page.evaluate(()=>AccessCore.normalizeGrants(["profile","invalid-permission"])),null);
   await click(page,"#module-profile>summary");
   // An explicit shortcut can open the report once without changing the saved layout.
   for(const id of ["profile-launch","profile-menu-settings","preferences-workspace"])await click(page,"#"+id);
@@ -303,7 +307,7 @@ async function member(browser){
   await page.waitForFunction(nick=>document.querySelector("#profile-select").value===nick,first);
   await page.waitForFunction(()=>document.querySelector("#profile-content").textContent.length>20);
   await page.evaluate(()=>{
-    for(const id of ["member-history","activity-insights","module-ranks"])document.getElementById(id).open=true;
+    document.getElementById("member-history").open=true;
     ModuleCore.refreshTasks();
   });
   await page.waitForSelector(".archive-day.regular>summary");
