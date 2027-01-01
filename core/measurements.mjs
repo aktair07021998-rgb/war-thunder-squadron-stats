@@ -1,4 +1,4 @@
-// Shared UI. Local demo uses IndexedDB. Team mode uses the authenticated server adapter.
+// The guide keeps practice in memory. Only launchCenter uses the authenticated team adapter.
 const DRAFT_TTL=15*60*1000, DAY=86400000, norm=s=>String(s).normalize("NFC").replace(/[\u200b\ufeff]/g,"").trim().replace(/\s+/g," ").toLowerCase();
 const fail=s=>{throw Error(s)};
 const num=s=>{const t=String(s).trim();return /^(?:\d{1,8}|\d{1,3}(?:[\s,]\d{3}){1,2})$/.test(t)&&Number(t.replace(/[\s,]/g,''))<=99999999?Number(t.replace(/[\s,]/g,'')):null};
@@ -185,22 +185,6 @@ function csv(s,players){
  for(const p of records(s,players))rows.push([day.slice(0,7),day,p.n,...p.values,"",p.role].map(v=>/[,"\n]/.test(v)?'"'+String(v).replaceAll('"','""')+'"':v).join(","));
  return rows.join("\n")+"\n";
 }
-// IndexedDB serializes edits from multiple tabs. Never overwrite another revision.
-function openDB(){
- return new Promise((ok,no)=>{
-  const r=indexedDB.open("3bepb-manual-preview-1",1);
-  r.onupgradeneeded=()=>r.result.createObjectStore("rounds");
-  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);
- });
-}
-function transaction(db,key,fn){
- return new Promise((ok,no)=>{
-  const tx=db.transaction("rounds",fn?"readwrite":"readonly"),store=tx.objectStore("rounds"),request=store.get(key);
-  let value,problem;
-  request.onsuccess=()=>{try{value=request.result;if(fn){value=fn(value);store.put(value,key);}}catch(e){problem=e;tx.abort();}};
-  tx.oncomplete=()=>ok(value);tx.onabort=()=>no(problem||tx.error||Error("Не удалось сохранить запись."));
- });
-}
 const template=`
 <style>
 #mc {--mc-fg:#f3f6fa;--mc-sub:#a9bad0;--mc-line:#314055;--mc-blue:#8ac2ff;--mc-ok:#60dfc2;--mc-paper:#192432;--mc-deep:#101823;color-scheme:dark;box-sizing:border-box;width:min(1040px,96vw);max-width:96vw;max-height:94vh;max-height:94dvh;padding:0;border:1px solid var(--mc-line);border-radius:18px;background:var(--mc-deep);color:var(--mc-fg);font:15px/1.43 system-ui,sans-serif;overflow:auto;overscroll-behavior:contain;box-shadow:0 24px 70px #0006;font-variant-numeric:tabular-nums}
@@ -385,9 +369,12 @@ const template=`
  <details class="panel"><summary id="mc-history">Журнал замеров</summary><div id="mc-log"></div></details>
  <div class="flex"><small id="mc-team-note">Учебные роли. Записи общие только для вкладок этого браузера на этом устройстве. Сервер и основной отчёт не меняются.</small><button id="mc-reset" class="chip" hidden>Новый тест</button></div>
 </div>`;
-async function openCenter({players,day,allowed,preview,team=null}){
- if(!team||!allowed()||document.getElementById("mc"))return;
- const initial=newRound(players,day),db=team?null:await openDB(),key="preview:"+day;
+export function launchPractice(players,day,allowed){
+ return openCenter({players,day,allowed,preview:summary,practice:true});
+}
+async function openCenter({players,day,allowed,preview,team=null,practice=false}){
+ if((!team&&!practice)||!allowed()||document.getElementById("mc"))return;
+ const initial=newRound(players,day);
  const clock=team?team.now:Date.now;
  function unpack(snapshot){
    if(snapshot.epoch!==team.initial.epoch){team.reopen();fail("Начат новый сбор.")}
@@ -396,15 +383,22 @@ async function openCenter({players,day,allowed,preview,team=null}){
    for(const h of snapshot.holds)x.leases[slot(h.n)]=h;
    return x;
  }
- let s=team?unpack(team.initial):await transaction(db,key);
+ let s=team?unpack(team.initial):initial;
  const lease=p=>{const h=s.leases?.[slot(p.n)];return h&&h.until>clock()?h:null};
  const occupied=p=>!!lease(p)&&!lease(p).mine;
- if(!allowed()){db?.close();team?.shutdown();return;}
+ if(!allowed()){team?.shutdown();return;}
  if(!s)s=initial;
  const dialog=document.createElement("dialog");dialog.id="mc";dialog.setAttribute("aria-labelledby","mc-title");
  dialog.innerHTML=template;document.body.append(dialog);
  const $=name=>dialog.querySelector("#mc-"+name),elem=(tag,text,cls="")=>{const el=document.createElement(tag);el.textContent=text;el.className=cls;return el};
- const channel=!team&&typeof BroadcastChannel==="function"?new BroadcastChannel("3bepb-manual-"+day):null;
+ if(practice){
+   dialog.dataset.practice="true";
+   $("sync").textContent="ТРЕНИРОВКА · БЕЗ ОТПРАВКИ";
+   $("title").textContent="Учебный замер";
+   $("team-note").textContent="Только для тренировки. Все введённые данные исчезнут при закрытии окна.";
+   $("final").textContent="Завершить тренировку";
+   $("csv").hidden=true;
+ }
  const actor=()=>team?"self":$("role").value,owner=()=>team?s.who.owner:actor()==="owner",item=p=>s.items[slot(p.n)];
  if(team){
     $("role").hidden=true;$("team").hidden=false;
@@ -419,7 +413,7 @@ async function openCenter({players,day,allowed,preview,team=null}){
  const media=matchMedia("(max-width:740px), (pointer:coarse)");
  const modes=["rb","sb"],draftPrefix=(team?"3bepb:live:"+team.account+":":"3bepb:manual:2:")+day+":";
  let manualMode=media.matches,opened=false,started=null;
- const session={
+ const session=practice?new Map():{
   get(k){try{return JSON.parse(sessionStorage.getItem(draftPrefix+k))}catch{return null}},
   set(k,v){try{if(v===null)sessionStorage.removeItem(draftPrefix+k);else sessionStorage.setItem(draftPrefix+k,JSON.stringify(v))}catch{}}
  };
@@ -577,6 +571,10 @@ async function openCenter({players,day,allowed,preview,team=null}){
   time.textContent=st.complete?stamp(st.first)+" — "+stamp(st.most):st.deadline?"Осталось "+Math.floor(left/3600000)+" ч "+Math.floor(left%3600000/60000)+" мин":compact?"24 ч с первого замера":"Отсчёт с первой записи";
   $("result").textContent=s.closed?"Подтверждённый отчёт · "+date(s.closed.day):"Общий замер";
   $("lock").textContent=locked?"Состав изменился. Выберите исходный состав или начните новый тест.":s.closed?"Подтверждено "+stamp(s.closed.time)+". Результат опубликован в программе полка.":!st.ready?"Аналитика пока не изменится. Соберите весь состав в пределах 24 часов и проверьте замечания.":owner()?"Все записи готовы. После подтверждения редактирование закроется.":"Для подтверждения выберите роль «Владелец».";
+  if(practice){
+    $("result").textContent="Учебный сбор";
+    $("lock").textContent=s.closed?"Тренировка завершена. Отчёт полка не изменился.":"Данные исчезнут при закрытии окна. Общий сбор полка не изменится.";
+  }
   $("confirm").hidden=!!s.closed||review!==null;$("confirm").disabled=busy||locked||!owner()||!st.ready;
   $("review").hidden=review===null||locked||!owner();$("export").hidden=!s.closed||locked;
   $("reset").hidden=!owner()||!s.rev; 
@@ -629,7 +627,7 @@ async function openCenter({players,day,allowed,preview,team=null}){
   $("status").textContent=!r?"Нужны накопительные счётчики РБ и СБ.":[stamp(r.time),r.author||modeName[r.by],r.checked?"Проверено":r.flags.join(". "),t==="expired"?"Откройте карточку заново.":""].filter(Boolean).join(" · ");
   if(st.invalid.has(r))$("status").textContent=st.invalid.get(r);
   if(editing&&changeable)$("status").textContent+=" · При исправлении сравниваем с "+date(day)+": РБ "+fmt(p.base[0])+", СБ "+fmt(p.base[1]);
-  if(input&&isoDay(clock())<=day){$("entry").hidden=true;$("take").hidden=true;$("status").textContent="База за "+date(day)+". Новый период начнётся завтра по времени Варшавы."}
+  if(team&&input&&isoDay(clock())<=day){$("entry").hidden=true;$("take").hidden=true;$("status").textContent="База за "+date(day)+". Новый период начнётся завтра по времени Варшавы."}
    if(locked)notice("Изменился состав или доступ. Сохранение отключено.","error");
   if(input&&!$("entry").hidden)showMode(manualMode);
   else{$("values").hidden=false;$("status").hidden=false}
@@ -665,7 +663,8 @@ async function openCenter({players,day,allowed,preview,team=null}){
  }
  async function refresh(){
    if(busy||!dialog.open)return;
-   const latest=team?await team.rpc({op:"read",since:s.changed?-1:s.rev,epoch:epoch()}):await transaction(db,key);
+   if(!team)return;
+   const latest=await team.rpc({op:"read",since:s.changed?-1:s.rev,epoch:epoch()});
    if(team){
      if(busy||!dialog.open||latest.rev<s.rev)return;
      if(latest.same){s.who=latest.who;if(s.holds.some(h=>h.until<=clock())){s.holds=s.holds.filter(h=>h.until>clock());paint()}return}
@@ -699,19 +698,15 @@ async function openCenter({players,day,allowed,preview,team=null}){
       if(type==="take"||type==="release"){
         busy=false;paint();notice(type==="take"?"Карточка у вас на 5 минут.":"Карточка свободна.");return;
       }
-    }else s=await transaction(db,key,old=>{
-      guard();
-      if(!dialog.open)fail("Центр закрыт.");
+    }else{
+      if(!dialog.open)fail("Тренировка закрыта.");
       if(type==="reset"){
-        if(by!=="owner"||old?.rev!==action.rev)fail("Обновите список перед сбросом.");
-        return {...newRound(players,day),rev:old.rev+1,epoch:old.rev+1};
-      }
-      if((old?.epoch||0)!==(s.epoch||0))fail("В другой вкладке начат новый тест.");
-      return update(old||newRound(players,day),players,action);
-    });
+        if(!owner())fail("Выберите учебную роль владельца.");
+        s={...newRound(players,day),rev:s.rev+1,epoch:epoch()+1};
+      }else s=update(structuredClone(s),players,action);
+    }
     if(type==="save")session.set(draftKey(p),null);
     if(type==="reset"||type==="confirm")for(const player of players)session.set(draftKey(player),null);
-    channel?.postMessage(s.rev);
     busy=false;
     if(!dialog.open)return;
     filter="all";$("search").value="";
@@ -720,7 +715,7 @@ async function openCenter({players,day,allowed,preview,team=null}){
     if(type==="save"){
       const r=item(p);
       notice("✓ "+p.n+" · РБ "+fmt(r.values[0])+" · СБ "+fmt(r.values[1])+(r.flags.length?" · На проверку":""),r.flags.length?"warn":"ok");
-    }else notice(type==="verify"?"✓ Проверено":type==="reset"?"Новый тест начат":"✓ Общий замер опубликован");
+    }else notice(type==="verify"?"✓ Проверено":type==="reset"?"Новый тест начат":practice?"✓ Тренировка завершена":"✓ Общий замер опубликован");
   }catch(e){busy=false;await refresh().catch(()=>{});tell(e);}
  }
  function save(values,manual=false){return commit("save",{values,manual,correct:editing,started:manual?started:null});}
@@ -761,7 +756,7 @@ async function openCenter({players,day,allowed,preview,team=null}){
  $("confirm").onclick=()=>{
   const st=status(s,players,clock());if(!owner()||!st.ready||stale())return;
   review=s.rev;
-  $("review-text").textContent="Проверено "+st.all.length+" из "+players.length+". Первый замер "+stamp(st.first)+", последний "+stamp(st.most)+". Закрыть сбор и опубликовать показатели игроков в таблице и аналитике полка? Отменить подтверждение нельзя.";
+  $("review-text").textContent=practice?"Завершить тренировку без отправки данных в полк?":"Проверено "+st.all.length+" из "+players.length+". Первый замер "+stamp(st.first)+", последний "+stamp(st.most)+". Закрыть сбор и опубликовать показатели игроков в таблице и аналитике полка? Отменить подтверждение нельзя.";
   summary(st);
  };
  $("final").onclick=()=>{if(review!==null)commit("confirm",{rev:review})};
@@ -769,7 +764,7 @@ async function openCenter({players,day,allowed,preview,team=null}){
  $("history").parentNode.ontoggle=drawLog;
  $("reset").onclick=()=>{
   if(team){if(owner()&&confirm("Начать новый сбор по текущему составу? Предыдущий останется в архиве. Незавершённые замеры не войдут в отчёт."))commit("new",{rev:s.rev});return}
-  if(owner()&&confirm("Начать новый локальный тест? Записи и журнал этого теста будут очищены во всех вкладках. Скачайте CSV, если он нужен."))commit("reset",{rev:s.rev});
+  if(owner()&&confirm("Начать тренировку заново? Учебные записи в этом окне будут очищены."))commit("reset",{rev:s.rev});
  };
  $("csv").onclick=()=>{
   try{
@@ -779,11 +774,10 @@ async function openCenter({players,day,allowed,preview,team=null}){
  };
  $("close").onclick=()=>dialog.close();
  const onFocus=()=>{if(manualMode&&!$("entry").hidden)checkFields();refresh().catch(tell)};
- if(channel)channel.onmessage=onFocus;
  window.addEventListener("focus",onFocus);
  media.addEventListener("change",modeChanged);
  const timer=setInterval(()=>{if(!document.hidden){refresh().catch(tell);paint()}},30000);
- dialog.onclose=()=>{media.removeEventListener("change",modeChanged);clearInterval(timer);window.removeEventListener("focus",onFocus);channel?.close();db?.close();team?.shutdown();dialog.remove();};
+ dialog.onclose=()=>{media.removeEventListener("change",modeChanged);clearInterval(timer);window.removeEventListener("focus",onFocus);team?.shutdown();dialog.remove();};
  try{
   const pos=session.get("position"),resume=pos?.epoch===epoch()&&players.find(p=>p.n===pos.n&&(!item(p)||draft(p)));
   choose((resume&&!occupied(resume)?resume:null)||(!occupied(players[0])&&!item(players[0])?players[0]:next(false)));
