@@ -288,6 +288,9 @@ async function center(browser){
   }
   await page.waitForSelector("#sc-first progress, #sc-chart button",{timeout:3500});
   await fit();await shot("overview");
+  const dial=await page.evaluate(()=>{const p=document.querySelector("#sc-progress");return {fraction:p.value/p.max,arc:parseFloat(document.querySelector("#sc-arc").getAttribute("stroke-dasharray"))}});
+  assert(Math.abs(dial.arc/100-dial.fraction)<1e-6);
+  assert.equal(await page.evaluate(()=>new Set([...document.querySelectorAll("#system-core [data-system-tab]")].filter(b=>b.offsetWidth).map(b=>b.offsetTop)).size),width>1056?5:1);
   assert.equal(await page.locator("#system-core [data-system-tab]:visible").count(),5);
   assert(await el("system-panel-journal").isHidden());
   assert.equal(await el("sc-progress").evaluate(e=>e.max),await page.evaluate(()=>systemState.audit.rows));
@@ -304,7 +307,7 @@ async function center(browser){
   await page.click("#system-refresh-metrics");
   assert(await page.evaluate(()=>window.original.every(r=>r.isConnected)));
   assert.match(await page.locator('[id="sc-op-report.render"]').innerText(),/812,5/);
-  for(const name of ["cores","data","version","overview"]){await tab(name);await fit();if(name==="data")await shot("data");}
+  for(const name of ["cores","data","version","overview"]){await tab(name);await fit();if(name==="cores")assert(await page.locator("#system-core-versions li b").count()>0);await shot(name);}
   if(role==="pending"){
    state.report="bad data";await page.click("#core-recheck");
    await page.waitForFunction(()=>!document.querySelector("#core-recheck").disabled);
