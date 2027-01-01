@@ -99,6 +99,58 @@ async function squadSummary(browser){
   console.log("Squad summary filters, independent profile, lazy Discord shortcut OK");
 }
 
+async function periodReview(browser){
+ for(const [role,width] of [["member",320],["officer",390],["guest",1366]]){
+  const {context,page,requests,count}=await open(browser,"?demo="+role,width);
+  assert.equal(await page.locator("#staff-attention").count(),0);
+  assert.equal(await page.locator(".heat-table").count(),0);
+  if(role==="guest"){
+   assert(await page.isHidden("#module-periods"));
+   await page.evaluate(()=>{for(const id of ["member-analytics","module-periods"])document.getElementById(id).open=true;ModuleCore.refreshTasks();});
+   assert.equal(await page.locator(".heat-table").count(),0);await close(context,page);continue;
+  }
+  await click(page,"#module-periods>summary");
+  await page.waitForSelector(".heat-table tbody tr");
+  assert.deepEqual(await page.locator(".pace-row .ops-change").allTextContents(),["+28,5%","+3,4%","+72,8%"]);
+  assert.equal(await page.locator(".heat-table tbody tr").count(),12);
+  await click(page,".heat-panel .heat-more");
+  assert.equal(await page.locator(".heat-table tbody tr").count(),36);
+  const search=".heat-tools input";
+  await page.fill(search,"altair0702");
+  assert.equal(await page.locator(".heat-table tbody tr").count(),1);
+  assert.equal(await page.locator(".heat-table tbody td").last().textContent(),"12,33");
+  await page.selectOption(".heat-tools select","sb");
+  assert.equal(await page.locator(".heat-table tbody td").last().textContent(),"12,13");
+  await page.selectOption(".heat-tools select","rb");
+  assert.equal(await page.locator(".heat-table tbody td").last().textContent(),"0,2");
+  await page.fill(search,"");
+  assert.equal(await page.locator(".heat-table tbody tr").count(),12);
+  assert(await page.evaluate(()=>[document.documentElement,...document.querySelectorAll(".heat-scroll,.ops-panel,.heat-tools")].every(e=>e.scrollWidth<=e.clientWidth+2)));
+  await click(page,"#module-profile>summary");
+  await page.selectOption("#profile-select","Altair0702");
+  await page.waitForSelector(".personal-benchmark");
+  assert.deepEqual(await page.locator(".personal-benchmark tbody tr:first-child td").allTextContents(),["185","129,36","+55,64"]);
+  assert.equal(requests.filter(f=>f===historyCSV).length,1);
+  await click(page,"#module-periods>summary");
+  await page.waitForSelector(".heat-table",{state:"detached"});
+  if(role==="officer"){
+   await click(page,"#staff-center");await click(page,"#staff-attention>summary");
+   const review=page.locator("#staff-attention");
+   await page.waitForSelector(".attention-row");
+   assert.equal(await review.locator('[data-reason="missing"]').count(),1);
+   assert.equal(await review.locator('[data-reason="idle"]').count(),12);
+   assert.equal(await review.locator('[data-reason="sim"]').count(),14);
+   const name=await review.locator(".attention-row strong").first().textContent();
+   await review.locator(".attention-row .staff-mark").first().click();
+   await page.waitForFunction(nick=>document.querySelector("#staff-dossier").textContent.includes(nick),name);
+   await click(page,"#staff-dialog-close");
+  }else assert(await page.isHidden("#staff-center"));
+  assert.equal(await page.textContent("#roster-count"),String(count));
+  await close(context,page);
+ }
+ console.log("Pace, heat map, comparison, staff reasons, dossier, history reuse and access OK");
+}
+
 async function profileUi(browser){
   for(const [width,query] of [[320,"?demo=member&confirm=1"],[390,"?demo=officer"],[1366,"?demo=member"]]){
     const {context,page}=await open(browser,query,width);
@@ -545,6 +597,6 @@ async function guide(browser){
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});
-  try{for(const scenario of [squadSummary,profileUi,mobileList,center,guide,dualReport,guest,member,officer,recovery,filtering])await scenario(browser);}
+  try{for(const scenario of [periodReview,squadSummary,profileUi,mobileList,center,guide,dualReport,guest,member,officer,recovery,filtering])await scenario(browser);}
   finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

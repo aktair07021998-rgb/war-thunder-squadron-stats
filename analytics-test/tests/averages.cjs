@@ -110,3 +110,23 @@ assert.equal(mixed.averages.total,3);
 assert.equal(mixed.activity.unknown,1);
 assert.equal(mixed.activity.active,1);
 console.log("Squad brief totals, partial coverage, missing modes, zero and daily pace OK");
+
+const reasonRow=(rb,sb,rank="Рядовой",marks=[])=>ctx.attentionReason(row("Example",rb,sb),rank,marks);
+assert.equal(reasonRow("0","0").kind,"idle");
+assert.equal(reasonRow("12","0").kind,"sim");
+assert.equal(reasonRow("—","0").kind,"missing");
+assert.equal(reasonRow("0","3"),null);
+for(const rank of ["Сержант","Офицер","Командир","Заместитель"]){
+  assert.equal(reasonRow("0","0",rank),null);
+  assert.equal(reasonRow("0","—",rank).kind,"missing");
+}
+for(const mark of ["leave","exemption"])assert.equal(reasonRow("1","0","Рядовой",[mark]),null);
+console.log("Officer review distinguishes missing, idle, RB only, leave and protected ranks");
+const heat=core.reportHistory(windows,records,true)[0].values;
+assert.equal(heat.get("a").sb,8);
+assert.equal(heat.get("b").rb,0);
+assert.equal(heat.get("b").sb,null);
+assert.equal(heat.has("c"),false);
+assert.equal(heat.get("d").sb,4);
+assert.equal("values" in previous[0],false);
+console.log("Optional map skips trial, reset and missing baselines, keeps known zero and late joins");

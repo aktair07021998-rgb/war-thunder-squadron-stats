@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Тест 1.20.0-alpha.5 · Отчёт полка</title>
+  <title>Тест 1.20.0-alpha.6 · Отчёт полка</title>
   <meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://raw.githubusercontent.com https://api.github.com; form-action 'none'; worker-src 'none'">
   <link rel="preload" as="fetch" crossorigin="anonymous" href="./measurements/2026-12-29/Состав%20полка.md">
-  <script defer src="./app.js?v=1.20.0-alpha.5" onerror="window.addEventListener('DOMContentLoaded',()=>{document.getElementById('message').textContent='Код приложения не загрузился. Проверьте соединение и обновите страницу.'},{once:true})"></script>
+  <script defer src="./app.js?v=1.20.0-alpha.6" onerror="window.addEventListener('DOMContentLoaded',()=>{document.getElementById('message').textContent='Код приложения не загрузился. Проверьте соединение и обновите страницу.'},{once:true})"></script>
   <link rel="icon" href="../icon-192.png?v=1.1.3" type="image/png">
   <link rel="apple-touch-icon" href="../icon-192.png?v=1.1.3">
   <meta name="theme-color" content="#090f19">
-  <meta name="app-version" content="1.20.0-alpha.5">
+  <meta name="app-version" content="1.20.0-alpha.6">
   
   
   <style>
@@ -1563,11 +1563,116 @@ html.module-off-monitor #module-profile,html.module-off-charts #module-profile {
   #profile-content .profile-header h3 {font-size:1.12rem}
 }
 </style>
+<style id="periods-ui">
+/* Period comparisons, per-player heat map and staff review */
+html:is(.module-off-history,.module-off-profile,.module-off-monitor,.module-off-statistics,.module-off-charts) #module-periods,
+html:not([data-access="member"]) #module-periods,html.module-off-monitor #staff-attention {display:none!important}
+#periods-body {padding-block:.45rem .7rem;max-width:65rem;margin:auto;min-width:0}
+.ops-panel {
+  background:var(--section);border:1px solid var(--rim);border-radius:var(--tile);
+  padding:clamp(.65rem,1.3vw,1.1rem);min-width:0;font-variant-numeric:tabular-nums;line-height:1.4;
+}
+.ops-panel h4,#profile-content .ops-panel h4 {font-size:1.02rem;letter-spacing:-.02em;color:var(--text);margin:0 0 .6rem}
+.ops-note,#profile-content .ops-note {font-size:.8rem;color:var(--muted);line-height:1.45;margin:.55rem 0 0}
+#periods-body>.ops-note {margin:0 0 .7rem}
+.ops-periods {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.ops-periods>div {display:grid;gap:.22rem;background:var(--band);border-radius:var(--edge);padding:.66rem .76rem;align-content:start}
+.ops-periods>div+div {background:var(--sea-bg)}
+.ops-periods>div+div strong {color:var(--sea)}
+.ops-periods strong {font-size:.93rem}
+.ops-periods small {font-size:.8rem;color:var(--muted)}
+.pace-row {display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:.42rem .25rem;align-items:center;margin:.9rem 0}
+.pace-row span {text-align:center}
+.pace-row .ops-change {justify-self:end;padding:.2rem .48rem;background:var(--band);border-radius:var(--edge)}
+.ops-change[data-trend=gain] {color:var(--sea)}
+.ops-change[data-trend=drop] {color:var(--rose)}
+.pace-row [data-trend=gain] {background:var(--sea-bg)}
+.pace-row [data-trend=drop] {background:var(--rose-bg)}
+.pace-bars {grid-column:1/-1;display:grid;gap:3px}
+.pace-bars i {height:5px;border-radius:4px;background:var(--muted)}
+.pace-bars i+i {background:var(--sea)}
+.heat-tools {display:grid;grid-template-columns:minmax(0,1fr) minmax(6.7rem,32%);gap:.45rem;margin:.75rem 0}
+.heat-tools :is(input,select),#periods-body .heat-more {
+  color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:var(--edge);
+  width:100%;min-width:0;box-sizing:border-box;min-height:44px;padding:.4rem .62rem;font-size:max(16px,1rem)
+}
+.heat-tools input::placeholder {color:var(--muted)}
+#periods-body .heat-more {font-size:.92rem;color:var(--sky);font-weight:600;margin:.55rem 0}
+.heat-count {font-size:.8rem;color:var(--muted);display:block;text-align:center;margin-top:.48rem}
+.heat-scroll {max-height:27rem;overflow:auto;scrollbar-color:var(--line) var(--section)}
+.heat-key {display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.6rem;font-size:.76rem}
+.heat-key span {padding:.2rem .45rem;border-radius:.37rem}
+.heat-scroll table.heat-table,.ops-panel table.ops-values {
+  table-layout:auto;width:100%;min-width:0;white-space:normal;
+  border-collapse:separate;border-spacing:.22rem;font-size:.88rem;
+}
+.heat-panel [data-level] {color:var(--text);background:var(--band)}
+.heat-panel [data-level=missing] {color:var(--muted);background:repeating-linear-gradient(130deg,var(--wash) 0 5px,var(--band) 5px 7px)}
+.heat-panel [data-level=low] {background:#d8f6f1;color:#123c3b}
+.heat-panel [data-level=mid] {background:#8cdecc;color:#092f30}
+.heat-panel [data-level=high] {background:#37af9b;color:#042a28}
+.heat-panel [data-level=peak] {background:#09695e;color:white}
+html[data-theme=dark] .heat-panel [data-level=low] {background:#153f45;color:#c5fcf8}
+html[data-theme=dark] .heat-panel [data-level=mid] {background:#196563;color:#d9fffa}
+html[data-theme=dark] .heat-panel [data-level=high] {background:#249d8a;color:#001b16}
+html[data-theme=dark] .heat-panel [data-level=peak] {background:#6ee6cc;color:#06312d}
+.heat-table :is(td,th),.ops-values :is(td,th) {border:0;position:static;padding:.52rem .42rem;line-height:1.35;white-space:normal;vertical-align:middle}
+.heat-table tbody td {border-radius:.35rem;text-align:center;font-weight:650;min-width:4rem}
+.heat-table thead th {position:sticky;top:0;z-index:2;background:var(--section);color:var(--muted);font-size:.8rem;text-align:center}
+.heat-table thead th small {display:block;font-weight:450}
+.heat-table th:first-child {position:sticky;left:0;max-width:14rem;min-width:4.7rem;overflow-wrap:anywhere;z-index:1;background:var(--section);text-align:left;color:var(--text)}
+.heat-table thead th:first-child {z-index:3}
+.heat-table tbody th {font-weight:550}
+#profile-content .personal-benchmark {margin-block:.85rem}
+.ops-values :is(td,th) {text-align:right;background:none;color:var(--text);padding-inline:.25rem}
+.ops-values th:first-child {text-align:left}
+.ops-values thead th {font-size:.8rem;color:var(--muted);font-weight:500;overflow-wrap:anywhere}
+.ops-values tbody tr:first-child>* {background:var(--band);font-weight:700}
+#staff-attention {margin:.75rem 0;background:var(--panel);padding:.6rem .8rem;border:1px solid var(--rim)}
+#staff-attention summary {color:var(--sky);min-height:44px;align-content:center}
+#staff-attention small {display:block;color:var(--muted);line-height:1.42;font-size:.8rem}
+.attention-list {max-height:46vh;overflow:auto;margin:.5rem 0}
+.attention-list h4 {margin:0;background:var(--panel);padding:.68rem 0;color:var(--gold);position:sticky;top:0;z-index:1}
+.attention-row {padding:.58rem .1rem;border-top:1px solid var(--rim);display:flex;align-items:center;gap:.6rem;justify-content:space-between}
+.attention-row>div {min-width:0;overflow-wrap:anywhere}
+.attention-row button.staff-mark {min-height:44px;padding:.35rem .7rem;flex:none;color:var(--sky);background:var(--sky-bg);border:1px solid var(--line)}
+@media(min-width:1040px){
+  #periods-body {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:.6rem 1rem;align-content:start;align-items:start}
+  #periods-body>* {grid-column:1}
+  #periods-body>.heat-panel {grid-column:2;grid-row:1/5}
+}
+@media(max-width:540px){
+  #periods-body .ops-panel,#profile-content .ops-panel {padding:.62rem}
+  .ops-periods>div {padding:.45rem .52rem}
+  .ops-periods strong {font-size:.84rem}
+  .ops-periods small,.ops-note,#profile-content .ops-note {font-size:.77rem}
+  .pace-row {font-size:.88rem}
+  .heat-scroll table.heat-table,.ops-panel table.ops-values {border-spacing:.15rem;font-size:.81rem}
+  .heat-table thead th,.ops-values thead th {font-size:.75rem}
+  .heat-table :is(td,th),.ops-values :is(td,th) {padding:.51rem .15rem}
+  .heat-table th:first-child {max-width:30vw}
+  .heat-tools :is(input,select) {padding-inline:.38rem}
+  #profile-content .personal-benchmark {margin-inline:-.4rem}
+}
+@media(max-width:365px){
+  #module-periods .ops-panel {padding:.47rem}
+  .pace-row {font-size:.8rem}
+  .heat-tools {grid-template-columns:minmax(0,1fr)}
+  .ops-values thead th {font-size:.7rem}
+  .ops-values :is(td,th) {overflow-wrap:anywhere}
+  .heat-table thead th {font-size:.7rem}
+}
+@media(max-width:365px){
+  .heat-table tbody td {min-width:3.55rem}
+  .heat-table th:first-child {min-width:4rem}
+  .heat-table thead th span {overflow-wrap:anywhere}
+}
+</style>
 </head>
 <body>
   <main>
     <div id="demo-toolbar">
-      <b>Тест · v1.20.0-alpha.5</b>
+      <b>Тест · v1.20.0-alpha.6</b>
       <select id="demo-view" aria-label="Вид тестовой версии">
         <option value="member">Участник</option>
         <option value="pending">Новый аккаунт</option>
@@ -1750,8 +1855,9 @@ html.module-off-monitor #module-profile,html.module-off-charts #module-profile {
     <details class="players-section member-section" open id="member-analytics"><summary><svg aria-hidden="true" class="ui-icon tone-sea" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 9A9 9 0 1 1 15 3.5M17 12a5 5 0 1 1-5-5m0 5 9-9m-9 9h.1m-4 4h.1m8-1h.1"/></svg><span class="ui-copy">Аналитика и участники</span></summary>
     <div class="period-brief" id="analytics-period" hidden></div>
     <section id="squad-brief" aria-label="Сводка за период" hidden></section>
+    <details class="players-section" id="module-periods"><summary><svg aria-hidden="true" class="ui-icon tone-iris" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v17h18M7 15l4-5 4 2 6-8m-6 0h6v6"/></svg><span class="ui-copy">Темп полка и карта активности<span class="section-caption">Изменения в процентах и бои каждого игрока по периодам</span></span></summary><div id="periods-body"></div></details>
     <details class="players-section" id="module-profile"><summary><svg aria-hidden="true" class="ui-icon tone-sky" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12V9a7 7 0 1 1 14 0v3M5 9h14l-2 5h-3l-2-2-2 2H7ZM4 10H3v5h3m14-5h1v5h-3m-9 2 3-2 3 2-1 4h-4Zm-1 3-5-2m13 2 5-2"/></svg><span class="ui-copy">Статистика участника<span class="section-caption">Поиск по нику, бои за период и история игрока</span></span></summary><div class="profile-layout"><div class="profile-controls"><label>Поиск по нику <input id="profile-search" type="search" placeholder="Введите никнейм…" autocomplete="off"></label><label>Участник <select id="profile-select"></select></label></div><div id="profile-content" class="feature-card">Загрузка…</div></div></details>
-    <details class="players-section" id="activity-insights"><summary><svg aria-hidden="true" class="ui-icon tone-sea" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18a10 10 0 1 1 18 0ZM12 14l5-6M5 12h1m1-5 1 1m4-3v1m6 6h1m-8 3a1.2 1.2 0 1 0 2 0 1.2 1.2 0 1 0-2 0"/></svg><span class="ui-copy">Структура и динамика<span class="section-caption">Темп по периодам, выбор режима и сравнение по званиям</span></span></summary><details class="players-section" id="module-ranks"><summary><svg aria-hidden="true" class="ui-icon tone-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 5 8 4 8-4M4 10l8 4 8-4M4 15l8 4 8-4"/></svg><span class="ui-copy">По званиям</span></summary><small><span id="rank-period"></span> Среднее в каждом звании учитывает игроков с известным результатом, включая нули.</small><div id="ranks-content" class="feature-grid"></div></details><div id="ix-root"></div></details>
+    <details class="players-section" id="activity-insights"><summary><svg aria-hidden="true" class="ui-icon tone-sea" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18a10 10 0 1 1 18 0ZM12 14l5-6M5 12h1m1-5 1 1m4-3v1m6 6h1m-8 3a1.2 1.2 0 1 0 2 0 1.2 1.2 0 1 0-2 0"/></svg><span class="ui-copy">Структура и динамика<span class="section-caption">Кто стал играть больше или меньше, режимы и звания</span></span></summary><details class="players-section" id="module-ranks"><summary><svg aria-hidden="true" class="ui-icon tone-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 5 8 4 8-4M4 10l8 4 8-4M4 15l8 4 8-4"/></svg><span class="ui-copy">По званиям</span></summary><small><span id="rank-period"></span> Среднее в каждом звании учитывает игроков с известным результатом, включая нули.</small><div id="ranks-content" class="feature-grid"></div></details><div id="ix-root"></div></details>
     <details class="players-section" id="module-statistics"><summary><svg aria-hidden="true" class="ui-icon tone-sky" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3a9 9 0 1 0 11 11H10ZM14 2v8h8a9 9 0 0 0-8-8Z"/></svg><span class="ui-copy">Общая статистика состава<span class="section-caption">Бои по режимам, лидеры СБ и карточка для Discord</span></span></summary><ul id="analytics-0" class="analytics-list"><li>Нет данных.</li></ul></details>
     <details class="players-section" id="module-monitor"><summary><svg aria-hidden="true" class="ui-icon tone-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-4 3 9 3-8 2 3h4M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/></svg><span class="ui-copy">Мониторинг активности<span class="section-caption">Нули в СБ, новые участники и пропущенные замеры</span></span></summary><ul id="analytics-1" class="analytics-list"><li>Нет данных.</li></ul></details>
 
@@ -1805,6 +1911,8 @@ html.module-off-monitor #module-profile,html.module-off-charts #module-profile {
       </details>
       <details class="legend" id="help-insights" hidden>
         <summary>Структура и динамика</summary>
+        <p>В «Темпе полка и карте активности» сравниваются бои на игрока в день. Сумму известных боёв делим на весь состав каждого периода и число дней между замерами. В карте показан темп каждого игрока из актуального состава. Выберите РБ или СБ, чтобы увидеть отдельный режим.</p>
+        <p>В «Статистике участника» сравниваются бои за период со средним по всему составу. У тех, кто вступил позже, личный период короче.</p>
         <p>Открой «Аналитика и участники» → «Структура и динамика». Кольцо делит состав на четыре группы. В центре указана доля тех, кто сыграл хотя бы один бой. В числе участников каждого режима учтены и те, кто играл в обоих.</p>
         <p>На графике диапазонов слева показаны СБ, справа РБ. Нажми на полосу, сектор или строку, чтобы посмотреть ники и результаты. Если одного из двух итогов нет, участник попадает в отдельный список.</p>
         <div id="help-insights-trends" hidden>
@@ -1929,14 +2037,14 @@ html.module-off-monitor #module-profile,html.module-off-charts #module-profile {
         <div class="update-actions"><button type="button" id="update-check">↻ Проверить обновления</button><button type="button" id="update-apply" hidden>Обновить</button><button type="button" id="whats-new-history">История обновлений</button><button type="button" id="roster-guide-open" hidden>Обучение</button></div>
         <p id="update-status" role="status" aria-live="polite"></p><details id="update-description" hidden><summary>Что нового в доступной версии</summary><div id="update-changes"></div></details>
       </section></div>
-    <details class="core-part developer-only" open><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.20.0-alpha.5</dd><dt>Ядро</dt><dd id="passport-core">v3.1.0</dd><dt>Сборка</dt><dd id="passport-build">20270101-brief-1.20.0-alpha.5</dd><dt>Дата выпуска</dt><dd id="passport-date">01.01.2027</dd><dt>Формат данных</dt><dd id="passport-format">Markdown / CSV</dd><dt>Отпечаток модулей</dt><dd id="passport-digest">—</dd><dt>Проверки сборки</dt><dd id="passport-build-checks">—</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
+    <details class="core-part developer-only" open><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.20.0-alpha.6</dd><dt>Ядро</dt><dd id="passport-core">v3.1.0</dd><dt>Сборка</dt><dd id="passport-build">20270101-pace-1.20.0-alpha.6</dd><dt>Дата выпуска</dt><dd id="passport-date">01.01.2027</dd><dt>Формат данных</dt><dd id="passport-format">Markdown / CSV</dd><dt>Отпечаток модулей</dt><dd id="passport-digest">—</dd><dt>Проверки сборки</dt><dd id="passport-build-checks">—</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
     <details class="core-part developer-only"><summary>Описание установленной версии</summary><div id="installed-release"></div></details>
   </section>
   </div>
 </div>
     </details>
     <details class="players-section" id="support-module" hidden><summary><svg aria-hidden="true" class="ui-icon tone-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v13H9l-6 4ZM7 9h10M7 13h5"/></svg><span class="ui-copy">Отчётность и обращения <span id="support-module-badge" hidden></span></span></summary><div id="support-module-guest" class="support-module-content"><p>Для отправки обращений необходимо зарегистрироваться и подтвердить свой аккаунт у разработчика.</p></div><div id="support-module-member" class="support-module-content" hidden><p>Сообщить об ошибке, предложить улучшение или получить ответ разработчика.</p><button id="support-module-open" type="button">Открыть обращения</button><small>Доступ после подтверждения аккаунта разработчиком.</small></div></details>
-    <footer class="system-info"><span class="developer-only"><span id="release-mode">Система</span> <strong>v1.20.0-alpha.5</strong></span><span class="footer-build developer-only">Интерфейс: <span id="footer-release-date">01.01.2027</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a class="developer-only" href="#system-core" id="system-open-link">Настройки и система</a></footer>
+    <footer class="system-info"><span class="developer-only"><span id="release-mode">Система</span> <strong>v1.20.0-alpha.6</strong></span><span class="footer-build developer-only">Интерфейс: <span id="footer-release-date">01.01.2027</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a class="developer-only" href="#system-core" id="system-open-link">Настройки и система</a></footer>
     <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
   </main>
   <dialog id="staff-quick-dialog" class="staff-dialog staff-quick-dialog" aria-labelledby="staff-quick-title">
