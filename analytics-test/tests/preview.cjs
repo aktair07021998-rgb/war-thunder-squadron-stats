@@ -14,7 +14,7 @@ const data=new Map([[report,read(report)],[historyCSV,read("Рабочие фа�
 const version=require("../version.json");
 const errors=[];
 async function open(browser,query,width=1440){
-  const context=await browser.newContext({viewport:{width,height:width<600?844:920},serviceWorkers:"block"});
+  const context=await browser.newContext({viewport:{width,height:width<600?844:920},colorScheme:width===320?"light":"dark",serviceWorkers:"block"});
   const page=await context.newPage(),requests=[],state={report:data.get(report)};
   page.setDefaultTimeout(5000);
   page.on("pageerror",error=>errors.push(String(error.stack)));
@@ -22,7 +22,7 @@ async function open(browser,query,width=1440){
     const req=route.request(),u=new URL(req.url()),file=decodeURIComponent(u.pathname).split("/").pop()||"index.html";
     requests.push(file);
     if(req.method()==="GET"){
-      if(u.host==="roster.test"&&["index.html","project-core.js","version.json"].includes(file)){
+      if(u.host==="roster.test"&&["index.html","project-core.js","version.json","manual.js"].includes(file)){
         return route.fulfill({path:path.join(root,file)});
       }
       if(u.host==="roster.test"&&file==="icon-192.png")return route.fulfill({status:204});
@@ -45,12 +45,12 @@ async function open(browser,query,width=1440){
   assert.equal(requests.filter(f=>f===report).length,1);
   await page.click("#work-open");
   await page.click("#work-learn");
-  const topics=await page.locator("#guide-topic option").allTextContents();
+  const topics=await page.locator(".guide-row strong").allTextContents();
   assert.equal(topics.includes(""),false);
-  assert.equal(topics.some(t=>t.includes("личным делом")),query.includes("demo=officer"));
+  assert.equal(topics.some(t=>t.includes("личное дело")),query.includes("demo=officer"));
   assert.equal(topics.some(t=>t.includes("Discord")),!query.includes("demo=guest"));
-  await page.selectOption("#guide-topic","2");await page.click("#roster-guide-prev");
-  assert.equal(await page.inputValue("#guide-topic"),"1");
+  await page.click('[data-topic="find"]');await page.click("#roster-guide-prev");
+  assert(await page.isVisible("#guide-menu"));
   await page.click("#roster-guide-skip");
   return {context,page,state,requests,count};
 }
@@ -272,8 +272,60 @@ async function dualReport(browser){
   console.log("Comparison: 375 & 1366 px, both PNGs match the previews, toggling works.");
 }
 
+async function guide(browser){
+ for(const [role,width] of [["pending",375],["officer",1366],["guest",320],["member",390]]){
+  const {context,page}=await open(browser,role==="pending"?"?demo=member&confirm=1":"?demo="+role,width);
+  await page.evaluate(()=>location.hash="guide");
+  await page.waitForSelector("#guide-menu:visible");
+  const shot=async label=>{if(process.env.GUIDE_SHOTS)await page.screenshot({path:"../"+label+"-"+role+".png"})};
+  await shot("menu");
+  const ids=await page.locator(".guide-row").evaluateAll(els=>els.map(e=>e.dataset.topic));
+  assert.equal(ids.includes("confirm"),role==="pending");
+  assert.equal(ids.includes("measure"),role==="officer");
+  assert.equal(ids.includes("report"),role!=="guest");
+  const row=id=>page.locator('[data-topic="'+id+'"]');
+  await page.fill("#guide-search","zzzxyz");
+  assert(await page.isVisible("#guide-empty"));
+  const term=role==="officer"?"отпуск":role==="guest"?"регистрация":"пнг";
+  await page.fill("#guide-search",term);
+  assert(await row(role==="officer"?"dossier":role==="guest"?"login":"report").isVisible());
+  await page.fill("#guide-search","");
+  await row("period").click();
+  await page.locator(".guide-choices button").first().click();
+  await page.locator(".guide-choices button").nth(1).click();
+  assert.match(await page.locator("#guide-example [role=status]").innerText(),/Верно/);
+  await shot("period");
+  await page.click("#guide-done");assert.equal(await row("period").getAttribute("data-done"),"true");
+  assert.equal(await page.locator("#roster-guide-count").innerText(),"Изучено 1 из "+ids.length);
+  for(const id of ids){
+    await row(id).click();
+    assert(await page.evaluate(()=>{const e=document.getElementById("roster-guide-dialog");return e.scrollWidth<=e.clientWidth&&e.querySelector(".staff-dialog-body").scrollWidth<=e.querySelector(".staff-dialog-body").clientWidth}),role+" "+id);
+    if(id==="login"){
+      assert.equal(role,"guest");assert(await page.isVisible("#guide-main"));
+      assert.equal(await page.locator("#guide-main").getAttribute("href"),"../");
+      await page.click("#roster-guide-prev");continue;
+    }
+    await page.click("#guide-launch");
+    const modal={confirm:"account-dialog",measure:"mc",team:"mc",dossier:"staff-dialog",inbox:"staff-quick-dialog",theme:"appearance-dialog"}[id];
+    if(modal){
+      await page.waitForSelector("#"+modal+"[open]");
+      const closeId={confirm:"account-close",measure:"mc-close",team:"mc-close",dossier:"staff-dialog-close",inbox:"staff-quick-close",theme:"appearance-close"}[id];
+      await page.click("#"+closeId);
+    }else if(id==="system")assert(await page.locator("#system-core").evaluate(e=>e.open));
+    else await page.waitForSelector(".guide-point:visible",{timeout:3000}).catch(()=>{throw Error(role+" "+id+" not shown")});
+    await page.click("#guide-resume");assert(await page.locator("#guide-lesson").isVisible());
+    await page.click("#roster-guide-prev");
+  }
+  await page.click("#roster-guide-skip");
+  await page.reload();await page.waitForSelector("#guide-menu:visible");
+  assert.equal(await row("period").getAttribute("data-done"),"true");
+  await page.keyboard.press("Escape");assert(await page.isHidden("#roster-guide-dialog"));
+  await close(context,page);
+  console.log("Guide",role,ids.length,"topics and shortcuts OK");
+ }
+}
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});
-  try{for(const scenario of [dualReport,guest,member,officer,recovery,filtering])await scenario(browser);}
+  try{for(const scenario of [guide,dualReport,guest,member,officer,recovery,filtering])await scenario(browser);}
   finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
