@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
-  <title>Тест 1.20.0-alpha.4 · Отчёт полка</title>
+  <title>Тест 1.20.0-alpha.5 · Отчёт полка</title>
   <meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://raw.githubusercontent.com https://api.github.com; form-action 'none'; worker-src 'none'">
   <link rel="preload" as="fetch" crossorigin="anonymous" href="./measurements/2026-12-29/Состав%20полка.md">
-  <script defer src="./app.js?v=1.20.0-alpha.4" onerror="window.addEventListener('DOMContentLoaded',()=>{document.getElementById('message').textContent='Код приложения не загрузился. Проверьте соединение и обновите страницу.'},{once:true})"></script>
+  <script defer src="./app.js?v=1.20.0-alpha.5" onerror="window.addEventListener('DOMContentLoaded',()=>{document.getElementById('message').textContent='Код приложения не загрузился. Проверьте соединение и обновите страницу.'},{once:true})"></script>
   <link rel="icon" href="../icon-192.png?v=1.1.3" type="image/png">
   <link rel="apple-touch-icon" href="../icon-192.png?v=1.1.3">
   <meta name="theme-color" content="#090f19">
-  <meta name="app-version" content="1.20.0-alpha.4">
+  <meta name="app-version" content="1.20.0-alpha.5">
   
   
   <style>
@@ -1433,11 +1433,141 @@ dialog.staff-dialog::backdrop,dialog#project-core-dialog::backdrop {background:#
   :root[data-font=large] .analytics-list:not(.timeline) {grid-template-columns:minmax(0,1fr)}
 }
 </style>
+<style id="squad-brief-ui">
+/* Aviation and armour motifs are decorative, never mode labels. */
+main .app-header {background:linear-gradient(100deg,var(--section),transparent 80%),var(--glow);min-height:94px}
+.app-header .unit-art.patrol {right:23%;width:43%;height:100%;top:0;opacity:.86}
+#profile-dialog .profile-identity .unit-art {opacity:.55;width:48%;right:2%}
+#profile-dialog .profile-identity>div {max-width:51%}
+#profile-dialog #profile-name {line-height:1.24}
+main .app-header .squad-mark {color:var(--sky)}
+main details#member-analytics>.period-brief {padding:.25rem .12rem;margin:.5rem 0;background:none;border:0}
+main #member-analytics .period-top strong {font-size:1rem}
+#member-analytics .period-brief p {font-size:.8rem;margin-top:.3rem}
+#squad-brief[hidden],html:not([data-access=member]) #squad-brief {display:none!important}
+#squad-brief {
+  padding:clamp(.65rem,1.3vw,1.05rem);border-radius:var(--tile);border:1px solid var(--line);margin:.65rem 0 .85rem;
+  background:linear-gradient(135deg,var(--sky-bg) -65%,transparent 65%),var(--panel);
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.35;
+}
+#squad-brief * {min-width:0;box-sizing:border-box}
+.brief-head,.brief-modes,.brief-modes>div {display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:wrap}
+.brief-head strong {font-size:1.05rem;letter-spacing:-.02em}
+#squad-brief .brief-report {
+  display:flex;align-items:center;gap:.64rem;justify-content:center;min-height:44px;
+  color:var(--sky);background:var(--sky-bg);padding:.5rem .85rem;
+  border:1px solid var(--sky);border-radius:var(--edge);font-size:.85rem;font-weight:650;
+}
+.brief-report::after,.brief-group:not(:disabled)::after {content:"";width:.38rem;height:.38rem;border:solid currentColor;border-width:1.7px 1.7px 0 0;transform:rotate(45deg);flex:none}
+.brief-metrics,.brief-groups {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.brief-metrics {margin:.8rem 0 1rem}
+.brief-metrics>div {display:flex;flex-direction:column;justify-content:flex-end;gap:.23rem}
+.brief-metrics>div+div {border-inline-start:1px solid var(--line);padding-left:clamp(.6rem,1.4vw,1.3rem)}
+.brief-metrics small {color:var(--muted);font-size:.87rem}
+.brief-metrics strong {color:var(--text);font-size:clamp(1.25rem,2.1vw,1.9rem);line-height:1.16;letter-spacing:-.03em}
+.brief-total strong {color:var(--sky)}
+.brief-modes {font-size:.94rem}
+.brief-modes span {font-size:.82rem;color:var(--muted)}
+.brief-mode-sb {color:var(--chart-sb)}
+.brief-mode-rb {color:var(--chart-rb)}
+.brief-split {border-radius:9px;overflow:hidden;height:.46rem;margin:.4rem 0 .5rem;background:var(--chart-rb)}
+.brief-split span {height:100%;display:block;background:var(--chart-sb)}
+#squad-brief .brief-note {color:var(--muted);font-size:.78rem;margin:.53rem 0 0;line-height:1.42}
+.brief-groups {margin-top:.8rem}
+#squad-brief .brief-group {
+  position:relative;display:flex;align-items:center;gap:.62rem;flex-wrap:wrap;min-height:48px;
+  padding:.65rem .82rem;background:var(--section);color:var(--text);border:1px solid var(--line);
+  border-radius:var(--edge);text-align:left;font-size:.88rem;font-weight:500;line-height:1.26;
+}
+.brief-group:not(:disabled)::after {margin-left:auto;color:var(--muted)}
+.brief-group:disabled {opacity:1;cursor:default}
+.brief-group strong {font-size:1.28rem;color:var(--sky)}
+.brief-group[data-activity=active] strong {color:var(--sea)}
+.brief-group[data-activity=idle] strong {color:var(--gold)}
+#squad-brief button:not(:disabled):hover {border-color:var(--sky);background:var(--sky-bg)}
+#squad-brief button:focus-visible {outline:2px solid var(--sky);outline-offset:2px}
+#competitive-report {scroll-margin-block-start:1rem}
+#module-profile .profile-controls :is(select,input) {
+  min-height:44px;font-size:max(16px,1rem);color:var(--text);padding-inline:.6rem;
+  background:var(--section);border:1px solid var(--line);border-radius:var(--edge);min-width:0;
+}
+#profile-content .profile-header {padding:.85rem;background:var(--glow);border-radius:var(--tile);border:1px solid var(--rim)}
+#profile-content .profile-identity {padding:0;border-bottom:0}
+#member-analytics details#module-ranks {background:var(--wash);max-width:64rem;margin:.6rem auto}
+@media(min-width:1040px){
+  #squad-brief {display:grid;grid-template-columns:1.4fr 1fr;column-gap:2rem;align-items:center}
+  #squad-brief .brief-head {grid-column:1/-1;border-bottom:1px solid var(--rim);padding-bottom:.65rem}
+  #squad-brief .brief-modes,#squad-brief .brief-split,#squad-brief .brief-metrics,#squad-brief .brief-note {grid-column:1}
+  #squad-brief .brief-groups {grid-column:2;grid-row:2/5;margin-top:.55rem}
+  #squad-brief .brief-groups+.brief-note {grid-column:2;grid-row:5}
+  #squad-brief .brief-head+.brief-groups {grid-column:1/-1;grid-row:auto}
+  #squad-brief .brief-head+.brief-groups+.brief-note {grid-column:1/-1;grid-row:auto}
+}
+@media(max-width:800px){
+  main .app-header {min-height:0}
+  main .app-header .unit-art.patrol {display:block;position:static;height:auto;width:32%;flex:none;align-self:center}
+  main .app-header h1 {flex:0 1 auto}
+}
+@media(max-width:620px){
+  main:not(.focus-mode) .app-header {display:grid;grid-template-columns:1fr auto;gap:.08rem .4rem;padding-bottom:0}
+  main .app-header .unit-art.patrol {grid-column:1/-1;grid-row:2;width:100%;max-width:none;height:clamp(55px,15vw,70px);justify-self:center}
+  #squad-brief .brief-metrics small {font-size:.77rem}
+  .brief-metrics {margin:.65rem 0 .8rem;gap:.25rem}
+  .brief-metrics>div+div {padding-left:.38rem}
+  #squad-brief .brief-group {flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:.23rem;padding:.54rem .5rem;font-size:.78rem}
+  .brief-group:not(:disabled)::after {position:absolute;top:.94rem;right:.7rem}
+  .brief-groups {gap:.32rem}
+  #squad-brief .brief-report {padding:.45rem .65rem;font-size:.8rem}
+  .brief-head strong {font-size:1rem}
+  .brief-modes {font-size:.85rem}
+  .brief-modes span {font-size:.76rem}
+}
+@media(max-width:370px){
+  .brief-head strong {font-size:.95rem}
+  #squad-brief .brief-report {font-size:.77rem;padding-inline:.5rem}
+  .brief-metrics strong {font-size:1.12rem}
+  .brief-modes>div {gap:.25rem}
+  #squad-brief .brief-group {padding:.45rem .32rem;font-size:.74rem}
+  #squad-brief .brief-note {font-size:.75rem}
+  :root[data-font=large] main .app-header {grid-template-columns:1fr;gap:.3rem}
+  :root[data-font=large] main .app-header .unit-art {grid-row:3}
+  .brief-group:not(:disabled)::after {right:.4rem}
+}
+@media(forced-colors:active){main .app-header .unit-art.patrol {display:none}}
+html.module-off-monitor #module-profile,html.module-off-charts #module-profile {display:none!important}
+#profile-content .profile-avatar,#profile-content .profile-avatar .ui-icon {background:var(--sky-bg);color:var(--sky);width:44px;height:44px}
+#profile-content .profile-rank[data-rank] {color:var(--sky)}
+#profile-content .profile-rank[data-rank="Командир"] {color:var(--gold)}
+#profile-content .profile-rank[data-rank="Заместитель"] {color:var(--iris)}
+#profile-content .profile-rank[data-rank="Сержант"] {color:var(--sea)}
+@media(min-width:621px){
+  #squad-brief .brief-group {flex-wrap:nowrap;gap:.45rem}
+  #squad-brief .brief-group span {flex:1}
+}
+@media(min-width:1040px){
+  #squad-brief .brief-group {flex-direction:column;align-items:flex-start;gap:.15rem;justify-content:center}
+  #squad-brief .brief-group span {flex:0 1 auto}
+  #squad-brief .brief-group::after {position:absolute;top:1.15rem;right:.85rem}
+}
+@media(max-width:440px){
+  #profile-dialog .profile-identity .unit-art {width:39%;right:1%}
+}
+/* Reserve the full second row for the external link on narrow player cards. */
+#profile-content .profile-header {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.65rem}
+#profile-content .profile-identity {gap:.08rem}
+#profile-content .profile-identity p {line-height:1.35;margin:.08rem 0}
+#profile-content .profile-link {color:var(--sky);background:var(--section);display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:var(--edge)}
+@media(max-width:720px){
+  #profile-content .profile-header {grid-template-columns:auto minmax(0,1fr);padding:.7rem}
+  #profile-content .profile-header .profile-link {grid-column:1/-1}
+  #profile-content .profile-header h3 {font-size:1.12rem}
+}
+</style>
 </head>
 <body>
   <main>
     <div id="demo-toolbar">
-      <b>Тест · v1.20.0-alpha.4</b>
+      <b>Тест · v1.20.0-alpha.5</b>
       <select id="demo-view" aria-label="Вид тестовой версии">
         <option value="member">Участник</option>
         <option value="pending">Новый аккаунт</option>
@@ -1450,19 +1580,34 @@ dialog.staff-dialog::backdrop,dialog#project-core-dialog::backdrop {background:#
       <small>Данные на 29.12.2026 · После перезагрузки учебные изменения сбросятся. Для общего сбора нужен вход.</small>
     </div>
     <header class="app-header">
-      <h1><svg viewBox="0 0 72 46" class="squad-mark" aria-hidden="true" fill="currentColor"><path d="M1 7h26l2 7H8zm10 11h18l2 6H17zm10 10h10l2 6h-6zM71 7H45l-2 7h21zM61 18H43l-2 6h14zM51 28H41l-2 6h6z"/><path d="M36 1l5 14-5 30-5-30z"/></svg><span>Состав <b>.3BEPb.</b></span></h1><svg class="unit-art" viewBox="0 0 310 94" fill="none" aria-hidden="true" focusable="false">
- <g stroke="currentColor" opacity=".34">
-  <circle cx="142" cy="48" r="37"/><circle cx="142" cy="48" r="31" stroke-dasharray="1 5.49" stroke-width="3"/>
-  <path d="M142 6v12m0 60v12M44 48h68m60 0h83m-142-29 6 6m46 46 6 6m0-58-6 6m-46 46-6 6M28 80h267M68 40h29m87 0h29m-124-7h9m88 0h9"/>
+      <h1><svg viewBox="0 0 72 46" class="squad-mark" aria-hidden="true" fill="currentColor"><path d="M1 7h26l2 7H8zm10 11h18l2 6H17zm10 10h10l2 6h-6zM71 7H45l-2 7h21zM61 18H43l-2 6h14zM51 28H41l-2 6h6z"/><path d="M36 1l5 14-5 30-5-30z"/></svg><span>Состав <b>.3BEPb.</b></span></h1><svg class="unit-art patrol" viewBox="0 0 480 108" fill="none" aria-hidden="true" focusable="false">
+ <defs>
+  <pattern id="grid-head" width="21" height="21" patternUnits="userSpaceOnUse"><path d="M21 0H0V21" stroke="currentColor" stroke-width=".8" opacity=".32"/></pattern>
+  <linearGradient id="sky-head" x2="0" y2="1"><stop stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".42"/></linearGradient>
+ </defs>
+ <path d="M24 10h438v88H24z" fill="url(#grid-head)"/>
+ <g stroke="currentColor">
+  <g opacity=".4">
+   <path d="M4 83h462M33 95h437M54 26h53m-23-8h66m91 9h36m-65 6h25M271 22l1 7m9-7v4m9-4v4m9-4v4m9-4v7m9-7v4m9-4v4m9-4v4m9-4v7"/>
+   <circle cx="181" cy="51" r="44"/><circle cx="181" cy="51" r="39" stroke-width="2.8" stroke-dasharray=".9 4.2"/>
+   <path d="M181 3v15m0 65v17m-51-49h19m64 0h19M13 68l81-14M30 71l66-12M6 80l92-17"/>
+  </g>
+  <path d="M399 60v-7h9m38 0h9v7m-9 24h9v-6" opacity=".5"/>
+ </g>
+ <path d="M0 94 27 88 47 89 74 80 96 87 129 77 176 91 199 86 220 89 255 74 269 78 290 68 345 86 382 82 405 85 426 79 458 90 480 88v7H0Z" fill="currentColor" opacity=".13"/>
+ <g transform="rotate(-12 165 47)">
+  <path fill="url(#sky-head)" d="m87 45 12-3-7-23 6-1 26 21 28-2-29-24h11l55 21 19-1q12-9 27-1l18 3 19 6-24 4-38 2-18 3-65 33-14-1 37-31-30 1-27 13-9-1 17-13-14-1z"/>
+  <path fill="var(--art-cut)" d="m211 33 21-1q-11-6-21 1zm-58 14 29-3-40 24 20-18zm-50-2 48-5-26 5z"/>
+  <path d="m144 76 41-24m-75 24 32-26m-27-33 24 18m-33 19-17 1m11-7H82m173-7h23" stroke="currentColor" stroke-width="1.3"/>
  </g>
  <g fill="currentColor">
-  <path transform="rotate(-13 110 38)" d="M52 39l7-2-7-15 5-1 16 14 26-2-18-22 8 1 32 19 10-1q10-8 19-1l22 4 11 4q-5 4-25 4l-36 1-28 21-9 1 15-22-27-1-16 7h-5l7-7z"/>
-  <path d="M189 66l8-6 11-2 2-9 10-4h5v-4h8v4h8l10 5 39-4 1-2h10v5l-11 1-37 5-1 3 12 3 7 6-4 2h-74zM196 70h70l-9 9h-51z"/>
-  <path fill="none" stroke="currentColor" stroke-width="1.5" d="M216 48l-4-22m33 26-7-14"/>
- </g>
- <g fill="var(--art-cut)" opacity=".84">
-  <circle cx="208" cy="73" r="4"/><circle cx="219" cy="73" r="4"/><circle cx="230" cy="73" r="4"/><circle cx="241" cy="73" r="4"/><circle cx="252" cy="73" r="4"/>
-  <path d="M131 25q9-8 17-5zM212 58h38v1h-38z"/>
+  <path d="M280 77h125l-13 18h-92z"/>
+  <path fill="url(#sky-head)" d="m275 76 7-10 10-1 3-5 18-1-7-10 7-6 10-1v-5h12v4h13l12 6 6 5 17-2 56-10 1-2 13-2 1 6-13 2-2-1-56 12-17 2-1 4h16l10 4 14 2 6 7-1 3z"/>
+  <path d="m316 43-6-22m12 22-1-17m16 14v-7h13m-11 0-5-2" stroke="currentColor" stroke-width="1.7"/>
+  <g fill="var(--art-cut)">
+   <circle cx="302" cy="85" r="6"/><circle cx="318" cy="85" r="6"/><circle cx="334" cy="85" r="6"/><circle cx="350" cy="85" r="6"/><circle cx="366" cy="85" r="6"/><circle cx="382" cy="85" r="6"/>
+   <path d="M315 59h47v2h-47zm-26 9h102l9 5-15-2h-95zm47-18 6 1-6 2z"/>
+  </g>
  </g>
 </svg>
       <div class="app-header-actions"><button id="project-core-open" type="button" aria-haspopup="dialog" aria-controls="project-core-dialog" aria-label="О проекте и дорожная карта" title="О проекте"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg></button>
@@ -1475,22 +1620,37 @@ dialog.staff-dialog::backdrop,dialog#project-core-dialog::backdrop {background:#
       <span><strong>Подтвердить аккаунт</strong><small>Получить код для владельца полка</small></span><span class="identity-go" aria-hidden="true">›</span>
     </button>
     <dialog id="profile-dialog" class="staff-dialog profile-dialog" aria-labelledby="profile-title"><div class="staff-dialog-head"><h2 id="profile-title">Профиль</h2><button id="profile-close" type="button" aria-label="Закрыть профиль">✕</button></div><div class="staff-dialog-body">
-    <div class="profile-identity"><span id="profile-portrait" aria-hidden="true"></span><div><strong id="profile-name">Гость</strong><small id="profile-role">Гость</small></div><svg class="unit-art" viewBox="0 0 310 94" fill="none" aria-hidden="true" focusable="false">
- <g stroke="currentColor" opacity=".34">
-  <circle cx="142" cy="48" r="37"/><circle cx="142" cy="48" r="31" stroke-dasharray="1 5.49" stroke-width="3"/>
-  <path d="M142 6v12m0 60v12M44 48h68m60 0h83m-142-29 6 6m46 46 6 6m0-58-6 6m-46 46-6 6M28 80h267M68 40h29m87 0h29m-124-7h9m88 0h9"/>
+    <div class="profile-identity"><span id="profile-portrait" aria-hidden="true"></span><div><strong id="profile-name">Гость</strong><small id="profile-role">Гость</small></div><svg class="unit-art patrol" viewBox="0 0 480 108" fill="none" aria-hidden="true" focusable="false">
+ <defs>
+  <pattern id="grid-card" width="21" height="21" patternUnits="userSpaceOnUse"><path d="M21 0H0V21" stroke="currentColor" stroke-width=".8" opacity=".32"/></pattern>
+  <linearGradient id="sky-card" x2="0" y2="1"><stop stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".42"/></linearGradient>
+ </defs>
+ <path d="M24 10h438v88H24z" fill="url(#grid-card)"/>
+ <g stroke="currentColor">
+  <g opacity=".4">
+   <path d="M4 83h462M33 95h437M54 26h53m-23-8h66m91 9h36m-65 6h25M271 22l1 7m9-7v4m9-4v4m9-4v4m9-4v7m9-7v4m9-4v4m9-4v4m9-4v7"/>
+   <circle cx="181" cy="51" r="44"/><circle cx="181" cy="51" r="39" stroke-width="2.8" stroke-dasharray=".9 4.2"/>
+   <path d="M181 3v15m0 65v17m-51-49h19m64 0h19M13 68l81-14M30 71l66-12M6 80l92-17"/>
+  </g>
+  <path d="M399 60v-7h9m38 0h9v7m-9 24h9v-6" opacity=".5"/>
+ </g>
+ <path d="M0 94 27 88 47 89 74 80 96 87 129 77 176 91 199 86 220 89 255 74 269 78 290 68 345 86 382 82 405 85 426 79 458 90 480 88v7H0Z" fill="currentColor" opacity=".13"/>
+ <g transform="rotate(-12 165 47)">
+  <path fill="url(#sky-card)" d="m87 45 12-3-7-23 6-1 26 21 28-2-29-24h11l55 21 19-1q12-9 27-1l18 3 19 6-24 4-38 2-18 3-65 33-14-1 37-31-30 1-27 13-9-1 17-13-14-1z"/>
+  <path fill="var(--art-cut)" d="m211 33 21-1q-11-6-21 1zm-58 14 29-3-40 24 20-18zm-50-2 48-5-26 5z"/>
+  <path d="m144 76 41-24m-75 24 32-26m-27-33 24 18m-33 19-17 1m11-7H82m173-7h23" stroke="currentColor" stroke-width="1.3"/>
  </g>
  <g fill="currentColor">
-  <path transform="rotate(-13 110 38)" d="M52 39l7-2-7-15 5-1 16 14 26-2-18-22 8 1 32 19 10-1q10-8 19-1l22 4 11 4q-5 4-25 4l-36 1-28 21-9 1 15-22-27-1-16 7h-5l7-7z"/>
-  <path d="M189 66l8-6 11-2 2-9 10-4h5v-4h8v4h8l10 5 39-4 1-2h10v5l-11 1-37 5-1 3 12 3 7 6-4 2h-74zM196 70h70l-9 9h-51z"/>
-  <path fill="none" stroke="currentColor" stroke-width="1.5" d="M216 48l-4-22m33 26-7-14"/>
- </g>
- <g fill="var(--art-cut)" opacity=".84">
-  <circle cx="208" cy="73" r="4"/><circle cx="219" cy="73" r="4"/><circle cx="230" cy="73" r="4"/><circle cx="241" cy="73" r="4"/><circle cx="252" cy="73" r="4"/>
-  <path d="M131 25q9-8 17-5zM212 58h38v1h-38z"/>
+  <path d="M280 77h125l-13 18h-92z"/>
+  <path fill="url(#sky-card)" d="m275 76 7-10 10-1 3-5 18-1-7-10 7-6 10-1v-5h12v4h13l12 6 6 5 17-2 56-10 1-2 13-2 1 6-13 2-2-1-56 12-17 2-1 4h16l10 4 14 2 6 7-1 3z"/>
+  <path d="m316 43-6-22m12 22-1-17m16 14v-7h13m-11 0-5-2" stroke="currentColor" stroke-width="1.7"/>
+  <g fill="var(--art-cut)">
+   <circle cx="302" cy="85" r="6"/><circle cx="318" cy="85" r="6"/><circle cx="334" cy="85" r="6"/><circle cx="350" cy="85" r="6"/><circle cx="366" cy="85" r="6"/><circle cx="382" cy="85" r="6"/>
+   <path d="M315 59h47v2h-47zm-26 9h102l9 5-15-2h-95zm47-18 6 1-6 2z"/>
+  </g>
  </g>
 </svg></div>
-    <nav class="profile-menu" aria-label="Меню профиля"><button id="profile-menu-account" type="button"><svg aria-hidden="true" class="ui-icon tone-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v7q0 6 8 10 8-4 8-10V5ZM8 12l3 3 5-6"/></svg><span class="ui-choice">Аккаунт</span><span aria-hidden="true">›</span></button><button id="profile-menu-settings" type="button"><svg aria-hidden="true" class="ui-icon tone-sky" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9M6 4h4v4H6zm8 6h4v4h-4zm-6 6h4v4H8Z"/></svg><span class="ui-choice">Настройки приложения</span><span aria-hidden="true">›</span></button><button id="profile-menu-updates" type="button"><svg aria-hidden="true" class="ui-icon tone-sea" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 0 1 16-4l2 3m0-6v6h-6M21 14a9 9 0 0 1-16 4l-2-3m0 6v-6h6"/></svg><span class="ui-choice">Обновление приложения</span><span aria-hidden="true">›</span></button><button id="support-launch" type="button" hidden><svg aria-hidden="true" class="ui-icon tone-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v13H9l-6 4ZM7 9h10M7 13h5"/></svg><span class="ui-choice">Обращения разработчику</span><span id="support-badge" hidden></span></button><button id="profile-menu-history" type="button"><svg aria-hidden="true" class="ui-icon tone-iris" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h4"/></svg><span class="ui-choice">Что нового</span><span aria-hidden="true">›</span></button><button id="profile-menu-guide" type="button" hidden><svg aria-hidden="true" class="ui-icon tone-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span class="ui-choice">Обучение</span><span aria-hidden="true">›</span></button><button id="profile-menu-developer" type="button" hidden><svg aria-hidden="true" class="ui-icon tone-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg><span class="ui-choice">Режим разработчика</span><span aria-hidden="true">›</span></button></nav>
+    <nav class="profile-menu" aria-label="Меню профиля"><button id="profile-menu-account" type="button"><svg aria-hidden="true" class="ui-icon tone-sky" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12V9a7 7 0 1 1 14 0v3M5 9h14l-2 5h-3l-2-2-2 2H7ZM4 10H3v5h3m14-5h1v5h-3m-9 2 3-2 3 2-1 4h-4Zm-1 3-5-2m13 2 5-2"/></svg><span class="ui-choice">Аккаунт</span><span aria-hidden="true">›</span></button><button id="profile-menu-settings" type="button"><svg aria-hidden="true" class="ui-icon tone-sky" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9M6 4h4v4H6zm8 6h4v4h-4zm-6 6h4v4H8Z"/></svg><span class="ui-choice">Настройки приложения</span><span aria-hidden="true">›</span></button><button id="profile-menu-updates" type="button"><svg aria-hidden="true" class="ui-icon tone-sea" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 0 1 16-4l2 3m0-6v6h-6M21 14a9 9 0 0 1-16 4l-2-3m0 6v-6h6"/></svg><span class="ui-choice">Обновление приложения</span><span aria-hidden="true">›</span></button><button id="support-launch" type="button" hidden><svg aria-hidden="true" class="ui-icon tone-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v13H9l-6 4ZM7 9h10M7 13h5"/></svg><span class="ui-choice">Обращения разработчику</span><span id="support-badge" hidden></span></button><button id="profile-menu-history" type="button"><svg aria-hidden="true" class="ui-icon tone-iris" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h4"/></svg><span class="ui-choice">Что нового</span><span aria-hidden="true">›</span></button><button id="profile-menu-guide" type="button" hidden><svg aria-hidden="true" class="ui-icon tone-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 0 1.6 1.4 1.6 3.2v3L22 14v2l-8.4-2v4l2.4 2v1.5l-4-1-4 1V20l2.4-2v-4L2 16v-2l8.4-5.8v-3C10.4 3.4 11 2 12 2Z"/></svg><span class="ui-choice">Обучение</span><span aria-hidden="true">›</span></button><button id="profile-menu-developer" type="button" hidden><svg aria-hidden="true" class="ui-icon tone-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg><span class="ui-choice">Режим разработчика</span><span aria-hidden="true">›</span></button></nav>
     <small class="profile-version" id="profile-version">.3BEPb.</small></div></dialog>
     
     <dialog id="support-dialog" class="staff-dialog" aria-labelledby="support-title"><div class="staff-dialog-head"><h2 id="support-title">Обращения разработчику</h2><button id="support-close" type="button" aria-label="Закрыть">✕</button></div><div class="staff-dialog-body"><p>Переписку видите только вы и разработчик.</p><p id="support-status" role="status"></p><details id="support-approval-panel" hidden><summary>Подтверждение аккаунтов</summary><p>Разрешение на отправку обращений выдаёт только разработчик.</p><form id="support-accounts-form"><label>Поиск аккаунта<input id="support-account-search" maxlength="64" placeholder="Ник"></label><button type="submit">Найти / обновить</button></form><p id="support-approval-status" role="status"></p><div id="support-accounts-list"></div><div class="support-pages"><button id="support-accounts-prev" type="button" disabled>Назад</button><button id="support-accounts-next" type="button" disabled>Далее</button></div></details><form id="support-create-form"><div id="support-new" hidden><label>Тема ошибки<input id="support-title-input" maxlength="120" placeholder="Краткое описание"></label><label>Описание<textarea id="support-body-input" maxlength="4000" rows="4" placeholder="Что произошло и как повторить"></textarea></label><button id="support-send" type="submit">Отправить разработчику</button></div></form><h3>Обращения</h3><button id="support-refresh" type="button">Обновить</button><div id="support-list"></div><div class="support-pages"><button id="support-prev" type="button" disabled>Назад</button><button id="support-next" type="button" disabled>Далее</button></div><section id="support-thread" hidden><h3 id="support-thread-title"></h3><div id="support-messages"></div><form id="support-reply-form"><label>Ответ<textarea id="support-reply-input" maxlength="4000" rows="3"></textarea></label><button id="support-reply" type="submit">Отправить ответ</button></form></section></div></dialog>
@@ -1548,7 +1708,7 @@ dialog.staff-dialog::backdrop,dialog#project-core-dialog::backdrop {background:#
     <p id="officer-preview-info" hidden class="officer-preview-info" role="status">Тестовый вид офицера · служебные данные условные, изменения не сохраняются на сервере.</p>
 
     <button class="staff-launch staff-home" id="staff-center" hidden type="button" aria-haspopup="dialog">
-      <svg aria-hidden="true" class="ui-icon tone-sky" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v14H3zM8 7V3h8v4M3 11l9 3 9-3m-9 2v3"/></svg><span class="staff-home-top"><strong id="staff-center-summary">Дела полка</strong><span class="staff-home-arrow" aria-hidden="true">›</span></span>
+      <svg aria-hidden="true" class="ui-icon tone-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15h14a3 3 0 0 1 0 6H5a3 3 0 0 1 0-6Zm-2-3h18M6 12l1-5h7l3 5m-2-4 7-2M9 7 8 3m-2 15h.2M10 18h.2M14 18h.2m3.8 0h.2"/></svg><span class="staff-home-top"><strong id="staff-center-summary">Дела полка</strong><span class="staff-home-arrow" aria-hidden="true">›</span></span>
       <span id="staff-home-notifications" class="staff-home-meta developer-only"></span>
     </button>
     <button class="staff-launch staff-secondary-launch" id="staff-owner" hidden type="button" aria-haspopup="dialog"><svg aria-hidden="true" class="ui-icon tone-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v7q0 6 8 10 8-4 8-10V5ZM8 12l3 3 5-6"/></svg>Управление пользователями</button>
@@ -1587,11 +1747,13 @@ dialog.staff-dialog::backdrop,dialog#project-core-dialog::backdrop {background:#
       <button id="roster-add-main" type="button" hidden>＋ Добавить участника</button>
       <div id="view"></div>
     </details>
-    <details class="players-section member-section" open id="member-analytics"><summary><svg aria-hidden="true" class="ui-icon tone-sea" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg><span class="ui-copy">Аналитика и участники</span></summary>
+    <details class="players-section member-section" open id="member-analytics"><summary><svg aria-hidden="true" class="ui-icon tone-sea" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 9A9 9 0 1 1 15 3.5M17 12a5 5 0 1 1-5-5m0 5 9-9m-9 9h.1m-4 4h.1m8-1h.1"/></svg><span class="ui-copy">Аналитика и участники</span></summary>
     <div class="period-brief" id="analytics-period" hidden></div>
-    <details class="players-section" id="activity-insights"><summary><svg aria-hidden="true" class="ui-icon tone-sea" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17l7-7 4 4 8-9m-6 0h6v6"/></svg><span class="ui-copy">Структура и динамика<span class="section-caption">Кто играл, как менялся темп и какие режимы выбирали</span></span></summary><details class="players-section" id="module-ranks"><summary>По званиям</summary><small><span id="rank-period"></span> Среднее в каждом звании учитывает игроков с известным результатом, включая нули.</small><div id="ranks-content" class="feature-grid"></div></details><details class="players-section" id="module-profile"><summary>Статистика участника</summary><div class="profile-layout"><div class="profile-controls"><label>Поиск по нику <input id="profile-search" type="search" placeholder="Введите никнейм…" autocomplete="off"></label><label>Участник <select id="profile-select"></select></label></div><div id="profile-content" class="feature-card">Загрузка…</div></div></details><div id="ix-root"></div></details>
+    <section id="squad-brief" aria-label="Сводка за период" hidden></section>
+    <details class="players-section" id="module-profile"><summary><svg aria-hidden="true" class="ui-icon tone-sky" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12V9a7 7 0 1 1 14 0v3M5 9h14l-2 5h-3l-2-2-2 2H7ZM4 10H3v5h3m14-5h1v5h-3m-9 2 3-2 3 2-1 4h-4Zm-1 3-5-2m13 2 5-2"/></svg><span class="ui-copy">Статистика участника<span class="section-caption">Поиск по нику, бои за период и история игрока</span></span></summary><div class="profile-layout"><div class="profile-controls"><label>Поиск по нику <input id="profile-search" type="search" placeholder="Введите никнейм…" autocomplete="off"></label><label>Участник <select id="profile-select"></select></label></div><div id="profile-content" class="feature-card">Загрузка…</div></div></details>
+    <details class="players-section" id="activity-insights"><summary><svg aria-hidden="true" class="ui-icon tone-sea" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18a10 10 0 1 1 18 0ZM12 14l5-6M5 12h1m1-5 1 1m4-3v1m6 6h1m-8 3a1.2 1.2 0 1 0 2 0 1.2 1.2 0 1 0-2 0"/></svg><span class="ui-copy">Структура и динамика<span class="section-caption">Темп по периодам, выбор режима и сравнение по званиям</span></span></summary><details class="players-section" id="module-ranks"><summary><svg aria-hidden="true" class="ui-icon tone-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 5 8 4 8-4M4 10l8 4 8-4M4 15l8 4 8-4"/></svg><span class="ui-copy">По званиям</span></summary><small><span id="rank-period"></span> Среднее в каждом звании учитывает игроков с известным результатом, включая нули.</small><div id="ranks-content" class="feature-grid"></div></details><div id="ix-root"></div></details>
     <details class="players-section" id="module-statistics"><summary><svg aria-hidden="true" class="ui-icon tone-sky" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3a9 9 0 1 0 11 11H10ZM14 2v8h8a9 9 0 0 0-8-8Z"/></svg><span class="ui-copy">Общая статистика состава<span class="section-caption">Бои по режимам, лидеры СБ и карточка для Discord</span></span></summary><ul id="analytics-0" class="analytics-list"><li>Нет данных.</li></ul></details>
-    <details class="players-section" id="module-monitor"><summary><svg aria-hidden="true" class="ui-icon tone-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l3-9 4 18 3-9h5"/></svg><span class="ui-copy">Мониторинг активности<span class="section-caption">Кто играл, у кого ноль боёв и кому нужен второй замер</span></span></summary><ul id="analytics-1" class="analytics-list"><li>Нет данных.</li></ul></details>
+    <details class="players-section" id="module-monitor"><summary><svg aria-hidden="true" class="ui-icon tone-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-4 3 9 3-8 2 3h4M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/></svg><span class="ui-copy">Мониторинг активности<span class="section-caption">Нули в СБ, новые участники и пропущенные замеры</span></span></summary><ul id="analytics-1" class="analytics-list"><li>Нет данных.</li></ul></details>
 
     
 
@@ -1767,14 +1929,14 @@ dialog.staff-dialog::backdrop,dialog#project-core-dialog::backdrop {background:#
         <div class="update-actions"><button type="button" id="update-check">↻ Проверить обновления</button><button type="button" id="update-apply" hidden>Обновить</button><button type="button" id="whats-new-history">История обновлений</button><button type="button" id="roster-guide-open" hidden>Обучение</button></div>
         <p id="update-status" role="status" aria-live="polite"></p><details id="update-description" hidden><summary>Что нового в доступной версии</summary><div id="update-changes"></div></details>
       </section></div>
-    <details class="core-part developer-only" open><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.20.0-alpha.4</dd><dt>Ядро</dt><dd id="passport-core">v3.1.0</dd><dt>Сборка</dt><dd id="passport-build">20270101-style-1.20.0-alpha.4</dd><dt>Дата выпуска</dt><dd id="passport-date">01.01.2027</dd><dt>Формат данных</dt><dd id="passport-format">Markdown / CSV</dd><dt>Отпечаток модулей</dt><dd id="passport-digest">—</dd><dt>Проверки сборки</dt><dd id="passport-build-checks">—</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
+    <details class="core-part developer-only" open><summary>Паспорт системы</summary><dl><dt>Интерфейс</dt><dd id="passport-version">v1.20.0-alpha.5</dd><dt>Ядро</dt><dd id="passport-core">v3.1.0</dd><dt>Сборка</dt><dd id="passport-build">20270101-brief-1.20.0-alpha.5</dd><dt>Дата выпуска</dt><dd id="passport-date">01.01.2027</dd><dt>Формат данных</dt><dd id="passport-format">Markdown / CSV</dd><dt>Отпечаток модулей</dt><dd id="passport-digest">—</dd><dt>Проверки сборки</dt><dd id="passport-build-checks">—</dd><dt>Режим</dt><dd id="passport-mode">—</dd><dt>Модули</dt><dd id="passport-modules">—</dd><dt>Источник</dt><dd id="passport-source">—</dd><dt>Последний замер</dt><dd id="passport-snapshot">—</dd></dl></details>
     <details class="core-part developer-only"><summary>Описание установленной версии</summary><div id="installed-release"></div></details>
   </section>
   </div>
 </div>
     </details>
     <details class="players-section" id="support-module" hidden><summary><svg aria-hidden="true" class="ui-icon tone-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v13H9l-6 4ZM7 9h10M7 13h5"/></svg><span class="ui-copy">Отчётность и обращения <span id="support-module-badge" hidden></span></span></summary><div id="support-module-guest" class="support-module-content"><p>Для отправки обращений необходимо зарегистрироваться и подтвердить свой аккаунт у разработчика.</p></div><div id="support-module-member" class="support-module-content" hidden><p>Сообщить об ошибке, предложить улучшение или получить ответ разработчика.</p><button id="support-module-open" type="button">Открыть обращения</button><small>Доступ после подтверждения аккаунта разработчиком.</small></div></details>
-    <footer class="system-info"><span class="developer-only"><span id="release-mode">Система</span> <strong>v1.20.0-alpha.4</strong></span><span class="footer-build developer-only">Интерфейс: <span id="footer-release-date">01.01.2027</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a class="developer-only" href="#system-core" id="system-open-link">Настройки и система</a></footer>
+    <footer class="system-info"><span class="developer-only"><span id="release-mode">Система</span> <strong>v1.20.0-alpha.5</strong></span><span class="footer-build developer-only">Интерфейс: <span id="footer-release-date">01.01.2027</span></span><span id="system-snapshot"></span><span id="offline-state" role="status"></span><a class="developer-only" href="#system-core" id="system-open-link">Настройки и система</a></footer>
     <button id="back-top" type="button" aria-label="К началу страницы" hidden>↑</button>
   </main>
   <dialog id="staff-quick-dialog" class="staff-dialog staff-quick-dialog" aria-labelledby="staff-quick-title">

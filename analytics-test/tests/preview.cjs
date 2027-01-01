@@ -64,11 +64,46 @@ async function close(context,page){
   assert.equal(await page.evaluate(()=>RenderCore.snapshot().errors),0);
   assert.deepEqual(errors,[]);await context.close();
 }
+async function squadSummary(browser){
+  const {context,page,count}=await open(browser,"?demo=member",375);
+  const root=page.locator("#squad-brief");
+  assert(await root.isVisible());
+  assert.equal(await page.locator("#competitive-report").count(),0);
+  const counts=await root.locator(".brief-group strong").allTextContents();
+  assert.equal(counts.map(Number).reduce((a,b)=>a+b),count);
+  assert.equal(await root.locator(".brief-mean strong").textContent(),await page.evaluate(()=>reportNumber(InsightsCore.reportAverages(competitiveModel(measurementSnapshot.players).summary).total,2)));
+  for(const key of ["active","idle","unknown"]){
+    const group=root.locator('[data-activity="'+key+'"]'),n=Number(await group.locator("strong").textContent());
+    if(n===0){assert(await group.isDisabled());continue;}
+    await group.click();await waitCount(page,n);
+    assert.equal(await page.inputValue("#activity-filter"),key);
+    await click(page,"#players-section>summary");
+  }
+  await click(page,"#module-profile>summary");
+  assert(await page.isVisible("#profile-search"));
+  await page.selectOption("#profile-select","Altair0702");
+  await page.waitForSelector("#profile-content .profile-identity");
+  assert(await page.evaluate(()=>{
+    const heading=document.querySelector("#profile-content h3");
+    const link=document.querySelector("#profile-content .profile-link");
+    return heading.textContent==="Altair0702"&&heading.clientWidth>120&&link.getBoundingClientRect().top>=heading.getBoundingClientRect().bottom;
+  }),"Keep the profile link below the nickname on phones");
+  assert.equal(await page.locator("#activity-insights").evaluate(el=>el.open),false);
+  await click(page,"#module-profile>summary");
+  await root.locator(".brief-report").click();
+  await page.waitForSelector("#competitive-report canvas");
+  assert(await page.locator("#module-statistics").evaluate(el=>el.open));
+  await click(page,"#module-statistics>summary");
+  await page.waitForSelector("#competitive-report",{state:"detached"});
+  await close(context,page);
+  console.log("Squad summary filters, independent profile, lazy Discord shortcut OK");
+}
+
 async function profileUi(browser){
   for(const [width,query] of [[320,"?demo=member&confirm=1"],[390,"?demo=officer"],[1366,"?demo=member"]]){
     const {context,page}=await open(browser,query,width);
     const fit=async()=>assert.deepEqual(await page.evaluate(()=>[document.documentElement,...document.querySelectorAll(
-      ".app-header,.app-header-actions,.ui-copy,dialog[open],dialog[open] .staff-dialog-body,dialog[open] .profile-menu,dialog[open] .profile-menu button,.profile-identity,#demo-toolbar"
+      "#squad-brief,.brief-group,.brief-metrics,.app-header,.app-header-actions,.ui-copy,dialog[open],dialog[open] .staff-dialog-body,dialog[open] .profile-menu,dialog[open] .profile-menu button,.profile-identity,#demo-toolbar"
     )].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+2).map(e=>e.id||e.className||e.tagName)),[],width+"px");
     await fit();
     await click(page,"#profile-launch");
@@ -157,6 +192,7 @@ async function guest(browser){
   assert.equal(await countRows(page),0);
   assert.equal(await page.isVisible("#staff-center"),false);
   assert.equal(await page.isVisible("#member-analytics"),false);
+  assert.equal(await page.locator("#squad-brief").textContent(),"");
   assert.equal(await page.isVisible("#export-tools"),false);
   await click(page,"#project-core-open");await click(page,"#project-core-close");
   await click(page,"#public-inbox-launch");await click(page,"#public-inbox-close");
@@ -509,6 +545,6 @@ async function guide(browser){
 }
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});
-  try{for(const scenario of [profileUi,mobileList,center,guide,dualReport,guest,member,officer,recovery,filtering])await scenario(browser);}
+  try{for(const scenario of [squadSummary,profileUi,mobileList,center,guide,dualReport,guest,member,officer,recovery,filtering])await scenario(browser);}
   finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

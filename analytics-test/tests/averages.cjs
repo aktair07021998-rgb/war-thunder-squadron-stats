@@ -94,3 +94,19 @@ if(process.argv[2]){
   }
 }
 console.log("Report averages OK: entire roster, zero, missing, late start, reset, trials, partial dates and historical headcount.");
+
+const sampleBrief=ctx.squadBrief(report.players,14);
+assert.equal(sampleBrief.total,21);
+assert.equal(sampleBrief.perDay,1.5);
+assert.equal(sampleBrief.averages.total,7);
+assert.equal(sampleBrief.averages.partial,true);
+assert.deepEqual({...sampleBrief.activity},{active:1,idle:1,unknown:1});
+assert.equal(ctx.squadBrief([],14).total,null);
+assert.equal(ctx.squadBrief(report.players,0).perDay,null);
+assert.equal(ctx.squadBrief([row("zero","0","0")],14).perDay,0);
+assert.equal(ctx.squadBrief([row("one","1","—")],14).averages.total,null);
+const mixed=ctx.squadBrief([row("one","2","—"),row("two","1","3")],3);
+assert.equal(mixed.averages.total,3);
+assert.equal(mixed.activity.unknown,1);
+assert.equal(mixed.activity.active,1);
+console.log("Squad brief totals, partial coverage, missing modes, zero and daily pace OK");
