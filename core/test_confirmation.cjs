@@ -35,6 +35,44 @@ async function check(browser,role,width){
  await p.goto(origin+root+(demo?"?demo=member&confirm=1":"?q=gs"));
  await p.waitForFunction(()=>typeof SystemCore!=="undefined"&&SystemCore.runtimeHealth().state==="running");
  const loc=id=>p.locator("#"+id),launch=loc("identity-launch"),code=loc("staff-code-value");
+ // A signed-in member has no staff permissions and is granted only "statistics".
+ const tabs=p.locator("#system-core [data-system-tab]:visible");
+ assert.match(await loc("system-summary").innerText(),guest?/Обновление приложения/:/Центр системы/);
+ await loc("system-summary").click();
+ if(guest){
+   assert.equal(await tabs.count(),0);
+   assert(await loc("system-panel-version").isVisible());
+   assert(await loc("system-panel-overview").isHidden());
+   await p.evaluate(()=>SystemCore.openSystem("data"));
+   assert(await loc("system-panel-data").isHidden());
+ }else{
+   const expected=["overview","cores","speed",...(owner?["journal"]:[]),"data","version"];
+   assert.deepEqual(await tabs.evaluateAll(items=>items.map(t=>t.dataset.systemTab)),expected);
+   for(const name of expected){
+     await p.locator('[data-system-tab="'+name+'"]').click();
+     assert(await loc("system-panel-"+name).isVisible());
+     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+     if(name==="cores")assert(await loc("system-core-versions").locator("li").count()>0);
+   }
+   if(!owner){
+     await p.evaluate(()=>SystemCore.openSystem("journal"));
+     assert(await loc("system-panel-journal").isHidden());
+     assert(await loc("system-panel-overview").isVisible());
+     assert(await loc("staff-owner").isHidden());
+     assert(await loc("staff-center").isHidden());
+     if(!demo)assert(await loc("measurement-center").isHidden());
+   }
+ }
+ await loc("system-summary").click();
+ await loc("profile-launch").click();await loc("profile-menu-settings").click();
+ if(!guest){
+   await loc("preferences-system").click();
+   assert(await loc("system-panel-overview").isVisible());
+   await loc("system-summary").click();
+ }else{
+   assert(await loc("preferences-system").isHidden());
+   await loc("preferences-close").click();
+ }
  assert.equal(calls,0);
  if(["guest","linked","owner"].includes(role)){
    if(!guest)assert(staff>0);

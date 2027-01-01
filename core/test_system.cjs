@@ -35,4 +35,22 @@ vm.runInContext("showSystemState()",ctx);assert.equal(el("core-health").dataset.
 assert.equal(el("passport-digest").textContent.length,64);
 console.log("System center regression OK; real report:",audit.rows,"rows,",audit.complete,"complete,",audit.errors,"errors");
 
-ctx.AccessCore={getRole:()=>"member"};vm.runInContext('selectSystemTab("overview")',ctx);assert.equal(panels[0].hidden,true);assert.equal(panels[1].hidden,true);assert.equal(panels[2].hidden,false);vm.runInContext('selectSystemTab("data")',ctx);assert.equal(panels[2].hidden,false);ctx.AccessCore={getRole:()=>"owner"};vm.runInContext('selectSystemTab("data")',ctx);assert.equal(panels[1].hidden,false);ctx.AccessCore={getRole:()=>"member"};ctx.StaffCore={canViewSystem:()=>true};vm.runInContext('selectSystemTab("overview")',ctx);assert.equal(panels[0].hidden,false);vm.runInContext('selectSystemTab("data")',ctx);assert.equal(panels[1].hidden,false);vm.runInContext('selectSystemTab("journal")',ctx);assert.equal(panels[0].hidden,false);ctx.StaffCore={canViewSystem:()=>false};vm.runInContext('selectSystemTab("data")',ctx);assert.equal(panels[2].hidden,false);ctx.AccessCore={getRole:()=>"guest"};ctx.StaffCore={canViewSystem:()=>true};vm.runInContext('selectSystemTab("overview")',ctx);assert.equal(panels[2].hidden,false);console.log("System diagnostics: owner and authorized officer, journal owner-only, revocation and guest isolation");
+for(const staff of [undefined,{canViewSystem:()=>false},{canViewSystem:()=>true}]){
+ ctx.StaffCore=staff;
+ for(const role of ["member","owner","guest","unknown"]){
+  ctx.AccessCore={getRole:()=>role};
+  const diagnostics=role==="owner"||role==="member";
+  vm.runInContext("SystemCore.refreshCenterAccess()",ctx);
+  assert.equal(el("system-summary").textContent,diagnostics?"⚙️ Центр системы":"↻ Обновление приложения");
+  for(const [i,name] of ["overview","data","version"].entries()){
+   vm.runInContext('selectSystemTab("'+name+'")',ctx);
+   assert.equal(panels[diagnostics?i:2].hidden,false);
+   assert.equal(tabs[0].hidden,!diagnostics);
+  }
+  if(role!=="owner"){
+   vm.runInContext('selectSystemTab("journal")',ctx);
+   assert.equal(panels[diagnostics?0:2].hidden,false);
+  }
+ }
+}
+console.log("System center: signed-in users independent of staff, owner-only journal and guest updates");

@@ -86,7 +86,8 @@ let centerTab="overview",centerTimer=null;
 const operationLabels={"cache.read":"Чтение кеша","cache.write":"Запись кеша","render.commit":"Обновление интерфейса","recovery.run":"Восстановление отчёта","scheduler.wait":"Ожидание фоновой задачи","scheduler.run":"Фоновая задача","network.queue":"Сетевая очередь","network.transport":"Сетевой обмен","startup.navigation":"Готовность приложения","startup.bootstrap":"Запуск систем","startup.accounts":"Аккаунты","startup.access":"Доступ","startup.interface":"Интерфейс","startup.staff":"Офицерский центр","startup.report":"Подготовка отчёта","startup.workspace":"Восстановление разделов","report.fetch":"Запрос отчёта","report.body":"Получение отчёта","report.parse":"Разбор отчёта","report.audit":"Проверка данных","report.render":"Построение состава","report.features":"Дополнительные разделы","report.cache":"Чтение кеша","network.account":"Запрос аккаунтов","network.rpc":"Серверный запрос","release.check":"Проверка версии","release.install":"Установка обновления","roster.draw":"Перерисовка состава"};
 const fmtMs=n=>typeof n==="number"&&Number.isFinite(n)?Number(n.toFixed(2)).toLocaleString("ru-RU")+" мс":"—";
 const ownerView=()=>typeof AccessCore!=="undefined"&&AccessCore.getRole()==="owner";
-const diagnosticView=()=>ownerView()||(typeof AccessCore!=="undefined"&&AccessCore.getRole()!=="guest"&&typeof StaffCore!=="undefined"&&StaffCore.canViewSystem?.()===true);
+// App diagnostics follow the signed-in role. Officer tools keep their separate staff checks.
+const diagnosticView=()=>typeof AccessCore!=="undefined"&&["member","owner"].includes(AccessCore.getRole());
 function drawCenter(){
  const root=document.getElementById("system-core");if(!root?.open||!diagnosticView())return;
  const h=runtimeHealth(),tasks=ModuleCore.taskSnapshot();
@@ -169,7 +170,6 @@ function initSystemCenter(){
   document.getElementById("system-core").addEventListener("toggle",()=>{if(!document.getElementById("system-core").open){cancelCenter();return;}refreshSystemOverview();drawCenter();});
   document.getElementById("system-refresh-metrics").addEventListener("click",drawCenter);
   if(typeof PerformanceCore!=="undefined")PerformanceCore.subscribe(scheduleCenter);
-  document.addEventListener?.("staff-refresh-view",refreshCenterAccess);
   document.addEventListener?.("access-state-change",refreshCenterAccess);
   document.addEventListener?.("module-policy-change",scheduleCenter);
   document.addEventListener?.("module-task-change",scheduleCenter);
