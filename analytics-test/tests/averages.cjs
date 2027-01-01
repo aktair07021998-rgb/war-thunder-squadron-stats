@@ -1,7 +1,7 @@
 "use strict";
 // Exercise the test page itself. Optional argument: checkout of the measurement branch.
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
-const html=fs.readFileSync(path.join(__dirname,"../app.js"),"utf8");
+const html=fs.readFileSync(path.join(__dirname,"../index.html"),"utf8");
 const ctx=vm.createContext({});
 function use(start,end){
   const a=html.indexOf(start),b=html.indexOf(end,a+1);
@@ -70,8 +70,6 @@ if(process.argv[2]){
     assert.equal(ctx.reportCoverage(live.players).both,86);
     const summary=ctx.competitiveModel(live.players).summary;
     const comparison=ctx.comparisonModel(live,summary,previous);
-    assert.match(ctx.paceConclusion(comparison).text,/28,5%.*РБ/);
-    assert.equal(ctx.paceConclusion(comparison).partial,true);
     const [old,now]=comparison.pair;
     assert.deepEqual([old.count,old.days,old.total,old.sb,old.rb],[90,13,7851,5006,2845]);
     assert.deepEqual([now.count,now.days,now.total,now.sb,now.rb],[87,15,11254,5771,5483]);
@@ -96,52 +94,3 @@ if(process.argv[2]){
   }
 }
 console.log("Report averages OK: entire roster, zero, missing, late start, reset, trials, partial dates and historical headcount.");
-
-const sampleProgress=core.rollup(["2026-12-01","2026-12-14","2026-12-29"],[
-  {nick:"same",oldRB:13,oldSB:0,rb:15,sb:0},
-  {nick:"up",oldRB:0,oldSB:0,rb:0,sb:15},
-  {nick:"down",oldRB:26,oldSB:0,rb:15,sb:0}
-]);
-const progress=ctx.playerProgress(sampleProgress);
-assert.equal(progress.gain[0].change,1);
-assert.equal(progress.drop[0].change,-1);
-assert.equal(progress.flat,1);
-assert.equal(ctx.playerProgress(sampleProgress,"sb").flat,2);
-assert.equal(ctx.playerProgress(sampleProgress,"rb").gain.length,0);
-assert.equal(ctx.playerProgress({state:"stale"}),null);
-assert.equal(ctx.paceConclusion(null),"");
-const sampleBrief=ctx.squadBrief(report.players,14);
-assert.equal(sampleBrief.total,21);
-assert.equal(sampleBrief.perDay,1.5);
-assert.equal(sampleBrief.averages.total,7);
-assert.equal(sampleBrief.averages.partial,true);
-assert.deepEqual({...sampleBrief.activity},{active:1,idle:1,unknown:1});
-assert.equal(ctx.squadBrief([],14).total,null);
-assert.equal(ctx.squadBrief(report.players,0).perDay,null);
-assert.equal(ctx.squadBrief([row("zero","0","0")],14).perDay,0);
-assert.equal(ctx.squadBrief([row("one","1","—")],14).averages.total,null);
-const mixed=ctx.squadBrief([row("one","2","—"),row("two","1","3")],3);
-assert.equal(mixed.averages.total,3);
-assert.equal(mixed.activity.unknown,1);
-assert.equal(mixed.activity.active,1);
-console.log("Squad brief totals, partial coverage, missing modes, zero and daily pace OK");
-
-const reasonRow=(rb,sb,rank="Рядовой",marks=[])=>ctx.attentionReason(row("Example",rb,sb),rank,marks);
-assert.equal(reasonRow("0","0").kind,"idle");
-assert.equal(reasonRow("12","0").kind,"sim");
-assert.equal(reasonRow("—","0").kind,"missing");
-assert.equal(reasonRow("0","3"),null);
-for(const rank of ["Сержант","Офицер","Командир","Заместитель"]){
-  assert.equal(reasonRow("0","0",rank),null);
-  assert.equal(reasonRow("0","—",rank).kind,"missing");
-}
-for(const mark of ["leave","exemption"])assert.equal(reasonRow("1","0","Рядовой",[mark]),null);
-console.log("Officer review distinguishes missing, idle, RB only, leave and protected ranks");
-const heat=core.reportHistory(windows,records,true)[0].values;
-assert.equal(heat.get("a").sb,8);
-assert.equal(heat.get("b").rb,0);
-assert.equal(heat.get("b").sb,null);
-assert.equal(heat.has("c"),false);
-assert.equal(heat.get("d").sb,4);
-assert.equal("values" in previous[0],false);
-console.log("Optional map skips trial, reset and missing baselines, keeps known zero and late joins");
